@@ -152,7 +152,10 @@ alır). Bu yüzden vekil üzerinden runner'ın başlığı sınanamaz. `tests/f9
 | `key: <yanlış anahtar>` (öneksiz) | 401 "Invalid API Key": anahtar `key` başlığında tanındı | `YETKI_REDDI` |
 | Anahtarsız | 403 "Required request header 'key' is not present" | `YETKI_REDDI` |
 | `Authorization: Bearer <anahtar>` (eski varsayılan) | Gövdesiz 200 (seri yanlış olsa da) | `YANIT_BOZUK` (json); anahtar EVDS'e ulaşmaz |
-| `key: <gerçek anahtar>` | `EVDS_API_KEY` süreçte varsa çalışır; yoksa `atlandi` | — |
+| `key: <gerçek anahtar>` (öneksiz, vekilsiz) | 200; 10 kayıt, 10.12.2026 USD 50.9776 (959 bayt) | `TAMAM` |
+
+Son satır, başarılı okumayı vekilin değil runner'ın kendi gönderdiği `key` başlığının sağladığını gösterir.
+`EVDS_API_KEY` süreçte yoksa betik bu satırı `atlandi` yazar; anahtar uydurulmaz.
 
 Bulunan ve düzeltilen hata: EVDS kimlik hatalarında `X-RateLimit-Limit/Remaining/Reset: 0` gönderir. GitHub için
 yazılmış "403 + Remaining 0 = kota" kuralı bunu `SERVIS_KISITLADI` sayıp yeniden deniyordu. Artık sınır
