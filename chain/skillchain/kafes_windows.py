@@ -280,8 +280,11 @@ class WinKafes:
         self._sid = sid
         try:
             self._dizin = tempfile.mkdtemp(prefix=f"kafes-{os.getpid()}-")
-            gecici, ev = os.path.join(self._dizin, "tmp"), os.path.join(self._dizin, "ev")
-            os.mkdir(gecici)
+            # Windows, AppContainer süreçlerinde TEMP/TMP'yi kendisi %LOCALAPPDATA%\Packages\<ad>\AC\Temp
+            # yapar; geçici dizini tam o yola kuruyoruz ki işçinin gördüğü TEMP bizim dizinimiz olsun.
+            yerel, ev = os.path.join(self._dizin, "yerel"), os.path.join(self._dizin, "ev")
+            gecici = os.path.join(yerel, "Packages", PROFIL_ADI, "AC", "Temp")
+            os.makedirs(gecici)
             os.mkdir(ev)
         except OSError as exc:
             self.temizle()
@@ -292,7 +295,7 @@ class WinKafes:
         sistem = os.environ.get("SystemRoot", r"C:\Windows")
         yeni_env = {"SystemRoot": sistem, "WINDIR": sistem, "PATH": os.path.join(sistem, "System32"),
                     "TEMP": gecici, "TMP": gecici, "TMPDIR": gecici, "HOME": ev, "USERPROFILE": ev,
-                    "APPDATA": ev, "LOCALAPPDATA": ev, "PYTHONNOUSERSITE": "1"}
+                    "APPDATA": ev, "LOCALAPPDATA": yerel, "PYTHONNOUSERSITE": "1"}
         for anahtar in ("LANG", "LC_ALL", "PYTHONHASHSEED", "PYTHONDONTWRITEBYTECODE", "TZ"):
             if anahtar in env:
                 yeni_env[anahtar] = env[anahtar]

@@ -24,6 +24,8 @@ from skillchain.runner import _clean_env  # noqa: E402
 def platform_tanisi(python):
     """macOS / Windows: Runner'ın ölçüm koşusu; kafesin durum bildirimi ve tutmayan ölçümler."""
     from skillchain.runner import Environment, RunnerError
+    for ad, tamam, ayrinti, _ in kafes.platform_modulu().on_kosullar():
+        print("ön koşul", ad, "TAMAM" if tamam else "SORUN", ayrinti)
     ortam = Environment(python)
     try:
         bilgi = ortam.check_isolation()
