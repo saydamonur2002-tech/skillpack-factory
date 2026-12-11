@@ -39,6 +39,8 @@ def platform_tanisi(python):
     olcum = kullanim_denemesi(python)
     for ad, (tuttu, ayrinti) in olcum.items():
         print("ölçülüyor, sınırsız", ad, "TAMAM" if tuttu else "SORUN", ayrinti)
+    if kafes.PLATFORM == "macos" and (tutmayan or not ortam.last_isolation):
+        macos_teshisi(python)
     return 0 if ortam.last_isolation and not tutmayan and all(t for t, _ in olcum.values()) else 1
 
 
@@ -92,6 +94,31 @@ def _kafeste(python, kod, arg, limits, sure_s):
                 "kullanim": kullanim, "cikti": cikti.decode("utf-8", "replace").strip()[-80:]}
     finally:
         cage.oldur()
+        cage.temizle()
+
+
+def macos_teshisi(python):
+    """macOS: kafes kodla çıkarsa sandbox-exec'in kendi hata iletisini göster (koşu kaydı stderr'i atar).
+
+    Üç deneme: izinli profil kök olarak, izinli profil nobody olarak, gerçek kafes profili nobody olarak.
+    """
+    modul = kafes.platform_modulu()
+    izinli = "(version 1)\n(allow default)\n"
+    cage = modul.yeni({"processes": 1}, python_yolu=python)
+    try:
+        komut = cage.hazirla([python, "-I", "-c", "print('bitti')"], _clean_env(kafes.EV))
+        denemeler = [("izinli profil, kök", [modul.SANDBOX_EXEC, "-p", izinli, python, "-I", "-c", "print('bitti')"], None),
+                     ("izinli profil, nobody", [modul.SANDBOX_EXEC, "-p", izinli, python, "-I", "-c", "print('bitti')"],
+                      cage._hazirlik_isi({})),
+                     ("kafes profili, nobody", komut, cage._hazirlik_isi({}))]
+        for ad, k, hazirlik in denemeler:
+            r = subprocess.run(k, stdin=subprocess.DEVNULL, capture_output=True, env=cage.env, cwd=cage.cwd,
+                               preexec_fn=hazirlik, timeout=60)
+            print(f"teşhis {ad}: çıkış {r.returncode}, stdout {r.stdout.decode('utf-8', 'replace').strip()[-200:]!r}, "
+                  f"stderr {r.stderr.decode('utf-8', 'replace').strip()[-1500:]!r}")
+        print("teşhis profil:")
+        print(cage.profil)
+    finally:
         cage.temizle()
 
 

@@ -141,7 +141,10 @@ jobs:
         working-directory: chain
         run: |
           "$VPY" kalite/f0_platform.py topla --demo ../demo-cikti --demo ../demo-cikti-2 --zincir ../f0-zincir/zincir.json --cikti ../platform/${{ matrix.os }}.json 2>&1 | tee ../kurulum-platform.log
-          exit ${PIPESTATUS[0]}
+          rc=${PIPESTATUS[0]}
+          echo "--- platform/${{ matrix.os }}.json"
+          cat ../platform/${{ matrix.os }}.json || true
+          exit $rc
 
       - name: "ozet"
         if: always()
@@ -197,7 +200,14 @@ jobs:
             kanit/f0-kurulum-ubuntu-latest/platform/ubuntu-latest.json \
             kanit/f0-kurulum-macos-latest/platform/macos-latest.json \
             kanit/f0-kurulum-windows-latest/platform/windows-latest.json \
-            --cikti karsilastirma.json
+            --cikti karsilastirma.json || rc=$?
+          cat karsilastirma.json || true
+          K=kanit/f0-kurulum
+          echo "--- ikili: Linux ve Windows"
+          python3 chain/kalite/f0_platform.py karsilastir $K-ubuntu-latest/platform/ubuntu-latest.json $K-windows-latest/platform/windows-latest.json || true
+          echo "--- ikili: Linux ve macOS"
+          python3 chain/kalite/f0_platform.py karsilastir $K-ubuntu-latest/platform/ubuntu-latest.json $K-macos-latest/platform/macos-latest.json || true
+          exit ${rc:-0}
 
       - name: "karsilastirmayi yukle"
         if: always()
