@@ -93,7 +93,7 @@ class Temel(unittest.TestCase):
 
 class YapilandirmaTest(Temel):
     def test_ornek_yapilandirma_gecerli(self):
-        for ad in ("servisler.ornek.json", "servisler.github.json"):
+        for ad in ("servisler.ornek.json", "servisler.github.json", "servisler.github-acik.json"):
             cfg = json.loads((CHAIN / "servis" / ad).read_text(encoding="utf-8"))
             self.assertEqual(dogrula_yapilandirma(cfg), [], ad)
 

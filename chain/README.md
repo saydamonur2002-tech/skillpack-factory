@@ -31,7 +31,7 @@ CSV oku → aylık toplam → XLSX yaz. Standart v3.0.0 §5.3 ve §10'a dayanır
 | `skillchain/sunucu.py`, `sunucu/` | F8: yalnız geri döngüde dinleyen HTTP API, anahtar ve kapsam denetimi, iş listesi, tehdit modeli. |
 | `tests/test_f8.py`, `tests/kacispack.py`, `tests/f8_kanit.py` | F8: ölçüm, kaçış denemeleri, kabul kapısı ve sunucu testleri; yalnız testte kurulan kaçış paketi; kanıt betiği. |
 | `skillchain/servis.py`, `servis/` | F9: servis adaptörü (izin listesi, anahtar, kota, harcama tavanı, zaman aşımı, 429, iptal), örnek yapılandırma, belge. |
-| `tests/test_f9.py`, `tests/sahte_servis.py`, `tests/f9_kanit.py`, `tests/f9_github.py` | F9: adaptör ve zincir testleri; yalnız 127.0.0.1'de çalışan sahte servis; kanıt betikleri (sahte servis, gerçek GitHub). |
+| `tests/test_f9.py`, `tests/sahte_servis.py`, `tests/f9_kanit.py`, `tests/f9_github.py`, `tests/f9_github_acik.py` | F9: adaptör ve zincir testleri; yalnız 127.0.0.1'de çalışan sahte servis; kanıt betikleri (sahte servis, gerçek GitHub). |
 
 ## Doğrulanan bağlantı kuralları
 
@@ -171,7 +171,7 @@ ve `sunucu/isler.json` biçimleri, HTTP API, Runner teşhisinde yeni neden etike
 
 Ayrıntı: [servis/README.md](servis/README.md). Standarda kural eklenmedi, plan şeması değişmedi. Gerçek
 servis olarak GitHub REST API'ye yalnız okuma (GET, HTTPS) bağlanıldı; satış CSV'si kullanıcının kendi
-deposundan alınıp zincire verildi. Servis bağlantısı becerinin değil yürütücünün işidir (§6: işçi ağsız
+deposundan alınıp zincire verildi. Ayrıca açık `skillpack` deposundan anahtarsız okuma sınandı. Servis bağlantısı becerinin değil yürütücünün işidir (§6: işçi ağsız
 kalır); servisten gelen veri açık başlangıç girdisi olarak zincire girer. Ücretli serviste kota ve harcama
 tavanı yoksa yapılandırma yüklenmez (kabul kapısı). Testler: 118/118 (`test_f9` 33). Sahte servisten de GitHub'dan da gelen CSV ile
 zincirin XLSX'i F6 tam koşusuyla bayt bayt aynı. Standart alanı olmayan yeni öğeler: `skillchain-servis/0.1`

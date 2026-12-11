@@ -87,6 +87,26 @@ Gerçek 429 tetiklenmedi: GitHub'ı kasıtlı yormak gerekirdi. GitHub kota dolu
 `X-RateLimit-Remaining: 0` ile 403 döner; ikisi de `SERVIS_KISITLADI` sayılır, bekleme `Retry-After`
 ya da `X-RateLimit-Reset`'ten hesaplanır, tavanı aşarsa beklenmez. Bu eşleme sahte serviste sınandı.
 
+### Açık depodan anahtarsız okuma
+
+`servisler.github-acik.json`: kullanıcının açık deposu `saydamonur2002-tech/skillpack`, sabit commit
+`b79d67a5`, `https://raw.githubusercontent.com` üzerinden yalnız `GET`. Bu yolda ortamın vekili yetki
+eklemez: aynı yoldan özel depodaki dosya 404 döner. Kanıt `runs/f9-github-acik/` ve
+`runs/f9-github-acik-zincir/` (`tests/f9_github_acik.py`, yaklaşık 9 istek).
+
+| Sınama | Sonuç |
+| --- | --- |
+| README, paket künyesi (JSON), ağırlık CSV'si | 200, üçü de depodaki dosyayla bayt bayt aynı |
+| Özel depodaki dosya aynı yoldan | 404 → `ISTEK_REDDI` (anahtar gönderilmiyor) |
+| Olmayan dosya | 404 → `ISTEK_REDDI`, yeniden deneme yok |
+| Süre sınırı 1 ms | `ZAMAN_ASIMI`, istek gitmeden kesildi |
+| Yerel kota 1 çağrı | 2. çağrı `KOTA_DOLDU`, ağa çıkmadı |
+| Zincir | Servis başarılı; ağırlık CSV'si satış biçiminde olmadığı için ilk beceri `INVALID_INPUT` (girdi) ile durdu, hata servise değil beceriye yazıldı |
+
+raw.githubusercontent.com `X-RateLimit-*` başlığı vermez; bu yolda servis kotası kayda geçmez, yalnız
+yerel kota sayılır. Açık depoda satış biçiminde CSV yok; zinciri bu depodan tam koşmak için oraya
+`tarih,tutar` biçiminde bir dosya eklemek gerekir.
+
 ## Sır yönetimi (PAT-50)
 
 - Anahtar ya ortam değişkeninden (`{"kaynak": "env", "ad": "SATIS_API_ANAHTARI"}`) ya da dosyadan
