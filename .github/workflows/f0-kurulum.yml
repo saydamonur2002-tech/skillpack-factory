@@ -13,6 +13,9 @@ on:
       - ".github/workflows/f0-kurulum.yml"
       - "chain/requirements-runtime.txt"
       - "chain/demo/**"
+      - "chain/skillchain/**"
+      - "chain/tests/**"
+      - "chain/kalite/**"
       - "DEMO.md"
 
 permissions:
@@ -94,6 +97,33 @@ jobs:
           $S "$VPY" demo/demo.py calistir --hepsi --cikti ../demo-cikti 2>&1 | tee ../kurulum-calistir.log
           exit ${PIPESTATUS[0]}
 
+      - name: "5 calistir --hepsi, ikinci kez"
+        id: calistir2
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        working-directory: chain
+        run: |
+          sudo "$VPY" demo/demo.py calistir --hepsi --cikti ../demo-cikti-2 2>&1 | tee ../kurulum-calistir-2.log
+          exit ${PIPESTATUS[0]}
+
+      - name: "6 zincir 20 kez (f0_esik.py)"
+        id: zincir
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        working-directory: chain
+        run: |
+          sudo "$VPY" kalite/f0_esik.py zincir --python "$VPY" --kez 20 --cikti ../f0-zincir/zincir.json 2>&1 | tee ../kurulum-zincir.log
+          exit ${PIPESTATUS[0]}
+
+      - name: "7 regresyon (kafes sinirlari dahil)"
+        id: regresyon
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        working-directory: chain
+        run: |
+          sudo env "SKILLCHAIN_WORKER_PYTHON=$VPY" "$VPY" kalite/regresyon.py --python "$VPY" --cikti ../regresyon 2>&1 | tail -c 4000 | tee ../kurulum-regresyon.log
+          exit ${PIPESTATUS[0]}
+
       - name: "ozet"
         if: always()
         run: |
@@ -105,8 +135,11 @@ jobs:
             echo "| bagimliliklar | ${{ steps.bagimlilik.outcome }} |"
             echo "| doktor | ${{ steps.doktor.outcome }} |"
             echo "| calistir --hepsi | ${{ steps.calistir.outcome }} |"
+            echo "| calistir --hepsi (2) | ${{ steps.calistir2.outcome }} |"
+            echo "| zincir 20 kez | ${{ steps.zincir.outcome }} |"
+            echo "| regresyon | ${{ steps.regresyon.outcome }} |"
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "venv=${{ steps.venv.outcome }} bagimlilik=${{ steps.bagimlilik.outcome }} doktor=${{ steps.doktor.outcome }} calistir=${{ steps.calistir.outcome }}"
+          echo "venv=${{ steps.venv.outcome }} bagimlilik=${{ steps.bagimlilik.outcome }} doktor=${{ steps.doktor.outcome }} calistir=${{ steps.calistir.outcome }} calistir2=${{ steps.calistir2.outcome }} zincir=${{ steps.zincir.outcome }} regresyon=${{ steps.regresyon.outcome }}"
 
       - name: "kanitlari yukle"
         if: always()
@@ -116,4 +149,7 @@ jobs:
           path: |
             kurulum-*.log
             demo-cikti/**
+            demo-cikti-2/**
+            f0-zincir/**
+            regresyon/**
           if-no-files-found: warn

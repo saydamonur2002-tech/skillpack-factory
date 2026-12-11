@@ -2,7 +2,7 @@
 
 Bu dosya iki iş görür:
 
-1. Runner tarafı (`Kafes` sınıfı): her çağrı için cgroup (pids + memory) hazırlar, işçi komutunu
+1. Runner tarafı (`Kafes` sınıfı): her çağrı için cgroup (pids + memory; v1 ya da v2) hazırlar, işçi komutunu
    `unshare` ile yeni ad alanlarında başlatan argüman dizisini kurar, durum kanalını okur ve
    çağrı bitince cgroup'u temizler.
 2. Kafes içi (`python -I -S kafes.py <tarif>`): yeni mount ad alanında pid 1 olarak çalışır,
@@ -44,9 +44,11 @@ ICERDEKI_KOK = "/beceri"
 EV = "/ev"
 NOBODY = 65534
 TMPFS_MB = 16
+CGROUP_KOK = Path("/sys/fs/cgroup")
 CGROUP_PIDS = Path("/sys/fs/cgroup/pids")
 CGROUP_MEMORY = Path("/sys/fs/cgroup/memory")
 CGROUP_ADI = "skillkafes"
+CGROUP_DENETLEYICILER = ("pids", "memory")
 UNSHARE = ("unshare", "--mount", "--pid", "--ipc", "--uts", "--net", "--fork",
            "--kill-child", "--propagation", "private", "--")
 IZINLI_KOK_GIRDILERI = {"beceri", "usr", "bin", "lib", "lib64", "sbin", "dev", "tmp", "ev"}
@@ -412,6 +414,41 @@ def sahipsiz_gecicileri_temizle(dizin=None):
         shutil.rmtree(yol, ignore_errors=True)
 
 
+def cgroup_surumu():
+    """Kafesin kullanacağı cgroup sürümü: 1, 2 ya da None (pids ve memory yok).
+
+    v1'de pids ve memory ayrı hiyerarşilerdir (/sys/fs/cgroup/pids, /sys/fs/cgroup/memory); ikisi de
+    bağlıysa v1 seçilir (karma düzende v1'deki denetleyici v2'de görünmez). Yoksa birleşik v2
+    hiyerarşisinin kökünde iki denetleyicinin de bulunması gerekir (cgroup.controllers).
+    """
+    if all((k / "cgroup.procs").exists() for k in (CGROUP_PIDS, CGROUP_MEMORY)):
+        return 1
+    try:
+        var = set((CGROUP_KOK / "cgroup.controllers").read_text().split())
+    except OSError:
+        return None
+    return 2 if set(CGROUP_DENETLEYICILER) <= var else None
+
+
+def cgroup_ust_dizinleri():
+    """Çağrı cgroup'larının oluşturulduğu üst dizinler (testler ve temizlik için)."""
+    surum = cgroup_surumu()
+    if surum == 1:
+        return [CGROUP_PIDS / CGROUP_ADI, CGROUP_MEMORY / CGROUP_ADI]
+    if surum == 2:
+        return [CGROUP_KOK / CGROUP_ADI]
+    return []
+
+
+def _denetleyicileri_ac(dizin):
+    """v2: dizinin alt gruplarına pids ve memory denetleyicilerini aç (zaten açıksa dokunma)."""
+    dosya = dizin / "cgroup.subtree_control"
+    acik = set(dosya.read_text().split())
+    eksik = [d for d in CGROUP_DENETLEYICILER if d not in acik]
+    if eksik:
+        dosya.write_text(" ".join(f"+{d}" for d in eksik))
+
+
 def _sahipsizleri_temizle(ust):
     """F10 (PAT-53): sahibi ölmüş, içi boş çağrı cgroup'larını kaldırır.
 
@@ -442,11 +479,48 @@ class Kafes:
         self.python_yolu = python_yolu
         self.kafes_python = kafes_python or sys.executable
         self.cgroup = []
+        self.cgroup_surum = None
         self._dizin = None
         self.durum_r = self.durum_w = None
 
-    # cgroup v1: pids ve memory denetleyicileri
     def _cgroup_kur(self):
+        surum = cgroup_surumu()
+        if surum is None:
+            raise KafesHatasi("cgroup-yok")
+        self.cgroup_surum = surum
+        if surum == 2:
+            self._cgroup_kur_v2()
+        else:
+            self._cgroup_kur_v1()
+
+    # cgroup v2: tek birleşik hiyerarşi; /sys/fs/cgroup/skillkafes/<pid>-<rastgele>. Üst grupta süreç
+    # olmaz (v2'nin "iç süreç yok" kuralı); süreçler yalnız yaprak çağrı grubuna girer.
+    def _cgroup_kur_v2(self):
+        ad = f"{os.getpid()}-{os.urandom(4).hex()}"
+        try:
+            _denetleyicileri_ac(CGROUP_KOK)
+            ust = CGROUP_KOK / CGROUP_ADI
+            ust.mkdir(exist_ok=True)
+            _denetleyicileri_ac(ust)
+        except OSError:
+            raise KafesHatasi("cgroup-denetleyici")
+        _sahipsizleri_temizle(ust)
+        yol = ust / ad
+        yol.mkdir()
+        self.cgroup.append(yol)
+        ayar = {"pids.max": str(int(self.limits["processes"])),
+                "memory.max": str(int(self.limits["memory_bytes"])),
+                "memory.swap.max": "0"}
+        for dosya, deger in ayar.items():
+            try:
+                (yol / dosya).write_text(deger)
+            except OSError:
+                # takas hiç yoksa memory.swap.max bulunmaz; v1'deki swappiness gibi isteğe bağlı
+                if dosya != "memory.swap.max":
+                    raise KafesHatasi(f"cgroup-ayar:{dosya}")
+
+    # cgroup v1: pids ve memory denetleyicileri
+    def _cgroup_kur_v1(self):
         ad = f"{os.getpid()}-{os.urandom(4).hex()}"
         for kok, ayar in ((CGROUP_PIDS, {"pids.max": str(int(self.limits["processes"]))}),
                           (CGROUP_MEMORY, {"memory.limit_in_bytes": str(int(self.limits["memory_bytes"])),
@@ -521,6 +595,17 @@ class Kafes:
     def ihlaller(self):
         """Gözetmenin doğruladığı kaynak ihlalleri: süreç sayısı ve bellek (OOM)."""
         bulunan = []
+        if self.cgroup_surum == 2:
+            for yol in self.cgroup:
+                for dosya, anahtar, neden in (("pids.events", "max", "process_limit"),
+                                              ("memory.events", "oom_kill", "memory_limit")):
+                    try:
+                        olay = dict(s.split() for s in (yol / dosya).read_text().splitlines() if s.strip())
+                        if int(olay.get(anahtar, "0")) > 0:
+                            bulunan.append(neden)
+                    except (OSError, ValueError):
+                        pass
+            return bulunan
         for yol in self.cgroup:
             try:
                 if yol.parent.parent == CGROUP_PIDS:
@@ -538,6 +623,11 @@ class Kafes:
     def oldur(self):
         """cgroup'ta kalan bütün süreçleri öldür (süreç grubundan kaçan işçi dahil)."""
         for yol in self.cgroup:
+            if self.cgroup_surum == 2:
+                try:
+                    (yol / "cgroup.kill").write_text("1")   # Linux 5.14+; yoksa aşağıdaki tek tek öldürme
+                except OSError:
+                    pass
             try:
                 for satir in (yol / "cgroup.procs").read_text().split():
                     try:

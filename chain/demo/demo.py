@@ -85,10 +85,12 @@ def doktor(python):
           "Komutları kök kullanıcıyla çalıştırın (ör. sudo -i). Kafes ad alanı ve cgroup kurar.")
     kayit("unshare", shutil.which("unshare") is not None, shutil.which("unshare") or "bulunamadı",
           "util-linux paketini kurun (unshare komutu).")
-    eksik = [c for c in ("pids", "memory") if not Path(f"/sys/fs/cgroup/{c}").is_dir()]
-    kayit("cgroup_v1", not eksik, "pids ve memory bağlı" if not eksik else f"eksik: {', '.join(eksik)}",
-          "cgroup v1 pids ve memory denetleyicileri gerekir. cgroup v2 kullanan dağıtımlarda bu sürüm çalışmaz "
-          "(bilinen sınır).")
+    from skillchain import kafes
+    surum = kafes.cgroup_surumu()
+    kayit("cgroup", surum is not None,
+          f"v{surum}, pids ve memory var" if surum else "pids ve memory denetleyicileri bulunamadı",
+          "cgroup v1 (/sys/fs/cgroup/pids ve /memory) ya da v2 (/sys/fs/cgroup/cgroup.controllers içinde pids ve "
+          "memory) gerekir. Rootless konteynerde ve WSL1'de bulunmaz.")
     if not Path(python).is_file():
         kayit("isci_python", False, f"{python} yok",
               "DEMO.md adım 3'teki gibi /home/py312 ortamını kurun ya da --python ile doğru yolu verin.")

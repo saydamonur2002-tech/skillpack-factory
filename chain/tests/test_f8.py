@@ -45,8 +45,7 @@ def _nobody_surecleri():
 
 def _cgroup_artiklari():
     kalan = []
-    for kok in (kafes.CGROUP_PIDS, kafes.CGROUP_MEMORY):
-        ust = kok / kafes.CGROUP_ADI
+    for ust in kafes.cgroup_ust_dizinleri():
         if ust.is_dir():
             kalan += [p.name for p in ust.iterdir() if p.is_dir()]
     return kalan
@@ -178,7 +177,8 @@ class KabulKapisiTest(unittest.TestCase):
         return code, body, runner.workers_started
 
     def test_cgroup_yoksa_calistirmaz(self):
-        with mock.patch.object(kafes, "CGROUP_PIDS", Path("/olmayan/cgroup")):
+        with mock.patch.object(kafes, "CGROUP_PIDS", Path("/olmayan/cgroup")), \
+                mock.patch.object(kafes, "CGROUP_KOK", Path("/olmayan/cgroup")):
             self.assertEqual(self._cagir(), (*runner_error("RUNNER_UNAVAILABLE"), 0))
 
     def test_tek_olcum_tutmazsa_calistirmaz(self):
@@ -189,6 +189,58 @@ class KabulKapisiTest(unittest.TestCase):
     def test_ad_alani_kurulamazsa_calistirmaz(self):
         with mock.patch.object(kafes, "UNSHARE", ("unshare", "--bilinmeyen-secenek", "--")):
             self.assertEqual(self._cagir(), (*runner_error("RUNNER_UNAVAILABLE"), 0))
+
+
+class CgroupSurumTest(unittest.TestCase):
+    """cgroup v1/v2 seçimi ve v2 dosya düzeni, sahte bir hiyerarşide (gerçek v2 sınaması GitHub iş akışında)."""
+
+    def setUp(self):
+        self.kok = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.kok, True)
+        yok = self.kok / "yok"
+        for ad, deger in (("CGROUP_KOK", self.kok), ("CGROUP_PIDS", yok), ("CGROUP_MEMORY", yok)):
+            yama = mock.patch.object(kafes, ad, deger)
+            yama.start()
+            self.addCleanup(yama.stop)
+
+    def test_v2_secilir_ve_denetleyiciler_acilir(self):
+        (self.kok / "cgroup.controllers").write_text("cpuset cpu io memory pids\n")
+        (self.kok / "cgroup.subtree_control").write_text("cpu\n")
+        self.assertEqual(kafes.cgroup_surumu(), 2)
+        self.assertEqual(kafes.cgroup_ust_dizinleri(), [self.kok / kafes.CGROUP_ADI])
+        ust = self.kok / kafes.CGROUP_ADI
+        ust.mkdir()
+        (ust / "cgroup.subtree_control").write_text("")
+        k = kafes.Kafes({"processes": 7, "memory_bytes": 1234567})
+        k._cgroup_kur()
+        self.assertEqual(k.cgroup_surum, 2)
+        self.assertEqual((self.kok / "cgroup.subtree_control").read_text(), "+pids +memory")
+        self.assertEqual((ust / "cgroup.subtree_control").read_text(), "+pids +memory")
+        (yol,) = k.cgroup
+        self.assertEqual(yol.parent, ust)
+        self.assertEqual((yol / "pids.max").read_text(), "7")
+        self.assertEqual((yol / "memory.max").read_text(), "1234567")
+        self.assertEqual((yol / "memory.swap.max").read_text(), "0")
+        self.assertEqual(k.ihlaller(), [])
+        (yol / "pids.events").write_text("max 3\n")
+        (yol / "memory.events").write_text("low 0\nhigh 0\nmax 9\noom 1\noom_kill 1\n")
+        self.assertEqual(k.ihlaller(), ["process_limit", "memory_limit"])
+
+    def test_denetleyici_yoksa_surum_yok(self):
+        (self.kok / "cgroup.controllers").write_text("cpu io\n")
+        self.assertIsNone(kafes.cgroup_surumu())
+        self.assertEqual(kafes.cgroup_ust_dizinleri(), [])
+        with self.assertRaises(kafes.KafesHatasi):
+            kafes.Kafes({"processes": 7, "memory_bytes": 1})._cgroup_kur()
+
+    def test_v1_varsa_v1_secilir(self):
+        for ad in ("pids", "memory"):
+            (self.kok / ad).mkdir()
+            (self.kok / ad / "cgroup.procs").write_text("")
+        (self.kok / "cgroup.controllers").write_text("memory pids\n")
+        with mock.patch.object(kafes, "CGROUP_PIDS", self.kok / "pids"), \
+                mock.patch.object(kafes, "CGROUP_MEMORY", self.kok / "memory"):
+            self.assertEqual(kafes.cgroup_surumu(), 1)
 
 
 class SunucuTest(unittest.TestCase):
