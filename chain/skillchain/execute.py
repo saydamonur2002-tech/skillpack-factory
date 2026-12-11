@@ -493,6 +493,12 @@ def _cli_girdileri(args):
 
 
 def main(argv=None):
+    for akis in (sys.stdout, sys.stderr):  # Windows'ta borulu çıktı cp1252 olabilir
+        if (getattr(akis, "encoding", "") or "").lower().replace("-", "") != "utf8":
+            try:
+                akis.reconfigure(encoding="utf-8")
+            except (AttributeError, ValueError):
+                pass
     parser = argparse.ArgumentParser(prog="skillchain")
     parser.add_argument("plan")
     parser.add_argument("--input", action="append", default=[], metavar="AD=@DOSYA|AD=DEĞER")
