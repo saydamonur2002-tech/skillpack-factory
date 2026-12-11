@@ -36,7 +36,59 @@ def platform_tanisi(python):
     tutmayan = sorted(k for k, v in ortam.last_isolation.items() if not v)
     print("ölçümler:", json.dumps(ortam.last_isolation, sort_keys=True))
     print("tutmayan ölçümler:", ", ".join(tutmayan) if tutmayan else ("yok" if ortam.last_isolation else "ölçüm yok"))
-    return 0 if ortam.last_isolation and not tutmayan else 1
+    uygulama = sinir_denemesi(python)
+    for ad, (tuttu, ayrinti) in uygulama.items():
+        print("sınır uygulanıyor", ad, "TAMAM" if tuttu else "SORUN", ayrinti)
+    return 0 if ortam.last_isolation and not tutmayan and all(t for t, _ in uygulama.values()) else 1
+
+
+ASIRI_BELLEK = r"""
+import sys
+parcalar = []
+for _ in range(int(sys.argv[1])):
+    b = bytearray(1 << 20)
+    for i in range(0, len(b), 4096):
+        b[i] = 1
+    parcalar.append(b)
+print("bitti")
+"""
+
+SONSUZ_DONGU = "while True: pass"
+
+
+def _kafeste(python, kod, arg, limits, sure_s):
+    modul = kafes.platform_modulu()
+    cage = modul.yeni(limits, python_yolu=python)
+    try:
+        komut = cage.hazirla([python, "-I", "-c", kod, *arg], _clean_env(kafes.EV))
+        proc = cage.baslat(komut, limits, subprocess.DEVNULL, subprocess.PIPE)
+        cage.baslatildi(proc)
+        try:
+            cikti, _ = proc.communicate(timeout=sure_s)
+            zaman_asimi = False
+        except subprocess.TimeoutExpired:
+            cage.oldur()
+            cikti, _ = proc.communicate()
+            zaman_asimi = True
+        return {"durum": cage.durum(), "ihlaller": cage.ihlaller(), "zaman_asimi": zaman_asimi,
+                "cikti": cikti.decode("utf-8", "replace").strip()[-80:]}
+    finally:
+        cage.oldur()
+        cage.temizle()
+
+
+def sinir_denemesi(python):
+    """Sınırların gerçekten uygulandığını dener: bellek (sınırın iki katı) ve işlemci süresi."""
+    sonuc = {}
+    bellek = {"processes": 1, "memory_bytes": 64 << 20, "cpu_ms": 10000}
+    r = _kafeste(python, ASIRI_BELLEK, ["128"], bellek, 60)
+    sonuc["bellek"] = (r["cikti"] != "bitti" and not r["zaman_asimi"] and r["durum"] != {"tur": "cikis", "kod": 0},
+                       json.dumps(r, ensure_ascii=False))
+    islemci = {"processes": 1, "memory_bytes": 64 << 20, "cpu_ms": 2000}
+    r = _kafeste(python, SONSUZ_DONGU, [], islemci, 30)
+    sonuc["islemci"] = (not r["zaman_asimi"] and r["durum"] is not None and r["durum"].get("tur") != "kurulum_hatasi",
+                        json.dumps(r, ensure_ascii=False))
+    return sonuc
 
 
 def _utf8_cikis():

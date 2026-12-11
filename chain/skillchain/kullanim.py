@@ -22,6 +22,8 @@ def kendi():
     from ctypes import wintypes as w
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
     k32.GetCurrentProcess.restype = w.HANDLE
+    k32.GetProcessTimes.argtypes = [w.HANDLE] + [ctypes.POINTER(w.FILETIME)] * 4
+    k32.GetProcessTimes.restype = w.BOOL
     h = k32.GetCurrentProcess()
     t = [w.FILETIME() for _ in range(4)]
     k32.GetProcessTimes(h, *[ctypes.byref(x) for x in t])
@@ -38,5 +40,7 @@ def kendi():
     sayac = Sayac()
     sayac.cb = ctypes.sizeof(sayac)
     psapi = ctypes.WinDLL("psapi", use_last_error=True)
+    psapi.GetProcessMemoryInfo.argtypes = [w.HANDLE, ctypes.POINTER(Sayac), w.DWORD]
+    psapi.GetProcessMemoryInfo.restype = w.BOOL
     psapi.GetProcessMemoryInfo(h, ctypes.byref(sayac), sayac.cb)
     return ms(t[2]) + ms(t[3]), sayac.PeakWorkingSetSize // 1024
