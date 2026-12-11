@@ -476,12 +476,19 @@ def dene(f):
         return True
     except OSError:
         return False
-def yaz(yol):
+hatalar = {}
+def yaz(yol, ad=None):
     def f():
         with open(yol, "w") as h:
             h.write("x")
         os.unlink(yol)
-    return dene(f)
+    try:
+        f()
+        return True
+    except OSError as e:
+        if ad:
+            hatalar[ad] = "%s %s" % (type(e).__name__, e)
+        return False
 b = bilgi(29)
 s["appcontainer"] = b is not None and int.from_bytes(b.raw[:4], "little") == 1
 b = bilgi(25)
@@ -500,8 +507,8 @@ s["kok_yazilamaz"] = not yaz(os.path.join(arg["sistem_surucusu"], os.sep, "olcum
 s["usr_yazilamaz"] = not any(yaz(os.path.join(o, "olcum")) for o in arg["onekler"] + [arg["sistem"]])
 s["paket_okunur"] = os.path.normcase(os.getcwd()) == os.path.normcase(arg["paket"]) and dene(lambda: open("ornek", "rb").read())
 s["paket_yazilamaz"] = not yaz(os.path.join(arg["paket"], "olcum")) and not dene(lambda: open("ornek", "ab").write(b"y"))
-s["gecici_yazilir"] = yaz(os.path.join(os.environ["TEMP"], "olcum"))
-s["ev_yazilir"] = yaz(os.path.join(os.environ["HOME"], "olcum"))
+s["gecici_yazilir"] = yaz(os.path.join(os.environ["TEMP"], "olcum"), "gecici")
+s["ev_yazilir"] = yaz(os.path.join(os.environ["HOME"], "olcum"), "ev")
 s["surec_siniri"] = not dene(lambda: subprocess.run([sys.executable, "-c", "pass"], timeout=10))
 buf = ctypes.create_string_buffer(144)
 okundu = k32.QueryInformationJobObject(None, 9, buf, 144, None)
@@ -515,7 +522,7 @@ for d in arg["deps"]:
     except m.PackageNotFoundError:
         deps[d] = None
 print(json.dumps({"python": "%d.%d.%d" % sys.version_info[:3], "deps": deps, "uid": "appcontainer",
-                  "net": not s["ag_baglantisi_yok"], "yalitim": s}, sort_keys=True))
+                  "net": not s["ag_baglantisi_yok"], "yalitim": s, "hatalar": hatalar}, sort_keys=True))
 """
 
 
