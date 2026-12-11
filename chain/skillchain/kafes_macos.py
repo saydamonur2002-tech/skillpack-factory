@@ -124,6 +124,9 @@ def profil(okunur, yazilir, calistirilir):
         "(allow file-read* " + " ".join(f"(literal {_sbpl(p)})" for p in AYGITLAR) + ")",
         # dyld, okunabilen kod dosyalarını (yorumlayıcı, sistem kitaplıkları, C eklentileri) yürütülebilir eşlemeli.
         "(allow file-map-executable " + " ".join(f"(subpath {_sbpl(p)})" for p in (*SISTEM_OKUMA, *okunur)) + ")",
+        # macOS 26'da süreç açılışı kök dizini açıyor (Seatbelt günlüğü: deny file-read-data /). Yalnız kökün
+        # kendisi; altındaki hiçbir dosya okunamaz.
+        "(allow file-read-data (literal \"/\"))",
         # Çalıştırılan yollar ve zincirdeki linkler okunabilmeli: link okunamazsa exec yolu çözülemez (EPERM).
         "(allow file-read* " + " ".join(f"(literal {_sbpl(p)})" for p in calistirilir) + ")",
         "(allow file-read-metadata " + " ".join(f"(literal {_sbpl(p)})"
