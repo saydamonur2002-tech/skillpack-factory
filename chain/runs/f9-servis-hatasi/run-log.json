@@ -1,0 +1,109 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261211T091959Z-759ffdc1",
+  "plan": {
+    "name": "satis-aylik-xlsx",
+    "version": "0.1.1",
+    "sha256": "c4890652a153373c89ffd47beac87d2108d4ebc94128cbe84da0f83d4e5e81b0"
+  },
+  "inputs": {},
+  "validation": [],
+  "steps": [],
+  "outputs": [],
+  "service": {
+    "format": "skillchain-servis/0.1",
+    "girdiler": [],
+    "cagrilar": [
+      {
+        "servis": "satis-sahte",
+        "uc": "aylik-satis",
+        "deneme": 1,
+        "zaman": "2026-12-11T09:19:59.208Z",
+        "yontem": "GET",
+        "gonderildi": true,
+        "ucret": "0.01",
+        "http": 403,
+        "sure_ms": 2,
+        "kod": "YETKI_REDDI",
+        "girdi": "csv_text"
+      }
+    ],
+    "durum": {
+      "satis-sahte": {
+        "ucretli": true,
+        "kota": {
+          "kullanilan": 1,
+          "sinir": 100,
+          "pencere_s": 60
+        },
+        "harcama": {
+          "donem": "gun",
+          "harcanan": "0.01",
+          "tavan": "1.00",
+          "para_birimi": "USD"
+        },
+        "gonderilen_istek": 1
+      }
+    }
+  },
+  "not_run": [
+    "oku",
+    "topla",
+    "yaz"
+  ],
+  "status": "service_failed",
+  "failure": {
+    "error_class": "servis",
+    "error_code": "YETKI_REDDI",
+    "where": "inputs.csv_text",
+    "guidance": "Dış servisten başlangıç verisi alınamadı; adımlar çalışmadı. Koda bakın: kota veya harcama tavanı dolduysa bekleyin ya da sınırı bilinçli artırın; kimlik hatasında anahtar dosyasını ve izinlerini denetleyin; servis kısıtladıysa daha sonra deneyin.",
+    "run_id": "run-20261211T091959Z-759ffdc1"
+  },
+  "report": {
+    "total_wall_ms": 20,
+    "counts": {
+      "basarili": 0,
+      "basarisiz": 0,
+      "atlandi": 3,
+      "iptal": 0
+    },
+    "steps": [
+      {
+        "step": "oku",
+        "skill": "sales-csv-read 0.1.1",
+        "status": "atlandi",
+        "attempts": 0
+      },
+      {
+        "step": "topla",
+        "skill": "sales-monthly-total 0.1.1",
+        "status": "atlandi",
+        "attempts": 0
+      },
+      {
+        "step": "yaz",
+        "skill": "sales-xlsx-write 0.1.1",
+        "status": "atlandi",
+        "attempts": 0
+      }
+    ]
+  },
+  "events": [
+    {
+      "run_id": "run-20261211T091959Z-759ffdc1",
+      "seq": 1,
+      "at": "2026-12-11T09:19:59.230Z",
+      "event": "run_started",
+      "plan": "satis-aylik-xlsx",
+      "plan_version": "0.1.1"
+    },
+    {
+      "run_id": "run-20261211T091959Z-759ffdc1",
+      "seq": 2,
+      "at": "2026-12-11T09:19:59.251Z",
+      "event": "run_finished",
+      "status": "service_failed"
+    }
+  ],
+  "worker_starts": 0
+}

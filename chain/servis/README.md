@@ -1,0 +1,118 @@
+# F9 — API ve servis bağlantıları (PAT-16)
+
+Standarda kural eklenmedi, plan şeması değişmedi. Bu fazda gerçek bir üçüncü taraf servise istek atılmadı,
+hesap açılmadı, anahtar kullanılmadı, ücretli hizmet kullanılmadı. Bütün sınamalar makine içindeki sahte
+servisle (`tests/sahte_servis.py`, yalnız 127.0.0.1) yapıldı. Hiçbir sunucu ağa açılmadı.
+
+## Nerede çalışır
+
+Standart v3.0.0 §6 beceri işçisine ağ, dış veri ve kimlik bilgisi vermez. Bu yüzden servis bağlantısı
+becerinin içinde değil, **yürütücü katmanındadır** (`skillchain/servis.py`):
+
+```
+servis ucu ──(adaptör: izin listesi, anahtar, kota, tavan, süre)──▶ açık başlangıç girdisi ──▶ zincir (ağsız kafes)
+```
+
+Servisten gelen veri, plana dosyadan verilen veriyle aynı yoldan, açık başlangıç girdisi olarak girer
+(§6: "İş için gereken değer açık girdiden … gelir"). İşçi yine F8 kafesinde, ağsız çalışır. Plan önce
+doğrulanır; bozuk planda servise hiç istek gitmez. Servis verisi alınamazsa hiçbir adım çalışmaz,
+koşu `service_failed` olur.
+
+```
+$PY -m skillchain.execute plans/satis-aylik-xlsx.plan.json --out runs/ornek --worker-python $PY \
+    --servisler /guvenli/servisler.json --servis-girdisi csv_text=satis-sahte/aylik-satis
+```
+
+## Yeni biçimler (standart alanı değil, yalnız yürütücünün)
+
+- Servis yapılandırması `skillchain-servis/0.1` (örnek: `servisler.ornek.json`).
+- Kota ve harcama defteri `skillchain-servis-defter/0.1` (servis başına kalıcı JSON, dosya kilidi, izin 0600).
+- Koşu kaydında `service` bölümü (girdiler, çağrı denemeleri, kota ve harcama durumu) ve yeni koşu durumu
+  `service_failed` ile hata sınıfı `servis`.
+- CLI: `--servisler`, `--servis-girdisi AD=SERVIS/UÇ`.
+
+## Servis seçimi ve izin kapsamı (PAT-49)
+
+Seçilen test API'si: makine içi sahte satış servisi. Gerçek servis seçilmedi; seçmek hesap ve anahtar
+ister, bu kullanıcının kararı.
+
+| Konu | Sahte servis | Adaptörün kuralı |
+| --- | --- | --- |
+| Uç | `GET /v1/satis.csv` (CSV metni) | Yalnız yapılandırmada adı geçen servis ve uç çağrılır. Bu sürümde yalnız `GET`. |
+| İzin | Anahtar başına kapsam; uç `satis:oku` ister | Uç tek kapsam bildirir; anahtar yalnız o kapsamla verilmeli. Kapsam dışı anahtar `403` → `YETKI_REDDI`, yeniden denenmez. |
+| Adres | 127.0.0.1, rastgele port | Ana makine izin listesinde olmalı. `yalniz_yerel` yalnız geri döngü IP'si. Yerel olmayan servis yalnız HTTPS ve yalnız genel IP (özel, yerel, bağlantı-yerel adres reddedilir; çözülen IP'ye sabitlenir). Yönlendirme izlenmez. Kimlik bilgisi, sorgu, çerez yok. |
+| Kota | Programlanabilir 429 + `Retry-After` | Pencere başına istek sınırı yerel defterde; dolunca istek ağa çıkmaz. |
+| Veri saklama | Servis saklamaz | Koşu kaydında gövde, başlık, adres sorgusu, anahtar yok; yalnız uç adı, HTTP durumu, süre, bayt ve özet. Gizli işaretli girdide özet de yazılmaz. |
+| Ücret | Yok (sınamada `birim` 0.01 USD varsayıldı) | `ucretli: true` serviste kota ve harcama tavanı yoksa yapılandırma yüklenmez (kabul kapısı). |
+| Hata koşulları | 401/403/404/429/5xx, yavaş, büyük, bozuk, yönlendirme | Aşağıdaki tablo. |
+
+### Gerçek servis için gerekenler (öneri, yapılmadı)
+
+1. Kullanıcının seçtiği servis ve onun **sandbox/test hesabı**; yalnız okuma kapsamlı, süreli bir anahtar.
+2. Servisin kendi kota ve ücret tablosu → `kota`, `ucret.birim`, `ucret.tavan`, `ucret.donem` buna göre.
+   Birim ücret bilinmiyorsa servis `ucretli: true` ve tavan düşük yazılır.
+3. Servis tarafında da bütçe/harcama uyarısı açılmalı (yereldeki tavan yalnız bizim gönderdiğimizi sayar).
+4. `izinli_hostlar` yalnız o servisin API ana makinesi; `yalniz_yerel: false`, `https://`.
+5. Servisin veri saklama ve kişisel veri koşulları okunup bu tabloya eklenmeli.
+
+## Sır yönetimi (PAT-50)
+
+- Anahtar ya ortam değişkeninden (`{"kaynak": "env", "ad": "SATIS_API_ANAHTARI"}`) ya da dosyadan
+  (`{"kaynak": "dosya", "yol": "/guvenli/x.anahtar"}`) okunur. Yapılandırmada anahtarın kendisi yoktur.
+- Dosya: sahibi çalışan kullanıcı, izin 0600, sembolik bağlantı değil, depo dışında; değilse istek gitmez
+  (`KIMLIK_IZNI`, `KIMLIK_DEPODA`). CR/LF veya boşluk içeren anahtar reddedilir (başlık enjeksiyonu yok).
+- Anahtar yalnız istek anında okunur, yalnız `Authorization` başlığına konur. `repr` çıktısı `Sir(***)`;
+  hata metinleri sabittir. Koşu kaydı diske yazılmadan önce anahtara ve özetine karşı taranır.
+- Anahtar işçiye hiç geçmez (işçi ayrı ad alanında, ortam devralmaz).
+- Kanıt: `runs/f9-sinirlar/ozet.json` → `sizinti` bütün dosyalarda boş; testler anahtarın kayıt, özet,
+  hata metni ve çıktı dosyalarında görünmediğini denetler (servis anahtarı gövdede geri yansıtsa bile).
+
+### Rotasyon yönergesi
+
+1. Servisin panelinden **yeni** anahtarı aynı (yalnız okuma) kapsamla oluştur; eskisini henüz silme.
+2. Yeni anahtarı depo dışında yeni dosyaya yaz: `install -m 600 /dev/null /guvenli/x.anahtar.yeni`, sonra içeriği
+   yapıştır (kabuk geçmişine düşmeyen yolla).
+3. Dosyayı yerine taşı: `mv /guvenli/x.anahtar.yeni /guvenli/x.anahtar` (aynı dosya sisteminde atomik).
+   Adaptör anahtarı her istekte yeniden okur; süreç yeniden başlatılmaz.
+4. Bir deneme koşusu yap; `run-log.json` → `service.cagrilar[].kod` `TAMAM` olmalı.
+5. Eski anahtarı servis panelinden iptal et. Ortam değişkeni kullanılıyorsa değişkeni değiştirip süreci yeniden başlat.
+6. Anahtar sızdığından şüphelenilirse 1–5'i hemen uygula ve servis tarafındaki kullanım kaydını incele.
+
+## Adaptör ve kota davranışı (PAT-51)
+
+| Durum | Davranış | Kod |
+| --- | --- | --- |
+| Başarı (200) | Gövde boyut sınırı içinde okunur, türüne göre (metin/json/bayt) çözülür | `TAMAM` |
+| Zaman aşımı | Bağlantı + okuma için toplam süre; aşılırsa soket kapatılır, yeniden denenir | `ZAMAN_ASIMI` |
+| 429 | `Retry-After` (saniye veya HTTP tarihi) okunur; tavanı aşmıyorsa beklenir, aşıyorsa beklemeden durulur | `SERVIS_KISITLADI` |
+| 5xx | Doğrusal bekleme (`bekleme_ms × deneme`), 503'te `Retry-After`; en çok 3 deneme | `SERVIS_HATASI` |
+| 401/403 | Yeniden denenmez | `YETKI_REDDI` |
+| Diğer 4xx | Yeniden denenmez | `ISTEK_REDDI` |
+| 3xx | İzlenmez | `YONLENDIRME_REDDI` |
+| Yerel kota dolu | İstek gönderilmez | `KOTA_DOLDU` |
+| Harcama tavanı aşılacak | İstek gönderilmez | `HARCAMA_TAVANI` |
+| Yanıt sınırı aşıldı | Okuma kesilir (Content-Length'e bakılmaksızın) | `YANIT_BUYUK` |
+| İptal (Ctrl-C/SIGTERM) | Beklemede ve istek sırasında; soket kapatılır | `IPTAL` |
+
+Sayım: her **gönderilmeye çalışılan** istek (yeniden denemeler dahil) bir kota hakkı ve bir birim ücret sayar;
+adres veya anahtar denetiminde duran istek saymaz. Bu bilerek tutucudur: servisin 429'u faturalamadığı
+durumda yerel harcama gerçekten biraz yüksek görünür. Defter dosya kilidiyle güncellenir; eşzamanlı 12
+çağrıda kota 5 iken tam 5 istek gitti (test). Dönemler: `kosu`, `gun`, `ay` (UTC).
+
+Kanıt: `runs/f9-sinirlar/sinirlar.json` her satır için sonuç, deneme kodları, servise giden istek sayısı,
+süre, kota ve harcama durumunu tutar. `runs/f9-servis-zincir/`: 429 + Retry-After sonrası servisten gelen CSV
+ile tam zincir; XLSX F6 tam koşusuyla bayt bayt aynı (`bc9bdcf2…`). `runs/f9-servis-hatasi/`: 403'te hiçbir
+adım çalışmadı, 0 işçi.
+
+```
+SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/test_f9.py      # 29 test
+SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/f9_kanit.py runs # runs/f9-* kanıtlarını yeniden üretir
+```
+
+## Bilinen sınırlar
+
+- Yalnız okuma (`GET`) uçları. Yazan uç (POST) bu sürümde tanımlanamaz.
+- HTTPS yolu birim testle sınanmadı (makinede gerçek TLS servisi yok); sertifika doğrulaması Python'un
+  varsayılan bağlamıyla yapılır ve çözülen IP'ye sabitlenir.
+- F8 sunucusu (`sunucu.py`) bu fazda servis girdisini kullanmıyor; yalnız CLI yürütücüsü kullanıyor.
+- Yerel tavan yalnız bu makineden gönderilen istekleri sayar; servisin kendi bütçe sınırının yerine geçmez.

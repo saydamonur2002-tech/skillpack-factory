@@ -34,7 +34,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import redact
+from . import redact, servis as servis_mod
 from .runner import (DEFAULT_CATALOG, Catalog, CallCancelled, Environment, Runner, RunnerError, parse_json_bytes,
                      runner_error)
 from .sozlesme import Dogrulayici
@@ -64,6 +64,9 @@ GUIDANCE = {
     "baslangic": "Başlangıç girdisi eksik veya bildirilen şemaya uymuyor; plandaki inputs bölümüne bakın.",
     "cikti": "Adımlar bitti ama çıktı dosyası üretilemedi; çıktı eşlemesini ve kodlamasını denetleyin.",
     "yurutucu": "Yürütücüde beklenmeyen bir hata oldu; hata türüyle birlikte bildirin.",
+    "servis": "Dış servisten başlangıç verisi alınamadı; adımlar çalışmadı. Koda bakın: kota veya "
+              "harcama tavanı dolduysa bekleyin ya da sınırı bilinçli artırın; kimlik hatasında anahtar "
+              "dosyasını ve izinlerini denetleyin; servis kısıtladıysa daha sonra deneyin.",
 }
 CAUSE_TEXT = {
     "input_rejected": "İstek işçi açılmadan girdi denetiminde reddedildi.",
@@ -145,15 +148,20 @@ def _failure(error_class, code=None, cause=None, where=None):
     return out
 
 
-def run_plan(plan, plan_bytes, inputs, runner, out_dir, *, cancel=None, run_id=None, clock=None):
-    """Planı çalıştırır, koşu kaydını (sözlük) döndürür. Kayıt redact.scrub'tan geçmiştir."""
+def run_plan(plan, plan_bytes, inputs, runner, out_dir, *, cancel=None, run_id=None, clock=None,
+             servis=None, extra_secrets=(), servis_hatasi=None):
+    """Planı çalıştırır, koşu kaydını (sözlük) döndürür. Kayıt redact.scrub'tan geçmiştir.
+
+    F9: `servis`, başlangıç girdilerini dış servisten getiren adaptörün kaydıdır (çağrılar, kota ve
+    harcama özeti); kayda olduğu gibi eklenir. `extra_secrets` (servis anahtarları) kayıt taramasına girer.
+    """
     clock = clock or _utc_now
     run_id = run_id or new_run_id()
     trace = _Trace(run_id, clock)
     started = time.monotonic()
     out_dir = Path(out_dir)
     sensitive = {n for n, d in plan.get("inputs", {}).items() if isinstance(d, dict) and d.get("sensitive")}
-    secret_text = redact.secret_values(plan, inputs)
+    secret_text = redact.secret_values(plan, inputs) + [s for s in extra_secrets if len(s) >= 4]
 
     log = {
         "log_format": LOG_FORMAT,
@@ -166,6 +174,8 @@ def run_plan(plan, plan_bytes, inputs, runner, out_dir, *, cancel=None, run_id=N
         "steps": [],
         "outputs": [],
     }
+    if servis is not None:
+        log["service"] = servis
     trace.emit("run_started", plan=log["plan"]["name"], plan_version=log["plan"]["version"])
 
     def finish(status, failure=None, **extra):
@@ -183,6 +193,11 @@ def run_plan(plan, plan_bytes, inputs, runner, out_dir, *, cancel=None, run_id=N
         if problems:
             log["validation"] = [{"code": p.code, "where": p.where, "reason": p.reason} for p in problems]
             return finish("rejected", _failure("plan", problems[0].code, where=problems[0].where))
+
+        if servis_hatasi is not None:  # F9: başlangıç verisi servisten alınamadı; hiçbir adım çalışmaz
+            name, kod = servis_hatasi
+            log["not_run"] = [s["id"] for s in plan["steps"]]
+            return finish("service_failed", _failure("servis", kod, where=f"inputs.{name}"))
 
         for name, decl in plan["inputs"].items():  # açık başlangıç verisi
             if name not in inputs:
@@ -360,6 +375,42 @@ def _report(plan, log, elapsed_s):
     return report
 
 
+def fetch_service_inputs(plan, runner, cfg, specs, inputs, cancel, baglanti=None):
+    """F9: `AD=SERVIS/UÇ` girdilerini servis adaptörüyle getirir ve `inputs`'a koyar.
+
+    Plan önce doğrulanır; bozuk planda servise hiç istek gitmez. Dönüş: (servis kaydı, anahtarlar,
+    hata). Hata varsa (girdi adı, kod) döner ve sonraki girdiler getirilmez. Gizli işaretli girdiden
+    gelen yanıtın özeti kayda yazılmaz.
+    """
+    if validate_plan(plan, runner.catalog):
+        return None, [], None
+    baglanti = baglanti or servis_mod.ServisBaglantisi(cfg)
+    declared = plan.get("inputs", {})
+    sensitive = {n for n, d in declared.items() if isinstance(d, dict) and d.get("sensitive")}
+    fetched, failure = [], None
+    for item in specs:
+        name, _, target = item.partition("=")
+        sname, _, uc = target.partition("/")
+        if name not in declared or name in inputs:
+            failure = (name, "SERVIS_TANIMSIZ")
+            break
+        try:
+            value, recs = baglanti.getir(sname, uc, cancel)
+        except servis_mod.ServisHatasi as exc:
+            recs, failure = exc.kayitlar, (name, exc.kod)
+        for rec in recs:
+            rec["girdi"] = name
+            if name in sensitive:
+                rec.pop("yanit_sha256", None)
+        if failure:
+            break
+        inputs[name] = value
+        fetched.append({"girdi": name, "servis": sname, "uc": uc})
+    servis_log = {"format": servis_mod.CONFIG_FORMAT, "girdiler": fetched, "cagrilar": baglanti.kayitlar,
+                  "durum": baglanti.ozet()}
+    return servis_log, list(baglanti.sirlar), failure
+
+
 def _install_cancel_handlers(cancel):
     def handler(signum, _frame):
         cancel.set()
@@ -376,7 +427,12 @@ def main(argv=None):
     parser.add_argument("--deneysel-katalog", default=None,
                         help="F7: standart dışı yerel ELF paketlerinin katalog dizini (varsayılan kapalı)")
     parser.add_argument("--worker-python", default=sys.executable)
+    parser.add_argument("--servisler", default=None, help="F9: servis yapılandırması (skillchain-servis/0.1)")
+    parser.add_argument("--servis-girdisi", action="append", default=[], metavar="AD=SERVIS/UÇ",
+                        help="F9: başlangıç girdisini tanımlı bir servis ucundan getirir")
     args = parser.parse_args(argv)
+    if args.servis_girdisi and not args.servisler:
+        parser.error("--servis-girdisi için --servisler gerekli")
 
     plan_bytes = Path(args.plan).read_bytes()
     plan = load_plan(args.plan)
@@ -392,8 +448,19 @@ def main(argv=None):
         return 4
     cancel = threading.Event()
     _install_cancel_handlers(cancel)  # Ctrl-C / SIGTERM: kontrollü iptal
+    servis_log, extra_secrets, servis_hatasi = None, [], None
+    if args.servis_girdisi:
+        try:
+            cfg = servis_mod.yukle_yapilandirma(args.servisler)
+        except servis_mod.YapilandirmaHatasi as exc:
+            print(json.dumps({"status": "service_config_rejected", "problems": exc.problems}, ensure_ascii=False))
+            runner.close()
+            return 2
+        servis_log, extra_secrets, servis_hatasi = fetch_service_inputs(
+            plan, runner, cfg, args.servis_girdisi, inputs, cancel)
     try:
-        log = run_plan(plan, plan_bytes, inputs, runner, args.out, cancel=cancel)
+        log = run_plan(plan, plan_bytes, inputs, runner, args.out, cancel=cancel, servis=servis_log,
+                       extra_secrets=extra_secrets, servis_hatasi=servis_hatasi)
     finally:
         runner.close()
     log["worker_starts"] = runner.workers_started

@@ -1,0 +1,21 @@
+{
+  "format": "skillchain-servis/0.1",
+  "izinli_hostlar": ["127.0.0.1"],
+  "servisler": {
+    "satis-sahte": {
+      "taban": "http://127.0.0.1:8790",
+      "yalniz_yerel": true,
+      "kimlik": {"kaynak": "dosya", "yol": "/etc/skillchain/sirlar/satis-sahte.anahtar"},
+      "uclar": {
+        "aylik-satis": {"yontem": "GET", "yol": "/v1/satis.csv", "kapsam": "satis:oku", "tur": "metin"}
+      },
+      "zaman_asimi_ms": 5000,
+      "en_fazla_yanit_bayti": 60000,
+      "kota": {"cagri": 30, "pencere_s": 3600},
+      "yeniden_deneme": {"en_fazla_deneme": 3, "bekleme_ms": 200, "retry_after_tavani_ms": 5000},
+      "ucretli": true,
+      "ucret": {"birim": "0.01", "para_birimi": "USD", "tavan": "1.00", "donem": "gun"},
+      "defter": "/var/lib/skillchain/servis-defteri.json"
+    }
+  }
+}

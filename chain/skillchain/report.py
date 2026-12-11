@@ -18,7 +18,7 @@ from . import redact
 
 STATUS_TR = {"completed": "TAMAMLANDI", "stopped": "DURDU", "rejected": "PLAN REDDEDİLDİ",
              "missing_input": "BAŞLANGIÇ GİRDİSİ EKSİK", "cancelled": "İPTAL EDİLDİ",
-             "failed": "YÜRÜTÜCÜ HATASI"}
+             "failed": "YÜRÜTÜCÜ HATASI", "service_failed": "SERVİS VERİSİ ALINAMADI"}
 STEP_TR = {"basarili": "başarılı", "basarisiz": "başarısız", "atlandi": "atlandı", "iptal": "iptal"}
 
 
@@ -67,6 +67,22 @@ def render(log):
         lines.append(f"Çalıştırılmayan adımlar: {', '.join(log['not_run'])}")
     for out in log.get("outputs", []):
         lines.append(f"Çıktı: {out['file']} ({out['bytes']} bayt)")
+    service = log.get("service")
+    if service:  # F9: servis çağrıları, kota ve harcama
+        lines.append("")
+        for c in service.get("cagrilar", []):
+            lines.append(f"Servis {c['servis']}/{c['uc']} deneme {c['deneme']}: {c.get('kod', '-')}"
+                         + (f" · HTTP {c['http']}" if "http" in c else "")
+                         + (f" · {c['sure_ms']} ms" if "sure_ms" in c else "")
+                         + ("" if c.get("gonderildi") else " · gönderilmedi"))
+        for name, st in service.get("durum", {}).items():
+            parts = []
+            if "kota" in st:
+                parts.append(f"kota {st['kota']['kullanilan']}/{st['kota']['sinir']} ({st['kota']['pencere_s']} s)")
+            if "harcama" in st:
+                h = st["harcama"]
+                parts.append(f"harcama {h['harcanan']}/{h['tavan']} {h['para_birimi']} ({h['donem']})")
+            lines.append(f"Servis {name}: " + (", ".join(parts) or "sınırsız ücretsiz"))
     return "\n".join(lines)
 
 
