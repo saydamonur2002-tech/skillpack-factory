@@ -56,6 +56,14 @@ $PY skillchain/xlsx_check.py runs/ornek/aylik-satis.xlsx fixture/expected_monthl
 SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/test_chain.py
 ```
 
+İşçi ortamının yeri önemlidir. Sanal ortamı `/home` altına kurun (ör. `/home/py312`):
+
+- `/tmp` altında olursa kafes `/tmp`'yi kendi boş alanıyla örter, işçi Python'u içeriden göremez ve çağrılar
+  `RUNNER_UNAVAILABLE` ile düşer.
+- `/opt` altında olursa kaçış denemeleri yine engellenir, ama `test_f8` kafes kökünde yalnız izinli dizinleri
+  (artı `home`) beklediği için bir test düşer.
+- `/home/py312` ile bütün testler geçti (11 Aralık 2026, 124 test).
+
 ## İlk koşu (11 Aralık 2026)
 
 `runs/` altında üç koşunun kaydı var (Python 3.12.3; künye 3.12.14 istiyor, runner yalnız ana.alt sürümü denetler):
