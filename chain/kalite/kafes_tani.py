@@ -119,16 +119,26 @@ def macos_teshisi(python):
         print("teşhis profil:")
         print(cage.profil)
         # Ölçüm programının kendisi kafeste: koşu kaydı stderr'i attığı için hatayı burada izle.
-        uid, gid = modul.nobody()
-        arg = json.dumps({"deps": [], "isaret": "/private/var/root/isaret-yok", "paket": "",
-                          "onekler": modul.python_onekleri(python), "uid": uid, "gid": gid})
+        # Runner'ın ölçümüyle aynı hazırlık: işaret dosyası, okunur boş paket, gerçek argüman.
+        isaret_dizini = tempfile.mkdtemp(prefix=f"kafes-{os.getpid()}-isaret-", dir=kafes.gecici_taban())
+        isaret = Path(isaret_dizini) / "isaret"
+        isaret.write_bytes(os.urandom(16))
+        bos_paket = Path(isaret_dizini) / "paket"
+        bos_paket.mkdir()
+        (bos_paket / "ornek").write_bytes(b"x")
+        modul.paket_hazirla(bos_paket)
+        arg = json.dumps(modul.olcum_argumani(python, bos_paket, isaret, [], {}))
         sarmal = ("import sys, traceback\nsys.argv = ['olcum', sys.argv[1]]\n"
                   "try:\n    exec(compile(sys.stdin.read(), 'olcum', 'exec'), {'__name__': '__main__'})\n"
                   "except BaseException:\n    traceback.print_exc()\n    sys.exit(3)\n")
-        cage.temizle()
-        k = cage.hazirla([python, "-I", "-c", sarmal, arg], _clean_env(kafes.EV))
-        r = subprocess.run(k, input=modul.OLCUM_PROGRAMI.encode(), capture_output=True, env=cage.env, cwd=cage.cwd,
-                           preexec_fn=cage._hazirlik_isi({}), timeout=120)
+        paketli = modul.yeni({"processes": 1}, python_yolu=python, paket_koku=bos_paket)
+        try:
+            k = paketli.hazirla([python, "-I", "-c", sarmal, arg], _clean_env(kafes.EV))
+            r = subprocess.run(k, input=modul.OLCUM_PROGRAMI.encode(), capture_output=True, env=paketli.env,
+                               cwd=paketli.cwd, preexec_fn=paketli._hazirlik_isi({}), timeout=120)
+        finally:
+            paketli.temizle()
+            shutil.rmtree(isaret_dizini, ignore_errors=True)
         print(f"teşhis ölçüm programı: çıkış {r.returncode}")
         print("  stdout: " + r.stdout.decode("utf-8", "replace").strip()[-3000:])
         print("  stderr: " + r.stderr.decode("utf-8", "replace").strip()[-3000:])
