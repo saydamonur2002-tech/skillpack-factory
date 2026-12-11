@@ -38,7 +38,7 @@ from . import redact, servis as servis_mod
 from .runner import (DEFAULT_CATALOG, Catalog, CallCancelled, Environment, Runner, RunnerError, parse_json_bytes,
                      runner_error)
 from .sozlesme import Dogrulayici
-from .validate import load_plan, validate_plan
+from .validate import PlanOkunamadi, load_plan, validate_plan
 
 LOG_FORMAT = "skillchain-run/0.2"
 
@@ -198,6 +198,13 @@ def run_plan(plan, plan_bytes, inputs, runner, out_dir, *, cancel=None, run_id=N
             name, kod = servis_hatasi
             log["not_run"] = [s["id"] for s in plan["steps"]]
             return finish("service_failed", _failure("servis", kod, where=f"inputs.{name}"))
+
+        bilinmeyen = sorted(set(inputs) - set(plan["inputs"]))
+        if bilinmeyen:  # F10: planın bildirmediği girdi sessizce yok sayılmaz (sunucu da reddeder)
+            log["validation"] = [{"code": "UNKNOWN_START_INPUT", "where": f"inputs.{ad}",
+                                  "reason": "plan bu başlangıç girdisini bildirmiyor"} for ad in bilinmeyen]
+            return finish("missing_input",
+                          _failure("baslangic", "UNKNOWN_START_INPUT", where=f"inputs.{bilinmeyen[0]}"))
 
         for name, decl in plan["inputs"].items():  # açık başlangıç verisi
             if name not in inputs:
@@ -418,6 +425,50 @@ def _install_cancel_handlers(cancel):
         signal.signal(sig, handler)
 
 
+class CliHatasi(Exception):
+    """F10 (PAT-53): komut satırı girdisi okunamadı; iz (traceback) yerine kod ve yer verilir."""
+
+    def __init__(self, code, where):
+        super().__init__(code)
+        self.code, self.where = code, where
+
+
+CLI_GIRDI_LIMITI = 1 << 24  # @DOSYA için üst sınır (16 MiB); beceri sınırı ayrıca runner'da uygulanır
+
+
+def _cli_girdileri(args):
+    try:
+        plan = load_plan(args.plan)
+        plan_bytes = Path(args.plan).read_bytes()
+    except PlanOkunamadi as exc:
+        raise CliHatasi(exc.code, "plan") from None
+    except OSError:
+        raise CliHatasi("PLAN_UNREADABLE", "plan") from None
+    inputs = {}
+    for item in args.input:
+        name, esit, value = item.partition("=")
+        if not esit or not name:
+            raise CliHatasi("INPUT_ARGUMENT_INVALID", f"--input {name[:40]}")
+        if name in inputs:
+            raise CliHatasi("INPUT_DUPLICATE", f"inputs.{name}")
+        if value.startswith("@"):
+            try:
+                with open(value[1:], "rb") as fh:
+                    raw = fh.read(CLI_GIRDI_LIMITI + 1)
+            except FileNotFoundError:
+                raise CliHatasi("INPUT_FILE_NOT_FOUND", f"inputs.{name}") from None
+            except OSError:
+                raise CliHatasi("INPUT_FILE_UNREADABLE", f"inputs.{name}") from None
+            if len(raw) > CLI_GIRDI_LIMITI:
+                raise CliHatasi("INPUT_FILE_TOO_LARGE", f"inputs.{name}")
+            try:
+                value = raw.decode("utf-8")
+            except UnicodeDecodeError:
+                raise CliHatasi("INPUT_NOT_UTF8", f"inputs.{name}") from None
+        inputs[name] = value
+    return plan, plan_bytes, inputs
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="skillchain")
     parser.add_argument("plan")
@@ -434,12 +485,12 @@ def main(argv=None):
     if args.servis_girdisi and not args.servisler:
         parser.error("--servis-girdisi için --servisler gerekli")
 
-    plan_bytes = Path(args.plan).read_bytes()
-    plan = load_plan(args.plan)
-    inputs = {}
-    for item in args.input:
-        name, _, value = item.partition("=")
-        inputs[name] = Path(value[1:]).read_text(encoding="utf-8") if value.startswith("@") else value
+    try:
+        plan, plan_bytes, inputs = _cli_girdileri(args)
+    except CliHatasi as exc:
+        print(json.dumps({"status": "cli_rejected", "problems": [{"code": exc.code, "where": exc.where}]},
+                         ensure_ascii=False))
+        return 2
     try:
         catalog = Catalog(args.catalog or DEFAULT_CATALOG, deneysel=args.deneysel_katalog)
         runner = Runner(catalog, Environment(args.worker_python))
@@ -464,9 +515,14 @@ def main(argv=None):
     finally:
         runner.close()
     log["worker_starts"] = runner.workers_started
-    Path(args.out).mkdir(parents=True, exist_ok=True)
-    (Path(args.out) / "run-log.json").write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n",
-                                                 encoding="utf-8")
+    try:
+        Path(args.out).mkdir(parents=True, exist_ok=True)
+        (Path(args.out) / "run-log.json").write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n",
+                                                     encoding="utf-8")
+    except OSError:
+        print(json.dumps({"run_id": log["run_id"], "status": "log_write_failed", "where": "out"},
+                         ensure_ascii=False))
+        return 3
     print(json.dumps({"run_id": log["run_id"], "status": log["status"], "stopped_at": log.get("stopped_at"),
                       "problems": len(log["validation"]), "workers": runner.workers_started},
                      ensure_ascii=False))

@@ -291,8 +291,39 @@ def validate_plan(plan, catalog):
     return link_problems(plan, catalog)
 
 
+class PlanOkunamadi(ValueError):
+    """F10 (PAT-53): plan dosyası okunamadı veya JSON olarak bozuk; `code` makinece okunur neden."""
+
+    def __init__(self, code):
+        super().__init__(code)
+        self.code = code
+
+
+PLAN_LIMIT = 1 << 20  # plan dosyası için üst sınır (1 MiB)
+
+
 def load_plan(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    """Plan dosyasını §5.2 ayrıştırıcısıyla okur: UTF-8, BOM yok, yinelenen anahtar yok, sonlu sayılar.
+
+    `json.loads` yinelenen anahtarda sonuncuyu sessizce seçerdi; bozuk plan artık açık hatayla durur.
+    """
+    from .runner import parse_json_bytes
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read(PLAN_LIMIT + 1)
+    except FileNotFoundError:
+        raise PlanOkunamadi("PLAN_NOT_FOUND") from None
+    except OSError:
+        raise PlanOkunamadi("PLAN_UNREADABLE") from None
+    if len(raw) > PLAN_LIMIT:
+        raise PlanOkunamadi("PLAN_TOO_LARGE")
+    try:
+        plan = parse_json_bytes(raw)
+    except (ValueError, UnicodeDecodeError, OverflowError, RecursionError):
+        raise PlanOkunamadi("PLAN_INVALID_JSON") from None
+    if not isinstance(plan, dict):
+        raise PlanOkunamadi("PLAN_INVALID_JSON")
+    return plan
 
 
 def main(argv=None):
@@ -304,7 +335,10 @@ def main(argv=None):
     catalog = Catalog(deneysel=deneysel)
     worst = 0
     for path in argv:
-        problems = validate_plan(load_plan(path), catalog)
+        try:
+            problems = validate_plan(load_plan(path), catalog)
+        except PlanOkunamadi as exc:
+            problems = [Problem(exc.code, "plan", "plan dosyası okunamadı veya bozuk JSON")]
         print(f"{path}: {'GEÇERLİ' if not problems else 'REDDEDİLDİ'}")
         for p in problems:
             print(f"  {p}")

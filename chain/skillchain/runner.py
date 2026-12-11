@@ -257,7 +257,11 @@ class Environment:
         bos_paket = Path(isaret_dizini) / "paket"  # ölçüm için salt okunur bağlanan boş paket kökü
         bos_paket.mkdir(mode=0o755)
         (bos_paket / "ornek").write_bytes(b"x")
-        onekler = kafes.python_onekleri(self.python)
+        try:
+            onekler = kafes.python_onekleri(self.python)
+        except kafes.KafesHatasi:
+            shutil.rmtree(isaret_dizini, ignore_errors=True)
+            raise RunnerError("RUNNER_UNAVAILABLE") from None
         izinli = sorted(kafes.IZINLI_KOK_GIRDILERI | {PurePosixPath(p).parts[1] for p in onekler})
         arg = json.dumps({"deps": sorted(deps), "isaret": str(isaret), "izinli_kok": izinli})
         kafes_ = kafes.Kafes({"processes": 1, "memory_bytes": 268435456}, python_yolu=self.python,
@@ -310,8 +314,38 @@ def _clean_env(home):
             "PYTHONHASHSEED": "0", "PYTHONDONTWRITEBYTECODE": "1", "TZ": "UTC"}
 
 
+PR_SET_PDEATHSIG = 1
+_libc_prctl = None
+
+
+def _prctl_yukle():
+    """ctypes, çatallanmadan önce ebeveynde yüklenir (preexec içinde içe aktarma yapılmaz)."""
+    global _libc_prctl
+    if _libc_prctl is None:
+        import ctypes
+        libc = ctypes.CDLL(None, use_errno=True)
+        libc.prctl.argtypes = [ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong]
+        _libc_prctl = libc.prctl
+
+
+def _pdeathsig(parent):
+    """F10 (PAT-53): gözetmen (Runner süreci) ölürse kafes da ölür.
+
+    unshare süreci, onu başlatan iş parçacığı bitince SIGKILL alır; unshare'in `--kill-child`
+    seçeneği bunu kafesin pid 1'ine, o da ad alanındaki işçiye taşır. Böylece yürütücü
+    SIGKILL ile öldürülse bile süre sınırını uygulayacak gözetmeni olmayan işçi kalmaz.
+    fork ile prctl arasında ebeveyn ölmüşse çocuk hemen çıkar.
+    """
+    if _libc_prctl(PR_SET_PDEATHSIG, signal.SIGKILL, 0, 0, 0) != 0 or os.getppid() != parent:
+        os._exit(127)
+
+
 def _limits(manifest_limits):
+    parent = os.getpid()
+    _prctl_yukle()
+
     def apply():
+        _pdeathsig(parent)
         os.setsid()
         # Bellek ve süreç sayısı süreç ağacına cgroup ile de uygulanır (kafes.py); rlimit ek korumadır.
         memory = int(manifest_limits["memory_bytes"])
@@ -358,7 +392,7 @@ class Runner:
             return self._checked[key]
         package = self.catalog.resolve(name, version, archive_sha256)
         package.adapter.check_environment(self.environment, package)
-        tmp = tempfile.TemporaryDirectory(prefix="skillrun-")
+        tmp = tempfile.TemporaryDirectory(prefix=f"skillrun-{os.getpid()}-")
         os.chmod(tmp.name, 0o755)
         with zipfile.ZipFile(package.archive) as zf:
             for member in _safe_members(zf, name):

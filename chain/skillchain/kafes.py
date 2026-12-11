@@ -34,6 +34,7 @@ import errno
 import json
 import os
 import shutil
+import stat
 import struct
 import sys
 import tempfile
@@ -361,13 +362,74 @@ def python_onekleri(python):
     yol = Path(python)
     if not yol.is_absolute():
         raise KafesHatasi("python-yolu")
+    gercek = yol.resolve()
+    # F10: var olmayan veya çalıştırılamayan yorumlayıcı ve kökü "/" olan önek reddedilir;
+    # aksi halde ana makinenin kök dizini kafese bağlanabilirdi.
+    if not (gercek.is_file() and os.access(gercek, os.X_OK)):
+        raise KafesHatasi("python-yok")
     for aday in [yol.parent.parent, *yol.parents]:
         if (aday / "pyvenv.cfg").is_file():
-            return [str(aday)]
-    gercek = yol.resolve()
-    if str(gercek).startswith("/usr/"):
-        return []
-    return [str(gercek.parent.parent)]
+            onek = aday
+            break
+    else:
+        if str(gercek).startswith("/usr/"):
+            return []
+        onek = gercek.parent.parent
+    if len(onek.parts) < 2 or onek == Path("/"):
+        raise KafesHatasi("python-oneki")
+    return [str(onek)]
+
+
+def _sahibi_olu(pid_metni):
+    try:
+        os.kill(int(pid_metni), 0)
+        return False
+    except ProcessLookupError:
+        return True
+    except (PermissionError, ValueError):
+        return False
+
+
+def sahipsiz_gecicileri_temizle(dizin=None):
+    """F10 (PAT-53): ölmüş bir Runner'ın geride bıraktığı `kafes-<pid>-*` ve `skillrun-<pid>-*`
+    geçici dizinlerini siler. Yalnız bu kullanıcıya ait, sahibi yaşamayan dizinlere dokunur."""
+    dizin = Path(dizin or tempfile.gettempdir())
+    try:
+        girdiler = list(dizin.iterdir())
+    except OSError:
+        return
+    for yol in girdiler:
+        on, _, kalan = yol.name.partition("-")
+        pid, _, _ = kalan.partition("-")
+        if on not in ("kafes", "skillrun") or not pid.isdigit():
+            continue
+        try:
+            bilgi = yol.lstat()
+        except OSError:
+            continue
+        if not stat.S_ISDIR(bilgi.st_mode) or bilgi.st_uid != os.getuid() or not _sahibi_olu(pid):
+            continue
+        shutil.rmtree(yol, ignore_errors=True)
+
+
+def _sahipsizleri_temizle(ust):
+    """F10 (PAT-53): sahibi ölmüş, içi boş çağrı cgroup'larını kaldırır.
+
+    Ad `<runner pid>-<rastgele>` biçimindedir. Sahibi yaşayan veya içinde süreç kalan cgroup'a
+    dokunulmaz (rmdir boş olmayan cgroup'u zaten reddeder).
+    """
+    try:
+        girdiler = list(ust.iterdir())
+    except OSError:
+        return
+    for yol in girdiler:
+        pid, _, ek = yol.name.partition("-")
+        if not (yol.is_dir() and pid.isdigit() and len(ek) == 8) or not _sahibi_olu(pid):
+            continue
+        try:
+            yol.rmdir()
+        except OSError:
+            pass
 
 
 class Kafes:
@@ -393,6 +455,7 @@ class Kafes:
                 raise KafesHatasi("cgroup-yok")
             ust = kok / CGROUP_ADI
             ust.mkdir(exist_ok=True)
+            _sahipsizleri_temizle(ust)
             yol = ust / ad
             yol.mkdir()
             self.cgroup.append(yol)
@@ -406,7 +469,8 @@ class Kafes:
     def hazirla(self, komut, env):
         try:
             self._cgroup_kur()
-            self._dizin = tempfile.mkdtemp(prefix="kafes-")
+            sahipsiz_gecicileri_temizle()
+            self._dizin = tempfile.mkdtemp(prefix=f"kafes-{os.getpid()}-")
             kok = os.path.join(self._dizin, "kok")
             os.mkdir(kok, 0o700)
         except OSError as exc:

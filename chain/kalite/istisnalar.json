@@ -1,0 +1,36 @@
+{
+  "format": "skillchain-kapi-istisna/0.1",
+  "aciklama": "Her istisna bir bulguyu açık olmaktan çıkarır ama raporda gerekçesiyle kalır. Yeni istisna usta onayıyla eklenir.",
+  "istisnalar": [
+    {
+      "kontrol": "D-SIR",
+      "yer": "chain/tests/(test_f6|f6_kosular)\\.py",
+      "gerekce": "F6 maskeleme testlerinin bilerek uydurduğu sahte sır ve kişisel veri örnekleri; gerçek hesaba ait değil, testin amacı bunların loglara sızmadığını göstermek.",
+      "onaylayan": "F6 kapsamı (usta onayıyla birleşti)",
+      "kanit": "chain/tests/test_f6.py PrivacyTest (sırlar log ve raporda görünmüyor)"
+    },
+    {
+      "kontrol": "D-SIR",
+      "yer": "chain/catalog/sales-xlsx-write-0\\.1\\.[01]\\.zip:licenses/xlsxwriter-LICENSE\\.txt",
+      "mesaj": "eposta",
+      "gerekce": "XlsxWriter yazarının telif bildirimindeki iletişim adresi; lisans metni değiştirilmeden taşınmak zorunda (§4).",
+      "onaylayan": "lisans gereği",
+      "kanit": "chain/catalog/sales-xlsx-write-0.1.1.zip licenses/xlsxwriter-LICENSE.txt, künyede xlsxwriter bileşeni BSD-2-Clause"
+    },
+    {
+      "kontrol": "K-IZIN",
+      "yer": "chain/catalog-deney-ag/github-blob-read-0\\.2\\.0\\.zip:tool/main\\.py",
+      "mesaj": "^ag: urllib\\.",
+      "gerekce": "API skillpack'i; usta 11 Aralık'ta onayladı. Ağ yalnız çalışma sırasında ve servis vekili üzerinden; testler fikstürle çevrimdışı koşar (§6 üretim/doğrulama okuması).",
+      "onaylayan": "usta, 11 Aralık 2026",
+      "kanit": "chain/README.md F9 bölümü ve chain/runs/f9-github*; tests/test_f9.py fikstürle çevrimdışı"
+    },
+    {
+      "kontrol": "K-IZIN",
+      "yer": "chain/catalog-deneysel/sales-monthly-total-c-0\\.1\\.[01]\\.zip:tool/main",
+      "gerekce": "Deneysel C paketi; ikili pakette main.c ile birlikte gelir ve kafeste ağ ad alanı kapalı, nobody kullanıcısıyla koşar. Statik tarama yerine çalışma zamanı yalıtımına güveniliyor.",
+      "onaylayan": "F8 deneysel katalog",
+      "kanit": "chain/tests/test_f8.py KacisTest ve OlcumTest (ağ kapalı, 22 kaçış denemesi engelli); tests/test_f7.py BuildTest"
+    }
+  ]
+}
