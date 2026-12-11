@@ -26,19 +26,31 @@ aynı alanın hem sabit hem bağlantı olması ve üretici/tüketici şema uyums
 ## Çalıştırma
 
 İşçi ortamı Python 3.12 ve paketlerin `runtime` bağımlılıklarıdır (jsonschema 4.26.0, rfc8785 0.1.4,
-xlsxwriter 3.2.9 ve bunların bağımlılıkları). Yürütücü de aynı ortamda çalışır.
+xlsxwriter 3.2.9 ve bunların bağımlılıkları). Yürütücü de aynı ortamda çalışır. Sürümler ve özetler
+künyeden alındı (`requirements-runtime.txt`).
 
 ```
-PY=<python3.12 ortamı>
+uv venv --python python3.12 /yol/venv312
+uv pip install --python /yol/venv312/bin/python --require-hashes --no-deps -r requirements-runtime.txt
+PY=/yol/venv312/bin/python   # işçi `nobody` olarak çalıştığı için herkesçe okunabilir bir yerde olmalı
 $PY -m skillchain.validate plans/*.plan.json plans/bozuk/*.plan.json   # chain/ içinden
 $PY -m skillchain.execute plans/satis-aylik-xlsx.plan.json --input csv_text=@fixture/sales.csv --out runs/ornek --worker-python $PY
 $PY skillchain/xlsx_check.py runs/ornek/aylik-satis.xlsx fixture/expected_monthly_totals.json
 SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/test_chain.py
 ```
 
+## İlk koşu (11 Aralık 2026)
+
+`runs/` altında üç koşunun kaydı var (Python 3.12.3; künye 3.12.14 istiyor, runner yalnız ana.alt sürümü denetler):
+
+- `tam-kosu`: üç adım tamamlandı, 3 işçi. `aylik-satis.xlsx` beklenen tabloyla eşleşti (xlsx_check ve openpyxl ile ayrıca okundu); iki koşu bayt düzeyinde aynı.
+- `hata-sonrasi-dur`: 2026-02-30 tarihli CSV ile `oku` adımı INVALID_INPUT (çıkış 2) verdi; `topla` ve `yaz` çalışmadı, 1 işçi.
+- `bozuk-plan-red`: `tur-uyumsuz` planı 5 TYPE_MISMATCH ile çalıştırılmadan reddedildi, 0 işçi.
+
 ## Bilinen sınırlar
 
 - Runner, F3'teki skill-runner prototipinin yerine geçmez; iki uygulama birleştirilmeli.
 - Çalışma kopyası salt okunur dosya izinleriyle korunur ve işçi `nobody` olarak çalışır; tam bağlama (mount) yalıtımı yok.
+- İşçi Python'u künyedeki 3.12.14 değil 3.12.3; yama farkı denetlenmiyor.
 - `usta_onayi` künyede hâlâ `pending`; §9.2 yayın kaydı yok. Katalog aday kaydı olarak kullanılıyor.
 - `fixture/expected_monthly_totals.json` PAT-123 yorumundaki tablodan yeniden yazıldı; özgün dosyanın özeti (72c15a16…) ile aynı bayt değil. Değerler testte tam sayı kuruşla bağımsız olarak yeniden hesaplanıyor.

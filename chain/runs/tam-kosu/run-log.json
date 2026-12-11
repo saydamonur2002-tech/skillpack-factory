@@ -1,0 +1,77 @@
+{
+  "log_format": "skillchain-run/0.1",
+  "plan": {
+    "name": "satis-aylik-xlsx",
+    "version": "0.1.0",
+    "sha256": "19d85113b42c0f9e35a350329a2f1bf5dfd3d6a12e3ac8c746f68760d41446fa"
+  },
+  "inputs": {
+    "csv_text": {
+      "sha256": "b419d0e36c3637bae11921dbf916385cc4c46fc35bb1d4c8611276d0b45469a3"
+    }
+  },
+  "validation": [],
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {
+        "name": "sales-csv-read",
+        "version": "0.1.0",
+        "archive_sha256": "142f45889f1eb598d81e407665609be596ed8973b5717eaa556071d2f76156cf"
+      },
+      "exit_code": 0,
+      "request_sha256": "bb1d1489593e284f7341b7f4423d3f08463c0845b811b64b5ce2091158e162a2",
+      "request_bytes": 280,
+      "response_sha256": "727c4c44266b87586869c8c5181d7a71c78759aa067ec69b5fffe5a1c26a88b4",
+      "response_bytes": 438,
+      "wall_ms": 135,
+      "ok": true
+    },
+    {
+      "id": "topla",
+      "skill": {
+        "name": "sales-monthly-total",
+        "version": "0.1.0",
+        "archive_sha256": "0c8a5dd10893c4ceb29dd3fe4e662a510b2623ba5c6028b79c2fdf16ee32d3e9"
+      },
+      "exit_code": 0,
+      "request_sha256": "770ba2feab4cad244ae43707e6ca49203d6fa5d2e9f87173974707fe60487b66",
+      "request_bytes": 433,
+      "response_sha256": "2f62ff9e493bae5e73da71f5e4dd266335e1164009df9024e8f2c04047b4de1a",
+      "response_bytes": 264,
+      "wall_ms": 133,
+      "ok": true
+    },
+    {
+      "id": "yaz",
+      "skill": {
+        "name": "sales-xlsx-write",
+        "version": "0.1.0",
+        "archive_sha256": "721c408dd2615727a17259eaf6ce9745f747f8493f8d9c680b5f6450a98589b1"
+      },
+      "exit_code": 0,
+      "request_sha256": "611c690b2f7b9e0cb2dbcfcff7c211d8bcc44c10c44bbfbc2f8fd1f6a607ef27",
+      "request_bytes": 232,
+      "response_sha256": "82450718174485b85b3f104babf81db54bd592c165707b14f98fa49da172d446",
+      "response_bytes": 7296,
+      "wall_ms": 249,
+      "ok": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "aylik_toplamlar",
+      "file": "aylik_toplamlar.json",
+      "sha256": "66e924a7566eb0bbe14b310e128ef6b64906296917801832a8c844d175ea4a52",
+      "bytes": 321
+    },
+    {
+      "name": "calisma_kitabi",
+      "file": "aylik-satis.xlsx",
+      "sha256": "bc9bdcf2e178ad8f209e1c64287b199fbca1cc954cf0f5eed725d273ad60c4d5",
+      "bytes": 5440
+    }
+  ],
+  "status": "completed",
+  "worker_starts": 3
+}

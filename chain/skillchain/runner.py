@@ -305,6 +305,23 @@ class Runner:
         self._checked[key] = package
         return package
 
+    def close(self):
+        """Hazırlanan salt-okunur paket kopyalarını siler."""
+        for package in self._checked.values():
+            if package._tmp is not None:
+                for path in [Path(package._tmp.name), *Path(package._tmp.name).rglob("*")]:
+                    if path.is_dir():
+                        path.chmod(0o755)
+                package._tmp.cleanup()
+                package._tmp = None
+        self._checked.clear()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
     def call(self, name, version, archive_sha256, raw):
         """Tek çağrı. (çıkış_kodu, stdout_baytları) döner."""
         try:
@@ -384,9 +401,9 @@ def main(argv=None):
     else:
         python = os.environ.get("SKILLCHAIN_WORKER_PYTHON", sys.executable)
         try:
-            runner = Runner(Catalog(), Environment(python))
-            raw = sys.stdin.buffer.read(INPUT_LIMIT + 1)
-            code, body = runner.call(argv[1], argv[2], argv[3], raw)
+            with Runner(Catalog(), Environment(python)) as runner:
+                raw = sys.stdin.buffer.read(INPUT_LIMIT + 1)
+                code, body = runner.call(argv[1], argv[2], argv[3], raw)
         except RunnerError as exc:
             code, body = runner_error(exc.code)
     sys.stdout.buffer.write(body)

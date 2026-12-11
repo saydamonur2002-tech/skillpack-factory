@@ -50,8 +50,10 @@ BROKEN = {
 }
 
 
-def new_runner():
-    return Runner(Catalog(), Environment(WORKER_PYTHON))
+def new_runner(test):
+    runner = Runner(Catalog(), Environment(WORKER_PYTHON))
+    test.addCleanup(runner.close)
+    return runner
 
 
 class FixtureTest(unittest.TestCase):
@@ -75,7 +77,7 @@ class FixtureTest(unittest.TestCase):
 
 class PlanValidationTest(unittest.TestCase):
     def setUp(self):
-        self.runner = new_runner()
+        self.runner = new_runner(self)
 
     def test_good_plan_passes(self):
         self.assertEqual(validate_plan(load_plan(PLAN), self.runner.catalog), [])
@@ -101,7 +103,7 @@ class PlanValidationTest(unittest.TestCase):
 
 class ChainRunTest(unittest.TestCase):
     def run_chain(self, csv_text, out):
-        runner = new_runner()
+        runner = new_runner(self)
         log = run_plan(load_plan(PLAN), PLAN.read_bytes(), {"csv_text": csv_text}, runner, out)
         return log, runner
 
@@ -134,7 +136,7 @@ class ChainRunTest(unittest.TestCase):
             self.assertFalse((Path(out) / "aylik-satis.xlsx").exists())
 
     def test_missing_start_input_runs_nothing(self):
-        runner = new_runner()
+        runner = new_runner(self)
         with tempfile.TemporaryDirectory() as out:
             log = run_plan(load_plan(PLAN), PLAN.read_bytes(), {}, runner, out)
         self.assertEqual(log["status"], "missing_input")
@@ -152,7 +154,7 @@ class RunnerContractTest(unittest.TestCase):
     """§7.4'ün zincirin dayandığı parçaları: işçi açılmadan reddedilen çağrılar."""
 
     def setUp(self):
-        self.runner = new_runner()
+        self.runner = new_runner(self)
         step = load_plan(PLAN)["steps"][1]["skill"]
         self.ident = (step["name"], step["version"], step["archive_sha256"])
 

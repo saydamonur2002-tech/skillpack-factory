@@ -138,7 +138,10 @@ def main(argv=None):
     except RunnerError as exc:
         sys.stdout.buffer.write(runner_error(exc.code)[1])
         return 4
-    log = run_plan(plan, plan_bytes, inputs, runner, args.out)
+    try:
+        log = run_plan(plan, plan_bytes, inputs, runner, args.out)
+    finally:
+        runner.close()
     log["worker_starts"] = runner.workers_started
     Path(args.out).mkdir(parents=True, exist_ok=True)
     (Path(args.out) / "run-log.json").write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
