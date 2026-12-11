@@ -93,8 +93,9 @@ class Temel(unittest.TestCase):
 
 class YapilandirmaTest(Temel):
     def test_ornek_yapilandirma_gecerli(self):
-        cfg = json.loads((CHAIN / "servis" / "servisler.ornek.json").read_text(encoding="utf-8"))
-        self.assertEqual(dogrula_yapilandirma(cfg), [])
+        for ad in ("servisler.ornek.json", "servisler.github.json"):
+            cfg = json.loads((CHAIN / "servis" / ad).read_text(encoding="utf-8"))
+            self.assertEqual(dogrula_yapilandirma(cfg), [], ad)
 
     def test_ucretli_serviste_tavan_ve_kota_zorunlu(self):  # F9 kabul kapısı
         self.assertIn("HARCAMA_TAVANI_YOK", kodlar(dogrula_yapilandirma(self.cfg(ucret=None))))
@@ -130,6 +131,26 @@ class YapilandirmaTest(Temel):
         self.assertIn("DEFTER", kodlar(dogrula_yapilandirma(self.cfg(defter=str(CHAIN / "defter.json")))))
         self.assertIn("ZAMAN_ASIMI", kodlar(dogrula_yapilandirma(self.cfg(zaman_asimi_ms=60000))))
         self.assertIn("BILINMEYEN_ALAN", kodlar(dogrula_yapilandirma(self.cfg(cerez="a=b"))))
+
+    def test_vekil_ve_kabul_alanlari(self):
+        cfg = self.cfg(yalniz_yerel=False, taban="https://api.ornek.test", vekil="ortam")
+        cfg["izinli_hostlar"].append("api.ornek.test")
+        self.assertEqual(dogrula_yapilandirma(cfg), [])
+        for kotu in ("http://10.0.0.1:3128", "https://127.0.0.1:3128", "http://u:p@127.0.0.1:3128", "socks"):
+            cfg["servisler"]["satis-sahte"]["vekil"] = kotu
+            self.assertIn("VEKIL", kodlar(dogrula_yapilandirma(cfg)), kotu)
+        self.assertIn("VEKIL", kodlar(dogrula_yapilandirma(self.cfg(vekil="ortam"))))  # yerel serviste vekil yok
+        uclar = {"x": {"yontem": "GET", "yol": "/v1/satis.csv", "kapsam": "satis:oku", "tur": "metin",
+                       "kabul": "text/csv\r\nX-Ek: 1"}}
+        self.assertIn("KABUL", kodlar(dogrula_yapilandirma(self.cfg(uclar=uclar))))
+
+    def test_ortamdaki_vekil_geri_dongu_degilse_istek_gitmez(self):
+        cfg = self.cfg(yalniz_yerel=False, taban="https://api.ornek.test", vekil="ortam")
+        cfg["izinli_hostlar"].append("api.ornek.test")
+        b = ServisBaglantisi(cfg, environ={"HTTPS_PROXY": "http://10.1.2.3:3128"},
+                             resolver=lambda h, p, type=None: [(2, 1, 6, "", ("140.82.114.6", p))])
+        self.assertEqual(self.hata(b).kod, "IZIN_DISI_ADRES")
+        self.assertFalse(b.kayitlar[-1]["gonderildi"])
 
     def test_tanimsiz_uc_aga_cikmaz(self):
         b = self.baglan()
@@ -246,6 +267,25 @@ class KotaTest(Temel):
         self.assertLess(time.monotonic() - t0, 1.0)
         self.assertEqual((e.kod, len(e.kayitlar)), ("SERVIS_KISITLADI", 1))
         self.assertTrue(e.kayitlar[0]["bekleme_tavani_asildi"])
+
+    def test_github_tarzi_403_kota_siniri(self):
+        reset = str(int(time.time()) + 1)
+        self.servis.program = [("durum", 403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Limit": "60",
+                                               "X-RateLimit-Reset": reset})]
+        _, kayit = self.baglan().getir("satis-sahte", "aylik-satis")
+        self.assertEqual([k["kod"] for k in kayit], ["SERVIS_KISITLADI", "TAMAM"])
+        self.assertEqual((kayit[0]["servis_kalan_kota"], kayit[0]["servis_kota_siniri"]), (0, 60))
+        self.servis.program = [("durum", 403, {"X-RateLimit-Remaining": "0",
+                                               "X-RateLimit-Reset": str(int(time.time()) + 3600)})]
+        e = self.hata(self.baglan())
+        self.assertEqual((e.kod, len(e.kayitlar)), ("SERVIS_KISITLADI", 1))  # tavanı aşan bekleme yok
+
+    def test_kabul_basligi_gonderilir(self):
+        uclar = {"aylik-satis": {"yontem": "GET", "yol": "/v1/satis.csv", "kapsam": "satis:oku", "tur": "metin",
+                                 "kabul": "text/csv"}}
+        self.baglan(degisen={"uclar": uclar}).getir("satis-sahte", "aylik-satis")
+        self.baglan().getir("satis-sahte", "aylik-satis")
+        self.assertEqual(self.servis.kabuller, ["text/csv", "*/*"])
 
     def test_5xx_sinirli_yeniden_deneme(self):
         self.servis.program = [("durum", 500, {})] * 5

@@ -30,11 +30,14 @@ $PY -m skillchain.execute plans/satis-aylik-xlsx.plan.json --out runs/ornek --wo
 - Koşu kaydında `service` bölümü (girdiler, çağrı denemeleri, kota ve harcama durumu) ve yeni koşu durumu
   `service_failed` ile hata sınıfı `servis`.
 - CLI: `--servisler`, `--servis-girdisi AD=SERVIS/UÇ`.
+- Yapılandırmada servis alanı `vekil` (`"ortam"` ya da geri döngü `http://` adresi; yalnız yerel olmayan
+  serviste) ve uç alanı `kabul` (`Accept` başlığı). Çağrı kaydında `vekil`, `servis_kota_siniri`,
+  `servis_kalan_kota` (servisin `X-RateLimit-*` başlıklarından).
 
 ## Servis seçimi ve izin kapsamı (PAT-49)
 
-Seçilen test API'si: makine içi sahte satış servisi. Gerçek servis seçilmedi; seçmek hesap ve anahtar
-ister, bu kullanıcının kararı.
+Sınama için makine içi sahte satış servisi; gerçek servis olarak kullanıcının isteğiyle GitHub REST API
+(`servisler.github.json`, aşağıda ayrı bölüm).
 
 | Konu | Sahte servis | Adaptörün kuralı |
 | --- | --- | --- |
@@ -54,6 +57,35 @@ ister, bu kullanıcının kararı.
 3. Servis tarafında da bütçe/harcama uyarısı açılmalı (yereldeki tavan yalnız bizim gönderdiğimizi sayar).
 4. `izinli_hostlar` yalnız o servisin API ana makinesi; `yalniz_yerel: false`, `https://`.
 5. Servisin veri saklama ve kişisel veri koşulları okunup bu tabloya eklenmeli.
+
+## Gerçek servis: GitHub REST API
+
+- Yalnız `GET`, yalnız `https://api.github.com`, yalnız kullanıcının kendi deposu
+  `saydamonur2002-tech/skillpack-factory`. Hesap açılmadı, yazan istek yok.
+- Uçlar: `satis-csv` (depodaki `chain/fixture/sales.csv`, `Accept: application/vnd.github.raw`),
+  `kota-durumu` (`/rate_limit`, GitHub kotasından düşmez), `olmayan-dosya` (404 sınaması).
+- Adaptör anahtar taşımaz (`kimlik: null`). Bu ortamda dış HTTPS bir yerel vekil (`HTTPS_PROXY`,
+  127.0.0.1) üzerinden çıkar; vekil TLS'i kendi sertifikasıyla yeniden kurar (doğrulama ortamın CA
+  dosyasına karşı) ve api.github.com isteklerine oturumun mevcut GitHub yetkisini kendisi ekler. Bu yüzden
+  servis kota sınırı 15000 görünür ve özel depo okunabilir. Ortamın vekili olmadan anahtarsız erişim
+  özel depoda mümkün değildir; depo açık olsaydı anahtarsız kota saatte 60'tır.
+- Vekil yalnız geri döngü adresinde kabul edilir; ortam değişkeni başka adres gösterirse istek gitmez.
+- Kanıt: `runs/f9-github/github.json` ve `runs/f9-github-zincir/` (yeniden üretmek için
+  `tests/f9_github.py`, yaklaşık 8 istek atar).
+
+| Sınama | Sonuç |
+| --- | --- |
+| Satış CSV'si | 200, içerik depodaki fikstürle aynı (sha256 2c7a63b1…) |
+| Servis kotası | `X-RateLimit-Limit/Remaining` kayda geçti; `/rate_limit` ile tutarlı |
+| Olmayan dosya | 404 → `ISTEK_REDDI`, yeniden deneme yok |
+| Gerçek süre sınırı (1 ms) | `ZAMAN_ASIMI`, istek gitmeden kesildi |
+| Yerel kota 2 çağrı | 3. çağrı `KOTA_DOLDU`, ağa çıkmadı (2 istek gitti) |
+| Zincir | GitHub CSV'si → XLSX, F6 tam koşusuyla bayt bayt aynı (bc9bdcf2…) |
+| Sızıntı taraması | Yetki başlığı veya token biçimi çıktılarda yok |
+
+Gerçek 429 tetiklenmedi: GitHub'ı kasıtlı yormak gerekirdi. GitHub kota dolunca 429 ya da
+`X-RateLimit-Remaining: 0` ile 403 döner; ikisi de `SERVIS_KISITLADI` sayılır, bekleme `Retry-After`
+ya da `X-RateLimit-Reset`'ten hesaplanır, tavanı aşarsa beklenmez. Bu eşleme sahte serviste sınandı.
 
 ## Sır yönetimi (PAT-50)
 
@@ -105,14 +137,15 @@ ile tam zincir; XLSX F6 tam koşusuyla bayt bayt aynı (`bc9bdcf2…`). `runs/f9
 adım çalışmadı, 0 işçi.
 
 ```
-SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/test_f9.py      # 29 test
+SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/test_f9.py      # 33 test
 SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/f9_kanit.py runs # runs/f9-* kanıtlarını yeniden üretir
 ```
 
 ## Bilinen sınırlar
 
 - Yalnız okuma (`GET`) uçları. Yazan uç (POST) bu sürümde tanımlanamaz.
-- HTTPS yolu birim testle sınanmadı (makinede gerçek TLS servisi yok); sertifika doğrulaması Python'un
-  varsayılan bağlamıyla yapılır ve çözülen IP'ye sabitlenir.
+- HTTPS yolu birim testle değil gerçek GitHub çağrısıyla sınandı. Vekilsiz yolda IP sabitlenir; vekilli
+  yolda adı vekil çözer (vekil yalnız geri döngüde olabilir).
+- Gerçek serviste 429 tetiklenmedi (yukarıda).
 - F8 sunucusu (`sunucu.py`) bu fazda servis girdisini kullanmıyor; yalnız CLI yürütücüsü kullanıyor.
 - Yerel tavan yalnız bu makineden gönderilen istekleri sayar; servisin kendi bütçe sınırının yerine geçmez.

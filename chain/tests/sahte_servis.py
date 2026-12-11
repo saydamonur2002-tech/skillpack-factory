@@ -19,6 +19,7 @@ class SahteServis:
         self.csv = csv_bytes
         self.program = []        # sıradaki isteklere uygulanacak eylemler
         self.istekler = []       # (yol, yetki_gecerli_mi, kapsamlar)
+        self.kabuller = []       # her isteğin Accept başlığı
         self.lock = threading.Lock()
         servis = self
 
@@ -49,6 +50,7 @@ class SahteServis:
                     scopes = servis._keys.get(hashlib.sha256(auth[7:].encode()).hexdigest())
                 with servis.lock:
                     servis.istekler.append((self.path, scopes is not None, sorted(scopes or ())))
+                    servis.kabuller.append(self.headers.get("Accept"))
                     action = servis.program.pop(0) if servis.program else None
                 if action:
                     kind = action[0]

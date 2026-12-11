@@ -53,6 +53,7 @@ ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
 SCOPE_RE = re.compile(r"^[a-z0-9:_.-]{1,64}$")
 PATH_RE = re.compile(r"^/[A-Za-z0-9._~/-]{0,255}$")
 TOKEN_RE = re.compile(r"^[\x21-\x7e]{8,4096}$")  # görünür ASCII; CR/LF ve boşluk yok
+ACCEPT_RE = re.compile(r"^[a-z]+/[a-z0-9.+-]{1,100}$")
 DECIMAL_RE = re.compile(r"^(0|[1-9][0-9]{0,8})(\.[0-9]{1,6})?$")
 
 MAX_TIMEOUT_MS = 10000
@@ -157,7 +158,7 @@ def dogrula_yapilandirma(cfg):
     if not (isinstance(services, dict) and services):
         add("SERVIS_YOK", "servisler", "en az bir servis tanımlanmalı")
         return p
-    allowed_keys = {"taban", "yalniz_yerel", "kimlik", "uclar", "zaman_asimi_ms", "en_fazla_yanit_bayti",
+    allowed_keys = {"taban", "yalniz_yerel", "vekil", "kimlik", "uclar", "zaman_asimi_ms", "en_fazla_yanit_bayti",
                     "kota", "yeniden_deneme", "ucretli", "ucret", "defter"}
     for name, s in services.items():
         w = f"servisler.{name}"
@@ -185,6 +186,12 @@ def dogrula_yapilandirma(cfg):
                 add("TLS_GEREKLI", f"{w}.taban", "yerel olmayan servis yalnız HTTPS ile çağrılır")
             if local is False and _loopback_literal(u.hostname):
                 add("YEREL", f"{w}.yalniz_yerel", "geri döngü adresi yalnız_yerel true ister")
+        v = s.get("vekil", None)
+        if v is not None:
+            if local is not False:
+                add("VEKIL", f"{w}.vekil", "vekil yalnız yerel olmayan serviste kullanılır")
+            elif v != "ortam" and not _loopback_proxy(v):
+                add("VEKIL", f"{w}.vekil", "'ortam' ya da http://<geri döngü IP>:<port> olmalı")
         k = s.get("kimlik")
         if k is not None:
             if not isinstance(k, dict) or k.get("kaynak") not in ("env", "dosya"):
@@ -206,8 +213,10 @@ def dogrula_yapilandirma(cfg):
             if not NAME_RE.match(ename) or not isinstance(e, dict):
                 add("UC", ew, "geçersiz uç")
                 continue
-            if set(e) != {"yontem", "yol", "kapsam", "tur"}:
-                add("UC", ew, "alanlar yontem, yol, kapsam, tur olmalı")
+            if not {"yontem", "yol", "kapsam", "tur"} <= set(e) <= {"yontem", "yol", "kapsam", "tur", "kabul"}:
+                add("UC", ew, "alanlar yontem, yol, kapsam, tur (isteğe bağlı kabul) olmalı")
+            if "kabul" in e and not (isinstance(e["kabul"], str) and ACCEPT_RE.match(e["kabul"])):
+                add("KABUL", f"{ew}.kabul", "tek bir medya türü (ör. application/vnd.github.raw) olmalı")
             if e.get("yontem") != "GET":
                 add("YONTEM", f"{ew}.yontem", "bu sürümde yalnız GET (okuma) uçları tanımlanır")
             path = e.get("yol")
@@ -266,6 +275,12 @@ def dogrula_yapilandirma(cfg):
         elif d is not None:
             add("DEFTER", f"{w}.defter", "kota yokken defter tanımlanmaz")
     return p
+
+
+def _loopback_proxy(value):
+    u = urllib.parse.urlsplit(value) if isinstance(value, str) else None
+    return bool(u and u.scheme == "http" and u.hostname and _loopback_literal(u.hostname) and u.port
+                and not (u.username or u.password or u.query or u.fragment) and u.path in ("", "/"))
 
 
 def _under(path, root):
@@ -386,6 +401,15 @@ class _PinnedHTTPS(http.client.HTTPSConnection):
     def connect(self):
         sock = socket.create_connection((self._ip, self.port), self.timeout)
         self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+
+
+class _TunnelHTTPS(http.client.HTTPSConnection):
+    """Geri döngüdeki çıkış vekili üzerinden CONNECT tüneli; TLS uçtan uca, sertifika doğrulanır."""
+
+    def __init__(self, host, port, proxy, timeout, context):
+        pu = urllib.parse.urlsplit(proxy)
+        super().__init__(pu.hostname, pu.port, timeout=timeout, context=context)
+        self.set_tunnel(host, port)
 
 
 def _resolve(host, port, local, resolver):
@@ -557,7 +581,7 @@ class ServisBaglantisi:
             ip = _resolve(u.hostname, port, s["yalniz_yerel"], self.resolver)
         except ServisHatasi as exc:
             return done(exc.kod)
-        headers = {"Host": u.netloc, "User-Agent": USER_AGENT, "Accept": "*/*",
+        headers = {"Host": u.netloc, "User-Agent": USER_AGENT, "Accept": e.get("kabul", "*/*"),
                    "Accept-Encoding": "identity", "Connection": "close"}
         if s.get("kimlik") is not None:
             try:
@@ -573,7 +597,17 @@ class ServisBaglantisi:
             return done(exc.kod)
         timeout = s["zaman_asimi_ms"] / 1000
         deadline = t0 + timeout
-        if u.scheme == "https":
+        proxy = s.get("vekil")
+        if proxy == "ortam":
+            proxy = (self.environ if self.environ is not None else os.environ).get("HTTPS_PROXY") \
+                or (self.environ if self.environ is not None else os.environ).get("https_proxy")
+            if not _loopback_proxy(proxy):
+                return done("IZIN_DISI_ADRES")
+        if proxy:
+            # Vekil adı kendisi çözer; yerel çözümün genel adres verdiği yukarıda denetlendi.
+            conn = _TunnelHTTPS(u.hostname, port, proxy, timeout, self.ssl_context)
+            rec["vekil"] = True
+        elif u.scheme == "https":
             conn = _PinnedHTTPS(u.hostname, port, ip, timeout, self.ssl_context)
         else:
             conn = _PinnedHTTP(u.hostname, port, ip, timeout)
@@ -606,6 +640,22 @@ class ServisBaglantisi:
                 resp = conn.getresponse()
                 status = resp.status
                 rec["http"] = status
+                for header, key in (("X-RateLimit-Limit", "servis_kota_siniri"),
+                                    ("X-RateLimit-Remaining", "servis_kalan_kota")):
+                    hv = resp.getheader(header)
+                    if hv is not None and hv.isdigit():
+                        rec[key] = int(hv)
+                if status == 403 and resp.getheader("X-RateLimit-Remaining") == "0":
+                    # GitHub birincil sınırı 403 ile bildirir; sıfırlanma zamanı X-RateLimit-Reset'tedir.
+                    reset = resp.getheader("X-RateLimit-Reset")
+                    wait = None
+                    if reset and reset.isdigit():
+                        wait = max(0, round((int(reset) - self.clock()) * 1000))
+                    ra = _retry_after_ms(resp.getheader("Retry-After"), self.clock())
+                    wait = ra if ra is not None else wait
+                    if wait is not None:
+                        rec["retry_after_ms"] = wait
+                    return done("SERVIS_KISITLADI", wait=wait)
                 if status != 200:
                     wait = _retry_after_ms(resp.getheader("Retry-After"), self.clock()) \
                         if status in (429, 503) else None
