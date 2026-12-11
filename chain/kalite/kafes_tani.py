@@ -37,7 +37,18 @@ def platform_tanisi(python):
     return 0 if ortam.last_isolation and not tutmayan else 1
 
 
+def _utf8_cikis():
+    """Windows'ta borulu çıktı cp1252 olabiliyor; Türkçe metin için UTF-8'e geç."""
+    for akis in (sys.stdout, sys.stderr):
+        if (getattr(akis, "encoding", "") or "").lower().replace("-", "") != "utf8":
+            try:
+                akis.reconfigure(encoding="utf-8")
+            except (AttributeError, ValueError):
+                pass
+
+
 def main(argv=None):
+    _utf8_cikis()
     p = argparse.ArgumentParser()
     p.add_argument("--python", required=True)
     a = p.parse_args(argv)

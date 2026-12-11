@@ -333,7 +333,18 @@ def surum(python):
 
 # --------------------------------------------------------------------------- CLI
 
+def _utf8_cikis():
+    """Windows'ta borulu çıktı cp1252 olabiliyor; Türkçe metin için UTF-8'e geç."""
+    for akis in (sys.stdout, sys.stderr):
+        if (getattr(akis, "encoding", "") or "").lower().replace("-", "") != "utf8":
+            try:
+                akis.reconfigure(encoding="utf-8")
+            except (AttributeError, ValueError):
+                pass
+
+
 def main(argv=None):
+    _utf8_cikis()
     ap = argparse.ArgumentParser(prog="demo", description="Beceri Fabrikası F11 demosu (chain/ içinden çalıştırın).")
     alt = ap.add_subparsers(dest="komut", required=True)
     d = alt.add_parser("doktor", help="ortamı denetler")
