@@ -74,7 +74,7 @@ class TraceTest(unittest.TestCase):
         started = [e for e in events if e["event"] == "step_started"]
         self.assertEqual([(e["step"], e["skill"], e["skill_version"]) for e in started],
                          [("oku", "sales-csv-read", "0.1.1"), ("topla", "sales-monthly-total", "0.1.1"),
-                          ("yaz", "sales-xlsx-write", "0.1.1")])
+                          ("yaz", "sales-xlsx-write", "0.1.2")])
         finished = [e for e in events if e["event"] == "step_finished"]
         self.assertEqual([e["status"] for e in finished], ["basarili"] * 3)
         for step in log["steps"]:

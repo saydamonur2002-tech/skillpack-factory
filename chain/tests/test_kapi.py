@@ -194,7 +194,7 @@ class GercekDepo(unittest.TestCase):
         r = kapi.calistir(CHAIN.parent, CHAIN / "kalite" / "istisnalar.json")
         self.assertEqual(r["ozet"]["karar"], "GECTI", [b for b in r["bulgular"] if b["durum"] == "acik"])
         self.assertEqual(r["ozet"]["kullanilmayan_istisna"], [])
-        self.assertEqual(r["ozet"]["taranan"]["arsiv"], 11)  # F11: csv-select-columns 0.1.0 ve 0.1.1
+        self.assertEqual(r["ozet"]["taranan"]["arsiv"], 12)  # F11: csv-select-columns 0.1.0 ve 0.1.1; F0 platform: sales-xlsx-write 0.1.2
         for b in r["bulgular"]:
             self.assertTrue(b.get("gerekce"), b)
 

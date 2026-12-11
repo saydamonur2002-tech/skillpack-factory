@@ -36,13 +36,13 @@ def platform_tanisi(python):
     tutmayan = sorted(k for k, v in ortam.last_isolation.items() if not v)
     print("ölçümler:", json.dumps(ortam.last_isolation, sort_keys=True))
     print("tutmayan ölçümler:", ", ".join(tutmayan) if tutmayan else ("yok" if ortam.last_isolation else "ölçüm yok"))
-    uygulama = sinir_denemesi(python)
-    for ad, (tuttu, ayrinti) in uygulama.items():
-        print("sınır uygulanıyor", ad, "TAMAM" if tuttu else "SORUN", ayrinti)
-    return 0 if ortam.last_isolation and not tutmayan and all(t for t, _ in uygulama.values()) else 1
+    olcum = kullanim_denemesi(python)
+    for ad, (tuttu, ayrinti) in olcum.items():
+        print("ölçülüyor, sınırsız", ad, "TAMAM" if tuttu else "SORUN", ayrinti)
+    return 0 if ortam.last_isolation and not tutmayan and all(t for t, _ in olcum.values()) else 1
 
 
-ASIRI_BELLEK = r"""
+BELLEK_YIYEN = r"""
 import sys
 parcalar = []
 for _ in range(int(sys.argv[1])):
@@ -53,12 +53,23 @@ for _ in range(int(sys.argv[1])):
 print("bitti")
 """
 
-SONSUZ_DONGU = "while True: pass"
+ISLEMCI_YIYEN = r"""
+import time
+son = time.process_time() + float(__import__("sys").argv[1])
+while time.process_time() < son:
+    pass
+print("bitti")
+"""
 
 
 def _kafeste(python, kod, arg, limits, sure_s):
+    """Kodu bu işletim sisteminin kafesinde koşar; durum, ihlaller ve ölçülen kullanım döner."""
     modul = kafes.platform_modulu()
     cage = modul.yeni(limits, python_yolu=python)
+    once = None
+    if os.name != "nt":
+        import resource
+        once = resource.getrusage(resource.RUSAGE_CHILDREN)
     try:
         komut = cage.hazirla([python, "-I", "-c", kod, *arg], _clean_env(kafes.EV))
         proc = cage.baslat(komut, limits, subprocess.DEVNULL, subprocess.PIPE)
@@ -70,24 +81,36 @@ def _kafeste(python, kod, arg, limits, sure_s):
             cage.oldur()
             cikti, _ = proc.communicate()
             zaman_asimi = True
+        kullanim = cage.kullanim()
+        if kullanim is None and once is not None:  # macOS: süreç bittikten sonra çocukların kullanımı
+            import resource
+            from skillchain import kullanim as km
+            ru = resource.getrusage(resource.RUSAGE_CHILDREN)
+            kullanim = {"cpu_ms": round((ru.ru_utime + ru.ru_stime - once.ru_utime - once.ru_stime) * 1000),
+                        "max_rss_kb": km.maxrss_kb(ru.ru_maxrss)}
         return {"durum": cage.durum(), "ihlaller": cage.ihlaller(), "zaman_asimi": zaman_asimi,
-                "cikti": cikti.decode("utf-8", "replace").strip()[-80:]}
+                "kullanim": kullanim, "cikti": cikti.decode("utf-8", "replace").strip()[-80:]}
     finally:
         cage.oldur()
         cage.temizle()
 
 
-def sinir_denemesi(python):
-    """Sınırların gerçekten uygulandığını dener: bellek (sınırın iki katı) ve işlemci süresi."""
+def kullanim_denemesi(python):
+    """macOS ve Windows'ta sınır yoktur (Sydm, 11 Aralık); bellek ve işlemci ölçülür.
+
+    Künyedeki sınırın iki katı bellek (128 MB, sınır 64 MB) ve 1,5 s işlemci isteyen işçiler sonuna kadar
+    çalışmalı (sınır yok) ve ölçülen kullanım istenene yakın olmalı (ölçüm doğru).
+    """
+    limits = {"processes": 1, "memory_bytes": 64 << 20, "cpu_ms": 500}
     sonuc = {}
-    bellek = {"processes": 1, "memory_bytes": 64 << 20, "cpu_ms": 10000}
-    r = _kafeste(python, ASIRI_BELLEK, ["128"], bellek, 60)
-    sonuc["bellek"] = (r["cikti"] != "bitti" and not r["zaman_asimi"] and r["durum"] != {"tur": "cikis", "kod": 0},
-                       json.dumps(r, ensure_ascii=False))
-    islemci = {"processes": 1, "memory_bytes": 64 << 20, "cpu_ms": 2000}
-    r = _kafeste(python, SONSUZ_DONGU, [], islemci, 30)
-    sonuc["islemci"] = (not r["zaman_asimi"] and r["durum"] is not None and r["durum"].get("tur") != "kurulum_hatasi",
-                        json.dumps(r, ensure_ascii=False))
+    r = _kafeste(python, BELLEK_YIYEN, ["128"], limits, 60)
+    k = r.get("kullanim") or {}
+    sonuc["bellek"] = (r["cikti"] == "bitti" and r["durum"] == {"tur": "cikis", "kod": 0}
+                       and k.get("max_rss_kb", 0) >= 120 * 1024, json.dumps(r, ensure_ascii=False))
+    r = _kafeste(python, ISLEMCI_YIYEN, ["1.5"], limits, 60)
+    k = r.get("kullanim") or {}
+    sonuc["islemci"] = (r["cikti"] == "bitti" and r["durum"] == {"tur": "cikis", "kod": 0}
+                        and k.get("cpu_ms", 0) >= 1400, json.dumps(r, ensure_ascii=False))
     return sonuc
 
 

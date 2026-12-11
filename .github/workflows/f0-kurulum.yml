@@ -1,14 +1,17 @@
-# F0 (PAT-150) kurulum eşiği: DEMO.md kurulumu ve ağsız senaryolar, üç işletim sisteminde sıfırdan.
-# Yalnız f0-esik-olcum dalına itişte çalışır; main'de tetiklenmez. Adımlar continue-on-error: bir adım
-# düşse de sonrakiler denenir; gerçek sonuçlar "ozet" adımında yazılır.
-# Kafes: Linux'ta ad alanı + cgroup (v1 ya da v2), macOS'ta Seatbelt + nobody + çekirdek bellek sınırı,
-# Windows'ta AppContainer + iş nesnesi. setup-python yalnız uv'yi (ve Windows'ta taban yorumlayıcıyı) kurar;
-# Linux ve macOS'ta işçi ortamı kök kullanıcının dizinine uv'nin kendi 3.12'siyle kurulur (nobody okuyabilsin).
+# F0 (PAT-150) kurulum eşiği ve üç sistemde aynı çıktı: DEMO.md kurulumu ve ağsız senaryolar, üç işletim
+# sisteminde sıfırdan. Yalnız platform-macos-windows dalına itişte çalışır; main'de tetiklenmez. Adımlar
+# continue-on-error: bir adım düşse de sonrakiler denenir; gerçek sonuçlar "ozet" adımında ve "karsilastir"
+# işinde yazılır.
+# Kafes: Linux'ta ad alanı + cgroup (v1 ya da v2) ve sınırlar, değişmedi. macOS'ta Seatbelt (ağ kapalı) + nobody,
+# Windows'ta AppContainer (ağ yeteneği yok) + iş nesnesi (tek süreç). macOS ve Windows'ta bellek ve işlemciye
+# sınır konmaz, ölçülüp koşu kaydına yazılır (Sydm'nin kararı, 11 Aralık).
+# setup-python yalnız uv'yi (ve Windows'ta taban yorumlayıcıyı) kurar; Linux ve macOS'ta işçi ortamı kök
+# kullanıcının dizinine uv'nin kendi 3.12'siyle kurulur (nobody okuyabilsin).
 name: f0-kurulum
 
 on:
   push:
-    branches: [f0-esik-olcum]
+    branches: [platform-macos-windows]
     paths:
       - ".github/workflows/f0-kurulum.yml"
       - "chain/requirements-runtime.txt"
@@ -16,6 +19,9 @@ on:
       - "chain/skillchain/**"
       - "chain/tests/**"
       - "chain/kalite/**"
+      - "chain/catalog/**"
+      - "chain/plans/**"
+      - "chain/sunucu/**"
       - "DEMO.md"
 
 permissions:
@@ -128,6 +134,15 @@ jobs:
           sudo env "SKILLCHAIN_WORKER_PYTHON=$VPY" "$VPY" kalite/regresyon.py --python "$VPY" --cikti ../regresyon 2>&1 | tail -c 4000 | tee ../kurulum-regresyon.log
           exit ${PIPESTATUS[0]}
 
+      - name: "8 platform ozeti (f0_platform.py topla)"
+        id: topla
+        if: always()
+        continue-on-error: true
+        working-directory: chain
+        run: |
+          "$VPY" kalite/f0_platform.py topla --demo ../demo-cikti --demo ../demo-cikti-2 --zincir ../f0-zincir/zincir.json --cikti ../platform/${{ matrix.os }}.json 2>&1 | tee ../kurulum-platform.log
+          exit ${PIPESTATUS[0]}
+
       - name: "ozet"
         if: always()
         run: |
@@ -142,8 +157,9 @@ jobs:
             echo "| calistir --hepsi (2) | ${{ steps.calistir2.outcome }} |"
             echo "| zincir 20 kez | ${{ steps.zincir.outcome }} |"
             echo "| regresyon | ${{ steps.regresyon.outcome }} |"
+            echo "| platform ozeti | ${{ steps.topla.outcome }} |"
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "venv=${{ steps.venv.outcome }} tani=${{ steps.tani.outcome }} bagimlilik=${{ steps.bagimlilik.outcome }} doktor=${{ steps.doktor.outcome }} calistir=${{ steps.calistir.outcome }} calistir2=${{ steps.calistir2.outcome }} zincir=${{ steps.zincir.outcome }} regresyon=${{ steps.regresyon.outcome }}"
+          echo "venv=${{ steps.venv.outcome }} tani=${{ steps.tani.outcome }} bagimlilik=${{ steps.bagimlilik.outcome }} doktor=${{ steps.doktor.outcome }} calistir=${{ steps.calistir.outcome }} calistir2=${{ steps.calistir2.outcome }} zincir=${{ steps.zincir.outcome }} regresyon=${{ steps.regresyon.outcome }} topla=${{ steps.topla.outcome }}"
 
       - name: "kanitlari yukle"
         if: always()
@@ -156,4 +172,37 @@ jobs:
             demo-cikti-2/**
             f0-zincir/**
             regresyon/**
+            platform/**
+          if-no-files-found: warn
+
+  karsilastir:
+    needs: kurulum
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: "depoyu al"
+        uses: actions/checkout@v4
+
+      - name: "uc sistemin kanitlarini al"
+        uses: actions/download-artifact@v4
+        with:
+          pattern: f0-kurulum-*
+          path: kanit
+
+      - name: "uc sistemi karsilastir (bayt bayt ayni cikti)"
+        run: |
+          ls -R kanit | head -50
+          python3 chain/kalite/f0_platform.py karsilastir \
+            kanit/f0-kurulum-ubuntu-latest/platform/ubuntu-latest.json \
+            kanit/f0-kurulum-macos-latest/platform/macos-latest.json \
+            kanit/f0-kurulum-windows-latest/platform/windows-latest.json \
+            --cikti karsilastirma.json
+
+      - name: "karsilastirmayi yukle"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f0-karsilastirma
+          path: karsilastirma.json
           if-no-files-found: warn

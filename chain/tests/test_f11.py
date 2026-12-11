@@ -201,7 +201,7 @@ class DigerKomutlar(unittest.TestCase):
         self.assertEqual(v["isci_python"].split(".")[:2], ["3", "12"])
         arsivler = {p["arsiv"]: p["sha256"] for p in v["paketler"]}
         for ad in ("csv-select-columns-0.1.1.zip", "sales-csv-read-0.1.1.zip", "sales-monthly-total-0.1.1.zip",
-                   "sales-xlsx-write-0.1.1.zip"):
+                   "sales-xlsx-write-0.1.2.zip"):
             self.assertEqual(arsivler[ad], sha(CHAIN / "catalog" / ad))
         self.assertEqual(v["bagimliliklar"]["xlsxwriter"], "3.2.9")
         self.assertIn("plans/erp-aylik-xlsx.plan.json", v["planlar"])

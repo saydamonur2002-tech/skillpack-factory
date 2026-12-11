@@ -8,9 +8,10 @@ sisteminin kendi araçlarıyla kurulur:
   yalnız erişim listesinde (ACL) bu kapsayıcıya açıkça izin verilen dosyalar okunur/yazılır.
   İzin verilenler: yorumlayıcının önekleri ve paket kökü için okuma/çalıştırma; çağrıya özel geçici
   dizin ile ev dizini için değiştirme. Kullanıcı profili, sistem geçici dizini ve diğer her şey kapalı.
-* **İş nesnesi (Job Object)**: etkin süreç sınırı 1 (alt süreç açılamaz), iş belleği sınırı (künyedeki
-  memory_bytes), süreç başına işlemci süresi (cpu_ms), arayüz kısıtları ve gözetmen ölürse işin de
-  ölmesi (KILL_ON_JOB_CLOSE). Sınır aşımları tamamlama kapısından okunur (RESOURCE_LIMIT).
+* **İş nesnesi (Job Object)**: etkin süreç sınırı 1 (alt süreç açılamaz), arayüz kısıtları ve gözetmen
+  ölürse işin de ölmesi (KILL_ON_JOB_CLOSE). Bellek ve işlemciye sınır konmaz, iş nesnesinin
+  muhasebesinden ölçülüp koşu kaydına yazılır (Sydm'nin kararı, 11 Aralık: "bellek ve işlemciyi takip
+  et ag kesmeyi de"). Süre aşımı (wall_ms) yine işçiyi durdurur.
 
 Sanal ortamın python.exe'si taban yorumlayıcıyı alt süreç olarak açan bir başlatıcıdır; süreç sınırı
 1 olduğu için işçi doğrudan taban yorumlayıcıyla, sanal ortamın site-packages'ı PYTHONPATH'te olarak
@@ -45,16 +46,14 @@ DETACHED_PROCESS = 0x00000008
 STARTF_USESTDHANDLES = 0x00000100
 PROC_THREAD_ATTRIBUTE_HANDLE_LIST = 0x00020002
 PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES = 0x00020009
-JOB_LIMIT_PROCESS_TIME = 0x00000002
 JOB_LIMIT_ACTIVE_PROCESS = 0x00000008
-JOB_LIMIT_JOB_MEMORY = 0x00000200
 JOB_LIMIT_DIE_ON_UNHANDLED_EXCEPTION = 0x00000400
 JOB_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
 JobObjectBasicAccountingInformation = 1
 JobObjectBasicUIRestrictions = 4
 JobObjectAssociateCompletionPortInformation = 7
 JobObjectExtendedLimitInformation = 9
-JOB_MSG = {2: "cpu_limit", 3: "process_limit", 9: "memory_limit", 10: "memory_limit"}
+JOB_MSG = {3: "process_limit"}  # bellek ve işlemci sınırı yok; yalnız süreç sınırı bildirilir
 WAIT_TIMEOUT = 0x102
 INFINITE = 0xFFFFFFFF
 HATA_ZATEN_VAR = -2147024713  # HRESULT_FROM_WIN32(ERROR_ALREADY_EXISTS)
@@ -321,11 +320,8 @@ class WinKafes:
             raise KafesHatasi("is-nesnesi")
         bilgi = EXTENDED_LIMIT()
         b = bilgi.BasicLimitInformation
-        b.LimitFlags = (JOB_LIMIT_ACTIVE_PROCESS | JOB_LIMIT_JOB_MEMORY | JOB_LIMIT_PROCESS_TIME
-                        | JOB_LIMIT_DIE_ON_UNHANDLED_EXCEPTION | JOB_LIMIT_KILL_ON_JOB_CLOSE)
+        b.LimitFlags = JOB_LIMIT_ACTIVE_PROCESS | JOB_LIMIT_DIE_ON_UNHANDLED_EXCEPTION | JOB_LIMIT_KILL_ON_JOB_CLOSE
         b.ActiveProcessLimit = int(limits.get("processes", 1))
-        b.PerProcessUserTimeLimit = max(1, int(limits.get("cpu_ms", 3000))) * 10000
-        bilgi.JobMemoryLimit = int(limits["memory_bytes"])
         if not k32.SetInformationJobObject(is_, JobObjectExtendedLimitInformation, ctypes.byref(bilgi),
                                            ctypes.sizeof(bilgi)):
             k32.CloseHandle(is_)
@@ -515,8 +511,10 @@ s["ev_yazilir"] = yaz(os.path.join(os.environ["HOME"], "olcum"), "ev")
 s["surec_siniri"] = not dene(lambda: subprocess.run([sys.executable, "-c", "pass"], timeout=10))
 buf = ctypes.create_string_buffer(144)
 okundu = k32.QueryInformationJobObject(None, 9, buf, 144, None)
-s["is_sinirlari"] = bool(okundu) and int.from_bytes(buf.raw[40:44], "little") == 1 and \
-    int.from_bytes(buf.raw[120:128], "little") == arg["bellek"]
+bayrak = int.from_bytes(buf.raw[16:20], "little")
+# İş nesnesinde: süreç sınırı 1; bellek (0x200, 0x100) ve işlemci (0x2, 0x4) sınırı yok.
+s["is_nesnesi"] = bool(okundu) and int.from_bytes(buf.raw[40:44], "little") == 1 and (bayrak & 0x8) != 0 \
+    and (bayrak & 0x306) == 0
 import importlib.metadata as m
 deps = {}
 for d in arg["deps"]:
@@ -534,8 +532,7 @@ def olcum_argumani(python, paket, isaret, deps, limits):
     gizli = [os.path.expanduser("~"), os.path.dirname(os.path.dirname(str(isaret))),
              os.path.join(sistem, "System32", "config")]
     return {"deps": sorted(deps), "isaret": str(isaret), "paket": str(paket), "onekler": python_onekleri(python),
-            "sistem": sistem, "sistem_surucusu": os.path.splitdrive(sistem)[0] or "C:", "gizli": gizli,
-            "bellek": int(limits["memory_bytes"])}
+            "sistem": sistem, "sistem_surucusu": os.path.splitdrive(sistem)[0] or "C:", "gizli": gizli}
 
 
 def on_kosullar():

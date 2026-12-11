@@ -23,6 +23,7 @@ sys.path.insert(0, str(CHAIN))
 sys.path.insert(0, str(CHAIN / "kalite"))
 
 import f0_esik  # noqa: E402
+import f0_platform  # noqa: E402
 from skillchain.xlsx_check import read_sheets  # noqa: E402
 
 PY = os.environ.get("SKILLCHAIN_WORKER_PYTHON", sys.executable)
@@ -150,6 +151,81 @@ class UstaKaydiDenetcisi(unittest.TestCase):
                 with zipfile.ZipFile(io.BytesIO(arsiv)) as z:
                     self.assertEqual(json.loads(z.read(f"{ad}/manifest.json"))["usta_onayi"], "pending")
                 self.assertTrue(f0_esik.onay_denetle(ad, surum, arsiv)[0], ad)
+
+
+class UcSistemKarsilastirma(unittest.TestCase):
+    """f0_platform: aynı girdi üç sistemde aynı çıktı; fark ve ölçümü eksik adım yakalanır."""
+
+    def setUp(self):
+        self.veri = {
+            "platform": "Linux", "python": "3.12.13", "sorunlar": [],
+            "ciktilar": {"aylik-satis/aylik-satis.xlsx": "a" * 64, "aylik-satis/aylik_toplamlar.json": "b" * 64},
+            "sonuclar": {"aylik-satis": {"karar": "ESLESTI", "durum": "completed", "durdugu_adim": None, "isci": 3,
+                                         "xlsx_sha256": "a" * 64}},
+            "adimlar": {"aylik-satis": [{"id": "yaz", "beceri": "sales-xlsx-write", "surum": "0.1.2",
+                                         "durum": "basarili", "hata": None, "cikis": 0, "istek_sha256": "c" * 64,
+                                         "yanit_sha256": "d" * 64}]},
+            "zincir": {"kez": 20, "eslesen": 20, "xlsx": ["a" * 64]},
+            "kaynak": {"aylik-satis": {"adimlar": [{"id": "yaz", "durum": "basarili", "cpu_ms": 130,
+                                                    "max_rss_kb": 26000}], "toplam": {}}},
+        }
+
+    def kopya(self, **degisiklik):
+        v = json.loads(json.dumps(self.veri))
+        v.update(degisiklik)
+        return v
+
+    def test_uc_sistem_ayni_gecer(self):
+        gecti, rapor = f0_platform.karsilastir_veri({"linux": self.veri, "macos": self.kopya(platform="Darwin"),
+                                                     "windows": self.kopya(platform="Windows")})
+        self.assertTrue(gecti, rapor)
+        self.assertEqual(rapor["karar"], "AYNI")
+
+    def test_farkli_xlsx_yakalanir(self):
+        win = self.kopya(platform="Windows")
+        win["ciktilar"]["aylik-satis/aylik-satis.xlsx"] = "e" * 64
+        win["adimlar"]["aylik-satis"][0]["yanit_sha256"] = "f" * 64
+        gecti, rapor = f0_platform.karsilastir_veri({"linux": self.veri, "windows": win})
+        self.assertFalse(gecti)
+        self.assertEqual(rapor["farklar"]["ciktilar"]["windows"], ["aylik-satis/aylik-satis.xlsx"])
+        self.assertIn("adimlar", rapor["farklar"])
+
+    def test_olcumu_eksik_adim_ve_tek_sistem_gecmez(self):
+        mac = self.kopya(platform="Darwin")
+        mac["kaynak"]["aylik-satis"]["adimlar"][0]["max_rss_kb"] = None
+        gecti, rapor = f0_platform.karsilastir_veri({"linux": self.veri, "macos": mac})
+        self.assertFalse(gecti)
+        self.assertEqual(rapor["sistemler"]["macos"]["olcum_eksik"], ["aylik-satis/yaz"])
+        self.assertFalse(f0_platform.karsilastir_veri({"linux": self.veri})[0])
+
+    def test_sistem_ici_sorun_gecmez(self):
+        gecti, _ = f0_platform.karsilastir_veri({"linux": self.veri,
+                                                  "macos": self.kopya(sorunlar=["2. demo koşusu ilkinden farklı"])})
+        self.assertFalse(gecti)
+
+    def test_xlsx_yazici_her_sistemde_unix_baytini_yazar(self):
+        """sales-xlsx-write 0.1.2: Windows'un ZIP yazıcısını taklit et; çıktı Linux'takiyle aynı kalmalı."""
+        with zipfile.ZipFile(CHAIN / "catalog" / "sales-xlsx-write-0.1.2.zip") as z:
+            kod = z.read("sales-xlsx-write/tool/main.py").decode("utf-8")
+            vektor = json.loads(z.read("sales-xlsx-write/tests/vectors.json"))[0]
+        ad_alani = {}
+        exec(compile(kod.split("\nimport json\n")[0], "main.py", "exec"), ad_alani)  # yalnız perform bölümü
+        kurucu = zipfile.ZipInfo.__init__
+
+        def windows_gibi(self, *a, **k):
+            kurucu(self, *a, **k)
+            self.create_system = 0
+        istek = vektor.get("input", vektor.get("request"))
+        try:
+            zipfile.ZipInfo.__init__ = windows_gibi
+            sonuc = ad_alani["perform"](istek)
+            ham = io.BytesIO()
+            with zipfile.ZipFile(ham, "w") as z:
+                z.writestr("x", b"y")
+            self.assertEqual(ham.getvalue()[ham.getvalue().rfind(b"PK\x01\x02") + 5], 0)  # taklit tuttu
+        finally:
+            zipfile.ZipInfo.__init__ = kurucu
+        self.assertEqual(sonuc, vektor["expected"]["result"])
 
 
 if __name__ == "__main__":

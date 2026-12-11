@@ -8,24 +8,21 @@ sisteminin kendi araçlarıyla kurulur:
   özel geçici dizin ile ev dizini için yazma; yalnız yorumlayıcının kendisini çalıştırma. Ağ soketi,
   çatallanma (fork), dosya kipini değiştirme (chmod), Mach hizmetleri ve diğer her şey kapalıdır.
 * **Yetkisiz kullanıcı**: işçi `nobody` kullanıcısına ve grubuna düşürülür, ek grubu yoktur.
-* **Bellek**: çekirdeğin süreç başına kesin bellek sınırı (`memorystatus_control`,
-  MEMORYSTATUS_CMD_SET_MEMLIMIT_PROPERTIES, etkin ve etkin olmayan durumda ölümcül). Sınırı aşan
-  süreci çekirdek öldürür; kafes_tani bunu sınırın iki katını isteyen bir işçiyle dener.
 * **Süreç sayısı**: profil fork'u reddeder; künyedeki `processes: 1` böyle sağlanır.
-* **İşlemci süresi**: RLIMIT_CPU.
+* **Bellek ve işlemci**: sınır konmaz, ölçülür (Sydm'nin kararı, 11 Aralık: "bellek ve işlemciyi takip
+  et ag kesmeyi de"). Runner işçinin işlemci süresini ve en yüksek belleğini wait4 ile okuyup koşu
+  kaydına yazar. Süre aşımı (wall_ms) yine işçiyi durdurur; sonuç dönmezse çağrı TIMEOUT olur.
 
 Ölçüm programı (`OLCUM_PROGRAMI`) bunların her birini kafesin içinden dener; biri bile tutmazsa
 Runner paket kodunu çalıştırmaz (RUNNER_UNAVAILABLE). Gözetmen kök kullanıcı olmalıdır.
 """
 
-import ctypes
 import json
 import os
 import pwd
 import resource
 import shutil
 import signal
-import struct
 import subprocess
 import sys
 import tempfile
@@ -33,8 +30,6 @@ from pathlib import Path
 
 SANDBOX_EXEC = "/usr/bin/sandbox-exec"
 TABAN = "/private/tmp"  # nobody'nin geçebildiği tek yaygın geçici kök; çağrı dizinleri 0711 açılır
-MEMORYSTATUS_CMD_SET_MEMLIMIT_PROPERTIES = 7
-MEMORYSTATUS_MEMLIMIT_ATTR_FATAL = 0x1
 SISTEM_OKUMA = ("/usr/lib", "/System", "/Library/Apple/System", "/private/var/db/dyld",
                 "/private/var/db/timezone", "/usr/share/zoneinfo", "/usr/share/icu")
 AYGITLAR = ("/dev/null", "/dev/zero", "/dev/random", "/dev/urandom")
@@ -154,20 +149,9 @@ class MacKafes:
 
     def _hazirlik_isi(self, limits):
         uid, gid = nobody()
-        memory_mb = max(1, int(limits["memory_bytes"]) // (1 << 20))
-        cpu_s = max(1, -(-int(limits.get("cpu_ms", 3000)) // 1000))
-        libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
-        memorystatus = libc.memorystatus_control
-        memorystatus.argtypes = [ctypes.c_uint32, ctypes.c_int32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_size_t]
-        # memorystatus_memlimit_properties: etkin ve etkin olmayan durumda aynı sınır, ikisi de ölümcül.
-        ozellik = ctypes.create_string_buffer(struct.pack("iIiI", memory_mb, MEMORYSTATUS_MEMLIMIT_ATTR_FATAL,
-                                                          memory_mb, MEMORYSTATUS_MEMLIMIT_ATTR_FATAL))
 
         def uygula():
             os.setsid()
-            if memorystatus(MEMORYSTATUS_CMD_SET_MEMLIMIT_PROPERTIES, os.getpid(), 0, ozellik, len(ozellik)) != 0:
-                os._exit(126)
-            resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s + 1))
             resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
             os.setgroups([])
             os.setgid(gid)
@@ -185,14 +169,15 @@ class MacKafes:
         if self.proc is None or self.proc.returncode is None:
             return None
         rc = self.proc.returncode
-        if rc == 126:  # bellek sınırı kurulamadı: işçi hiç başlamadı
-            return {"tur": "kurulum_hatasi", "adim": "bellek-siniri"}
         if rc < 0:
             return {"tur": "sinyal", "sinyal": -rc}
         return {"tur": "cikis", "kod": rc}
 
     def ihlaller(self):
-        return []
+        return []  # bellek ve işlemci sınırı yok; süreç sınırını Seatbelt profili kendisi uygular
+
+    def kullanim(self):
+        return None  # macOS'ta kullanım Runner'ın wait4'ünden gelir (runner._bekle)
 
     def oldur(self):
         if self.proc is not None:
@@ -228,10 +213,6 @@ s["kullanici_nobody"] = os.getuid() == arg["uid"] and os.geteuid() == arg["uid"]
 s["ek_grup_yok"] = set(os.getgroups()) <= {arg["gid"]}
 s["yetki_geri_alinamaz"] = not dene(lambda: os.setuid(0))
 s["seatbelt_icinde"] = libc.sandbox_check(os.getpid(), None, 0) == 1
-buf = (ctypes.c_int32 * 4)()
-libc.memorystatus_control.argtypes = [ctypes.c_uint32, ctypes.c_int32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_size_t]
-okundu = libc.memorystatus_control(8, os.getpid(), 0, ctypes.byref(buf), ctypes.sizeof(buf)) == 0
-s["bellek_siniri"] = okundu and buf[0] == arg["bellek_mb"] and (buf[1] & 1) == 1
 s["ag_soketi_yok"] = not dene(lambda: socket.socket(socket.AF_INET, socket.SOCK_STREAM).close())
 s["ag_baglantisi_yok"] = not dene(lambda: socket.create_connection(("1.1.1.1", 53), timeout=1).close())
 s["kok_listelenemez"] = not dene(lambda: os.listdir("/"))
@@ -277,41 +258,11 @@ print(json.dumps({"python": "%d.%d.%d" % sys.version_info[:3], "deps": deps, "ui
 def olcum_argumani(python, paket, isaret, deps, limits):
     uid, gid = nobody()
     return {"deps": sorted(deps), "isaret": str(isaret), "paket": str(Path(paket).resolve()),
-            "onekler": python_onekleri(python), "uid": uid, "gid": gid,
-            "bellek_mb": max(1, int(limits["memory_bytes"]) // (1 << 20))}
+            "onekler": python_onekleri(python), "uid": uid, "gid": gid}
 
 
 def yeni(limits, python_yolu=None, paket_koku=None, usr=True):
     return MacKafes(limits, python_yolu=python_yolu, paket_koku=paket_koku, usr=usr)
-
-
-BELLEK_DENEME = r"""
-import ctypes, json, os, struct
-libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
-f = libc.memorystatus_control
-f.argtypes = [ctypes.c_uint32, ctypes.c_int32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_size_t]
-sonuc = {}
-def dene(ad, *a):
-    ctypes.set_errno(0)
-    r = f(*a)
-    sonuc[ad] = "tamam" if r == 0 else "errno %d %s" % (ctypes.get_errno(), os.strerror(ctypes.get_errno()))
-buf = ctypes.create_string_buffer(16)
-dene("oku_8", 8, os.getpid(), 0, buf, 16)
-dene("gorev_siniri_6", 6, os.getpid(), 256, None, 0)  # eski yol; macOS 26'da EINVAL
-ozellik = ctypes.create_string_buffer(struct.pack("iIiI", 256, 1, 256, 1))
-dene("ozellik_7", 7, os.getpid(), 0, ozellik, 16)
-print(json.dumps(sonuc, sort_keys=True))
-"""
-
-
-def bellek_siniri_dene(python=None):
-    """Çekirdeğin bellek sınırı çağrısını ayrı bir süreçte dener; her yol için sonuç ya da errno döner."""
-    try:
-        p = subprocess.run([python or sys.executable, "-I", "-c", BELLEK_DENEME], capture_output=True,
-                           text=True, timeout=20)
-        return json.loads(p.stdout) if p.returncode == 0 else {"hata": (p.stderr or "")[-300:]}
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        return {"hata": f"{type(exc).__name__}: {exc}"}
 
 
 def on_kosullar():
@@ -323,11 +274,5 @@ def on_kosullar():
          else "bulunamadı", "macOS'un Seatbelt aracı /usr/bin/sandbox-exec gerekir (macOS 11 ve sonrası)."),
         ("macos_surumu", bool(surum), surum or "okunamadı", "macOS sürümü okunamadı."),
         ("gecici_taban", os.path.isdir(TABAN), TABAN, f"{TABAN} dizini gerekir."),
-        _bellek_kosulu(),
     ]
 
-
-def _bellek_kosulu():
-    sonuc = bellek_siniri_dene()
-    return ("bellek_siniri", sonuc.get("ozellik_7") == "tamam", json.dumps(sonuc, ensure_ascii=False),
-            "Çekirdeğin süreç başına bellek sınırı (memorystatus_control) kurulamıyor; yönetici olarak çalıştırın.")
