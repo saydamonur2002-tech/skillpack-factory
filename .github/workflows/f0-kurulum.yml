@@ -1,9 +1,9 @@
-# F0 (PAT-150) kurulum eşiği: DEMO.md kurulumu ve ağsız senaryolar, GitHub'ın temiz Linux makinesinde sıfırdan.
+# F0 (PAT-150) kurulum eşiği: DEMO.md kurulumu ve ağsız senaryolar, üç işletim sisteminde sıfırdan.
 # Yalnız f0-esik-olcum dalına itişte çalışır; main'de tetiklenmez. Adımlar continue-on-error: bir adım
-# düşse de sonrakiler denenir ve her adımın sonucu ile süresi (iş adımı zamanları) ölçülür.
-# Desteklenen ortam Linux x86_64 + kök, cgroup v1 ya da v2 (ubuntu-latest v2'dir). macOS ve Windows
-# sonraya ertelendi (Sydm, 11 Aralık); o iş platform-macos-windows dalında. setup-python yalnız uv'yi kurmak için;
-# Linux'ta işçi ortamı /home altındaki bir python3.12 ile kurulur (DEMO.md).
+# düşse de sonrakiler denenir; gerçek sonuçlar "ozet" adımında yazılır.
+# Kafes: Linux'ta ad alanı + cgroup (v1 ya da v2), macOS'ta Seatbelt + nobody + çekirdek bellek sınırı,
+# Windows'ta AppContainer + iş nesnesi. setup-python yalnız uv'yi (ve Windows'ta taban yorumlayıcıyı) kurar;
+# Linux ve macOS'ta işçi ortamı kök kullanıcının dizinine uv'nin kendi 3.12'siyle kurulur (nobody okuyabilsin).
 name: f0-kurulum
 
 on:
@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -57,40 +57,41 @@ jobs:
         continue-on-error: true
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
-            # DEMO.md: python3.12 /opt dışında olmalı. ubuntu-latest (26.04) python3.12 getirmiyor;
-            # uv'nin kendi 3.12'si /home altına kurulur (kafesteki nobody okuyabilsin diye).
+            # ubuntu-latest (26.04) python3.12 getirmiyor; uv'nin 3.12'si /home altına kurulur.
             sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv python install -q 3.12
             sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv venv -q --python 3.12 --managed-python /home/py312
             echo "VPY=/home/py312/bin/python" >> "$GITHUB_ENV"
-          elif [ "$RUNNER_OS" = Windows ]; then
-            uv venv -q --python "${{ steps.py.outputs.python-path }}" "$RUNNER_TEMP/py312"
-            echo "VPY=$RUNNER_TEMP/py312/Scripts/python.exe" >> "$GITHUB_ENV"
+          elif [ "$RUNNER_OS" = macOS ]; then
+            # /Users/runner'a nobody geçemez; ortam kök kullanıcının /opt dizinine kurulur.
+            sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/opt/uv-python uv python install -q 3.12
+            sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/opt/uv-python uv venv -q --python 3.12 --managed-python /opt/py312
+            echo "VPY=/opt/py312/bin/python" >> "$GITHUB_ENV"
           else
             uv venv -q --python "${{ steps.py.outputs.python-path }}" "$RUNNER_TEMP/py312"
-            echo "VPY=$RUNNER_TEMP/py312/bin/python" >> "$GITHUB_ENV"
+            echo "VPY=$RUNNER_TEMP/py312/Scripts/python.exe" >> "$GITHUB_ENV"
           fi
+          if [ "$RUNNER_OS" = Windows ]; then echo "S=" >> "$GITHUB_ENV"; else echo "S=sudo" >> "$GITHUB_ENV"; fi
 
       - name: "2 bagimliliklar (require-hashes)"
         id: bagimlilik
         continue-on-error: true
         working-directory: chain
         run: |
-          S=""; [ "$RUNNER_OS" = Linux ] && S="sudo env PATH=$PATH"
-          $S uv pip install --python "$VPY" --require-hashes --no-deps -r requirements-runtime.txt 2>&1 | tee ../kurulum-bagimlilik.log
+          P=""; [ "$RUNNER_OS" != Windows ] && P="sudo env PATH=$PATH"
+          $P uv pip install --python "$VPY" --require-hashes --no-deps -r requirements-runtime.txt 2>&1 | tee ../kurulum-bagimlilik.log
           exit ${PIPESTATUS[0]}
 
       - name: "kafes tanisi"
-        if: runner.os == 'Linux'
+        id: tani
         continue-on-error: true
         working-directory: chain
-        run: sudo "$VPY" kalite/kafes_tani.py --python "$VPY"
+        run: $S "$VPY" kalite/kafes_tani.py --python "$VPY"
 
       - name: "3 doktor"
         id: doktor
         continue-on-error: true
         working-directory: chain
         run: |
-          S=""; [ "$RUNNER_OS" = Linux ] && S="sudo"
           $S "$VPY" demo/demo.py doktor 2>&1 | tee ../kurulum-doktor.log
           exit ${PIPESTATUS[0]}
 
@@ -99,26 +100,23 @@ jobs:
         continue-on-error: true
         working-directory: chain
         run: |
-          S=""; [ "$RUNNER_OS" = Linux ] && S="sudo"
           $S "$VPY" demo/demo.py calistir --hepsi --cikti ../demo-cikti 2>&1 | tee ../kurulum-calistir.log
           exit ${PIPESTATUS[0]}
 
       - name: "5 calistir --hepsi, ikinci kez"
         id: calistir2
-        if: runner.os == 'Linux'
         continue-on-error: true
         working-directory: chain
         run: |
-          sudo "$VPY" demo/demo.py calistir --hepsi --cikti ../demo-cikti-2 2>&1 | tee ../kurulum-calistir-2.log
+          $S "$VPY" demo/demo.py calistir --hepsi --cikti ../demo-cikti-2 2>&1 | tee ../kurulum-calistir-2.log
           exit ${PIPESTATUS[0]}
 
       - name: "6 zincir 20 kez (f0_esik.py)"
         id: zincir
-        if: runner.os == 'Linux'
         continue-on-error: true
         working-directory: chain
         run: |
-          sudo "$VPY" kalite/f0_esik.py zincir --python "$VPY" --kez 20 --cikti ../f0-zincir/zincir.json 2>&1 | tee ../kurulum-zincir.log
+          $S "$VPY" kalite/f0_esik.py zincir --python "$VPY" --kez 20 --cikti ../f0-zincir/zincir.json 2>&1 | tee ../kurulum-zincir.log
           exit ${PIPESTATUS[0]}
 
       - name: "7 regresyon (kafes sinirlari dahil)"
@@ -145,7 +143,7 @@ jobs:
             echo "| zincir 20 kez | ${{ steps.zincir.outcome }} |"
             echo "| regresyon | ${{ steps.regresyon.outcome }} |"
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "venv=${{ steps.venv.outcome }} bagimlilik=${{ steps.bagimlilik.outcome }} doktor=${{ steps.doktor.outcome }} calistir=${{ steps.calistir.outcome }} calistir2=${{ steps.calistir2.outcome }} zincir=${{ steps.zincir.outcome }} regresyon=${{ steps.regresyon.outcome }}"
+          echo "venv=${{ steps.venv.outcome }} tani=${{ steps.tani.outcome }} bagimlilik=${{ steps.bagimlilik.outcome }} doktor=${{ steps.doktor.outcome }} calistir=${{ steps.calistir.outcome }} calistir2=${{ steps.calistir2.outcome }} zincir=${{ steps.zincir.outcome }} regresyon=${{ steps.regresyon.outcome }}"
 
       - name: "kanitlari yukle"
         if: always()

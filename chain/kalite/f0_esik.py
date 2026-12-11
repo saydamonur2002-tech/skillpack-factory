@@ -27,7 +27,10 @@ import hashlib
 import io
 import json
 import os
-import resource
+try:
+    import resource
+except ImportError:  # Windows: zincir ölçümü koşu kaydındaki kaynak özetini kullanır
+    resource = None
 import subprocess
 import sys
 import tempfile
@@ -209,8 +212,14 @@ def zincir(args):
         t = time.monotonic()
         p = subprocess.Popen(komut, cwd=CHAIN, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         cikti = p.stdout.read().decode("utf-8", "replace")
-        _, durum, ru = os.wait4(p.pid, 0)
-        p.returncode = os.waitstatus_to_exitcode(durum)
+        if hasattr(os, "wait4"):
+            _, durum, ru = os.wait4(p.pid, 0)
+            p.returncode = os.waitstatus_to_exitcode(durum)
+            cpu_s = round(ru.ru_utime + ru.ru_stime, 3)
+            rss_kb = ru.ru_maxrss // 1024 if sys.platform == "darwin" else ru.ru_maxrss
+        else:
+            p.wait()
+            cpu_s = rss_kb = None
         sure = round((time.monotonic() - t) * 1000)
         ozet = json.loads((hedef / "ozet.json").read_text()) if (hedef / "ozet.json").exists() else None
         xlsx = sorted(hedef.rglob("*.xlsx"))
@@ -219,9 +228,13 @@ def zincir(args):
         servis = any("service" in json.loads(f.read_text()).get("events", []) or
                      any(e.get("type") == "service" for e in json.loads(f.read_text()).get("events", [])
                          if isinstance(e, dict)) for f in loglar)
+        if cpu_s is None:  # Windows: yürütücü + işçiler, koşu kaydının kaynak özetinden
+            kaynak = [json.loads(f.read_text()).get("resources") or {} for f in loglar]
+            cpu_s = round(sum(r.get("workers_cpu_ms", 0) + r.get("executor_cpu_ms", 0) for r in kaynak) / 1000, 3)
+            rss_kb = max([max(r.get("workers_max_rss_kb", 0), r.get("executor_max_rss_kb", 0)) for r in kaynak] or [0])
         sonuc["kosular"].append({
             "no": i, "cikis": p.returncode, "eslesti": "ESLESTI" in cikti and p.returncode == 0,
-            "sure_ms": sure, "cpu_s": round(ru.ru_utime + ru.ru_stime, 3), "en_yuksek_rss_kb": ru.ru_maxrss,
+            "sure_ms": sure, "cpu_s": cpu_s, "en_yuksek_rss_kb": rss_kb,
             "cikti_bayt": boyut, "xlsx_sha256": [sha256(f.read_bytes()) for f in xlsx],
             "servis_cagrisi": servis, "ozet": ozet})
     k = sonuc["kosular"]
