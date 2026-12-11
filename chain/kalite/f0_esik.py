@@ -12,6 +12,7 @@ Alt komutlar:
   beceri  Her becerinin paket içi vektörlerini (golden test) gerçek runner + kafesle koşar; her vektörü
           --tekrar kez (varsayılan 10) çalıştırır, beklenenle ve kendi arasında karşılaştırır; vaka
           türlerini (normal/sınır/hatalı) sayar; künyeden izlenebilirlik kartını çıkarır.
+  sinir   Paket içinde sınır vakası olmayan üç beceri için kalite/f0_sinir.py'deki dış vakaları koşar.
   zincir  Bir demo senaryosunu --kez kez (varsayılan 20) ayrı süreçte koşar; her koşunun kabul sonucunu,
           XLSX özetini, işlemci süresini (wait4) ve en yüksek bellek kullanımını kaydeder.
 
@@ -233,6 +234,85 @@ def zincir(args):
     return 0 if sonuc["eslesen"] == args.kez else 1
 
 
+def sinir(args):
+    """Paket dışı sınır vakaları (kalite/f0_sinir.py): beklenen hücre içeriği sözleşmeden elle türetildi."""
+    sys.path.insert(0, str(CHAIN / "kalite"))
+    from f0_sinir import vakalar  # noqa: E402
+    from skillchain.xlsx_check import read_sheets  # noqa: E402
+    liste = vakalar()
+    gerekli = {(v["beceri"], v["surum"]) for v in liste}
+    sonuc = {"olcum": "f0-sinir/0.1", "tekrar": args.tekrar, "python": args.python, "vakalar": []}
+    with tempfile.TemporaryDirectory(prefix="f0-sinir-") as kat:
+        os.chmod(kat, 0o755)
+        kayit = {}
+        for _, liste_ in ORNEKLEM.items():
+            for ad, surum, kaynak in liste_:
+                if (ad, surum) in gerekli:
+                    veri = arsiv_bayti(kaynak)
+                    (Path(kat) / f"{ad}-{surum}.zip").write_bytes(veri)
+                    kayit[ad] = sha256(veri)
+        runner = Runner(Catalog(kat), Environment(args.python))
+        try:
+            for ad, surum in sorted(gerekli):
+                runner.prepare(ad, surum, kayit[ad])
+            for v in liste:
+                ham = canonical(v["girdi"])[:-1]
+                govdeler, kodlar, kontrol = [], [], []
+                for _ in range(args.tekrar):
+                    kod, govde = runner.call(v["beceri"], v["surum"], kayit[v["beceri"]], ham)
+                    govdeler.append(govde)
+                    kodlar.append(kod)
+                    kontrol.append(sinir_kontrol(v, kod, govde, read_sheets))
+                hatalar = sorted({h for k in kontrol for h in k})
+                sonuc["vakalar"].append({
+                    "beceri": v["beceri"], "id": v["id"], "dayanak": v["dayanak"],
+                    "beklenen_cikis": v["beklenen_cikis"], "cikis": sorted(set(kodlar)),
+                    "dogru": f"{sum(not k for k in kontrol)}/{args.tekrar}",
+                    "bayt_ayni": len(set(govdeler)) == 1 and len(set(kodlar)) == 1,
+                    "yanit_sha256": sorted({sha256(g) for g in govdeler}), "uyusmazlik": hatalar})
+        finally:
+            runner.close()
+    vk = sonuc["vakalar"]
+    sonuc["gecen"] = sum(x["dogru"] == f"{args.tekrar}/{args.tekrar}" for x in vk)
+    sonuc["toplam"] = len(vk)
+    yaz(args.cikti, sonuc)
+    for x in vk:
+        print(f"  {x['beceri']:22} {x['id']:28} {x['dogru']:>6} bayt-aynı {x['bayt_ayni']} {x['uyusmazlik'] or ''}")
+    print(f"sınır: {sonuc['gecen']}/{sonuc['toplam']} vaka {args.tekrar}/{args.tekrar} doğru")
+    return 0 if sonuc["gecen"] == sonuc["toplam"] else 1
+
+
+def sinir_kontrol(v, kod, govde, read_sheets):
+    """Uyuşmazlıkların listesi; boş liste vakanın geçtiğini gösterir."""
+    hatalar = []
+    if kod != v["beklenen_cikis"]:
+        hatalar.append(f"cikis {kod}")
+    try:
+        yanit = json.loads(govde)
+    except ValueError:
+        return hatalar + ["yanit JSON degil"]
+    if "beklenen_hata" in v:
+        if yanit.get("ok") is not False or (yanit.get("error") or {}).get("code") != v["beklenen_hata"]:
+            hatalar.append(f"hata kodu {(yanit.get('error') or {}).get('code')}")
+        return hatalar
+    if yanit.get("ok") is not True:
+        return hatalar + [f"ok degil: {(yanit.get('error') or {}).get('code')}"]
+    with tempfile.NamedTemporaryFile(suffix=".xlsx") as f:
+        f.write(base64.b64decode(yanit["result"]["xlsx_base64"]))
+        f.flush()
+        sayfalar = read_sheets(f.name)
+    beklenen = v["beklenen_sayfalar"]
+    if sorted(sayfalar) != sorted(beklenen):
+        return hatalar + [f"sayfalar {sorted(sayfalar)}"]
+    for ad, satirlar in beklenen.items():
+        gercek = sayfalar[ad]
+        if any(t != "text" for r in gercek for t, _ in r):
+            hatalar.append(f"{ad}: metin olmayan hucre")
+        if [[d for _, d in r] for r in gercek] != satirlar:
+            hatalar.append(f"{ad}: hucre icerigi farkli")
+    return hatalar
+
+
 def yaz(yol, veri):
     yol = Path(yol)
     yol.parent.mkdir(parents=True, exist_ok=True)
@@ -262,8 +342,12 @@ def main(argv=None):
     z.add_argument("--senaryo", default="aylik-satis")
     z.add_argument("--kez", type=int, default=20)
     z.add_argument("--cikti", required=True)
+    s = alt.add_parser("sinir")
+    s.add_argument("--python", required=True)
+    s.add_argument("--tekrar", type=int, default=10)
+    s.add_argument("--cikti", required=True)
     a = p.parse_args(argv)
-    return beceri(a) if a.komut == "beceri" else zincir(a)
+    return {"beceri": beceri, "zincir": zincir, "sinir": sinir}[a.komut](a)
 
 
 if __name__ == "__main__":
