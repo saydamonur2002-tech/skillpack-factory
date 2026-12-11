@@ -1,0 +1,79 @@
++ cd /home
++ git clone https://github.com/saydamonur2002-tech/skillpack-factory
+Cloning into 'skillpack-factory'...
++ cd skillpack-factory
++ git checkout f11-prototip
+Switched to a new branch 'f11-prototip'
+branch 'f11-prototip' set up to track 'origin/f11-prototip'.
++ cd chain
++ uv venv --python python3.12 /home/py312
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.12.3 interpreter at: /usr/bin/python3.12
+Creating virtual environment at: /home/py312
+Activate with: source /home/py312/bin/activate
++ uv pip install --python /home/py312/bin/python --require-hashes --no-deps -r requirements-runtime.txt
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using Python 3.12.3 environment at: /home/py312
+Resolved 8 packages in 120ms
+Prepared 8 packages in 63ms
+Installed 8 packages in 3ms
+ + attrs==26.1.0
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + referencing==0.37.0
+ + rfc8785==0.1.4
+ + rpds-py==2026.9.1
+ + typing-extensions==4.16.0
+ + xlsxwriter==3.2.9
++ export PY=/home/py312/bin/python
++ PY=/home/py312/bin/python
++ /home/py312/bin/python demo/demo.py doktor
+[TAMAM] isletim_sistemi: Linux x86_64
+[TAMAM] kok_kullanici: uid 0
+[TAMAM] unshare: /usr/bin/unshare
+[TAMAM] cgroup_v1: pids ve memory bağlı
+[TAMAM] isci_python: Python 3.12.3 (/home/py312/bin/python)
+[TAMAM] bagimliliklar: requirements-runtime.txt ile aynı
+[TAMAM] ortam_yeri: önek /home/py312, taban /usr
+[TAMAM] ortam_izinleri: herkes geçebilir
+[TAMAM] kafesli_cagri: kafeste bir beceri çağrısı beklenen yanıtı verdi
+
+Ortam hazır.
++ /home/py312/bin/python demo/demo.py calistir aylik-satis
+ESLESTI   aylik-satis: durum completed, 3 işçi, 1141 ms
+          rapor: /home/skillpack-factory/chain/demo-cikti/20261211T134201Z/aylik-satis/rapor.html
+
+1/1 senaryo beklenenle eşleşti, 0 atlandı. Çıktılar: /home/skillpack-factory/chain/demo-cikti/20261211T134201Z
++ /home/py312/bin/python demo/demo.py liste
+aylik-satis        Aylık satış raporu (CSV → XLSX)
+                   Satış kayıtlarından (tarih, tutar) takvim ayı başına TRY toplamı çıkar ve Excel dosyasına yaz.
+erp-disa-aktarim   Fatura dışa aktarımından aylık rapor (; ayraçlı, 7 sütun → XLSX)
+                   Muhasebe programının noktalı virgüllü fatura dökümünden tarih ve tutar sütunlarını seç, iadeler dahil aylık TRY toplamını Excel'e yaz.
+virgullu-ondalik   Sınır gösterimi: Türkçe ondalık biçimi (7.800,00)
+                   Aynı fatura dökümünde bir tutar Türkçe biçimde yazılmış. Zincir tahmin yürütmez: okuma adımında durur, sonraki adımlar çalışmaz, Excel yazılmaz.
+github-satis       İsteğe bağlı: satış CSV'sini GitHub'dan çekip aylık rapor  [gerekir: ağ, GITHUB_TOKEN]
+                   Satış dosyasını GitHub REST API'den (yalnız okuma) yürütücü çeker; zincir A ile aynı ağsız kafeste çalışır.
+
+Desteklenen sınırlar:
+- Yalnız Linux x86_64; kök kullanıcı, cgroup v1 (pids ve memory) ve unshare gerekir. macOS, Windows ve rootless Docker desteklenmez.
+- İşçi Python 3.12 ve requirements-runtime.txt'teki sabit sürümler. Python ortamı /home altında olmalı (/tmp ve /opt olmaz).
+- Katalogda 4 iş becerisi var: csv-select-columns, sales-csv-read, sales-monthly-total, sales-xlsx-write (0.1.1). Usta onayı künyede 'pending'.
+- Tarih yalnız YYYY-MM-DD; tutar nokta ondalıklı (en çok 24 tam, 8 kesir basamak). 7.800,00 gibi Türkçe biçim reddedilir.
+- Para birimi planda sabit TRY; dosyadaki para birimi sütunu okunmaz, karışık para birimini ayırmaz.
+- Bir beceri çağrısı en çok 65 536 bayt JSON alır; büyük dosyalar bölünmelidir (demo dosyaları 2 KB altında).
+- XLSX hücreleri metin yazılır ("2000.60"); Excel'de TOPLA için sayıya çevirmek gerekir.
+- Ağ ve anahtar yalnız yürütücüde; beceriler ağsız. GitHub senaryosu GITHUB_TOKEN ister ve yalnız okur.
+- Google Sheets'e aktarım bu demoda yok; 11 Aralık'ta sohbetteki Google bağlayıcısıyla elle yapıldı.
++ /home/py312/bin/python demo/demo.py calistir --hepsi
+ESLESTI   aylik-satis: durum completed, 3 işçi, 1106 ms
+          rapor: /home/skillpack-factory/chain/demo-cikti/20261211T134202Z/aylik-satis/rapor.html
+ESLESTI   erp-disa-aktarim: durum completed, 4 işçi, 1352 ms
+          rapor: /home/skillpack-factory/chain/demo-cikti/20261211T134202Z/erp-disa-aktarim/rapor.html
+ESLESTI   virgullu-ondalik: durum stopped, durduğu adım oku, 2 işçi, 724 ms
+          rapor: /home/skillpack-factory/chain/demo-cikti/20261211T134202Z/virgullu-ondalik/rapor.html
+ATLANDI   github-satis: ağ gerektirir; --ag ile çalıştırın
+
+3/3 senaryo beklenenle eşleşti, 1 atlandı. Çıktılar: /home/skillpack-factory/chain/demo-cikti/20261211T134202Z
++ /home/py312/bin/python demo/demo.py surum
++ git rev-parse HEAD
+5d907d08918aa0c9bd8cd4378ea51220a14426a1
