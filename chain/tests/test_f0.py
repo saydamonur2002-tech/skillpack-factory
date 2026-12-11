@@ -114,10 +114,6 @@ class SinirDenetcisi(unittest.TestCase):
                 self.assertTrue(any(x["beceri"] == ad and x["beklenen_cikis"] == 2 for x in v))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class UstaKaydiDenetcisi(unittest.TestCase):
     """§9.2 dış usta kaydı: özet, durum, süre ve alanlar denetlenir; künye pending kalır."""
 
@@ -154,3 +150,7 @@ class UstaKaydiDenetcisi(unittest.TestCase):
                 with zipfile.ZipFile(io.BytesIO(arsiv)) as z:
                     self.assertEqual(json.loads(z.read(f"{ad}/manifest.json"))["usta_onayi"], "pending")
                 self.assertTrue(f0_esik.onay_denetle(ad, surum, arsiv)[0], ad)
+
+
+if __name__ == "__main__":
+    unittest.main()
