@@ -118,6 +118,14 @@ def macos_teshisi(python):
                   f"stderr {r.stderr.decode('utf-8', 'replace').strip()[-1500:]!r}")
         print("teşhis profil:")
         print(cage.profil)
+        # Seatbelt'in reddettiği işlem ve yol sistem günlüğündedir.
+        g = subprocess.run(["log", "show", "--last", "2m", "--style", "compact",
+                            "--predicate", 'sender == "Sandbox" OR eventMessage CONTAINS "deny("'],
+                           capture_output=True, timeout=120)
+        satirlar = [x for x in g.stdout.decode("utf-8", "replace").splitlines() if "deny" in x]
+        print(f"teşhis sandbox günlüğü ({len(satirlar)} ret satırı):")
+        for x in satirlar[-30:]:
+            print("  " + x[-400:])
     finally:
         cage.temizle()
 
