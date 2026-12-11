@@ -118,6 +118,18 @@ def macos_teshisi(python):
                   f"stderr {r.stderr.decode('utf-8', 'replace').strip()[-1500:]!r}")
         print("teşhis profil:")
         print(cage.profil)
+        # Hangi izin eksik: kafes profiline tek tek bir izin ekleyip dene (yalnız teşhis; kafes değişmez).
+        for ek in ("(allow file-read-metadata)", "(allow file-read*)", "(allow file-map-executable)",
+                   "(allow mach-lookup)", "(allow ipc-posix-shm*)", "(allow sysctl*)", "(allow process-info*)",
+                   "(allow file-write*)", "(allow file-ioctl)", "(allow iokit-open)", "(allow system*)",
+                   "(allow user-preference-read)", "(allow signal)", "(allow process-exec)", "(allow process-fork)"):
+            k = list(komut)
+            i = k.index("-p") + 1
+            k[i] = k[i] + ek + "\n"
+            r = subprocess.run(k, stdin=subprocess.DEVNULL, capture_output=True, env=cage.env, cwd=cage.cwd,
+                               preexec_fn=cage._hazirlik_isi({}), timeout=60)
+            print(f"teşhis ek {ek}: çıkış {r.returncode}, stdout {r.stdout.decode('utf-8', 'replace').strip()[-80:]!r}, "
+                  f"stderr {r.stderr.decode('utf-8', 'replace').strip()[-300:]!r}")
         # Seatbelt'in reddettiği işlem ve yol sistem günlüğündedir.
         g = subprocess.run(["log", "show", "--last", "2m", "--style", "compact",
                             "--predicate", 'sender == "Sandbox" OR eventMessage CONTAINS "deny("'],
