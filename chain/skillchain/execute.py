@@ -37,7 +37,7 @@ from pathlib import Path
 import jsonschema
 
 from . import redact
-from .runner import (Catalog, CallCancelled, Environment, Runner, RunnerError, parse_json_bytes,
+from .runner import (DEFAULT_CATALOG, Catalog, CallCancelled, Environment, Runner, RunnerError, parse_json_bytes,
                      runner_error)
 from .validate import load_plan, validate_plan
 
@@ -288,7 +288,7 @@ def _run_step(step, inputs, results, runner, trace, cancel, sensitive, tainted):
                "wall_ms": round((time.monotonic() - t0) * 1000)}
         if not is_tainted:
             rec["response_sha256"] = _sha(body)
-        for key in ("cause", "worker_exit", "worker_signal", "wall_limit_ms"):
+        for key in ("cause", "worker_exit", "worker_signal", "wall_limit_ms", "runtime"):
             if key in diag:
                 rec[key] = diag[key]
         try:
@@ -319,6 +319,8 @@ def _run_step(step, inputs, results, runner, trace, cancel, sensitive, tainted):
     entry["status"] = {"ok": "basarili", "cancelled": "iptal"}.get(outcome, "basarisiz")
     if "exit_code" in last:
         entry["exit_code"] = last["exit_code"]
+    if "runtime" in last:
+        entry["runtime"] = last["runtime"]
     if not is_tainted and "response_sha256" in last:
         entry["response_sha256"] = last["response_sha256"]
     if outcome != "ok":
@@ -372,6 +374,8 @@ def main(argv=None):
     parser.add_argument("--input", action="append", default=[], metavar="AD=@DOSYA|AD=DEĞER")
     parser.add_argument("--out", required=True)
     parser.add_argument("--catalog", default=None)
+    parser.add_argument("--deneysel-katalog", default=None,
+                        help="F7: standart dışı yerel ELF paketlerinin katalog dizini (varsayılan kapalı)")
     parser.add_argument("--worker-python", default=sys.executable)
     args = parser.parse_args(argv)
 
@@ -382,7 +386,7 @@ def main(argv=None):
         name, _, value = item.partition("=")
         inputs[name] = Path(value[1:]).read_text(encoding="utf-8") if value.startswith("@") else value
     try:
-        catalog = Catalog(args.catalog) if args.catalog else Catalog()
+        catalog = Catalog(args.catalog or DEFAULT_CATALOG, deneysel=args.deneysel_katalog)
         runner = Runner(catalog, Environment(args.worker_python))
     except RunnerError as exc:
         sys.stdout.buffer.write(runner_error(exc.code)[1])

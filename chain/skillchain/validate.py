@@ -299,7 +299,10 @@ def load_plan(path):
 def main(argv=None):
     import sys
     argv = sys.argv[1:] if argv is None else argv
-    catalog = Catalog()
+    deneysel = None
+    if argv[:1] == ["--deneysel-katalog"]:  # F7: standart dışı yerel ELF kataloğu
+        deneysel, argv = argv[1], argv[2:]
+    catalog = Catalog(deneysel=deneysel)
     worst = 0
     for path in argv:
         problems = validate_plan(load_plan(path), catalog)

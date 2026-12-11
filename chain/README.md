@@ -19,6 +19,11 @@ CSV oku → aylık toplam → XLSX yaz. Standart v3.0.0 §5.3 ve §10'a dayanır
 | `skillchain/report.py` | F6: koşu raporu, olay zaman çizelgesi ve sızıntı denetimi (yerel hata inceleme). |
 | `tests/test_f6.py` | F6: koşu kimliği ve olaylar, adım raporu, dört hata türü, iptal, yeniden deneme, maskeleme. |
 | `tests/testpack.py`, `tests/f6_kosular.py` | F6: yalnız testte kullanılan deneme paketi ve kanıt koşularını üreten betik. |
+| `skillchain/adapters.py`, `skillchain/errors.py` | F7: ekosistem adaptörleri (Python; deneysel yerel ELF). |
+| `ekosistem/` | F7: seçim notu, destek matrisi, kenar durumlar raporu, kurulum; C paketinin kaynağı, `paketle.py`, `fark_tarama.py`. |
+| `catalog-deneysel/` | F7: standart dışı `sales-monthly-total-c` 0.1.0 (yalnız `--deneysel-katalog` ile). |
+| `plans/satis-aylik-xlsx-karma.plan.json` | F7: Python → C → Python karma zincir. |
+| `tests/test_f7.py` | F7: adaptör seçimi, ELF denetimi, iki ortamda vektör ve kenar durum eşitliği, karma zincir, yeniden üretilebilir derleme. |
 
 ## Doğrulanan bağlantı kuralları
 
@@ -87,6 +92,14 @@ SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/test_f6.py       # 22 test
 SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/f6_kosular.py runs # kanıt koşularını yeniden üretir
 ```
 
+## F7 — Dil ve ekosistem adaptörleri (11 Aralık 2026)
+
+Ayrıntı: [ekosistem/README.md](ekosistem/README.md). Standarda kural eklenmedi, plan şeması değişmedi. Runner işçi komutunu
+ve ortam denetimini adaptörden alır; Python yolu F5/F6 ile aynı (`test_chain` 10/10, `test_f6` 22/22). İkinci ortam deneysel
+C (kütüphanesiz statik ELF). Karma zincir `runs/f7-karma`, yalnız Python zinciriyle (`runs/f7-python`) bayt bayt aynı XLSX
+üretti; 1497 girdilik fark taramasında fark 0 (`runs/f7-capraz/`). Yeni alanlar: deneysel künyede `runtime.native`,
+koşu kaydında adım/deneme başına `runtime`.
+
 ## Bilinen sınırlar
 
 - Runner, F3'teki skill-runner prototipinin yerine geçmez; iki uygulama birleştirilmeli.
@@ -98,3 +111,4 @@ SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/f6_kosular.py runs # kanıt koşularını
 - `retry` için yan etki denetimi künyedeki `profile: function` değerine dayanır; katalog zaten yalnız bu profili yüklediğinden
   `RETRY_NOT_ALLOWED` bugün tetiklenmez, ileride başka profil gelirse koruma olarak durur.
 - `fixture/expected_monthly_totals.json` PAT-123 yorumundaki tablodan yeniden yazıldı; özgün dosyanın özeti (72c15a16…) ile aynı bayt değil. Değerler testte tam sayı kuruşla bağımsız olarak yeniden hesaplanıyor.
+- F7 C paketi deneysel ve standart dışıdır; sınırları [ekosistem/README.md](ekosistem/README.md) içinde.

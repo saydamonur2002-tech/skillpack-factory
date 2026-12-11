@@ -5,6 +5,7 @@ Komut: python -m skillchain.runner run <name> <version> <archive-sha256>
 
 Bu modül F3'teki runner prototipinin yerine geçmez; F5 zincirini aynı sözleşmeyle
 çalıştırabilmek için yazıldı. Beceri adına göre dal veya veri dönüşümü içermez.
+F7: işçi komutu ve ortam denetimi ekosistem adaptöründen gelir (adapters.py); çağrı sırası aynı.
 """
 
 import hashlib
@@ -25,6 +26,9 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 import jsonschema
+
+from .adapters import NATIVE_ELF, PYTHON
+from .errors import RunnerError
 
 STANDARD_VERSION = "3.0.0"
 INPUT_LIMIT = 65536
@@ -54,12 +58,6 @@ SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 PATH_PART_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")
 
 DEFAULT_CATALOG = Path(__file__).resolve().parent.parent / "catalog"
-
-
-class RunnerError(Exception):
-    def __init__(self, code):
-        super().__init__(code)
-        self.code = code
 
 
 class CallCancelled(Exception):
@@ -129,6 +127,7 @@ class Package:
     input_schema: dict
     output_schema: dict
     root: Path = None
+    adapter: object = PYTHON
     _tmp: object = field(default=None, repr=False)
 
     def success_result_schema(self):
@@ -164,27 +163,36 @@ def _safe_members(zf, expected_root):
 
 
 class Catalog:
-    """Yerel katalog: ad + sürüm + arşiv SHA-256 tam eşleşmesiyle paket bulur."""
+    """Yerel katalog: ad + sürüm + arşiv SHA-256 tam eşleşmesiyle paket bulur.
 
-    def __init__(self, directory=DEFAULT_CATALOG):
+    `deneysel` verilirse o dizindeki arşivler yalnız yerel ELF adaptörüyle (F7, standart dışı)
+    yüklenir. Aynı özet iki dizinde de varsa standart katalog geçerlidir.
+    """
+
+    def __init__(self, directory=DEFAULT_CATALOG, deneysel=None):
         self.directory = Path(directory)
         self._index = {}
-        if not self.directory.is_dir():
-            raise RunnerError("RUNNER_UNAVAILABLE")
-        for archive in sorted(self.directory.glob("*.zip")):
-            digest = _sha256(archive.read_bytes())
-            self._index[digest] = archive
+        dirs = [(self.directory, PYTHON)]
+        if deneysel is not None:
+            dirs.append((Path(deneysel), NATIVE_ELF))
+        for folder, adapter in dirs:
+            if not folder.is_dir():
+                raise RunnerError("RUNNER_UNAVAILABLE")
+            for archive in sorted(folder.glob("*.zip")):
+                digest = _sha256(archive.read_bytes())
+                self._index.setdefault(digest, (archive, adapter))
 
     def resolve(self, name, version, archive_sha256):
         if not (NAME_RE.match(name or "") and SEMVER_RE.match(version or "")
                 and SHA_RE.match(archive_sha256 or "")):
             raise RunnerError("RUNNER_USAGE")
-        archive = self._index.get(archive_sha256)
-        if archive is None:
+        found = self._index.get(archive_sha256)
+        if found is None:
             raise RunnerError("PACKAGE_NOT_FOUND")
-        return self.load(archive, name, version, archive_sha256)
+        archive, adapter = found
+        return self.load(archive, name, version, archive_sha256, adapter)
 
-    def load(self, archive, name, version, archive_sha256):
+    def load(self, archive, name, version, archive_sha256, adapter=PYTHON):
         """Kodu yüklemeden künye, bütünlük ve şemaları doğrular (§5.3 adım 2)."""
         data = archive.read_bytes()
         if _sha256(data) != archive_sha256:
@@ -210,6 +218,7 @@ class Catalog:
         for rel, digest in inventory.items():
             if _sha256(files[rel]) != digest:
                 raise RunnerError("PACKAGE_REJECTED")
+        adapter.check_manifest(manifest, files)
         for schema in (input_schema, output_schema):
             if schema.get("$schema") != DRAFT:
                 raise RunnerError("PACKAGE_REJECTED")
@@ -219,7 +228,8 @@ class Catalog:
                 raise RunnerError("PACKAGE_REJECTED")
         if input_schema.get("type") != "object" or input_schema.get("additionalProperties") is not False:
             raise RunnerError("PACKAGE_REJECTED")
-        return Package(name, version, archive_sha256, archive, manifest, input_schema, output_schema)
+        return Package(name, version, archive_sha256, archive, manifest, input_schema, output_schema,
+                       adapter=adapter)
 
 
 @dataclass
@@ -230,8 +240,7 @@ class Environment:
     sandbox_prefix: tuple = ("unshare", "--net", "--", "setpriv", "--reuid=65534",
                              "--regid=65534", "--clear-groups", "--")
 
-    def check(self, package):
-        want = package.manifest.get("runtime", {}).get("python", "")
+    def _probe(self, deps):
         probe = ("import sys, json, importlib.metadata as m\n"
                  "deps = json.loads(sys.argv[1])\n"
                  "import os, socket\n"
@@ -244,17 +253,26 @@ class Environment:
                  "    try: out['deps'][d] = m.version(d)\n"
                  "    except m.PackageNotFoundError: out['deps'][d] = None\n"
                  "print(json.dumps(out))\n")
-        deps = {d["name"]: d["version"] for d in package.manifest.get("runtime", {}).get("dependencies", [])
-                if d.get("scope") == "runtime"}
         try:
             proc = subprocess.run([*self.sandbox_prefix, self.python, "-I", "-c", probe, json.dumps(sorted(deps))],
                                   capture_output=True, timeout=30, env=_clean_env("/tmp"))
             info = json.loads(proc.stdout)
         except (OSError, subprocess.SubprocessError, ValueError):
             raise RunnerError("RUNNER_UNAVAILABLE")
-        if info["python"].split(".")[:2] != want.split(".")[:2]:
-            raise RunnerError("RUNNER_UNAVAILABLE")
         if info["net"] or info["uid"] == 0:  # yalıtım ölçülemiyorsa çalıştırma (§6)
+            raise RunnerError("RUNNER_UNAVAILABLE")
+        return info
+
+    def check_isolation(self):
+        """Ağ kapalı ve işçi kök değil mi? Ortamdan bağımsız ölçüm (yerel adaptör de kullanır)."""
+        return self._probe([])
+
+    def check(self, package):
+        want = package.manifest.get("runtime", {}).get("python", "")
+        deps = {d["name"]: d["version"] for d in package.manifest.get("runtime", {}).get("dependencies", [])
+                if d.get("scope") == "runtime"}
+        info = self._probe(sorted(deps))
+        if info["python"].split(".")[:2] != want.split(".")[:2]:
             raise RunnerError("RUNNER_UNAVAILABLE")
         for dep, version in deps.items():
             if info["deps"].get(dep) != version:
@@ -310,7 +328,7 @@ class Runner:
         if key in self._checked:
             return self._checked[key]
         package = self.catalog.resolve(name, version, archive_sha256)
-        self.environment.check(package)
+        package.adapter.check_environment(self.environment, package)
         tmp = tempfile.TemporaryDirectory(prefix="skillrun-")
         os.chmod(tmp.name, 0o755)
         with zipfile.ZipFile(package.archive) as zf:
@@ -324,6 +342,7 @@ class Runner:
             if _sha256((package.root / rel).read_bytes()) != digest:
                 raise RunnerError("PACKAGE_REJECTED")
         _make_readonly(package.root)
+        package.adapter.ready_copy(package.root, package)
         self._checked[key] = package
         return package
 
@@ -375,7 +394,10 @@ class Runner:
         except jsonschema.ValidationError:
             self.last_call = {"cause": "input_rejected"}
             return skill_error("INVALID_INPUT")
-        return self._run_worker(package, raw, cancel)
+        try:
+            return self._run_worker(package, raw, cancel)
+        finally:
+            self.last_call.setdefault("runtime", package.adapter.describe(package))
 
     def _run_worker(self, package, raw, cancel=None):
         limits = package.manifest["limits"]
@@ -384,7 +406,7 @@ class Runner:
         scratch = tempfile.mkdtemp(prefix="skillhome-")
         os.chmod(scratch, 0o700)
         os.chown(scratch, 65534, 65534)
-        command = [*self.environment.sandbox_prefix, self.environment.python, "-B", "tool/main.py"]
+        command = [*self.environment.sandbox_prefix, *package.adapter.command(self.environment, package)]
         self.workers_started += 1
         try:
             proc = subprocess.Popen(command, cwd=package.root, stdin=subprocess.PIPE,
