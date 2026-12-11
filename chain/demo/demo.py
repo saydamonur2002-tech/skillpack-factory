@@ -70,6 +70,16 @@ def _herkes_okuyabilir_mi(yol):
     return True, None
 
 
+def _yonetici():
+    if os.name == "nt":
+        import ctypes
+        try:
+            return bool(ctypes.windll.shell32.IsUserAnAdmin())
+        except OSError:
+            return False
+    return os.geteuid() == 0
+
+
 def doktor(python):
     sonuclar = []
 
@@ -78,19 +88,27 @@ def doktor(python):
                          **({"cozum": cozum} if not tamam and cozum else {})})
         return tamam
 
-    kayit("isletim_sistemi", platform.system() == "Linux" and platform.machine() == "x86_64",
-          f"{platform.system()} {platform.machine()}",
-          "Demo yalnız Linux x86_64'te çalışır (işçi kafesi Linux ad alanları ve seccomp kullanır).")
-    kayit("kok_kullanici", os.geteuid() == 0, f"uid {os.geteuid()}",
-          "Komutları kök kullanıcıyla çalıştırın (ör. sudo -i). Kafes ad alanı ve cgroup kurar.")
-    kayit("unshare", shutil.which("unshare") is not None, shutil.which("unshare") or "bulunamadı",
-          "util-linux paketini kurun (unshare komutu).")
     from skillchain import kafes
-    surum = kafes.cgroup_surumu()
-    kayit("cgroup", surum is not None,
-          f"v{surum}, pids ve memory var" if surum else "pids ve memory denetleyicileri bulunamadı",
-          "cgroup v1 (/sys/fs/cgroup/pids ve /memory) ya da v2 (/sys/fs/cgroup/cgroup.controllers içinde pids ve "
-          "memory) gerekir. Rootless konteynerde ve WSL1'de bulunmaz.")
+    sistem, makine = platform.system(), platform.machine()
+    desteklenen = {("Linux", "x86_64"), ("Darwin", "arm64"), ("Darwin", "x86_64"), ("Windows", "AMD64")}
+    kayit("isletim_sistemi", (sistem, makine) in desteklenen, f"{sistem} {makine}",
+          "Demo Linux x86_64, macOS (arm64/x86_64) ve Windows x64'te çalışır.")
+    kayit("kok_kullanici", _yonetici(), f"{'yönetici' if os.name == 'nt' else 'uid ' + str(os.geteuid())}",
+          "Yönetici olarak çalıştırın: Windows'ta yönetici PowerShell, macOS/Linux'ta sudo. "
+          "Kafes işçiyi yetkisiz kullanıcıya düşürür ve sınırları kurar.")
+    if kafes.PLATFORM == "linux":
+        kayit("unshare", shutil.which("unshare") is not None, shutil.which("unshare") or "bulunamadı",
+              "util-linux paketini kurun (unshare komutu).")
+        surum = kafes.cgroup_surumu()
+        kayit("cgroup", surum is not None,
+              f"v{surum}, pids ve memory var" if surum else "pids ve memory denetleyicileri bulunamadı",
+              "cgroup v1 (/sys/fs/cgroup/pids ve /memory) ya da v2 (/sys/fs/cgroup/cgroup.controllers içinde pids ve "
+              "memory) gerekir. Rootless konteynerde ve WSL1'de bulunmaz.")
+    else:
+        modul = kafes.platform_modulu()
+        if modul is not None:
+            for ad, tamam, ayrinti, cozum in modul.on_kosullar():
+                kayit(ad, tamam, ayrinti, cozum)
     if not Path(python).is_file():
         kayit("isci_python", False, f"{python} yok",
               "DEMO.md adım 3'teki gibi /home/py312 ortamını kurun ya da --python ile doğru yolu verin.")
@@ -109,12 +127,20 @@ def doktor(python):
     kayit("bagimliliklar", not yanlis,
           "requirements-runtime.txt ile aynı" if not yanlis else f"eksik/farklı: {yanlis}",
           "uv pip install --python <PY> --require-hashes --no-deps -r requirements-runtime.txt")
-    yer_sorunu = [d for d in (bilgi["onek"], bilgi["taban"]) if d.startswith(("/tmp/", "/opt/"))]
-    kayit("ortam_yeri", not yer_sorunu, f"önek {bilgi['onek']}, taban {bilgi['taban']}",
-          "Ortamı /home altına kurun (ör. /home/py312). /tmp'yi kafes örter, /opt'ta bir test düşer.")
-    okunur, engel = _herkes_okuyabilir_mi(Path(bilgi["taban"]) / "bin")
-    kayit("ortam_izinleri", okunur, "herkes geçebilir" if okunur else f"geçilemeyen dizin: {engel}",
-          "İşçi 'nobody' olarak çalışır; dizine chmod o+rx verin ya da ortamı /home altına kurun.")
+    if kafes.PLATFORM == "linux":
+        yer_sorunu = [d for d in (bilgi["onek"], bilgi["taban"]) if d.startswith(("/tmp/", "/opt/"))]
+        kayit("ortam_yeri", not yer_sorunu, f"önek {bilgi['onek']}, taban {bilgi['taban']}",
+              "Ortamı /home altına kurun (ör. /home/py312). /tmp'yi kafes örter, /opt'ta bir test düşer.")
+    elif kafes.PLATFORM == "macos":
+        yer_sorunu = [d for d in (bilgi["onek"], bilgi["taban"]) if d.startswith(("/tmp/", "/private/", "/Users/"))]
+        kayit("ortam_yeri", not yer_sorunu, f"önek {bilgi['onek']}, taban {bilgi['taban']}",
+              "Ortamı kök kullanıcının dizinine kurun (ör. /opt/py312, DEMO.md). Ev dizinine nobody erişemez.")
+    else:
+        kayit("ortam_yeri", True, f"önek {bilgi['onek']}, taban {bilgi['taban']}")
+    if os.name != "nt":
+        okunur, engel = _herkes_okuyabilir_mi(Path(bilgi["taban"]) / "bin")
+        kayit("ortam_izinleri", okunur, "herkes geçebilir" if okunur else f"geçilemeyen dizin: {engel}",
+              "İşçi 'nobody' olarak çalışır; dizine chmod o+rx verin ya da ortamı /home altına kurun.")
     if all(s["durum"] == "TAMAM" for s in sonuclar):
         sonuclar.append(_kafesli_deneme(python))
     return sonuclar
@@ -125,8 +151,9 @@ def _kafesli_deneme(python):
     from skillchain.runner import Catalog, Environment, Runner, RunnerError
     arsiv = CHAIN / "catalog" / "sales-monthly-total-0.1.1.zip"
     istek = b'{"currency":"TRY","sales_rows":[{"amount":"1.50","date":"2026-01-02"}]}'
+    ortam = Environment(python)
     try:
-        runner = Runner(Catalog(), Environment(python))
+        runner = Runner(Catalog(), ortam)
         try:
             kod, govde = runner.call("sales-monthly-total", "0.1.1", sha(arsiv), istek)
         finally:
@@ -137,6 +164,13 @@ def _kafesli_deneme(python):
     tamam = kod == 0 and govde.strip() == beklenen
     ayrinti = "kafeste bir beceri çağrısı beklenen yanıtı verdi" if tamam else \
         f"çıkış {kod}, yanıt {govde[:200].decode('utf-8', 'replace')}"
+    if not tamam:  # hangi ölçümün tutmadığını söyle (yalnız ölçüm adları ve kafesin durum bildirimi)
+        tutmayan = sorted(k for k, v in (getattr(ortam, "last_isolation", None) or {}).items() if not v)
+        if tutmayan:
+            ayrinti += f"; tutmayan ölçümler: {', '.join(tutmayan)}"
+        son = getattr(ortam, "son_olcum", None) or {}
+        if son.get("durum") or son.get("hata"):
+            ayrinti += f"; kafes: {son.get('durum') or son.get('hata')}"
     kayit = {"denetim": "kafesli_cagri", "durum": "TAMAM" if tamam else "SORUN", "ayrinti": ayrinti}
     if not tamam:
         kayit["cozum"] = ("RUNNER_UNAVAILABLE ise kafes ölçümü geçmedi: chain/sunucu/README.md ve TEHDIT_MODELI.md'deki "
@@ -351,9 +385,9 @@ def main(argv=None):
     if not Path(a.python).is_file():
         print(f"İşçi Python bulunamadı: {a.python}. Önce: demo.py doktor")
         return 2
-    if os.geteuid() != 0:
-        print(f"Kök kullanıcı gerekli (uid {os.geteuid()}): işçi kafesi ad alanı ve cgroup kurar. "
-              "sudo -i ile kök olun; ortamı denetlemek için: demo.py doktor")
+    if not _yonetici():
+        print("Yönetici (kök) yetkisi gerekli: işçi kafesi sınırları kurar ve işçiyi yetkisiz kullanıcıya düşürür. "
+              "Linux/macOS'ta sudo, Windows'ta yönetici PowerShell; ortamı denetlemek için: demo.py doktor")
         return 2
     kok = Path(a.cikti) if a.cikti else CHAIN / "demo-cikti" / time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     hepsi = []

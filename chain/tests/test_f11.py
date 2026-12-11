@@ -192,7 +192,7 @@ class DigerKomutlar(unittest.TestCase):
             kod = demo.main(["calistir", "aylik-satis", "--python", PY, "--cikti", str(Path(d) / "c")])
             self.assertEqual(kod, 2)
             self.assertFalse((Path(d) / "c").exists())
-        self.assertIn("Kök kullanıcı gerekli", out.getvalue())
+        self.assertIn("Yönetici (kök) yetkisi gerekli", out.getvalue())
 
     def test_surum_listesi_katalogla_ayni(self):
         with contextlib.redirect_stdout(io.StringIO()) as out:

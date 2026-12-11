@@ -26,7 +26,6 @@ import binascii
 import datetime
 import hashlib
 import json
-import resource
 import os
 import secrets as _random
 import signal
@@ -35,7 +34,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import redact, servis as servis_mod
+from . import kullanim, redact, servis as servis_mod
 from .runner import (DEFAULT_CATALOG, Catalog, CallCancelled, Environment, Runner, RunnerError, parse_json_bytes,
                      runner_error)
 from .sozlesme import Dogrulayici
@@ -368,13 +367,13 @@ def kaynak_ozeti(log):
     sürecin kendi kullanımıdır. Ücretli çağrı sayısı servis defterinden gelir (servis yoksa 0).
     """
     adimlar = [s for s in log.get("steps", []) if isinstance(s, dict)]
-    ru = resource.getrusage(resource.RUSAGE_SELF)
+    cpu_ms, rss_kb = kullanim.kendi()
     servis = log.get("service") if isinstance(log.get("service"), dict) else {}
     return {
         "workers_cpu_ms": sum(s.get("cpu_ms", 0) for s in adimlar),
         "workers_max_rss_kb": max((s.get("max_rss_kb", 0) for s in adimlar), default=0),
-        "executor_cpu_ms": round((ru.ru_utime + ru.ru_stime) * 1000),
-        "executor_max_rss_kb": ru.ru_maxrss,
+        "executor_cpu_ms": cpu_ms,
+        "executor_max_rss_kb": rss_kb,
         "output_bytes": sum(o.get("bytes", 0) for o in log.get("outputs", []) if isinstance(o, dict)),
         "external_calls": len(servis.get("cagrilar", []) or []),
     }

@@ -13,7 +13,10 @@ import io
 import json
 import os
 import re
-import resource
+try:
+    import resource
+except ImportError:  # Windows: kaynak sınırları iş nesnesiyle (kafes_windows) uygulanır
+    resource = None
 import selectors
 import shutil
 import signal
@@ -28,7 +31,7 @@ from pathlib import Path, PurePosixPath
 
 import jsonschema
 
-from . import kafes
+from . import kafes, kullanim
 from .adapters import NATIVE_ELF, PYTHON
 from .errors import RunnerError
 from .sozlesme import Dogrulayici, desenleri_denetle, gecerli_mi, jcs, json_coz
@@ -245,10 +248,13 @@ class Environment:
     python: str
     # Son yalıtım ölçümü (kanıt için); yalnız denetim adları ve sonuçları, yol içermez.
     last_isolation: dict = field(default_factory=dict)
+    son_olcum: dict = field(default_factory=dict)  # macOS/Windows ölçüm koşusunun durum bildirimi (teşhis)
 
     def _probe(self, deps, python=True):
         """Zararsız kontrol programını işçiyle aynı kafeste çalıştırır; bir denetim bile tutmazsa
         RUNNER_UNAVAILABLE (§6: yalıtım sağlanamazsa güvenilmeyen kod çalıştırılmaz)."""
+        if kafes.PLATFORM != "linux":
+            return self._probe_platform(deps)
         isaret_dizini = tempfile.mkdtemp(prefix=f"kafes-{os.getpid()}-isaret-")  # F10: sahipsiz temizliğe girer
         os.chmod(isaret_dizini, 0o755)
         isaret = Path(isaret_dizini) / "isaret"
@@ -285,6 +291,53 @@ class Environment:
             raise RunnerError("RUNNER_UNAVAILABLE")
         finally:
             kafes_.temizle()
+            shutil.rmtree(isaret_dizini, ignore_errors=True)
+        yalitim = info.get("yalitim") or {}
+        self.last_isolation = dict(yalitim)
+        if (durum or {}).get("tur") != "cikis" or not yalitim or not all(yalitim.values()):
+            raise RunnerError("RUNNER_UNAVAILABLE")
+        if info["net"] or info["uid"] == 0:
+            raise RunnerError("RUNNER_UNAVAILABLE")
+        return info
+
+    def _probe_platform(self, deps):
+        """macOS ve Windows: aynı ölçüm, o işletim sisteminin kafesinde (kafes_macos / kafes_windows)."""
+        modul = kafes.platform_modulu()
+        if modul is None:
+            raise RunnerError("RUNNER_UNAVAILABLE")
+        limits = {"processes": 1, "memory_bytes": 268435456, "cpu_ms": 10000}
+        isaret_dizini = tempfile.mkdtemp(prefix=f"kafes-{os.getpid()}-isaret-", dir=kafes.gecici_taban())
+        cage = None
+        self.son_olcum = {}
+        try:
+            isaret = Path(isaret_dizini) / "isaret"
+            isaret.write_bytes(os.urandom(16))
+            bos_paket = Path(isaret_dizini) / "paket"
+            bos_paket.mkdir()
+            (bos_paket / "ornek").write_bytes(b"x")
+            modul.paket_hazirla(bos_paket)
+            arg = modul.olcum_argumani(self.python, bos_paket, isaret, deps, limits)
+            cage = modul.yeni(limits, python_yolu=self.python, paket_koku=bos_paket)
+            command = cage.hazirla([self.python, "-I", "-c", modul.OLCUM_PROGRAMI, json.dumps(arg)],
+                                   _clean_env(kafes.EV))
+            proc = cage.baslat(command, limits, subprocess.DEVNULL, subprocess.PIPE)
+            cage.baslatildi(proc)
+            try:
+                stdout, _ = proc.communicate(timeout=30)
+            except subprocess.TimeoutExpired:
+                cage.oldur()
+                proc.communicate()
+                raise RunnerError("RUNNER_UNAVAILABLE")
+            durum = cage.durum()
+            self.son_olcum = {"durum": durum, "stdout": stdout[:2000].decode("utf-8", "replace")}
+            info = json.loads(stdout)
+        except (OSError, subprocess.SubprocessError, ValueError, modul.KafesHatasi) as exc:
+            self.son_olcum.setdefault("hata", f"{type(exc).__name__}: {exc}"[:300])
+            raise RunnerError("RUNNER_UNAVAILABLE")
+        finally:
+            if cage is not None:
+                cage.oldur()
+                cage.temizle()
             shutil.rmtree(isaret_dizini, ignore_errors=True)
         yalitim = info.get("yalitim") or {}
         self.last_isolation = dict(yalitim)
@@ -377,16 +430,18 @@ def _bekle(proc, timeout):
             return None
         if pid:
             proc.returncode = os.waitstatus_to_exitcode(durum)
-            return {"cpu_ms": round((ru.ru_utime + ru.ru_stime) * 1000), "max_rss_kb": ru.ru_maxrss}
+            return {"cpu_ms": round((ru.ru_utime + ru.ru_stime) * 1000), "max_rss_kb": kullanim.maxrss_kb(ru.ru_maxrss)}
         if time.monotonic() >= son:
             raise subprocess.TimeoutExpired(proc.args, timeout)
         time.sleep(0.002)
 
 
 def _kill_group(proc):
+    if not hasattr(os, "killpg"):  # Windows: iş nesnesi kafes.oldur() ile sonlandırılır
+        return
     try:
         os.killpg(proc.pid, 9)
-    except ProcessLookupError:
+    except (ProcessLookupError, PermissionError):
         pass
 
 
@@ -416,7 +471,7 @@ class Runner:
             return self._checked[key]
         package = self.catalog.resolve(name, version, archive_sha256)
         package.adapter.check_environment(self.environment, package)
-        tmp = tempfile.TemporaryDirectory(prefix=f"skillrun-{os.getpid()}-")
+        tmp = tempfile.TemporaryDirectory(prefix=f"skillrun-{os.getpid()}-", dir=kafes.gecici_taban())
         os.chmod(tmp.name, 0o755)
         with zipfile.ZipFile(package.archive) as zf:
             for member in _safe_members(zf, name):
@@ -429,6 +484,7 @@ class Runner:
             if _sha256((package.root / rel).read_bytes()) != digest:
                 raise RunnerError("PACKAGE_REJECTED")
         _make_readonly(package.root)
+        kafes.paket_hazirla(package.root)
         package.adapter.ready_copy(package.root, package)
         self._checked[key] = package
         return package
@@ -492,8 +548,12 @@ class Runner:
         wall_s = min(int(limits.get("wall_ms", WALL_LIMIT_MS)), WALL_LIMIT_MS) / 1000
         out_limit = int(limits["output_bytes"])
         adapter = package.adapter
-        cage = kafes.Kafes(limits, python_yolu=self.environment.python if adapter.python_view else None,
-                           paket_koku=package.root, usr=adapter.python_view)
+        try:
+            cage = kafes.yeni(limits, python_yolu=self.environment.python if adapter.python_view else None,
+                              paket_koku=package.root, usr=adapter.python_view)
+        except kafes.KafesHatasi:
+            self.last_call = {"cause": "sandbox_unavailable"}
+            return runner_error("RUNNER_UNAVAILABLE")
         try:
             command = cage.hazirla(adapter.command(self.environment, package, kafes.ICERDEKI_KOK),
                                    _clean_env(kafes.EV))
@@ -503,14 +563,18 @@ class Runner:
         self.workers_started += 1
         try:
             try:
-                proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                        stderr=subprocess.DEVNULL, env=_clean_env("/nonexistent"),
-                                        pass_fds=(cage.durum_w,), preexec_fn=_limits(limits))
+                if cage.tur == "linux":
+                    proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                            stderr=subprocess.DEVNULL, env=_clean_env("/nonexistent"),
+                                            pass_fds=(cage.durum_w,), preexec_fn=_limits(limits))
+                else:
+                    proc = cage.baslat(command, limits, subprocess.PIPE, subprocess.PIPE)
             except OSError:
                 self.last_call = {"cause": "spawn_failed"}
                 return runner_error("RUNNER_UNAVAILABLE")
-            cage.baslatildi()
-            outcome, stdout, usage = self._pump(proc, raw, wall_s, out_limit, cancel, cage)
+            cage.baslatildi(proc)
+            pump = self._pump_thread if cage.tur == "windows" else self._pump
+            outcome, stdout, usage = pump(proc, raw, wall_s, out_limit, cancel, cage)
             self._kullanim = usage
             status = cage.durum()
             violations = cage.ihlaller()
@@ -615,6 +679,77 @@ class Runner:
             if stream and not stream.closed:
                 stream.close()
         return outcome, stdout, usage
+
+    @staticmethod
+    def _pump_thread(proc, raw, wall_s, out_limit, cancel, cage):
+        """Windows: borular select ile beklenemez; yazma ve okuma ayrı iş parçacıklarında yürür.
+
+        Sonuçlar _pump ile aynıdır. Süre dolunca, iptalde ya da çıktı sınırı aşılınca iş nesnesi
+        (bütün süreçleriyle) sonlandırılır. Kullanım iş nesnesinin muhasebesinden okunur.
+        """
+        import threading
+        deadline = time.monotonic() + wall_s
+        chunks, state = [], {"size": 0, "too_large": False}
+
+        def write():
+            try:
+                if raw:
+                    proc.stdin.write(raw)
+            except OSError:
+                pass
+            finally:
+                try:
+                    proc.stdin.close()
+                except OSError:
+                    pass
+
+        def read():
+            while True:
+                try:
+                    data = proc.stdout.read(65536)
+                except OSError:
+                    break
+                if not data:
+                    break
+                chunks.append(data)
+                state["size"] += len(data)
+                if state["size"] > out_limit:
+                    state["too_large"] = True
+                    break
+        writer = threading.Thread(target=write, daemon=True)
+        reader = threading.Thread(target=read, daemon=True)
+        writer.start()
+        reader.start()
+        outcome = "done"
+        while reader.is_alive():
+            if state["too_large"]:
+                outcome = "output_too_large"
+                break
+            if time.monotonic() >= deadline:
+                outcome = "timeout"
+                break
+            if cancel is not None and cancel.is_set():
+                outcome = "cancelled"
+                break
+            reader.join(0.01)
+        if state["too_large"]:
+            outcome = "output_too_large"
+        if outcome != "done":
+            cage.oldur()
+        try:
+            proc.wait(max(0.1, deadline - time.monotonic()) if outcome == "done" else 5)
+        except subprocess.TimeoutExpired:
+            cage.oldur()
+            proc.wait(None)
+            if outcome == "done":
+                outcome = "timeout"
+        reader.join(5)
+        writer.join(5)
+        try:
+            proc.stdout.close()
+        except OSError:
+            pass
+        return outcome, b"".join(chunks), cage.kullanim()
 
     def _check_response(self, package, code, stdout):
         """Yanıtı §5.3 adım 5'e göre doğrular; teşhis etiketi self._cause'a yazılır."""

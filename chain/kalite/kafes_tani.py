@@ -21,10 +21,29 @@ from skillchain import kafes  # noqa: E402
 from skillchain.runner import _clean_env  # noqa: E402
 
 
+def platform_tanisi(python):
+    """macOS / Windows: Runner'ın ölçüm koşusu; kafesin durum bildirimi ve tutmayan ölçümler."""
+    from skillchain.runner import Environment, RunnerError
+    ortam = Environment(python)
+    try:
+        bilgi = ortam.check_isolation()
+        print("ölçüm geçti; python", bilgi.get("python"))
+    except RunnerError as e:
+        print("ölçüm geçmedi:", e)
+    print("kafes:", json.dumps(ortam.son_olcum, ensure_ascii=False)[:3000])
+    tutmayan = sorted(k for k, v in ortam.last_isolation.items() if not v)
+    print("ölçümler:", json.dumps(ortam.last_isolation, sort_keys=True))
+    print("tutmayan ölçümler:", ", ".join(tutmayan) if tutmayan else ("yok" if ortam.last_isolation else "ölçüm yok"))
+    return 0 if ortam.last_isolation and not tutmayan else 1
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--python", required=True)
     a = p.parse_args(argv)
+    print("platform:", kafes.PLATFORM)
+    if kafes.PLATFORM != "linux":
+        return platform_tanisi(a.python)
     print("cgroup_surumu:", kafes.cgroup_surumu())
     print("cgroup_ust:", [str(x) for x in kafes.cgroup_ust_dizinleri()])
     for f in ("cgroup.controllers", "cgroup.subtree_control"):
