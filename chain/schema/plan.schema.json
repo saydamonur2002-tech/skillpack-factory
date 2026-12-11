@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Skillchain iş akışı planı",
+  "description": "Skillpack zincirinin plan dosyası. Adımlar sürüm ve arşiv özetiyle sabitlenmiş paketlere başvurur. Bir adımın girdisi yalnız sabit parametrelerden ve bağlantılardan kurulur. Bağlantı ya bildirilmiş bir başlangıç girdisini (inputs.<ad>) ya da önceki bir adımın başarı sonucundaki bir alanı (steps.<adım>.result.<yol>) gösterir. Şemayla ifade edilemeyen kurallar (adım sırası, döngü, tür uyumu, zorunlu alanlar) çalıştırmadan önce bağlantı doğrulayıcısında denetlenir.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["plan_format", "name", "version", "inputs", "steps", "outputs"],
+  "properties": {
+    "plan_format": {"const": "skillchain-plan/0.1"},
+    "name": {"$ref": "#/$defs/name"},
+    "version": {"$ref": "#/$defs/semver"},
+    "description": {"type": "string", "minLength": 1, "maxLength": 1024},
+    "inputs": {
+      "description": "Zincirin açık başlangıç verisi. Her girdi kendi JSON Schema parçasıyla bildirilir.",
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/fieldName"},
+      "additionalProperties": {"$ref": "#/$defs/inputDecl"}
+    },
+    "steps": {
+      "description": "Adımlar bu sırayla çalışır. Bir adım yalnız kendinden önceki adımların sonucuna bağlanabilir.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {"$ref": "#/$defs/step"}
+    },
+    "outputs": {
+      "description": "Zincirin dışarı verdiği değerler.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/fieldName"},
+      "additionalProperties": {"$ref": "#/$defs/output"}
+    }
+  },
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64},
+    "semver": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "fieldName": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"},
+    "stepId": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"},
+    "ref": {
+      "description": "inputs.<ad> veya steps.<adım>.result.<alan>[.<alan>...]",
+      "type": "string",
+      "pattern": "^(inputs\\.[a-z][a-z0-9_]{0,63}|steps\\.[a-z][a-z0-9_]{0,31}\\.result(\\.[A-Za-z_][A-Za-z0-9_]{0,63})*)$"
+    },
+    "inputDecl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema"],
+      "properties": {
+        "description": {"type": "string", "minLength": 1, "maxLength": 512},
+        "schema": {"type": "object"}
+      }
+    },
+    "skillRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "archive_sha256"],
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "version": {"$ref": "#/$defs/semver"},
+        "archive_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "skill"],
+      "properties": {
+        "id": {"$ref": "#/$defs/stepId"},
+        "description": {"type": "string", "minLength": 1, "maxLength": 512},
+        "skill": {"$ref": "#/$defs/skillRef"},
+        "params": {
+          "description": "Adım girdisine sabit olarak yazılan alanlar.",
+          "type": "object",
+          "propertyNames": {"type": "string", "minLength": 1, "maxLength": 64}
+        },
+        "bind": {
+          "description": "Adım girdisi alanı -> kaynak başvurusu.",
+          "type": "object",
+          "propertyNames": {"type": "string", "minLength": 1, "maxLength": 64},
+          "additionalProperties": {"$ref": "#/$defs/ref"}
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "encoding"],
+      "properties": {
+        "from": {"$ref": "#/$defs/ref"},
+        "encoding": {"enum": ["json", "base64"]},
+        "file_name": {"type": "string", "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$"}
+      },
+      "if": {"properties": {"encoding": {"const": "base64"}}},
+      "then": {"required": ["file_name"]}
+    }
+  }
+}

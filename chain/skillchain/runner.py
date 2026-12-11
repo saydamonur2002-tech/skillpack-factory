@@ -1,0 +1,397 @@
+"""Asgari Skill Runner (Standart v3.0.0 §5.3) — zincir yürütücüsünün kullandığı çağrı yolu.
+
+Komut: python -m skillchain.runner run <name> <version> <archive-sha256>
+İş verisi stdin'den okunur; yanıt stdout'a, çıkış kodu §5.2/§5.3 tablolarına göre.
+
+Bu modül F3'teki runner prototipinin yerine geçmez; F5 zincirini aynı sözleşmeyle
+çalıştırabilmek için yazıldı. Beceri adına göre dal veya veri dönüşümü içermez.
+"""
+
+import hashlib
+import io
+import json
+import os
+import re
+import resource
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+import zipfile
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+
+import jsonschema
+
+STANDARD_VERSION = "3.0.0"
+INPUT_LIMIT = 65536
+WALL_LIMIT_MS = 10000
+DRAFT = "https://json-schema.org/draft/2020-12/schema"
+
+SKILL_MESSAGES = {
+    "INPUT_TOO_LARGE": "Girdi boyut sınırını aştı.",
+    "INVALID_JSON": "Girdi geçerli JSON değil.",
+    "INVALID_INPUT": "Girdi koşulları karşılanmadı.",
+    "TIMEOUT": "Çağrı süresi doldu.",
+    "RESOURCE_LIMIT": "Çalışma kaynağı sınırı aşıldı.",
+    "INTERNAL_ERROR": "İşlev tamamlanamadı.",
+}
+SKILL_EXIT = {"INPUT_TOO_LARGE": 2, "INVALID_JSON": 2, "INVALID_INPUT": 2,
+              "TIMEOUT": 3, "RESOURCE_LIMIT": 3, "INTERNAL_ERROR": 3}
+RUNNER_MESSAGES = {
+    "RUNNER_USAGE": "Çalıştırıcı komutu geçersiz.",
+    "PACKAGE_NOT_FOUND": "Beceri paketi bulunamadı.",
+    "PACKAGE_REJECTED": "Beceri paketi doğrulanamadı.",
+    "RUNNER_UNAVAILABLE": "Çalıştırma ortamı kullanılamıyor.",
+}
+
+NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+SEMVER_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+SHA_RE = re.compile(r"^[0-9a-f]{64}$")
+PATH_PART_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")
+
+DEFAULT_CATALOG = Path(__file__).resolve().parent.parent / "catalog"
+
+
+class RunnerError(Exception):
+    def __init__(self, code):
+        super().__init__(code)
+        self.code = code
+
+
+def _jcs():
+    import rfc8785  # RFC 8785 JCS; katalog ve plan doğrulaması bu kütüphane olmadan da çalışır
+    return rfc8785
+
+
+def canonical(value):
+    return _jcs().dumps(value) + b"\n"
+
+
+def _fixed_body(code, message):
+    # Sabit hata gövdeleri yalnız BMP metin ve boolean içerir; bu biçim JCS çıktısıyla aynı baytlardır.
+    body = {"ok": False, "error": {"code": code, "message": message}}
+    return json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8") + b"\n"
+
+
+def runner_error(code):
+    return 4, _fixed_body(code, RUNNER_MESSAGES[code])
+
+
+def skill_error(code):
+    return SKILL_EXIT[code], _fixed_body(code, SKILL_MESSAGES[code])
+
+
+def _unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key")
+        result[key] = value
+    return result
+
+
+def _reject_constant(value):
+    raise ValueError(value)
+
+
+def parse_json_bytes(raw):
+    """§5.2 ayrıştırma: UTF-8, BOM yok, yinelenen anahtar yok, sonlu sayılar, |tamsayı| <= 2^53-1."""
+    if raw.startswith(b"\xef\xbb\xbf"):
+        raise ValueError("bom")
+    value = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_keys,
+                       parse_constant=_reject_constant)
+    _jcs().dumps(value)  # aralık dışı sayıları reddeder
+    return value
+
+
+@dataclass
+class Package:
+    name: str
+    version: str
+    archive_sha256: str
+    archive: Path
+    manifest: dict
+    input_schema: dict
+    output_schema: dict
+    root: Path = None
+    _tmp: object = field(default=None, repr=False)
+
+    def success_result_schema(self):
+        for branch in self.output_schema.get("oneOf", []):
+            if branch.get("properties", {}).get("ok", {}).get("const") is True:
+                return branch["properties"]["result"]
+        raise RunnerError("PACKAGE_REJECTED")
+
+
+def _sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _safe_members(zf, expected_root):
+    names = []
+    for info in zf.infolist():
+        if info.is_dir():
+            continue
+        mode = (info.external_attr >> 16) & 0o170000
+        if mode not in (0, stat.S_IFREG):
+            raise RunnerError("PACKAGE_REJECTED")
+        path = PurePosixPath(info.filename)
+        parts = path.parts
+        if path.is_absolute() or len(parts) < 2 or parts[0] != expected_root:
+            raise RunnerError("PACKAGE_REJECTED")
+        if any(not PATH_PART_RE.match(p) or p.endswith(".") for p in parts):
+            raise RunnerError("PACKAGE_REJECTED")
+        names.append(info.filename)
+    lowered = [n.lower() for n in names]
+    if len(set(lowered)) != len(lowered):
+        raise RunnerError("PACKAGE_REJECTED")
+    return names
+
+
+class Catalog:
+    """Yerel katalog: ad + sürüm + arşiv SHA-256 tam eşleşmesiyle paket bulur."""
+
+    def __init__(self, directory=DEFAULT_CATALOG):
+        self.directory = Path(directory)
+        self._index = {}
+        if not self.directory.is_dir():
+            raise RunnerError("RUNNER_UNAVAILABLE")
+        for archive in sorted(self.directory.glob("*.zip")):
+            digest = _sha256(archive.read_bytes())
+            self._index[digest] = archive
+
+    def resolve(self, name, version, archive_sha256):
+        if not (NAME_RE.match(name or "") and SEMVER_RE.match(version or "")
+                and SHA_RE.match(archive_sha256 or "")):
+            raise RunnerError("RUNNER_USAGE")
+        archive = self._index.get(archive_sha256)
+        if archive is None:
+            raise RunnerError("PACKAGE_NOT_FOUND")
+        return self.load(archive, name, version, archive_sha256)
+
+    def load(self, archive, name, version, archive_sha256):
+        """Kodu yüklemeden künye, bütünlük ve şemaları doğrular (§5.3 adım 2)."""
+        data = archive.read_bytes()
+        if _sha256(data) != archive_sha256:
+            raise RunnerError("PACKAGE_REJECTED")
+        try:
+            zf = zipfile.ZipFile(io.BytesIO(data))
+            members = _safe_members(zf, name)
+            files = {PurePosixPath(m).relative_to(name).as_posix(): zf.read(m) for m in members}
+            manifest = json.loads(files["manifest.json"].decode("utf-8"), object_pairs_hook=_unique_keys)
+            input_schema = json.loads(files["schema/input.schema.json"].decode("utf-8"))
+            output_schema = json.loads(files["schema/output.schema.json"].decode("utf-8"))
+        except (KeyError, ValueError, zipfile.BadZipFile):
+            raise RunnerError("PACKAGE_REJECTED")
+        if (manifest.get("name") != name or manifest.get("version") != version
+                or manifest.get("standard_version") != STANDARD_VERSION
+                or manifest.get("profile") != "function"):
+            raise RunnerError("PACKAGE_REJECTED")
+        inventory = manifest.get("files_sha256") or {}
+        listed = set(inventory)
+        present = set(files) - {"manifest.json"}
+        if listed != present:
+            raise RunnerError("PACKAGE_REJECTED")
+        for rel, digest in inventory.items():
+            if _sha256(files[rel]) != digest:
+                raise RunnerError("PACKAGE_REJECTED")
+        for schema in (input_schema, output_schema):
+            if schema.get("$schema") != DRAFT:
+                raise RunnerError("PACKAGE_REJECTED")
+            try:
+                jsonschema.Draft202012Validator.check_schema(schema)
+            except jsonschema.SchemaError:
+                raise RunnerError("PACKAGE_REJECTED")
+        if input_schema.get("type") != "object" or input_schema.get("additionalProperties") is not False:
+            raise RunnerError("PACKAGE_REJECTED")
+        return Package(name, version, archive_sha256, archive, manifest, input_schema, output_schema)
+
+
+@dataclass
+class Environment:
+    """İşçi ortamı: Python yolu ve ağ yalıtımı öneki."""
+    python: str
+    # Ağ ad alanı kapalı, işçi yetkisiz kullanıcı (nobody) olarak çalışır.
+    sandbox_prefix: tuple = ("unshare", "--net", "--", "setpriv", "--reuid=65534",
+                             "--regid=65534", "--clear-groups", "--")
+
+    def check(self, package):
+        want = package.manifest.get("runtime", {}).get("python", "")
+        probe = ("import sys, json, importlib.metadata as m\n"
+                 "deps = json.loads(sys.argv[1])\n"
+                 "import os, socket\n"
+                 "out = {'python': '%d.%d.%d' % sys.version_info[:3], 'deps': {}, 'uid': os.getuid()}\n"
+                 "try:\n"
+                 "    socket.create_connection(('1.1.1.1', 53), timeout=1).close(); out['net'] = True\n"
+                 "except OSError:\n"
+                 "    out['net'] = False\n"
+                 "for d in deps:\n"
+                 "    try: out['deps'][d] = m.version(d)\n"
+                 "    except m.PackageNotFoundError: out['deps'][d] = None\n"
+                 "print(json.dumps(out))\n")
+        deps = {d["name"]: d["version"] for d in package.manifest.get("runtime", {}).get("dependencies", [])
+                if d.get("scope") == "runtime"}
+        try:
+            proc = subprocess.run([*self.sandbox_prefix, self.python, "-I", "-c", probe, json.dumps(sorted(deps))],
+                                  capture_output=True, timeout=30, env=_clean_env("/tmp"))
+            info = json.loads(proc.stdout)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            raise RunnerError("RUNNER_UNAVAILABLE")
+        if info["python"].split(".")[:2] != want.split(".")[:2]:
+            raise RunnerError("RUNNER_UNAVAILABLE")
+        if info["net"] or info["uid"] == 0:  # yalıtım ölçülemiyorsa çalıştırma (§6)
+            raise RunnerError("RUNNER_UNAVAILABLE")
+        for dep, version in deps.items():
+            if info["deps"].get(dep) != version:
+                raise RunnerError("RUNNER_UNAVAILABLE")
+        return info
+
+
+def _clean_env(home):
+    return {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "HOME": home,
+            "PYTHONHASHSEED": "0", "PYTHONDONTWRITEBYTECODE": "1", "TZ": "UTC"}
+
+
+def _limits(manifest_limits):
+    def apply():
+        os.setsid()
+        memory = int(manifest_limits["memory_bytes"])
+        cpu_s = max(1, -(-int(manifest_limits["cpu_ms"]) // 1000))
+        resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s + 1))
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    return apply
+
+
+def _make_readonly(root):
+    for path in sorted(root.rglob("*"), reverse=True):
+        path.chmod(0o555 if path.is_dir() else 0o444)
+    root.chmod(0o555)
+
+
+class Runner:
+    def __init__(self, catalog, environment):
+        try:
+            _jcs()
+        except ImportError:
+            raise RunnerError("RUNNER_UNAVAILABLE")
+        self.catalog = catalog
+        self.environment = environment
+        self.workers_started = 0
+        self._checked = {}
+
+    def prepare(self, name, version, archive_sha256):
+        key = (name, version, archive_sha256)
+        if key in self._checked:
+            return self._checked[key]
+        package = self.catalog.resolve(name, version, archive_sha256)
+        self.environment.check(package)
+        tmp = tempfile.TemporaryDirectory(prefix="skillrun-")
+        os.chmod(tmp.name, 0o755)
+        with zipfile.ZipFile(package.archive) as zf:
+            for member in _safe_members(zf, name):
+                target = Path(tmp.name) / member
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(zf.read(member))
+        package.root = Path(tmp.name) / name
+        package._tmp = tmp
+        for rel, digest in package.manifest["files_sha256"].items():  # çalışma kopyasının bütünlüğü
+            if _sha256((package.root / rel).read_bytes()) != digest:
+                raise RunnerError("PACKAGE_REJECTED")
+        _make_readonly(package.root)
+        self._checked[key] = package
+        return package
+
+    def call(self, name, version, archive_sha256, raw):
+        """Tek çağrı. (çıkış_kodu, stdout_baytları) döner."""
+        try:
+            package = self.prepare(name, version, archive_sha256)
+        except RunnerError as exc:
+            return runner_error(exc.code)
+        if len(raw) > INPUT_LIMIT:
+            return skill_error("INPUT_TOO_LARGE")
+        try:
+            request = parse_json_bytes(raw)
+        except (ValueError, UnicodeDecodeError, OverflowError, RecursionError):
+            return skill_error("INVALID_JSON")
+        if not isinstance(request, dict):
+            return skill_error("INVALID_INPUT")
+        try:
+            jsonschema.Draft202012Validator(package.input_schema).validate(request)
+        except jsonschema.ValidationError:
+            return skill_error("INVALID_INPUT")
+        return self._run_worker(package, raw)
+
+    def _run_worker(self, package, raw):
+        limits = package.manifest["limits"]
+        wall_s = min(int(limits.get("wall_ms", WALL_LIMIT_MS)), WALL_LIMIT_MS) / 1000
+        out_limit = int(limits["output_bytes"])
+        scratch = tempfile.mkdtemp(prefix="skillhome-")
+        os.chmod(scratch, 0o700)
+        os.chown(scratch, 65534, 65534)
+        command = [*self.environment.sandbox_prefix, self.environment.python, "-B", "tool/main.py"]
+        self.workers_started += 1
+        try:
+            proc = subprocess.Popen(command, cwd=package.root, stdin=subprocess.PIPE,
+                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                    env=_clean_env(scratch), preexec_fn=_limits(limits))
+        except OSError:
+            shutil.rmtree(scratch, ignore_errors=True)
+            return runner_error("RUNNER_UNAVAILABLE")
+        try:
+            stdout, _ = proc.communicate(raw, timeout=wall_s)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, 9)
+            proc.communicate()
+            return skill_error("TIMEOUT")
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+        code = proc.returncode
+        if code < 0 and -code in (9, 24):  # SIGKILL / SIGXCPU: gözetmen sınırı
+            return skill_error("RESOURCE_LIMIT")
+        if len(stdout) > out_limit:
+            return skill_error("RESOURCE_LIMIT")
+        return self._check_response(package, code, stdout)
+
+    def _check_response(self, package, code, stdout):
+        try:
+            if not stdout.endswith(b"\n") or stdout.count(b"\n") != 1:
+                raise ValueError("lf")
+            response = parse_json_bytes(stdout[:-1])
+            if canonical(response) != stdout:
+                raise ValueError("not canonical")
+            jsonschema.Draft202012Validator(package.output_schema).validate(response)
+        except (ValueError, UnicodeDecodeError, jsonschema.ValidationError):
+            return skill_error("INTERNAL_ERROR")
+        if response["ok"] is True:
+            return (0, stdout) if code == 0 else skill_error("INTERNAL_ERROR")
+        err = response["error"]
+        name = err["code"]
+        if name in ("TIMEOUT", "RESOURCE_LIMIT"):  # gözetmen doğrulamadıysa kabul edilmez
+            return skill_error("INTERNAL_ERROR")
+        if SKILL_MESSAGES.get(name) != err["message"] or SKILL_EXIT.get(name) != code:
+            return skill_error("INTERNAL_ERROR")
+        return code, stdout
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 4 or argv[0] != "run":
+        code, body = runner_error("RUNNER_USAGE")
+    else:
+        python = os.environ.get("SKILLCHAIN_WORKER_PYTHON", sys.executable)
+        try:
+            runner = Runner(Catalog(), Environment(python))
+            raw = sys.stdin.buffer.read(INPUT_LIMIT + 1)
+            code, body = runner.call(argv[1], argv[2], argv[3], raw)
+        except RunnerError as exc:
+            code, body = runner_error(exc.code)
+    sys.stdout.buffer.write(body)
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

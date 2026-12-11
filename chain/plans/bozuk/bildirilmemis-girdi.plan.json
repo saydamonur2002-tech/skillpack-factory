@@ -1,0 +1,68 @@
+{
+  "plan_format": "skillchain-plan/0.1",
+  "name": "satis-aylik-xlsx",
+  "version": "0.1.0",
+  "description": "Bağlantı: inputs.metin bildirilmemiş.",
+  "inputs": {
+    "csv_text": {
+      "description": "UTF-8 CSV metni; başlık satırında tarih ve tutar sütunları.",
+      "schema": {
+        "type": "string"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {
+        "name": "sales-csv-read",
+        "version": "0.1.0",
+        "archive_sha256": "142f45889f1eb598d81e407665609be596ed8973b5717eaa556071d2f76156cf"
+      },
+      "params": {
+        "date_column": "tarih",
+        "amount_column": "tutar",
+        "delimiter": ","
+      },
+      "bind": {
+        "csv_text": "inputs.metin"
+      }
+    },
+    {
+      "id": "topla",
+      "skill": {
+        "name": "sales-monthly-total",
+        "version": "0.1.0",
+        "archive_sha256": "0c8a5dd10893c4ceb29dd3fe4e662a510b2623ba5c6028b79c2fdf16ee32d3e9"
+      },
+      "params": {
+        "currency": "TRY"
+      },
+      "bind": {
+        "sales_rows": "steps.oku.result.sales_rows"
+      }
+    },
+    {
+      "id": "yaz",
+      "skill": {
+        "name": "sales-xlsx-write",
+        "version": "0.1.0",
+        "archive_sha256": "721c408dd2615727a17259eaf6ce9745f747f8493f8d9c680b5f6450a98589b1"
+      },
+      "bind": {
+        "rows": "steps.topla.result.monthly_totals"
+      }
+    }
+  ],
+  "outputs": {
+    "aylik_toplamlar": {
+      "from": "steps.topla.result.monthly_totals",
+      "encoding": "json"
+    },
+    "calisma_kitabi": {
+      "from": "steps.yaz.result.xlsx_base64",
+      "encoding": "base64",
+      "file_name": "aylik-satis.xlsx"
+    }
+  }
+}
