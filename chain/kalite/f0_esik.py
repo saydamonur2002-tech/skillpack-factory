@@ -27,10 +27,7 @@ import hashlib
 import io
 import json
 import os
-try:
-    import resource
-except ImportError:  # Windows: zincir ölçümü koşu kaydındaki kaynak özetini kullanır
-    resource = None
+import resource
 import subprocess
 import sys
 import tempfile
@@ -212,29 +209,19 @@ def zincir(args):
         t = time.monotonic()
         p = subprocess.Popen(komut, cwd=CHAIN, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         cikti = p.stdout.read().decode("utf-8", "replace")
-        if hasattr(os, "wait4"):
-            _, durum, ru = os.wait4(p.pid, 0)
-            p.returncode = os.waitstatus_to_exitcode(durum)
-            cpu_s = round(ru.ru_utime + ru.ru_stime, 3)
-            rss_kb = ru.ru_maxrss // 1024 if sys.platform == "darwin" else ru.ru_maxrss
-        else:
-            p.wait()
-            cpu_s = rss_kb = None
+        _, durum, ru = os.wait4(p.pid, 0)
+        p.returncode = os.waitstatus_to_exitcode(durum)
         sure = round((time.monotonic() - t) * 1000)
-        ozet = json.loads((hedef / "ozet.json").read_text(encoding="utf-8")) if (hedef / "ozet.json").exists() else None
+        ozet = json.loads((hedef / "ozet.json").read_text()) if (hedef / "ozet.json").exists() else None
         xlsx = sorted(hedef.rglob("*.xlsx"))
         boyut = sum(f.stat().st_size for f in hedef.rglob("*") if f.is_file())
         loglar = sorted(hedef.rglob("run-log.json"))
-        servis = any("service" in json.loads(f.read_text(encoding="utf-8")).get("events", []) or
-                     any(e.get("type") == "service" for e in json.loads(f.read_text(encoding="utf-8")).get("events", [])
+        servis = any("service" in json.loads(f.read_text()).get("events", []) or
+                     any(e.get("type") == "service" for e in json.loads(f.read_text()).get("events", [])
                          if isinstance(e, dict)) for f in loglar)
-        if cpu_s is None:  # Windows: yürütücü + işçiler, koşu kaydının kaynak özetinden
-            kaynak = [json.loads(f.read_text(encoding="utf-8")).get("resources") or {} for f in loglar]
-            cpu_s = round(sum(r.get("workers_cpu_ms", 0) + r.get("executor_cpu_ms", 0) for r in kaynak) / 1000, 3)
-            rss_kb = max([max(r.get("workers_max_rss_kb", 0), r.get("executor_max_rss_kb", 0)) for r in kaynak] or [0])
         sonuc["kosular"].append({
             "no": i, "cikis": p.returncode, "eslesti": "ESLESTI" in cikti and p.returncode == 0,
-            "sure_ms": sure, "cpu_s": cpu_s, "en_yuksek_rss_kb": rss_kb,
+            "sure_ms": sure, "cpu_s": round(ru.ru_utime + ru.ru_stime, 3), "en_yuksek_rss_kb": ru.ru_maxrss,
             "cikti_bayt": boyut, "xlsx_sha256": [sha256(f.read_bytes()) for f in xlsx],
             "servis_cagrisi": servis, "ozet": ozet})
     k = sonuc["kosular"]
@@ -343,18 +330,7 @@ def ozet_yaz(sonuc):
                   f"{s['tekrar_ayni']}/{s['vektor']} (x{sonuc['tekrar']})  sınıflar {s['siniflar']}")
 
 
-def _utf8_cikis():
-    """Windows'ta borulu çıktı cp1252 olabiliyor; Türkçe metin için UTF-8'e geç."""
-    for akis in (sys.stdout, sys.stderr):
-        if (getattr(akis, "encoding", "") or "").lower().replace("-", "") != "utf8":
-            try:
-                akis.reconfigure(encoding="utf-8")
-            except (AttributeError, ValueError):
-                pass
-
-
 def main(argv=None):
-    _utf8_cikis()
     p = argparse.ArgumentParser()
     alt = p.add_subparsers(dest="komut", required=True)
     b = alt.add_parser("beceri")

@@ -26,6 +26,7 @@ import binascii
 import datetime
 import hashlib
 import json
+import resource
 import os
 import secrets as _random
 import signal
@@ -34,7 +35,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import kullanim, redact, servis as servis_mod
+from . import redact, servis as servis_mod
 from .runner import (DEFAULT_CATALOG, Catalog, CallCancelled, Environment, Runner, RunnerError, parse_json_bytes,
                      runner_error)
 from .sozlesme import Dogrulayici
@@ -367,13 +368,13 @@ def kaynak_ozeti(log):
     sürecin kendi kullanımıdır. Ücretli çağrı sayısı servis defterinden gelir (servis yoksa 0).
     """
     adimlar = [s for s in log.get("steps", []) if isinstance(s, dict)]
-    cpu_ms, rss_kb = kullanim.kendi()
+    ru = resource.getrusage(resource.RUSAGE_SELF)
     servis = log.get("service") if isinstance(log.get("service"), dict) else {}
     return {
         "workers_cpu_ms": sum(s.get("cpu_ms", 0) for s in adimlar),
         "workers_max_rss_kb": max((s.get("max_rss_kb", 0) for s in adimlar), default=0),
-        "executor_cpu_ms": cpu_ms,
-        "executor_max_rss_kb": rss_kb,
+        "executor_cpu_ms": round((ru.ru_utime + ru.ru_stime) * 1000),
+        "executor_max_rss_kb": ru.ru_maxrss,
         "output_bytes": sum(o.get("bytes", 0) for o in log.get("outputs", []) if isinstance(o, dict)),
         "external_calls": len(servis.get("cagrilar", []) or []),
     }
@@ -493,12 +494,6 @@ def _cli_girdileri(args):
 
 
 def main(argv=None):
-    for akis in (sys.stdout, sys.stderr):  # Windows'ta borulu çıktı cp1252 olabilir
-        if (getattr(akis, "encoding", "") or "").lower().replace("-", "") != "utf8":
-            try:
-                akis.reconfigure(encoding="utf-8")
-            except (AttributeError, ValueError):
-                pass
     parser = argparse.ArgumentParser(prog="skillchain")
     parser.add_argument("plan")
     parser.add_argument("--input", action="append", default=[], metavar="AD=@DOSYA|AD=DEĞER")

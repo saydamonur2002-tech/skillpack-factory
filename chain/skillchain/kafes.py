@@ -513,8 +513,6 @@ def _sahipsizleri_temizle(ust):
 class Kafes:
     """Tek çağrılık kafes: cgroup'lar, geçici kök dizini ve durum kanalı."""
 
-    tur = "linux"
-
     def __init__(self, limits, *, python_yolu=None, paket_koku=None, kafes_python=None, usr=True):
         self.limits = limits
         self.usr = usr
@@ -616,7 +614,7 @@ class Kafes:
         return [*UNSHARE, self.kafes_python, "-I", "-S", "-B", str(Path(__file__).resolve()),
                 json.dumps(tarif)]
 
-    def baslatildi(self, proc=None):
+    def baslatildi(self):
         """Alt süreç açıldıktan sonra Runner'daki yazma ucunu kapat."""
         if self.durum_w is not None:
             os.close(self.durum_w)
@@ -710,51 +708,6 @@ class Kafes:
         if self._dizin:
             shutil.rmtree(self._dizin, ignore_errors=True)
             self._dizin = None
-
-
-# ---------------------------------------------------------------- işletim sistemine göre kafes
-if sys.platform == "darwin":
-    PLATFORM = "macos"
-elif os.name == "nt":
-    PLATFORM = "windows"
-elif sys.platform.startswith("linux"):
-    PLATFORM = "linux"
-else:
-    PLATFORM = sys.platform
-
-
-def platform_modulu():
-    """macOS ve Windows kafesleri ayrı modüldedir; Linux'ta bu modülün kendisi kullanılır."""
-    if PLATFORM == "macos":
-        from . import kafes_macos
-        return kafes_macos
-    if PLATFORM == "windows":
-        from . import kafes_windows
-        return kafes_windows
-    return None
-
-
-def yeni(limits, python_yolu=None, paket_koku=None, usr=True):
-    """Bu işletim sisteminin kafesi. Linux: ad alanı + cgroup; macOS: Seatbelt; Windows: AppContainer."""
-    modul = platform_modulu()
-    if modul is not None:
-        return modul.yeni(limits, python_yolu=python_yolu, paket_koku=paket_koku, usr=usr)
-    if PLATFORM != "linux":
-        raise KafesHatasi("desteklenmeyen-isletim-sistemi")
-    return Kafes(limits, python_yolu=python_yolu, paket_koku=paket_koku, usr=usr)
-
-
-def paket_hazirla(kok):
-    """Salt okunur paket kopyasını kafesteki kullanıcının okuyabileceği hale getir (Linux'ta bağlama yeter)."""
-    modul = platform_modulu()
-    if modul is not None and PLATFORM == "windows":
-        modul.paket_hazirla(kok)
-
-
-def gecici_taban():
-    """Paket kopyalarının ve işaret dosyalarının açılacağı yer (None: sistemin varsayılanı)."""
-    modul = platform_modulu()
-    return getattr(modul, "TABAN", None) if modul is not None else None
 
 
 if __name__ == "__main__":

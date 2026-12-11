@@ -27,11 +27,7 @@ güncellenir. Kayıtlarda adres sorgusu, başlık, gövde veya anahtar yoktur.
 import base64
 import datetime
 import email.utils
-try:
-    import fcntl
-except ImportError:  # Windows: defter kilidi msvcrt ile
-    fcntl = None
-    import msvcrt
+import fcntl
 import hashlib
 import http.client
 import ipaddress
@@ -335,8 +331,6 @@ def oku_kimlik(spec, environ=None):
         path = spec["yol"]
         if _under(Path(path), REPO_ROOT):
             raise ServisHatasi("KIMLIK_DEPODA")
-        if os.name == "nt":  # sahip ve 0600 izni denetlenemez; Windows'ta anahtar yalnız ortam değişkeninden
-            raise ServisHatasi("KIMLIK_IZNI")
         try:
             fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
         except FileNotFoundError:
@@ -391,28 +385,21 @@ class Defter:
     def islem(self, fn):
         """fn(veri) -> sonuç; veri değiştirilirse kalıcı yazılır. Aynı defteri kullanan süreçler sıralanır."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        lock = os.open(str(self.path) + ".kilit", os.O_RDWR | os.O_CREAT | getattr(os, "O_CLOEXEC", 0), 0o600)
+        lock = os.open(str(self.path) + ".kilit", os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
         try:
-            if fcntl is not None:
-                fcntl.flock(lock, fcntl.LOCK_EX)
-            else:
-                msvcrt.locking(lock, msvcrt.LK_LOCK, 1)
+            fcntl.flock(lock, fcntl.LOCK_EX)
             data = self._load()
             before = json.dumps(data, sort_keys=True)
             result = fn(data)
             if json.dumps(data, sort_keys=True) != before:
                 tmp = self.path.with_name(f".{self.path.name}.{os.getpid()}.tmp")
-                fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_CLOEXEC", 0), 0o600)
+                fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_CLOEXEC, 0o600)
                 with os.fdopen(fd, "w", encoding="utf-8") as fh:
                     fh.write(json.dumps(data, ensure_ascii=False, sort_keys=True, indent=1) + "\n")
                 os.replace(tmp, self.path)
             return result
         finally:
-            if fcntl is not None:
-                fcntl.flock(lock, fcntl.LOCK_UN)
-            else:
-                os.lseek(lock, 0, 0)
-                msvcrt.locking(lock, msvcrt.LK_UNLCK, 1)
+            fcntl.flock(lock, fcntl.LOCK_UN)
             os.close(lock)
 
 
