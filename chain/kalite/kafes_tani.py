@@ -118,6 +118,20 @@ def macos_teshisi(python):
                   f"stderr {r.stderr.decode('utf-8', 'replace').strip()[-1500:]!r}")
         print("teşhis profil:")
         print(cage.profil)
+        # Ölçüm programının kendisi kafeste: koşu kaydı stderr'i attığı için hatayı burada izle.
+        uid, gid = modul.nobody()
+        arg = json.dumps({"deps": [], "isaret": "/private/var/root/isaret-yok", "paket": "",
+                          "onekler": modul.python_onekleri(python), "uid": uid, "gid": gid})
+        sarmal = ("import sys, traceback\nsys.argv = ['olcum', sys.argv[1]]\n"
+                  "try:\n    exec(compile(sys.stdin.read(), 'olcum', 'exec'), {'__name__': '__main__'})\n"
+                  "except BaseException:\n    traceback.print_exc()\n    sys.exit(3)\n")
+        cage.temizle()
+        k = cage.hazirla([python, "-I", "-c", sarmal, arg], _clean_env(kafes.EV))
+        r = subprocess.run(k, input=modul.OLCUM_PROGRAMI.encode(), capture_output=True, env=cage.env, cwd=cage.cwd,
+                           preexec_fn=cage._hazirlik_isi({}), timeout=120)
+        print(f"teşhis ölçüm programı: çıkış {r.returncode}")
+        print("  stdout: " + r.stdout.decode("utf-8", "replace").strip()[-3000:])
+        print("  stderr: " + r.stderr.decode("utf-8", "replace").strip()[-3000:])
         # Hangi izin eksik: kafes profiline tek tek bir izin ekleyip dene (yalnız teşhis; kafes değişmez).
         for ek in ("(allow file-read-metadata)", "(allow file-read*)", "(allow file-map-executable)",
                    "(allow mach-lookup)", "(allow ipc-posix-shm*)", "(allow sysctl*)", "(allow process-info*)",
