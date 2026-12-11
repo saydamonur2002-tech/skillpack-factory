@@ -14,6 +14,7 @@ import os
 import re
 import resource
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -59,6 +60,17 @@ class RunnerError(Exception):
     def __init__(self, code):
         super().__init__(code)
         self.code = code
+
+
+class CallCancelled(Exception):
+    """Kullanıcı iptali: işçi (ve alt süreçleri) sonlandırıldı, çağrının sonucu yok."""
+
+
+def _signal_name(number):
+    try:
+        return signal.Signals(number).name
+    except ValueError:
+        return f"SIG{number}"
 
 
 def _jcs():
@@ -266,6 +278,13 @@ def _limits(manifest_limits):
     return apply
 
 
+def _kill_group(proc):
+    try:
+        os.killpg(proc.pid, 9)
+    except ProcessLookupError:
+        pass
+
+
 def _make_readonly(root):
     for path in sorted(root.rglob("*"), reverse=True):
         path.chmod(0o555 if path.is_dir() else 0o444)
@@ -282,6 +301,9 @@ class Runner:
         self.environment = environment
         self.workers_started = 0
         self._checked = {}
+        # Son çağrının teşhis bilgisi (F6). Girdi, sonuç veya yol içermez; yalnız neden etiketi,
+        # işçi çıkış kodu/sinyali ve bayt sayıları. Protokol yanıtını değiştirmez.
+        self.last_call = {}
 
     def prepare(self, name, version, archive_sha256):
         key = (name, version, archive_sha256)
@@ -322,27 +344,40 @@ class Runner:
     def __exit__(self, *exc):
         self.close()
 
-    def call(self, name, version, archive_sha256, raw):
-        """Tek çağrı. (çıkış_kodu, stdout_baytları) döner."""
+    def call(self, name, version, archive_sha256, raw, cancel=None):
+        """Tek çağrı. (çıkış_kodu, stdout_baytları) döner.
+
+        `cancel` bir threading.Event olabilir; işaretlenirse işçi süreç grubu öldürülür ve
+        CallCancelled yükseltilir. İptal edilen çağrı için protokol yanıtı üretilmez.
+        """
+        self.last_call = {}
+        if cancel is not None and cancel.is_set():
+            self.last_call = {"cause": "cancelled_before_start"}
+            raise CallCancelled()
         try:
             package = self.prepare(name, version, archive_sha256)
         except RunnerError as exc:
+            self.last_call = {"cause": "prepare_failed"}
             return runner_error(exc.code)
         if len(raw) > INPUT_LIMIT:
+            self.last_call = {"cause": "input_rejected"}
             return skill_error("INPUT_TOO_LARGE")
         try:
             request = parse_json_bytes(raw)
         except (ValueError, UnicodeDecodeError, OverflowError, RecursionError):
+            self.last_call = {"cause": "input_rejected"}
             return skill_error("INVALID_JSON")
         if not isinstance(request, dict):
+            self.last_call = {"cause": "input_rejected"}
             return skill_error("INVALID_INPUT")
         try:
             jsonschema.Draft202012Validator(package.input_schema).validate(request)
         except jsonschema.ValidationError:
+            self.last_call = {"cause": "input_rejected"}
             return skill_error("INVALID_INPUT")
-        return self._run_worker(package, raw)
+        return self._run_worker(package, raw, cancel)
 
-    def _run_worker(self, package, raw):
+    def _run_worker(self, package, raw, cancel=None):
         limits = package.manifest["limits"]
         wall_s = min(int(limits.get("wall_ms", WALL_LIMIT_MS)), WALL_LIMIT_MS) / 1000
         out_limit = int(limits["output_bytes"])
@@ -357,40 +392,83 @@ class Runner:
                                     env=_clean_env(scratch), preexec_fn=_limits(limits))
         except OSError:
             shutil.rmtree(scratch, ignore_errors=True)
+            self.last_call = {"cause": "spawn_failed"}
             return runner_error("RUNNER_UNAVAILABLE")
+        deadline = time.monotonic() + wall_s
+        pending_input = raw
         try:
-            stdout, _ = proc.communicate(raw, timeout=wall_s)
-        except subprocess.TimeoutExpired:
-            os.killpg(proc.pid, 9)
-            proc.communicate()
-            return skill_error("TIMEOUT")
+            while True:
+                # İptal işaretini kısa aralıklarla denetle; communicate tekrar çağrılınca çıktı kaybolmaz.
+                slice_s = 0.05 if cancel is not None else wall_s
+                remaining = deadline - time.monotonic()
+                try:
+                    stdout, _ = proc.communicate(pending_input, timeout=max(0.0, min(slice_s, remaining)))
+                    break
+                except subprocess.TimeoutExpired:
+                    pending_input = None
+                    if cancel is not None and cancel.is_set():
+                        _kill_group(proc)
+                        proc.communicate()
+                        self.last_call = {"cause": "cancelled", "worker_signal": "SIGKILL"}
+                        raise CallCancelled()
+                    if time.monotonic() >= deadline:
+                        _kill_group(proc)
+                        proc.communicate()
+                        self.last_call = {"cause": "wall_timeout", "wall_limit_ms": round(wall_s * 1000)}
+                        return skill_error("TIMEOUT")
         finally:
             shutil.rmtree(scratch, ignore_errors=True)
         code = proc.returncode
+        diag = {"worker_exit": code, "stdout_bytes": len(stdout)}
+        if code < 0:
+            diag["worker_signal"] = _signal_name(-code)
         if code < 0 and -code in (9, 24):  # SIGKILL / SIGXCPU: gözetmen sınırı
+            self.last_call = dict(diag, cause="cpu_limit" if -code == 24 else "killed")
             return skill_error("RESOURCE_LIMIT")
         if len(stdout) > out_limit:
+            self.last_call = dict(diag, cause="output_too_large")
             return skill_error("RESOURCE_LIMIT")
-        return self._check_response(package, code, stdout)
+        result = self._check_response(package, code, stdout)
+        self.last_call = dict(diag, cause=self._cause)
+        return result
 
     def _check_response(self, package, code, stdout):
+        """Yanıtı §5.3 adım 5'e göre doğrular; teşhis etiketi self._cause'a yazılır."""
+        self._cause = "ok"
+        if code < 0:
+            self._cause = "worker_crashed"
+            return skill_error("INTERNAL_ERROR")
+        if not stdout:
+            self._cause = "empty_output"
+            return skill_error("INTERNAL_ERROR")
         try:
             if not stdout.endswith(b"\n") or stdout.count(b"\n") != 1:
                 raise ValueError("lf")
             response = parse_json_bytes(stdout[:-1])
             if canonical(response) != stdout:
                 raise ValueError("not canonical")
+        except (ValueError, UnicodeDecodeError, OverflowError, RecursionError):
+            self._cause = "malformed_output"
+            return skill_error("INTERNAL_ERROR")
+        try:
             jsonschema.Draft202012Validator(package.output_schema).validate(response)
-        except (ValueError, UnicodeDecodeError, jsonschema.ValidationError):
+        except jsonschema.ValidationError:
+            self._cause = "output_schema_mismatch"
             return skill_error("INTERNAL_ERROR")
         if response["ok"] is True:
-            return (0, stdout) if code == 0 else skill_error("INTERNAL_ERROR")
+            if code == 0:
+                return 0, stdout
+            self._cause = "exit_code_mismatch"
+            return skill_error("INTERNAL_ERROR")
         err = response["error"]
         name = err["code"]
         if name in ("TIMEOUT", "RESOURCE_LIMIT"):  # gözetmen doğrulamadıysa kabul edilmez
+            self._cause = "unverified_operational_error"
             return skill_error("INTERNAL_ERROR")
         if SKILL_MESSAGES.get(name) != err["message"] or SKILL_EXIT.get(name) != code:
+            self._cause = "exit_code_mismatch"
             return skill_error("INTERNAL_ERROR")
+        self._cause = "skill_error"
         return code, stdout
 
 

@@ -254,6 +254,9 @@ def link_problems(plan, catalog):
         package = packages.get(i)
         if package is None:
             continue
+        if "retry" in step and package.manifest.get("profile") != "function":
+            problems.append(Problem("RETRY_NOT_ALLOWED", where,
+                                    f"{package.name} yan etkisiz işlev profili değil; yeniden deneme kapalı kalmalı"))
         in_schema = package.input_schema
         props = in_schema.get("properties", {})
         for name in in_schema.get("required", []):

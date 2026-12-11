@@ -1,0 +1,22 @@
+Koşu run-20261211T072115Z-e6084452: DURDU
+Plan satis-aylik-xlsx 0.1.0 · başlangıç 2026-12-11T07:21:15.858Z · toplam 181 ms
+Adımlar: başarılı 0, başarısız 1, atlandı 2, iptal 0
+
+Adım   Beceri                     Durum      Deneme  Süre    Hata
+oku    sales-csv-read 0.1.0       başarısız  1       160 ms  INVALID_INPUT (girdi, skill_error)
+topla  sales-monthly-total 0.1.0  atlandı    0       -       -
+yaz    sales-xlsx-write 0.1.0     atlandı    0       -       -
+
+Başarısız nokta: oku · sınıf girdi · kod INVALID_INPUT
+Kök neden: Beceri sözleşmeye uygun bir hata yanıtı verdi. (skill_error)
+Ne yapmalı: Adımın girdisi beceri şemasına uymuyor. Başlangıç verisini ve plandaki bağlantıları denetleyin; aynı girdiyle yeniden denemek aynı sonucu verir.
+Çalıştırılmayan adımlar: topla, yaz
+
+  1 2026-12-11T07:21:15.858Z run_started
+  2 2026-12-11T07:21:15.878Z step_started     step=oku skill=sales-csv-read skill_version=0.1.0
+  3 2026-12-11T07:21:15.878Z attempt_started  step=oku attempt=1
+  4 2026-12-11T07:21:16.039Z attempt_finished step=oku attempt=1 status=basarisiz error_code=INVALID_INPUT cause=skill_error
+  5 2026-12-11T07:21:16.039Z step_finished    step=oku status=basarisiz error_code=INVALID_INPUT
+  6 2026-12-11T07:21:16.039Z step_skipped     step=topla
+  7 2026-12-11T07:21:16.039Z step_skipped     step=yaz
+  8 2026-12-11T07:21:16.039Z run_finished     status=stopped

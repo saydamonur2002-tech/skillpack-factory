@@ -1,0 +1,158 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261211T072111Z-cee1bf04",
+  "plan": {
+    "name": "f6-deneme",
+    "version": "0.1.0",
+    "sha256": "0a77a9c3089d59c1471d34c988e97c85739e57f6c5e8502a026ca6fee73c06d9"
+  },
+  "inputs": {},
+  "validation": [],
+  "steps": [
+    {
+      "id": "birinci",
+      "skill": {
+        "name": "f6-test-davranis",
+        "version": "0.1.0",
+        "archive_sha256": "0b1159a9b7fc135e619b9a4f3d7ea1f36e0e16b0ec17b3b3fb0e5ca614def51b"
+      },
+      "request_bytes": 18,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 3,
+          "response_bytes": 83,
+          "wall_ms": 93,
+          "response_sha256": "e67e9c57e14effed25f757311c5789b595dd20bee87c8d6d7dfdfb65ccc6ca9c",
+          "cause": "malformed_output",
+          "worker_exit": 0,
+          "error_code": "INTERNAL_ERROR"
+        }
+      ],
+      "request_sha256": "19d3418362d9176e0b4af80a0ab95d615bbc6c2f554203a09c0b5d8f8804b755",
+      "started_at": "2026-12-11T07:21:11.350Z",
+      "wall_ms": 93,
+      "ok": false,
+      "status": "basarisiz",
+      "exit_code": 3,
+      "response_sha256": "e67e9c57e14effed25f757311c5789b595dd20bee87c8d6d7dfdfb65ccc6ca9c",
+      "error_code": "INTERNAL_ERROR",
+      "error_class": "beceri",
+      "cause": "malformed_output",
+      "finished_at": "2026-12-11T07:21:11.444Z"
+    }
+  ],
+  "outputs": [],
+  "not_run": [
+    "ikinci"
+  ],
+  "status": "stopped",
+  "stopped_at": "birinci",
+  "failure": {
+    "error_class": "beceri",
+    "error_code": "INTERNAL_ERROR",
+    "cause": "malformed_output",
+    "cause_text": "İşçi çıktısı tek satır kanonik JSON değil (bozuk çıktı).",
+    "where": "steps.birinci",
+    "guidance": "Beceri sözleşmeye uygun yanıt vermedi. Neden alanına bakın ve paket sahibine bildirin.",
+    "step": "birinci",
+    "run_id": "run-20261211T072111Z-cee1bf04"
+  },
+  "report": {
+    "total_wall_ms": 102,
+    "counts": {
+      "basarili": 0,
+      "basarisiz": 1,
+      "atlandi": 1,
+      "iptal": 0
+    },
+    "steps": [
+      {
+        "step": "birinci",
+        "skill": "f6-test-davranis 0.1.0",
+        "status": "basarisiz",
+        "attempts": 1,
+        "wall_ms": 93,
+        "error_code": "INTERNAL_ERROR",
+        "error_class": "beceri",
+        "cause": "malformed_output"
+      },
+      {
+        "step": "ikinci",
+        "skill": "f6-test-davranis 0.1.0",
+        "status": "atlandi",
+        "attempts": 0
+      }
+    ],
+    "failed_step": "birinci"
+  },
+  "events": [
+    {
+      "run_id": "run-20261211T072111Z-cee1bf04",
+      "seq": 1,
+      "at": "2026-12-11T07:21:11.341Z",
+      "event": "run_started",
+      "plan": "f6-deneme",
+      "plan_version": "0.1.0"
+    },
+    {
+      "run_id": "run-20261211T072111Z-cee1bf04",
+      "seq": 2,
+      "at": "2026-12-11T07:21:11.350Z",
+      "event": "step_started",
+      "step": "birinci",
+      "skill": "f6-test-davranis",
+      "skill_version": "0.1.0",
+      "archive_sha256": "0b1159a9b7fc135e619b9a4f3d7ea1f36e0e16b0ec17b3b3fb0e5ca614def51b",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261211T072111Z-cee1bf04",
+      "seq": 3,
+      "at": "2026-12-11T07:21:11.350Z",
+      "event": "attempt_started",
+      "step": "birinci",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261211T072111Z-cee1bf04",
+      "seq": 4,
+      "at": "2026-12-11T07:21:11.444Z",
+      "event": "attempt_finished",
+      "step": "birinci",
+      "attempt": 1,
+      "status": "basarisiz",
+      "exit_code": 3,
+      "error_code": "INTERNAL_ERROR",
+      "cause": "malformed_output"
+    },
+    {
+      "run_id": "run-20261211T072111Z-cee1bf04",
+      "seq": 5,
+      "at": "2026-12-11T07:21:11.444Z",
+      "event": "step_finished",
+      "step": "birinci",
+      "status": "basarisiz",
+      "attempts": 1,
+      "error_code": "INTERNAL_ERROR",
+      "error_class": "beceri",
+      "wall_ms": 93
+    },
+    {
+      "run_id": "run-20261211T072111Z-cee1bf04",
+      "seq": 6,
+      "at": "2026-12-11T07:21:11.444Z",
+      "event": "step_skipped",
+      "step": "ikinci"
+    },
+    {
+      "run_id": "run-20261211T072111Z-cee1bf04",
+      "seq": 7,
+      "at": "2026-12-11T07:21:11.444Z",
+      "event": "run_finished",
+      "status": "stopped",
+      "stopped_at": "birinci"
+    }
+  ],
+  "worker_starts": 1
+}

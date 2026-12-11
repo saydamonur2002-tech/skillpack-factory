@@ -1,0 +1,151 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261211T072114Z-2c7f4ddb",
+  "plan": {
+    "name": "f6-deneme",
+    "version": "0.1.0",
+    "sha256": "b819e97d1b4ed07aaf371b17e9ee055844d7f9bbf65975f10e191c0872331a43"
+  },
+  "inputs": {},
+  "validation": [],
+  "steps": [
+    {
+      "id": "birinci",
+      "skill": {
+        "name": "f6-test-davranis",
+        "version": "0.1.0",
+        "archive_sha256": "0b1159a9b7fc135e619b9a4f3d7ea1f36e0e16b0ec17b3b3fb0e5ca614def51b"
+      },
+      "request_bytes": 16,
+      "attempts": [
+        {
+          "attempt": 1,
+          "error_code": "CANCELLED",
+          "cause": "cancelled",
+          "wall_ms": 316
+        }
+      ],
+      "request_sha256": "292f32a95cc6db3ea98a386e65ee162d977317c73530f9947f8e0628c80d472c",
+      "started_at": "2026-12-11T07:21:14.761Z",
+      "wall_ms": 316,
+      "ok": false,
+      "status": "iptal",
+      "error_code": "CANCELLED",
+      "error_class": "iptal",
+      "cause": "cancelled",
+      "finished_at": "2026-12-11T07:21:15.077Z"
+    }
+  ],
+  "outputs": [],
+  "not_run": [
+    "ikinci"
+  ],
+  "status": "cancelled",
+  "stopped_at": "birinci",
+  "failure": {
+    "error_class": "iptal",
+    "error_code": "CANCELLED",
+    "cause": "cancelled",
+    "cause_text": "İptal isteği geldi; işçi süreç grubu sonlandırıldı.",
+    "where": "steps.birinci",
+    "guidance": "Koşu kullanıcı tarafından durduruldu; sonraki adımlar ve çıktı yazımı yapılmadı.",
+    "step": "birinci",
+    "run_id": "run-20261211T072114Z-2c7f4ddb"
+  },
+  "report": {
+    "total_wall_ms": 327,
+    "counts": {
+      "basarili": 0,
+      "basarisiz": 0,
+      "atlandi": 1,
+      "iptal": 1
+    },
+    "steps": [
+      {
+        "step": "birinci",
+        "skill": "f6-test-davranis 0.1.0",
+        "status": "iptal",
+        "attempts": 1,
+        "wall_ms": 316,
+        "error_code": "CANCELLED",
+        "error_class": "iptal",
+        "cause": "cancelled"
+      },
+      {
+        "step": "ikinci",
+        "skill": "f6-test-davranis 0.1.0",
+        "status": "atlandi",
+        "attempts": 0
+      }
+    ],
+    "failed_step": "birinci"
+  },
+  "events": [
+    {
+      "run_id": "run-20261211T072114Z-2c7f4ddb",
+      "seq": 1,
+      "at": "2026-12-11T07:21:14.750Z",
+      "event": "run_started",
+      "plan": "f6-deneme",
+      "plan_version": "0.1.0"
+    },
+    {
+      "run_id": "run-20261211T072114Z-2c7f4ddb",
+      "seq": 2,
+      "at": "2026-12-11T07:21:14.761Z",
+      "event": "step_started",
+      "step": "birinci",
+      "skill": "f6-test-davranis",
+      "skill_version": "0.1.0",
+      "archive_sha256": "0b1159a9b7fc135e619b9a4f3d7ea1f36e0e16b0ec17b3b3fb0e5ca614def51b",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261211T072114Z-2c7f4ddb",
+      "seq": 3,
+      "at": "2026-12-11T07:21:14.761Z",
+      "event": "attempt_started",
+      "step": "birinci",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261211T072114Z-2c7f4ddb",
+      "seq": 4,
+      "at": "2026-12-11T07:21:15.077Z",
+      "event": "attempt_finished",
+      "step": "birinci",
+      "attempt": 1,
+      "status": "iptal",
+      "error_code": "CANCELLED",
+      "cause": "cancelled"
+    },
+    {
+      "run_id": "run-20261211T072114Z-2c7f4ddb",
+      "seq": 5,
+      "at": "2026-12-11T07:21:15.077Z",
+      "event": "step_finished",
+      "step": "birinci",
+      "status": "iptal",
+      "attempts": 1,
+      "error_code": "CANCELLED",
+      "error_class": "iptal",
+      "wall_ms": 316
+    },
+    {
+      "run_id": "run-20261211T072114Z-2c7f4ddb",
+      "seq": 6,
+      "at": "2026-12-11T07:21:15.077Z",
+      "event": "step_skipped",
+      "step": "ikinci"
+    },
+    {
+      "run_id": "run-20261211T072114Z-2c7f4ddb",
+      "seq": 7,
+      "at": "2026-12-11T07:21:15.078Z",
+      "event": "run_finished",
+      "status": "cancelled",
+      "stopped_at": "birinci"
+    }
+  ],
+  "worker_starts": 1
+}

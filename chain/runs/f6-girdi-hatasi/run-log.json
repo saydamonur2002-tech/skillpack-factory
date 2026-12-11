@@ -1,0 +1,176 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261211T072115Z-e6084452",
+  "plan": {
+    "name": "satis-aylik-xlsx",
+    "version": "0.1.0",
+    "sha256": "19d85113b42c0f9e35a350329a2f1bf5dfd3d6a12e3ac8c746f68760d41446fa"
+  },
+  "inputs": {
+    "csv_text": {
+      "sha256": "0d08f3e04c0fcfa5f92c011a0cefac086c3acf8533d894d536fe7494d167e2b8"
+    }
+  },
+  "validation": [],
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {
+        "name": "sales-csv-read",
+        "version": "0.1.0",
+        "archive_sha256": "142f45889f1eb598d81e407665609be596ed8973b5717eaa556071d2f76156cf"
+      },
+      "request_bytes": 280,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 2,
+          "response_bytes": 93,
+          "wall_ms": 160,
+          "response_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+          "cause": "skill_error",
+          "worker_exit": 2,
+          "error_code": "INVALID_INPUT"
+        }
+      ],
+      "request_sha256": "0cf6db277519f6f39aaa24e2116fab1ce4a01c398d8403c4c4dacb3793b09fe9",
+      "started_at": "2026-12-11T07:21:15.878Z",
+      "wall_ms": 160,
+      "ok": false,
+      "status": "basarisiz",
+      "exit_code": 2,
+      "response_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+      "error_code": "INVALID_INPUT",
+      "error_class": "girdi",
+      "cause": "skill_error",
+      "finished_at": "2026-12-11T07:21:16.039Z"
+    }
+  ],
+  "outputs": [],
+  "not_run": [
+    "topla",
+    "yaz"
+  ],
+  "status": "stopped",
+  "stopped_at": "oku",
+  "failure": {
+    "error_class": "girdi",
+    "error_code": "INVALID_INPUT",
+    "cause": "skill_error",
+    "cause_text": "Beceri sözleşmeye uygun bir hata yanıtı verdi.",
+    "where": "steps.oku",
+    "guidance": "Adımın girdisi beceri şemasına uymuyor. Başlangıç verisini ve plandaki bağlantıları denetleyin; aynı girdiyle yeniden denemek aynı sonucu verir.",
+    "step": "oku",
+    "run_id": "run-20261211T072115Z-e6084452"
+  },
+  "report": {
+    "total_wall_ms": 181,
+    "counts": {
+      "basarili": 0,
+      "basarisiz": 1,
+      "atlandi": 2,
+      "iptal": 0
+    },
+    "steps": [
+      {
+        "step": "oku",
+        "skill": "sales-csv-read 0.1.0",
+        "status": "basarisiz",
+        "attempts": 1,
+        "wall_ms": 160,
+        "error_code": "INVALID_INPUT",
+        "error_class": "girdi",
+        "cause": "skill_error"
+      },
+      {
+        "step": "topla",
+        "skill": "sales-monthly-total 0.1.0",
+        "status": "atlandi",
+        "attempts": 0
+      },
+      {
+        "step": "yaz",
+        "skill": "sales-xlsx-write 0.1.0",
+        "status": "atlandi",
+        "attempts": 0
+      }
+    ],
+    "failed_step": "oku"
+  },
+  "events": [
+    {
+      "run_id": "run-20261211T072115Z-e6084452",
+      "seq": 1,
+      "at": "2026-12-11T07:21:15.858Z",
+      "event": "run_started",
+      "plan": "satis-aylik-xlsx",
+      "plan_version": "0.1.0"
+    },
+    {
+      "run_id": "run-20261211T072115Z-e6084452",
+      "seq": 2,
+      "at": "2026-12-11T07:21:15.878Z",
+      "event": "step_started",
+      "step": "oku",
+      "skill": "sales-csv-read",
+      "skill_version": "0.1.0",
+      "archive_sha256": "142f45889f1eb598d81e407665609be596ed8973b5717eaa556071d2f76156cf",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261211T072115Z-e6084452",
+      "seq": 3,
+      "at": "2026-12-11T07:21:15.878Z",
+      "event": "attempt_started",
+      "step": "oku",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261211T072115Z-e6084452",
+      "seq": 4,
+      "at": "2026-12-11T07:21:16.039Z",
+      "event": "attempt_finished",
+      "step": "oku",
+      "attempt": 1,
+      "status": "basarisiz",
+      "exit_code": 2,
+      "error_code": "INVALID_INPUT",
+      "cause": "skill_error"
+    },
+    {
+      "run_id": "run-20261211T072115Z-e6084452",
+      "seq": 5,
+      "at": "2026-12-11T07:21:16.039Z",
+      "event": "step_finished",
+      "step": "oku",
+      "status": "basarisiz",
+      "attempts": 1,
+      "error_code": "INVALID_INPUT",
+      "error_class": "girdi",
+      "wall_ms": 160
+    },
+    {
+      "run_id": "run-20261211T072115Z-e6084452",
+      "seq": 6,
+      "at": "2026-12-11T07:21:16.039Z",
+      "event": "step_skipped",
+      "step": "topla"
+    },
+    {
+      "run_id": "run-20261211T072115Z-e6084452",
+      "seq": 7,
+      "at": "2026-12-11T07:21:16.039Z",
+      "event": "step_skipped",
+      "step": "yaz"
+    },
+    {
+      "run_id": "run-20261211T072115Z-e6084452",
+      "seq": 8,
+      "at": "2026-12-11T07:21:16.039Z",
+      "event": "run_finished",
+      "status": "stopped",
+      "stopped_at": "oku"
+    }
+  ],
+  "worker_starts": 1
+}
