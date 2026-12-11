@@ -254,21 +254,21 @@ def kos(s, python, kok):
         sonuc = {"senaryo": s["ad"], "karar": "ESLESMEDI", "sorunlar": [f"koşu kaydı yazılmadı: {ozet or p.stdout[-300:]} {p.stderr[-1500:]}".rstrip()],
                  "yurutucu_cikis": p.returncode, "sure_ms": sure_ms}
         cikti.mkdir(parents=True, exist_ok=True)
-        (cikti / "sonuc.json").write_text(json.dumps(sonuc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (cikti / "sonuc.json").write_text(json.dumps(sonuc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         return sonuc
     log = json.loads(log_yolu.read_text(encoding="utf-8"))
     isci = ozet.get("workers", log.get("worker_starts"))
     sorunlar = karsilastir(s, log, cikti, isci)
     metin = report.render(log)
-    (cikti / "rapor.txt").write_text(metin + "\n", encoding="utf-8")
+    (cikti / "rapor.txt").write_text(metin + "\n", encoding="utf-8", newline="\n")
     xlsx = cikti / "aylik-satis.xlsx"
     sonuc = {"senaryo": s["ad"], "karar": "ESLESTI" if not sorunlar else "ESLESMEDI", "sorunlar": sorunlar,
              "run_id": log.get("run_id"), "durum": log.get("status"), "durdugu_adim": log.get("stopped_at"),
              "isci": isci, "yurutucu_cikis": p.returncode, "sure_ms": sure_ms,
              "xlsx_sha256": sha(xlsx) if xlsx.is_file() else None,
              "komut": " ".join(komut(s, "$PY", s["ad"]))}
-    (cikti / "sonuc.json").write_text(json.dumps(sonuc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (cikti / "rapor.html").write_text(html_rapor(s, log, sonuc, cikti), encoding="utf-8")
+    (cikti / "sonuc.json").write_text(json.dumps(sonuc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (cikti / "rapor.html").write_text(html_rapor(s, log, sonuc, cikti), encoding="utf-8", newline="\n")
     return sonuc
 
 
@@ -421,7 +421,7 @@ def main(argv=None):
         print(f"          rapor: {kok / ad / 'rapor.html'}")
     (kok / "ozet.json").parent.mkdir(parents=True, exist_ok=True)
     (kok / "ozet.json").write_text(json.dumps({"format": "skillchain-demo-ozet/0.1", "sonuclar": hepsi},
-                                              ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                                              ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     koşan = [r for r in hepsi if r["karar"] != "ATLANDI"]
     basarili = all(r["karar"] == "ESLESTI" for r in koşan) and bool(koşan)
     print(f"\n{sum(r['karar'] == 'ESLESTI' for r in koşan)}/{len(koşan)} senaryo beklenenle eşleşti, "

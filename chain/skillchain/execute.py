@@ -548,7 +548,7 @@ def main(argv=None):
     try:
         Path(args.out).mkdir(parents=True, exist_ok=True)
         (Path(args.out) / "run-log.json").write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n",
-                                                     encoding="utf-8")
+                                                     encoding="utf-8", newline="\n")
     except OSError:
         print(json.dumps({"run_id": log["run_id"], "status": "log_write_failed", "where": "out"},
                          ensure_ascii=False))

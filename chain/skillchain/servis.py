@@ -403,7 +403,7 @@ class Defter:
             if json.dumps(data, sort_keys=True) != before:
                 tmp = self.path.with_name(f".{self.path.name}.{os.getpid()}.tmp")
                 fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_CLOEXEC", 0), 0o600)
-                with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
                     fh.write(json.dumps(data, ensure_ascii=False, sort_keys=True, indent=1) + "\n")
                 os.replace(tmp, self.path)
             return result

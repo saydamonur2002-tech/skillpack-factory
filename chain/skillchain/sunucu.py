@@ -110,7 +110,7 @@ def anahtar_ekle(dosya, ad, kapsamlar):
     kayitlar["kimlikler"].append({"ad": ad, "anahtar_sha256": _ozet(anahtar), "kapsamlar": sorted(set(kapsamlar))})
     gecici = dosya.with_suffix(".tmp")
     fd = os.open(gecici, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as h:
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as h:
         json.dump(kayitlar, h, ensure_ascii=False, indent=2)
     os.replace(gecici, dosya)
     os.chmod(dosya, 0o600)
@@ -276,7 +276,7 @@ class Sunucu:
         kosu.girdiler = None  # iş verisi bellekte tutulmaz
         kosu.log = log
         (kosu.cikti_dizini / "run-log.json").write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n",
-                                                         encoding="utf-8")
+                                                         encoding="utf-8", newline="\n")
         kosu.durum = {"completed": "tamamlandi", "cancelled": "iptal"}.get(log["status"], "basarisiz")
 
     def sonuc(self, kosu):
