@@ -1,4 +1,4 @@
-"""Üç katalog paketinin ortak sarmalayıcısını yeniler (0.1.0 -> 0.1.1).
+"""Katalog paketlerinin ortak sarmalayıcısını yeniler (0.1.0 -> 0.1.1). F11 ile dört paket.
 
 Yalnız tool/main.py'nin `import json` satırından sonraki ortak bölüm değişir; `perform` ve üstündeki
 satırlar bayt bayt korunur. Yeni ortak bölüm = skillchain/sozlesme.py (aynen) + sarmalayici/ana.py.
@@ -22,7 +22,7 @@ sys.path.insert(0, str(CHAIN))
 from skillchain.sozlesme import jcs  # noqa: E402
 
 CATALOG = CHAIN / "catalog"
-PACKAGES = ("sales-csv-read", "sales-monthly-total", "sales-xlsx-write")
+PACKAGES = ("sales-csv-read", "sales-monthly-total", "sales-xlsx-write", "csv-select-columns")  # F11: csv-select-columns
 OLD, NEW = "0.1.0", "0.1.1"
 MARKER = "\nimport json\n"
 

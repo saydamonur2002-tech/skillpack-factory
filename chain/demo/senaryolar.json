@@ -1,0 +1,79 @@
+{
+  "format": "skillchain-demo/0.1",
+  "aciklama": "F11 demo senaryoları. Her senaryo bir plan, başlangıç verisi ve kesin kabul sonucu taşır. Yollar chain/ dizinine göredir.",
+  "senaryolar": [
+    {
+      "ad": "aylik-satis",
+      "baslik": "Aylık satış raporu (CSV → XLSX)",
+      "is": "Satış kayıtlarından (tarih, tutar) takvim ayı başına TRY toplamı çıkar ve Excel dosyasına yaz.",
+      "plan": "plans/satis-aylik-xlsx.plan.json",
+      "girdiler": {"csv_text": "@fixture/sales.csv"},
+      "ag": false,
+      "anahtar": null,
+      "beklenen": {
+        "durum": "completed",
+        "toplamlar": "fixture/expected_monthly_totals.json",
+        "xlsx_sha256": "bc9bdcf2e178ad8f209e1c64287b199fbca1cc954cf0f5eed725d273ad60c4d5",
+        "isci": 3
+      }
+    },
+    {
+      "ad": "erp-disa-aktarim",
+      "baslik": "Fatura dışa aktarımından aylık rapor (; ayraçlı, 7 sütun → XLSX)",
+      "is": "Muhasebe programının noktalı virgüllü fatura dökümünden tarih ve tutar sütunlarını seç, iadeler dahil aylık TRY toplamını Excel'e yaz.",
+      "plan": "plans/erp-aylik-xlsx.plan.json",
+      "girdiler": {"csv_text": "@demo/veri/erp-faturalar-2026q1.csv"},
+      "ag": false,
+      "anahtar": null,
+      "beklenen": {
+        "durum": "completed",
+        "toplamlar": "demo/veri/erp-beklenen.json",
+        "xlsx_sha256": "9fbba4fc73d29ce80fc47138291af49609d270cc5d1e056a5c9c7166b0ae0315",
+        "isci": 4
+      }
+    },
+    {
+      "ad": "virgullu-ondalik",
+      "baslik": "Sınır gösterimi: Türkçe ondalık biçimi (7.800,00)",
+      "is": "Aynı fatura dökümünde bir tutar Türkçe biçimde yazılmış. Zincir tahmin yürütmez: okuma adımında durur, sonraki adımlar çalışmaz, Excel yazılmaz.",
+      "plan": "plans/erp-aylik-xlsx.plan.json",
+      "girdiler": {"csv_text": "@demo/veri/erp-virgullu-ondalik.csv"},
+      "ag": false,
+      "anahtar": null,
+      "beklenen": {
+        "durum": "stopped",
+        "durdugu_adim": "oku",
+        "hata_kodu": "INVALID_INPUT",
+        "calismayan": ["topla", "yaz"],
+        "isci": 2
+      }
+    },
+    {
+      "ad": "github-satis",
+      "baslik": "İsteğe bağlı: satış CSV'sini GitHub'dan çekip aylık rapor",
+      "is": "Satış dosyasını GitHub REST API'den (yalnız okuma) yürütücü çeker; zincir A ile aynı ağsız kafeste çalışır.",
+      "plan": "plans/satis-aylik-xlsx.plan.json",
+      "girdiler": {},
+      "servis": {"yapilandirma": "demo/servisler.github-demo.json", "girdi": "csv_text=github/satis-csv"},
+      "ag": true,
+      "anahtar": "GITHUB_TOKEN",
+      "beklenen": {
+        "durum": "completed",
+        "toplamlar": "fixture/expected_monthly_totals.json",
+        "xlsx_sha256": "bc9bdcf2e178ad8f209e1c64287b199fbca1cc954cf0f5eed725d273ad60c4d5",
+        "isci": 3
+      }
+    }
+  ],
+  "sinirlar": [
+    "Yalnız Linux x86_64; kök kullanıcı, cgroup v1 (pids ve memory) ve unshare gerekir. macOS, Windows ve rootless Docker desteklenmez.",
+    "İşçi Python 3.12 ve requirements-runtime.txt'teki sabit sürümler. Python ortamı /home altında olmalı (/tmp ve /opt olmaz).",
+    "Katalogda 4 iş becerisi var: csv-select-columns, sales-csv-read, sales-monthly-total, sales-xlsx-write (0.1.1). Usta onayı künyede 'pending'.",
+    "Tarih yalnız YYYY-MM-DD; tutar nokta ondalıklı (en çok 24 tam, 8 kesir basamak). 7.800,00 gibi Türkçe biçim reddedilir.",
+    "Para birimi planda sabit TRY; dosyadaki para birimi sütunu okunmaz, karışık para birimini ayırmaz.",
+    "Bir beceri çağrısı en çok 65 536 bayt JSON alır; büyük dosyalar bölünmelidir (demo dosyaları 2 KB altında).",
+    "XLSX hücreleri metin yazılır (\"2000.60\"); Excel'de TOPLA için sayıya çevirmek gerekir.",
+    "Ağ ve anahtar yalnız yürütücüde; beceriler ağsız. GitHub senaryosu GITHUB_TOKEN ister ve yalnız okur.",
+    "Google Sheets'e aktarım bu demoda yok; 11 Aralık'ta sohbetteki Google bağlayıcısıyla elle yapıldı."
+  ]
+}

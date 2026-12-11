@@ -30,7 +30,7 @@ CHAIN = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CHAIN / "kalite"))
 import kapi  # noqa: E402
 
-TAKIMLAR = ["test_chain", "test_f6", "test_f7", "test_sozlesme", "test_f8", "test_f9", "test_f10", "test_kapi"]
+TAKIMLAR = ["test_chain", "test_f6", "test_f7", "test_sozlesme", "test_f8", "test_f9", "test_f10", "test_kapi", "test_f11"]
 ZAMAN_ASIMI_S = 1800
 # Karşılaştırmada yok sayılan alanlar: süreler ve çalışma kopyasının dal adı (temiz kopya ayrık HEAD olabilir).
 ZAMANA_BAGLI = {"sure_s", "baslangic", "bitis", "sure_toplam_s", "dal"}
@@ -86,9 +86,11 @@ def takim_kos(ad, python, log_dizini):
 
 def depo_durumu():
     def git(*a):
-        return subprocess.run(["git", "-C", str(CHAIN.parent), *a], capture_output=True, text=True).stdout.strip()
-    return {"commit": git("rev-parse", "HEAD"), "dal": git("rev-parse", "--abbrev-ref", "HEAD"),
-            "kirli_dosyalar": sorted(s[3:] for s in git("status", "--porcelain", "--untracked-files=no").splitlines())}
+        return subprocess.run(["git", "-C", str(CHAIN.parent), *a], capture_output=True, text=True).stdout
+    # F11: porcelain satırı " M yol" boşlukla başlar; bütün çıktıyı strip etmek ilk yolun ilk harfini düşürüyordu.
+    return {"commit": git("rev-parse", "HEAD").strip(), "dal": git("rev-parse", "--abbrev-ref", "HEAD").strip(),
+            "kirli_dosyalar": sorted(s[3:] for s in git("status", "--porcelain", "--untracked-files=no").splitlines()
+                                     if s.strip())}
 
 
 def kos(python, cikti_dizini):

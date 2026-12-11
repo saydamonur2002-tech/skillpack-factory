@@ -1,0 +1,41 @@
+{
+  "plan_format": "skillchain-plan/0.1",
+  "name": "erp-aylik-xlsx",
+  "version": "0.1.0",
+  "description": "F11 demo: noktalı virgül ayraçlı, fazla sütunlu bir fatura dışa aktarımından tarih ve tutar sütunlarını seçer, takvim ayı başına TRY toplamını hesaplar ve sonucu yeni bir XLSX çalışma kitabına yazar.",
+  "inputs": {
+    "csv_text": {
+      "description": "UTF-8 CSV metni, ayraç ';'; başlıkta en az 'tarih' (YYYY-MM-DD) ve 'tutar' (nokta ondalıklı) sütunları. Bütün satırlar TRY kabul edilir.",
+      "schema": {"type": "string"}
+    }
+  },
+  "steps": [
+    {
+      "id": "sec",
+      "skill": {"name": "csv-select-columns", "version": "0.1.1", "archive_sha256": "bedc5b29df876a6e28225ccd9702c6d59ec07a28dd0a5a7bf2d4825a1b53f925"},
+      "params": {"columns": ["tarih", "tutar"], "delimiter": ";"},
+      "bind": {"csv_text": "inputs.csv_text"}
+    },
+    {
+      "id": "oku",
+      "skill": {"name": "sales-csv-read", "version": "0.1.1", "archive_sha256": "51db7266d444544c04264ab9b4dd6d9d08fbe6f1908c3f6d2bb5ece3f3f48a4b"},
+      "params": {"date_column": "tarih", "amount_column": "tutar", "delimiter": ";"},
+      "bind": {"csv_text": "steps.sec.result"}
+    },
+    {
+      "id": "topla",
+      "skill": {"name": "sales-monthly-total", "version": "0.1.1", "archive_sha256": "96f5e28550cc5d666dde51c85a2667062d0eabaf38b9151a40f3cef1f0a1b2e4"},
+      "params": {"currency": "TRY"},
+      "bind": {"sales_rows": "steps.oku.result.sales_rows"}
+    },
+    {
+      "id": "yaz",
+      "skill": {"name": "sales-xlsx-write", "version": "0.1.1", "archive_sha256": "3f209ed473891099b083cdb4bbec29bcb72c66d160d659535bc131cdfe96d933"},
+      "bind": {"rows": "steps.topla.result.monthly_totals"}
+    }
+  ],
+  "outputs": {
+    "aylik_toplamlar": {"from": "steps.topla.result.monthly_totals", "encoding": "json"},
+    "calisma_kitabi": {"from": "steps.yaz.result.xlsx_base64", "encoding": "base64", "file_name": "aylik-satis.xlsx"}
+  }
+}

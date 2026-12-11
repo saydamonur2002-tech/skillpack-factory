@@ -83,3 +83,16 @@ gerçek işçiyle), **entegrasyon** (sunucu, servis, kafes, ortam), **güvenlik*
 | PAT-53: yarım kalmış süreç; çökme zinciri sessizce geçmez | entegrasyon | `test_f10.YarimKalanSurec.test_sigkill_sonrasi_isci_kalmaz_ve_artik_temizlenir`, `test_f10.YarimKalanSurec.test_sigterm_kontrollu_iptal`, `test_f6.ErrorClassTest.test_process_crash` |
 | PAT-57 / PAT-85: köken, lisans, bağımlılık, sır, izin ihlali taranır; örnek bulgu doğru aşamada yakalanır | güvenlik | `test_kapi.KapiTestleri.*` (14 ekilmiş kusur), `test_kapi.GercekDepo.test_gercek_depo_istisnalarla_gecer` |
 | PAT-57 / PAT-96: bulgu listesi, önem, sahip, karar, gerekçeli istisna | güvenlik | `test_kapi.KapiTestleri.test_istisna_gerekceyle_isaretlenir`, `test_kapi.GercekDepo.test_gercek_depo_istisnalarla_gecer` (her bulguda gerekçe), rapor `runs/f10-regresyon-*/kapi.md` |
+
+## F11 — İlk uçtan uca prototip
+
+| Kabul maddesi | Test |
+| --- | --- |
+| PAT-55: senaryo başına başlangıç verisi ve kesin kabul sonucu | `test_f11.SenaryoDosyasi.test_planlar_gecerli_ve_veriler_var`, `test_f11.SenaryoDosyasi.test_fatura_beklenen_toplamlari_bagimsiz_hesap`, `test_f11.SenaryoDosyasi.test_hatali_dosya_yalniz_bir_tutarda_farkli` |
+| PAT-15: en az bir senaryo yönergeyle tamamlanır | `test_f11.DemoKomutu.test_agsiz_senaryolar_eslesir`, `test_f11.DemoKomutu.test_xlsx_ozetleri_sabit`, `runs/f11-temiz-kurulum/` |
+| PAT-15 kabul kapısı: desteklenen sınırlar açıkça gösterilir | `test_f11.SenaryoDosyasi.test_sinirlar_yazili`, `test_f11.DemoKomutu.test_rapor_ekrani_ve_dosyalar` |
+| Kabul ölçütü gerçekten denetler | `test_f11.DemoKomutu.test_bozuk_beklenti_yakalanir`, `test_f11.DemoKomutu.test_durma_ayrintisi` |
+| Ağ/anahtar koşulu yoksa istek gitmez | `test_f11.DemoKomutu.test_anahtarsiz_github_senaryosu_istek_gondermeden_atlanir` |
+| PAT-54: kurulum denetimi ve hata giderme | `test_f11.DigerKomutlar.test_doktor_bu_ortamda_hazir`, `test_f11.DigerKomutlar.test_doktor_eksik_python_yol_gosterir` |
+| PAT-58: sürüm ve bağımlılık listesi | `test_f11.DigerKomutlar.test_surum_listesi_katalogla_ayni` |
+| Kayıtlarda sızıntı yok | `test_f11.DemoKomutu.test_kayitlarda_sizinti_yok` |

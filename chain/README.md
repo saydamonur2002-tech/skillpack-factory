@@ -222,3 +222,29 @@ F10 sınırları:
 - Konteynerin ilk süreci zombi toplamıyorsa, öldürülen yürütücünün `unshare` süreci zombi olarak görünür (çalışmaz,
   kaynak tutmaz). `PR_SET_PDEATHSIG` iş parçacığına bağlıdır; Runner'ı başka bir iş parçacığından çağıran bir
   yürütücü o iş parçacığı bitince kafesi de bitirir (bugünkü yürütücü tek iş parçacıklıdır).
+
+## F11 — İlk uçtan uca prototip (11 Aralık 2026)
+
+Kurulum ve kullanım yönergesi depo kökünde: [DEMO.md](../DEMO.md). Standarda kural eklenmedi; plan şeması,
+runner ve yürütücü değişmedi.
+
+- Senaryolar (`demo/senaryolar.json`, PAT-55): `aylik-satis` (mevcut zincir), `erp-disa-aktarim` (yeni plan
+  `plans/erp-aylik-xlsx.plan.json`: `csv-select-columns` → `sales-csv-read` → `sales-monthly-total` →
+  `sales-xlsx-write`, noktalı virgüllü 7 sütunlu sentetik fatura dökümü), `virgullu-ondalik` (sınır gösterimi:
+  beklenen durma), `github-satis` (isteğe bağlı; ağ ve `GITHUB_TOKEN`). Her senaryonun başlangıç verisi ve
+  kesin kabul ölçütü var: durum, aylık toplamlar, XLSX içeriği ve SHA-256 özeti, işçi sayısı; durmada adım,
+  hata kodu ve çalışmayan adımlar. Veri `demo/veri/` (sentetik; üretim betiği depoda değil, beklenen toplamlar
+  `test_f11` içinde CSV'den bağımsız yeniden hesaplanır).
+- Demo komutu (`demo/demo.py`, PAT-54/PAT-58): `doktor` (ortam denetimi ve her sorunda yapılacak iş; son denetim
+  kafeste gerçek bir beceri çağrısı), `liste`, `calistir`, `surum` (commit, bağımlılıklar, arşiv özetleri).
+  Her koşu `run-log.json`, `rapor.txt`, `rapor.html` (rapor ekranı) ve `sonuc.json` yazar.
+- Yeni katalog paketi: `csv-select-columns` 0.1.0 (registry arşivinden bayt bayt) ve 0.1.1 (`sarmalayici/yenile.py`
+  ile, diğer üç paketle aynı uygunluk düzeltmesi; `perform` bayt bayt aynı, 16 vektör geçti). Künyede
+  `usta_onayi` `pending`.
+- Testler: `tests/test_f11.py` (17). Regresyon takımına eklendi; `kalite/altin.json` yeni arşivleri, planı ve
+  demo verisini içerir. `test_kapi` taranan arşiv sayısı 9 → 11.
+- Düzeltme: `kalite/regresyon.py` kirli dosya listesinde ilk yolun ilk harfini düşürüyordu (`git status`
+  çıktısı bütün olarak strip ediliyordu).
+
+F11 sınırları: DEMO.md "Desteklenen sınırlar". Temiz kurulum denemesi aynı bulut makinesinde, yeni dizine
+yeni klon ve önbelleksiz yeni Python ortamıyla yapıldı; farklı bir dağıtımda ya da cgroup v2'de denenmedi.

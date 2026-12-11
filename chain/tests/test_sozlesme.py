@@ -29,7 +29,7 @@ from skillchain.sozlesme import desenleri_denetle, ecma_derle, gecerli_mi, jcs, 
 
 WORKER_PYTHON = os.environ.get("SKILLCHAIN_WORKER_PYTHON", sys.executable)
 CATALOG = CHAIN / "catalog"
-PACKAGES = ("sales-csv-read", "sales-monthly-total", "sales-xlsx-write")
+PACKAGES = ("sales-csv-read", "sales-monthly-total", "sales-xlsx-write", "csv-select-columns")
 NODE = json.loads((CHAIN / "tests" / "veri" / "ecma_node.json").read_text(encoding="utf-8"))
 
 
