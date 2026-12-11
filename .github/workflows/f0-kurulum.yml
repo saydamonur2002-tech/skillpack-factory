@@ -2,7 +2,8 @@
 # Yalnız f0-esik-olcum dalına itişte çalışır; main'de tetiklenmez. Adımlar continue-on-error: bir adım
 # düşse de sonrakiler denenir ve her adımın sonucu ile süresi (iş adımı zamanları) ölçülür.
 # DEMO.md'ye göre desteklenen ortam Linux x86_64 + kök + cgroup v1; macOS, Windows ve cgroup v2'deki
-# başarısızlıklar ölçülen sınırdır, iş akışının kendi hatası sayılmaz.
+# başarısızlıklar ölçülen sınırdır, iş akışının kendi hatası sayılmaz. setup-python yalnız uv'yi kurmak için;
+# Linux'ta işçi ortamı DEMO.md'deki gibi sistemin python3.12'siyle kurulur.
 name: f0-kurulum
 
 on:
@@ -53,7 +54,8 @@ jobs:
         continue-on-error: true
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
-            sudo env "PATH=$PATH" uv venv -q --python "${{ steps.py.outputs.python-path }}" /home/py312
+            # DEMO.md: python3.12 /opt dışında olmalı; Ubuntu'nun kendi python3.12'si kullanılır
+            sudo env "PATH=$PATH" uv venv -q --python /usr/bin/python3.12 /home/py312
             echo "VPY=/home/py312/bin/python" >> "$GITHUB_ENV"
           elif [ "$RUNNER_OS" = Windows ]; then
             uv venv -q --python "${{ steps.py.outputs.python-path }}" "$RUNNER_TEMP/py312"
