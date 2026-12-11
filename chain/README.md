@@ -187,3 +187,38 @@ zincirin XLSX'i F6 tam koşusuyla bayt bayt aynı. Standart alanı olmayan yeni 
 yapılandırması, `skillchain-servis-defter/0.1` defteri, koşu kaydında `service` bölümü ve `service_failed`
 durumu, `--servisler` / `--servis-girdisi` seçenekleri, `vekil` ve `kabul` alanları, kayıtta
 `servis_kota_siniri` / `servis_kalan_kota`.
+
+## F10 — Kalite, lisans ve güvenlik testleri (11 Aralık 2026)
+
+Tek komut: `$PY kalite/regresyon.py --python $PY --cikti runs/<ad>` altın dosyaları (`kalite/altin.json`) ve uçtan uca
+XLSX'i denetler, sekiz test takımını ayrı süreçlerde koşturur, lisans ve güvenlik kapısını çalıştırır; sonucu
+`regresyon.json`, takım logları ve `kapi.md` olarak yazar. `--karsilastir A B` iki koşunun süre dışı her alanını kıyaslar.
+Kabul maddelerinin test kimlikleri [kalite/TEST_MATRISI.md](kalite/TEST_MATRISI.md) içinde.
+
+- Kanıt: 159/159 test, kapı GECTI. `runs/f10-regresyon-1` çalışma kopyasında, `runs/f10-regresyon-2` aynı commit'in
+  temiz çalışma kopyasında koştu; `runs/f10-karsilastirma.json` iki koşuyu aynı buldu. `runs/f10-regresyon-ilk-deneme`
+  kapının kendi test dosyasındaki ekilmiş örneği yakaladığı ilk koşudur (düzeltildi).
+- Kötü girdi (`tests/test_f10.py`, 18 test): bozuk CSV/JSON/plan, aşırı boyut, zaman aşımı, eksik bağımlılık, bozuk
+  arşiv, yarım kalan süreç. Bulunup düzeltilen açıklar: bozuk plan, UTF-8 olmayan girdi, olmayan dosya ve yazılamayan
+  çıktı yolu Python izi veriyordu (artık `cli_rejected` ve belgelenmiş kod, çıkış 2/3); bildirilmemiş `--input` sessizce
+  yok sayılıyordu (`UNKNOWN_START_INPUT`); planda yinelenen anahtar son değeri alıyordu (`PLAN_INVALID_JSON`);
+  yürütücü SIGKILL ile ölünce işçi süre sınırsız yaşıyor, cgroup ve geçici dizin kalıyordu (kafes artık
+  `PR_SET_PDEATHSIG` ile ölür, artıklar sonraki koşuda temizlenir); işçi Python'u yoksa yürütücü hatası
+  (`RUNNER_UNAVAILABLE` oldu).
+- Lisans ve güvenlik kapısı (`kalite/kapi.py`, `tests/test_kapi.py` 17 test): paket yolu ve kimliği, `files_sha256`,
+  birinci taraf MIT ve LICENSE/NOTICE, §4.4 SPDX izin listesi ve OR dalı, köken, sabitlenmiş bağımlılık,
+  paket kodunda ağ/süreç/yerel kod, `usta_onayi`, depo ve arşiv içinde sır ve kişisel veri, servis
+  yapılandırması, kilit dosyası, dosya kipleri; isteğe bağlı `--ortam` kurulu dağıtımların lisans bildirimini künyeyle
+  kıyaslar (7 dağıtım uyumlu). Her bulguda önem, sahip, karar (`duzelt`, `incele`, `istisna`) ve kanıt var; açık kritik
+  veya yüksek bulgu kapıyı kapatır. Gerçek depoda açık bulgu yok, 12 bulgu gerekçeli istisna
+  (`kalite/istisnalar.json`): F6'nın sahte sır örnekleri, XlsxWriter lisansındaki yazar adresi, `github-blob-read`
+  ağ erişimi (11 Aralık onayı), deneysel C ikilisi.
+
+F10 sınırları:
+
+- Kapı desen tabanlıdır; bilinmeyen biçimde bir sırrı kaçırabilir. Değer rapora yazılmaz, yalnız özetinin ilk 16 hanesi.
+- C ikilisi statik taranmıyor; güvence çalışma zamanındaki kafes yalıtımı.
+- Lisans sinyali yalnız kurulu dağıtımların metadata'sından okunur; dağıtımın içindeki dosyaların lisansları taranmaz.
+- Konteynerin ilk süreci zombi toplamıyorsa, öldürülen yürütücünün `unshare` süreci zombi olarak görünür (çalışmaz,
+  kaynak tutmaz). `PR_SET_PDEATHSIG` iş parçacığına bağlıdır; Runner'ı başka bir iş parçacığından çağıran bir
+  yürütücü o iş parçacığı bitince kafesi de bitirir (bugünkü yürütücü tek iş parçacıklıdır).

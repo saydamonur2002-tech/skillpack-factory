@@ -1,0 +1,33 @@
+test_gercek_depo_istisnalarla_gecer (__main__.GercekDepo.test_gercek_depo_istisnalarla_gecer) ... FAIL
+test_ag_ve_surec_ice_aktarma (__main__.KapiTestleri.test_ag_ve_surec_ice_aktarma) ... ok
+test_depoda_ozel_anahtar_ve_sir_dosyasi (__main__.KapiTestleri.test_depoda_ozel_anahtar_ve_sir_dosyasi) ... ok
+test_ekilmis_token_kritik (__main__.KapiTestleri.test_ekilmis_token_kritik) ... ok
+test_envantersiz_dosya (__main__.KapiTestleri.test_envantersiz_dosya) ... ok
+test_gecersiz_tckn_bulgu_degil_gecerli_bulgu (__main__.KapiTestleri.test_gecersiz_tckn_bulgu_degil_gecerli_bulgu) ... ok
+test_gpl_bileseni_reddedilir (__main__.KapiTestleri.test_gpl_bileseni_reddedilir) ... ok
+test_guvensiz_arsiv_yolu (__main__.KapiTestleri.test_guvensiz_arsiv_yolu) ... ok
+test_istisna_gerekceyle_isaretlenir (__main__.KapiTestleri.test_istisna_gerekceyle_isaretlenir) ... ok
+test_kilit_satiri_sabitlenmemis (__main__.KapiTestleri.test_kilit_satiri_sabitlenmemis) ... ok
+test_koken_kimlikli_adres (__main__.KapiTestleri.test_koken_kimlikli_adres) ... ok
+test_lisans_dosyasi_eksik (__main__.KapiTestleri.test_lisans_dosyasi_eksik) ... ok
+test_or_dali_secilmemis (__main__.KapiTestleri.test_or_dali_secilmemis) ... ok
+test_ozet_bozulmasi_kritik (__main__.KapiTestleri.test_ozet_bozulmasi_kritik) ... ok
+test_sabitlenmemis_bagimlilik_ve_onay (__main__.KapiTestleri.test_sabitlenmemis_bagimlilik_ve_onay) ... ok
+test_servis_satir_ici_kimlik_ve_tavansiz_ucret (__main__.KapiTestleri.test_servis_satir_ici_kimlik_ve_tavansiz_ucret) ... ok
+test_temiz_paket_gecer (__main__.KapiTestleri.test_temiz_paket_gecer) ... ok
+
+======================================================================
+FAIL: test_gercek_depo_istisnalarla_gecer (__main__.GercekDepo.test_gercek_depo_istisnalarla_gecer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/skillpack-factory/chain/tests/test_kapi.py", line 195, in test_gercek_depo_istisnalarla_gecer
+    self.assertEqual(r["ozet"]["karar"], "GECTI", [b for b in r["bulgular"] if b["durum"] == "acik"])
+AssertionError: 'KALDI' != 'GECTI'
+- KALDI
++ GECTI
+ : [{'id': 'D-SIR-54ffc789d72c', 'kontrol': 'D-SIR', 'onem': 'kritik', 'yer': 'chain/tests/test_kapi.py', 'mesaj': 'ozel_anahtar deseni (değer gösterilmez, özet 03d104c669e3c7b6)', 'durum': 'acik', 'sahip': 'depo', 'karar': 'duzelt', 'kanit': 'kapi.py D-SIR taraması, yer chain/tests/test_kapi.py'}, {'id': 'D-SIR-f1755ef2dc13', 'kontrol': 'D-SIR', 'onem': 'yuksek', 'yer': 'chain/tests/test_kapi.py', 'mesaj': 'geçerli TC kimlik no deseni (özet 2efd4614bbadfcf0)', 'durum': 'acik', 'sahip': 'depo', 'karar': 'duzelt', 'kanit': 'kapi.py D-SIR taraması, yer chain/tests/test_kapi.py'}]
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.886s
+
+FAILED (failures=1)
