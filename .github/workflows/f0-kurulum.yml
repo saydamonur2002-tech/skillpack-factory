@@ -173,6 +173,25 @@ jobs:
                               print(f"EXCEL {s.name}: " + " | ".join(hucreler))
           PYEOF
 
+      - name: "10 rapor ve kayit dosyalarini gunluge yaz (ilk kosu)"
+        if: always()
+        continue-on-error: true
+        run: |
+          git ls-files --eol chain/fixture chain/demo/veri | sed 's/^/EOL /'
+          "$VPY" - demo-cikti <<'PYEOF'
+          import sys
+          from pathlib import Path
+          sys.stdout.reconfigure(encoding="utf-8")
+          for s in sorted(p for p in Path(sys.argv[1]).iterdir() if p.is_dir()):
+              for ad in ("rapor.txt", "sonuc.json", "run-log.json", "rapor.html"):
+                  f = s / ad
+                  if f.is_file():
+                      b = f.read_bytes()
+                      print(f"=== DOSYAICI {s.name}/{ad} {len(b)} bayt crlf={b.count(b'\r\n')}")
+                      for satir in b.decode("utf-8", "replace").splitlines():
+                          print(f"ICERIK {s.name}/{ad} | {satir}")
+          PYEOF
+
       - name: "ozet"
         if: always()
         run: |
