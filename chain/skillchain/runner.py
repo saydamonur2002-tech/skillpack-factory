@@ -259,10 +259,12 @@ class Environment:
         (bos_paket / "ornek").write_bytes(b"x")
         try:
             onekler = kafes.python_onekleri(self.python)
+            linkler = kafes.python_linkleri(self.python, onekler)
         except kafes.KafesHatasi:
             shutil.rmtree(isaret_dizini, ignore_errors=True)
             raise RunnerError("RUNNER_UNAVAILABLE") from None
-        izinli = sorted(kafes.IZINLI_KOK_GIRDILERI | {PurePosixPath(p).parts[1] for p in onekler})
+        izinli = sorted(kafes.IZINLI_KOK_GIRDILERI | {PurePosixPath(p).parts[1] for p in onekler}
+                        | {PurePosixPath(a).parts[1] for a, _ in linkler})
         arg = json.dumps({"deps": sorted(deps), "isaret": str(isaret), "izinli_kok": izinli})
         kafes_ = kafes.Kafes({"processes": 1, "memory_bytes": 268435456}, python_yolu=self.python,
                              paket_koku=bos_paket)
@@ -357,6 +359,28 @@ def _limits(manifest_limits):
         resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s + 1))
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     return apply
+
+
+def _bekle(proc, timeout):
+    """proc'u wait4 ile bekler; süreç ağacının kaynak kullanımını döner (F0, PAT-150 kaynak eşiği).
+
+    wait4'ün verdiği kullanım, alt sürecin ve onun beklediği bütün torunlarının (kafes yardımcısı ve
+    işçi) toplamıdır; en yüksek RSS ağaçtaki tek sürecin en yüksek değeridir. Süre dolarsa
+    subprocess.TimeoutExpired yükselir; timeout None ise sonsuz bekler.
+    """
+    son = None if timeout is None else time.monotonic() + timeout
+    while True:
+        try:
+            pid, durum, ru = os.wait4(proc.pid, 0 if son is None else os.WNOHANG)
+        except ChildProcessError:  # başka bir yerde beklenmiş
+            proc.wait()
+            return None
+        if pid:
+            proc.returncode = os.waitstatus_to_exitcode(durum)
+            return {"cpu_ms": round((ru.ru_utime + ru.ru_stime) * 1000), "max_rss_kb": ru.ru_maxrss}
+        if time.monotonic() >= son:
+            raise subprocess.TimeoutExpired(proc.args, timeout)
+        time.sleep(0.002)
 
 
 def _kill_group(proc):
@@ -455,10 +479,13 @@ class Runner:
         if not gecerli_mi(package.input_schema, request):
             self.last_call = {"cause": "input_rejected"}
             return skill_error("INVALID_INPUT")
+        self._kullanim = None
         try:
             return self._run_worker(package, raw, cancel)
         finally:
             self.last_call.setdefault("runtime", package.adapter.describe(package))
+            if self._kullanim is not None:  # F0: işçi süreç ağacının işlemci süresi ve en yüksek belleği
+                self.last_call.update(self._kullanim)
 
     def _run_worker(self, package, raw, cancel=None):
         limits = package.manifest["limits"]
@@ -483,7 +510,8 @@ class Runner:
                 self.last_call = {"cause": "spawn_failed"}
                 return runner_error("RUNNER_UNAVAILABLE")
             cage.baslatildi()
-            outcome, stdout = self._pump(proc, raw, wall_s, out_limit, cancel, cage)
+            outcome, stdout, usage = self._pump(proc, raw, wall_s, out_limit, cancel, cage)
+            self._kullanim = usage
             status = cage.durum()
             violations = cage.ihlaller()
         finally:
@@ -576,17 +604,17 @@ class Runner:
             _kill_group(proc)
             cage.oldur()
         try:
-            proc.wait(timeout=max(0.1, deadline - time.monotonic()) if outcome == "done" else 5)
+            usage = _bekle(proc, max(0.1, deadline - time.monotonic()) if outcome == "done" else 5)
         except subprocess.TimeoutExpired:
             _kill_group(proc)
             cage.oldur()
-            proc.wait()
+            usage = _bekle(proc, None)
             if outcome == "done":
                 outcome = "timeout"
         for stream in (proc.stdin, proc.stdout):
             if stream and not stream.closed:
                 stream.close()
-        return outcome, stdout
+        return outcome, stdout, usage
 
     def _check_response(self, package, code, stdout):
         """Yanıtı §5.3 adım 5'e göre doğrular; teşhis etiketi self._cause'a yazılır."""

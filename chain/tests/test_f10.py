@@ -24,12 +24,14 @@ sys.path.insert(0, str(CHAIN))
 sys.path.insert(0, str(CHAIN / "tests"))
 
 import testpack  # noqa: E402
+from skillchain import kafes  # noqa: E402
 
 PLAN = CHAIN / "plans" / "satis-aylik-xlsx.plan.json"
 FIXTURE = CHAIN / "fixture" / "sales.csv"
 CATALOG = CHAIN / "catalog"
 WORKER_PYTHON = os.environ.get("SKILLCHAIN_WORKER_PYTHON", sys.executable)
-CGROUP_PIDS = Path("/sys/fs/cgroup/pids/skillkafes")
+# süreç listesi okunan cgroup üst dizini: v1'de pids hiyerarşisi, v2'de birleşik hiyerarşi
+CGROUP_PIDS = (kafes.cgroup_ust_dizinleri() or [Path("/sys/fs/cgroup/pids/skillkafes")])[0]
 GOLDEN_XLSX = "bc9bdcf2e178ad8f209e1c64287b199fbca1cc954cf0f5eed725d273ad60c4d5"
 PKG = ("sales-csv-read", "0.1.1", "51db7266d444544c04264ab9b4dd6d9d08fbe6f1908c3f6d2bb5ece3f3f48a4b")
 

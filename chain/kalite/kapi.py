@@ -230,7 +230,8 @@ class Kapi:
             if d.get("component_id") not in bilesenler:
                 self.ekle("K-BAGIMLI", "orta", dyer, "bağımlılığın lisans bileşeni kaydı yok")
             if d.get("scope") == "runtime" and kilit and d.get("name") in kilit:
-                if kilit[d["name"]] != (d.get("version"), d.get("sha256")):
+                surum, ozetler = kilit[d["name"]]
+                if surum != d.get("version") or d.get("sha256") not in ozetler:
                     self.ekle("K-BAGIMLI", "orta", dyer, "requirements-runtime.txt ile sürüm/özet farklı")
             elif d.get("scope") == "runtime" and kilit:
                 self.ekle("K-BAGIMLI", "dusuk", dyer, "çalışma bağımlılığı requirements-runtime.txt içinde yok")
@@ -369,9 +370,10 @@ class Kapi:
         kilit = {}
         if yol.is_file():
             for satir in yol.read_text(encoding="utf-8").splitlines():
-                m = re.match(r"^([A-Za-z0-9_.-]+)==([^\s]+)\s+--hash=sha256:([0-9a-f]{64})$", satir.strip())
+                # Bir sürüme birden çok özet olabilir (her işletim sistemi/mimari için ayrı tekerlek).
+                m = re.match(r"^([A-Za-z0-9_.-]+)==([^\s]+)((?:\s+--hash=sha256:[0-9a-f]{64})+)$", satir.strip())
                 if m:
-                    kilit[m.group(1).lower()] = (m.group(2), m.group(3))
+                    kilit[m.group(1).lower()] = (m.group(2), frozenset(re.findall(r"[0-9a-f]{64}", m.group(3))))
         return kilit
 
     def _kilit_denetle(self, yol):
@@ -381,7 +383,7 @@ class Kapi:
         for no, satir in enumerate(yol.read_text(encoding="utf-8").splitlines(), 1):
             s = satir.strip()
             if s and not s.startswith("#") and not re.match(
-                    r"^[A-Za-z0-9_.-]+==[^\s]+\s+--hash=sha256:[0-9a-f]{64}$", s):
+                    r"^[A-Za-z0-9_.-]+==[^\s]+(\s+--hash=sha256:[0-9a-f]{64})+$", s):
                 self.ekle("D-KILIT", "orta", f"{yol.relative_to(self.kok)}:{no}", "satır sürüm ve özetle sabitlenmemiş")
 
     # ------------------------------------------------------------------ ortam (isteğe bağlı)

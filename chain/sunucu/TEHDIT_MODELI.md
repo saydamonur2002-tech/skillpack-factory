@@ -64,8 +64,8 @@ fiziksel erişim.
 | Kaynak | Sınır | Uygulayan | Sonuç |
 | --- | --- | --- | --- |
 | Duvar saati | künye `wall_ms`, en çok 10 000 ms | Runner; süre dolunca süreç grubu + cgroup'taki her süreç öldürülür, pid ad alanı kapanır | `TIMEOUT` |
-| Bellek | künye `memory_bytes` | cgroup v1 `memory` (süreç ağacı + tmpfs); adres alanı rlimit'i yalnız geniş yedek | OOM → `RESOURCE_LIMIT`, neden `memory_limit` |
-| Süreç sayısı | künye `processes` | cgroup v1 `pids` | ihlal → `RESOURCE_LIMIT`, neden `process_limit` |
+| Bellek | künye `memory_bytes` | cgroup `memory` (v1) ya da `memory.max` (v2) (süreç ağacı + tmpfs); adres alanı rlimit'i yalnız geniş yedek | OOM → `RESOURCE_LIMIT`, neden `memory_limit` |
+| Süreç sayısı | künye `processes` | cgroup `pids` (v1 ya da v2) | ihlal → `RESOURCE_LIMIT`, neden `process_limit` |
 | İşlemci | künye `cpu_ms` | `RLIMIT_CPU` | `RESOURCE_LIMIT`, neden `cpu_limit` |
 | Çıktı | künye `output_bytes` | Runner stdout'u sınır+1 bayta kadar okur, aşınca öldürür | `RESOURCE_LIMIT`, neden `output_too_large` |
 | Geçici disk | 16 MiB `/tmp` ve `/ev` | tmpfs boyutu | yazma `ENOSPC` |
@@ -142,8 +142,8 @@ Testler: `KabulKapisiTest` (üç durum, işçi sayısı 0), `test_yalitim_yoksa_
    izin listesi değil yasak listesidir. Daha güçlü yalıtım (gVisor, Firecracker vb.) yeni araç kurmayı gerektirir.
 2. **Kök gereksinimi.** Runner kafesi kurmak için kök yetkisiyle çalışır; Runner'ın kendisindeki hata kök
    yetkisinde olur. İşçi ise hiçbir yetki taşımaz.
-3. **cgroup v1'e bağlı.** Bu makinede `pids` ve `memory` v1 denetleyicileri var. cgroup v2 olan bir makinede kafes
-   kurulamaz ve kapı kapalı kalır (güvenli tarafta); v2 desteği ayrıca yazılmalı.
+3. **cgroup gerekir.** v1'de `pids` ve `memory` hiyerarşileri, v2'de bu iki denetleyicinin etkin olması gerekir;
+   ikisi de yoksa kafes kurulamaz ve kapı kapalı kalır (güvenli tarafta). v2 desteği F0 ölçümünde eklendi.
 4. **Yalnız x86_64.** Seccomp programı x86_64 sistem çağrı numaralarıyla yazıldı; başka mimaride kafes süreci öldürür.
 5. **`/usr` görünür.** Python işçisi ana makinenin `/usr` ağacını okuyabilir (sır içermez ama sürüm bilgisi verir).
 6. **Sunucu prototip.** TLS yok, anahtar iptali dosyayı düzenleyip sunucuyu yeniden başlatmakla olur, koşu kayıtları

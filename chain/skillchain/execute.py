@@ -26,6 +26,7 @@ import binascii
 import datetime
 import hashlib
 import json
+import resource
 import os
 import secrets as _random
 import signal
@@ -309,7 +310,7 @@ def _run_step(step, inputs, results, runner, trace, cancel, sensitive, tainted):
                "wall_ms": round((time.monotonic() - t0) * 1000)}
         if not is_tainted:
             rec["response_sha256"] = _sha(body)
-        for key in ("cause", "worker_exit", "worker_signal", "wall_limit_ms", "runtime"):
+        for key in ("cause", "worker_exit", "worker_signal", "wall_limit_ms", "runtime", "cpu_ms", "max_rss_kb"):
             if key in diag:
                 rec[key] = diag[key]
         try:
@@ -336,6 +337,10 @@ def _run_step(step, inputs, results, runner, trace, cancel, sensitive, tainted):
 
     last = entry["attempts"][-1]
     entry["wall_ms"] = round((time.monotonic() - step_started) * 1000)
+    olculen = [a for a in entry["attempts"] if "cpu_ms" in a]
+    if olculen:  # F0 kaynak kaydı: adımın bütün denemelerinin işlemci süresi ve en yüksek belleği
+        entry["cpu_ms"] = sum(a["cpu_ms"] for a in olculen)
+        entry["max_rss_kb"] = max(a["max_rss_kb"] for a in olculen)
     entry["ok"] = outcome == "ok"
     entry["status"] = {"ok": "basarili", "cancelled": "iptal"}.get(outcome, "basarisiz")
     if "exit_code" in last:
@@ -354,6 +359,25 @@ def _run_step(step, inputs, results, runner, trace, cancel, sensitive, tainted):
                            wall_ms=entry["wall_ms"])
     entry["finished_at"] = end_event["at"]
     return entry, outcome
+
+
+def kaynak_ozeti(log):
+    """F0 (PAT-150) kaynak eşiği: koşunun işlemci süresi, en yüksek belleği ve çıktı boyutu.
+
+    İşçi değerleri her denemede wait4 ile ölçülür (adım kayıtlarında da var); yürütücü değerleri bu
+    sürecin kendi kullanımıdır. Ücretli çağrı sayısı servis defterinden gelir (servis yoksa 0).
+    """
+    adimlar = [s for s in log.get("steps", []) if isinstance(s, dict)]
+    ru = resource.getrusage(resource.RUSAGE_SELF)
+    servis = log.get("service") if isinstance(log.get("service"), dict) else {}
+    return {
+        "workers_cpu_ms": sum(s.get("cpu_ms", 0) for s in adimlar),
+        "workers_max_rss_kb": max((s.get("max_rss_kb", 0) for s in adimlar), default=0),
+        "executor_cpu_ms": round((ru.ru_utime + ru.ru_stime) * 1000),
+        "executor_max_rss_kb": ru.ru_maxrss,
+        "output_bytes": sum(o.get("bytes", 0) for o in log.get("outputs", []) if isinstance(o, dict)),
+        "external_calls": len(servis.get("cagrilar", []) or []),
+    }
 
 
 def _report(plan, log, elapsed_s):
@@ -515,6 +539,7 @@ def main(argv=None):
     finally:
         runner.close()
     log["worker_starts"] = runner.workers_started
+    log["resources"] = kaynak_ozeti(log)
     try:
         Path(args.out).mkdir(parents=True, exist_ok=True)
         (Path(args.out) / "run-log.json").write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n",
