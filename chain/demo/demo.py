@@ -238,7 +238,9 @@ def kos(s, python, kok):
     if cikti.exists():
         raise SystemExit(f"{cikti} zaten var; başka bir --cikti verin.")
     t0 = time.monotonic()
-    p = subprocess.run(komut(s, python, cikti), cwd=CHAIN, capture_output=True, text=True, timeout=900)
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    p = subprocess.run(komut(s, python, cikti), cwd=CHAIN, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", env=env, timeout=900)
     sure_ms = round((time.monotonic() - t0) * 1000)
     ozet = {}
     for satir in reversed(p.stdout.strip().splitlines()):
@@ -249,7 +251,7 @@ def kos(s, python, kok):
             continue
     log_yolu = cikti / "run-log.json"
     if not log_yolu.is_file():
-        sonuc = {"senaryo": s["ad"], "karar": "ESLESMEDI", "sorunlar": [f"koşu kaydı yazılmadı: {ozet or p.stdout[-300:]}"],
+        sonuc = {"senaryo": s["ad"], "karar": "ESLESMEDI", "sorunlar": [f"koşu kaydı yazılmadı: {ozet or p.stdout[-300:]} {p.stderr[-1500:]}".rstrip()],
                  "yurutucu_cikis": p.returncode, "sure_ms": sure_ms}
         cikti.mkdir(parents=True, exist_ok=True)
         (cikti / "sonuc.json").write_text(json.dumps(sonuc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

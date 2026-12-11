@@ -221,15 +221,15 @@ def zincir(args):
             p.wait()
             cpu_s = rss_kb = None
         sure = round((time.monotonic() - t) * 1000)
-        ozet = json.loads((hedef / "ozet.json").read_text()) if (hedef / "ozet.json").exists() else None
+        ozet = json.loads((hedef / "ozet.json").read_text(encoding="utf-8")) if (hedef / "ozet.json").exists() else None
         xlsx = sorted(hedef.rglob("*.xlsx"))
         boyut = sum(f.stat().st_size for f in hedef.rglob("*") if f.is_file())
         loglar = sorted(hedef.rglob("run-log.json"))
-        servis = any("service" in json.loads(f.read_text()).get("events", []) or
-                     any(e.get("type") == "service" for e in json.loads(f.read_text()).get("events", [])
+        servis = any("service" in json.loads(f.read_text(encoding="utf-8")).get("events", []) or
+                     any(e.get("type") == "service" for e in json.loads(f.read_text(encoding="utf-8")).get("events", [])
                          if isinstance(e, dict)) for f in loglar)
         if cpu_s is None:  # Windows: yürütücü + işçiler, koşu kaydının kaynak özetinden
-            kaynak = [json.loads(f.read_text()).get("resources") or {} for f in loglar]
+            kaynak = [json.loads(f.read_text(encoding="utf-8")).get("resources") or {} for f in loglar]
             cpu_s = round(sum(r.get("workers_cpu_ms", 0) + r.get("executor_cpu_ms", 0) for r in kaynak) / 1000, 3)
             rss_kb = max([max(r.get("workers_max_rss_kb", 0), r.get("executor_max_rss_kb", 0)) for r in kaynak] or [0])
         sonuc["kosular"].append({
