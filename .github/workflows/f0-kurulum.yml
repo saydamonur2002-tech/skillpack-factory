@@ -146,6 +146,33 @@ jobs:
           cat ../platform/${{ matrix.os }}.json || true
           exit $rc
 
+      - name: "9 ciktilari gunluge yaz (dosya, boyut, sha256, Excel degerleri)"
+        if: always()
+        continue-on-error: true
+        run: |
+          "$VPY" - demo-cikti demo-cikti-2 <<'PYEOF'
+          import hashlib, json, re, sys, zipfile
+          from pathlib import Path
+          for kok in sys.argv[1:]:
+              for s in sorted(p for p in Path(kok).iterdir() if p.is_dir()):
+                  for f in sorted(s.iterdir()):
+                      b = f.read_bytes()
+                      print(f"DOSYA {s.name}/{f.name} {len(b)} bayt sha256 {hashlib.sha256(b).hexdigest()}")
+                  j = s / "aylik_toplamlar.json"
+                  if j.is_file():
+                      print(f"TOPLAMLAR {s.name}: {json.dumps(json.loads(j.read_text(encoding='utf-8')), ensure_ascii=False)}")
+                  x = s / "aylik-satis.xlsx"
+                  if x.is_file():
+                      with zipfile.ZipFile(x) as z:
+                          ss = re.findall(r"<t[^>]*>([^<]*)</t>", z.read("xl/sharedStrings.xml").decode()) if "xl/sharedStrings.xml" in z.namelist() else []
+                          xml = z.read("xl/worksheets/sheet1.xml").decode()
+                          for r in re.findall(r"<row[^>]*>(.*?)</row>", xml):
+                              hucreler = []
+                              for ref, t, v in re.findall(r'<c r="([A-Z]+\d+)"[^>]*?(?: t="(\w+)")?[^>]*>(?:<f>[^<]*</f>)?<v>([^<]*)</v>', r):
+                                  hucreler.append(f"{ref}={ss[int(v)] if t == 's' else v}")
+                              print(f"EXCEL {s.name}: " + " | ".join(hucreler))
+          PYEOF
+
       - name: "ozet"
         if: always()
         run: |
