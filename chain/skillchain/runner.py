@@ -249,7 +249,7 @@ class Environment:
     def _probe(self, deps, python=True):
         """Zararsız kontrol programını işçiyle aynı kafeste çalıştırır; bir denetim bile tutmazsa
         RUNNER_UNAVAILABLE (§6: yalıtım sağlanamazsa güvenilmeyen kod çalıştırılmaz)."""
-        isaret_dizini = tempfile.mkdtemp(prefix="kafes-isaret-")
+        isaret_dizini = tempfile.mkdtemp(prefix=f"kafes-{os.getpid()}-isaret-")  # F10: sahipsiz temizliğe girer
         os.chmod(isaret_dizini, 0o755)
         isaret = Path(isaret_dizini) / "isaret"
         isaret.write_bytes(os.urandom(16))

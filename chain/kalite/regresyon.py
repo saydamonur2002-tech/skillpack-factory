@@ -32,7 +32,8 @@ import kapi  # noqa: E402
 
 TAKIMLAR = ["test_chain", "test_f6", "test_f7", "test_sozlesme", "test_f8", "test_f9", "test_f10", "test_kapi"]
 ZAMAN_ASIMI_S = 1800
-ZAMANA_BAGLI = {"sure_s", "baslangic", "bitis", "sure_toplam_s"}
+# Karşılaştırmada yok sayılan alanlar: süreler ve çalışma kopyasının dal adı (temiz kopya ayrık HEAD olabilir).
+ZAMANA_BAGLI = {"sure_s", "baslangic", "bitis", "sure_toplam_s", "dal"}
 
 
 def sha(yol):
@@ -80,7 +81,7 @@ def takim_kos(ad, python, log_dizini):
     return {"takim": ad, "cikis": kod, "test": int(m.group(1)) if m else 0,
             "sonuc": son.group(1) if son else "BELIRSIZ", "hata": int(ayrinti.get("errors", 0)),
             "basarisiz": int(ayrinti.get("failures", 0)), "atlanan": int(ayrinti.get("skipped", 0)),
-            "vakalar": [f"{s}.{t}" for t, s in vakalar], "sure_s": sure}
+            "vakalar": [s if s.endswith("." + t) else f"{s}.{t}" for t, s in vakalar], "sure_s": sure}
 
 
 def depo_durumu():
