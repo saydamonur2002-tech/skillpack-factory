@@ -9,7 +9,8 @@ sisteminin kendi araçlarıyla kurulur:
   çatallanma (fork), dosya kipini değiştirme (chmod), Mach hizmetleri ve diğer her şey kapalıdır.
 * **Yetkisiz kullanıcı**: işçi `nobody` kullanıcısına ve grubuna düşürülür, ek grubu yoktur.
 * **Bellek**: çekirdeğin süreç başına kesin bellek sınırı (`memorystatus_control`,
-  MEMORYSTATUS_CMD_SET_JETSAM_TASK_LIMIT, ölümcül). Sınırı aşan süreci çekirdek öldürür.
+  MEMORYSTATUS_CMD_SET_MEMLIMIT_PROPERTIES, etkin ve etkin olmayan durumda ölümcül). Sınırı aşan
+  süreci çekirdek öldürür; kafes_tani bunu sınırın iki katını isteyen bir işçiyle dener.
 * **Süreç sayısı**: profil fork'u reddeder; künyedeki `processes: 1` böyle sağlanır.
 * **İşlemci süresi**: RLIMIT_CPU.
 
@@ -24,6 +25,7 @@ import pwd
 import resource
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import tempfile
@@ -31,7 +33,8 @@ from pathlib import Path
 
 SANDBOX_EXEC = "/usr/bin/sandbox-exec"
 TABAN = "/private/tmp"  # nobody'nin geçebildiği tek yaygın geçici kök; çağrı dizinleri 0711 açılır
-MEMORYSTATUS_CMD_SET_JETSAM_TASK_LIMIT = 6
+MEMORYSTATUS_CMD_SET_MEMLIMIT_PROPERTIES = 7
+MEMORYSTATUS_MEMLIMIT_ATTR_FATAL = 0x1
 SISTEM_OKUMA = ("/usr/lib", "/System", "/Library/Apple/System", "/private/var/db/dyld",
                 "/private/var/db/timezone", "/usr/share/zoneinfo", "/usr/share/icu")
 AYGITLAR = ("/dev/null", "/dev/zero", "/dev/random", "/dev/urandom")
@@ -156,10 +159,13 @@ class MacKafes:
         libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
         memorystatus = libc.memorystatus_control
         memorystatus.argtypes = [ctypes.c_uint32, ctypes.c_int32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_size_t]
+        # memorystatus_memlimit_properties: etkin ve etkin olmayan durumda aynı sınır, ikisi de ölümcül.
+        ozellik = ctypes.create_string_buffer(struct.pack("iIiI", memory_mb, MEMORYSTATUS_MEMLIMIT_ATTR_FATAL,
+                                                          memory_mb, MEMORYSTATUS_MEMLIMIT_ATTR_FATAL))
 
         def uygula():
             os.setsid()
-            if memorystatus(MEMORYSTATUS_CMD_SET_JETSAM_TASK_LIMIT, os.getpid(), memory_mb, None, 0) != 0:
+            if memorystatus(MEMORYSTATUS_CMD_SET_MEMLIMIT_PROPERTIES, os.getpid(), 0, ozellik, len(ozellik)) != 0:
                 os._exit(126)
             resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s + 1))
             resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
@@ -291,7 +297,7 @@ def dene(ad, *a):
     sonuc[ad] = "tamam" if r == 0 else "errno %d %s" % (ctypes.get_errno(), os.strerror(ctypes.get_errno()))
 buf = ctypes.create_string_buffer(16)
 dene("oku_8", 8, os.getpid(), 0, buf, 16)
-dene("gorev_siniri_6", 6, os.getpid(), 256, None, 0)
+dene("gorev_siniri_6", 6, os.getpid(), 256, None, 0)  # eski yol; macOS 26'da EINVAL
 ozellik = ctypes.create_string_buffer(struct.pack("iIiI", 256, 1, 256, 1))
 dene("ozellik_7", 7, os.getpid(), 0, ozellik, 16)
 print(json.dumps(sonuc, sort_keys=True))
@@ -323,5 +329,5 @@ def on_kosullar():
 
 def _bellek_kosulu():
     sonuc = bellek_siniri_dene()
-    return ("bellek_siniri", sonuc.get("gorev_siniri_6") == "tamam", json.dumps(sonuc, ensure_ascii=False),
+    return ("bellek_siniri", sonuc.get("ozellik_7") == "tamam", json.dumps(sonuc, ensure_ascii=False),
             "Çekirdeğin süreç başına bellek sınırı (memorystatus_control) kurulamıyor; yönetici olarak çalıştırın.")
