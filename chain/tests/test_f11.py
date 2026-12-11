@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from decimal import Decimal
 from pathlib import Path
 
@@ -183,6 +184,15 @@ class DigerKomutlar(unittest.TestCase):
     def test_bilinmeyen_senaryo(self):
         p = demo_kos("calistir", "yok-boyle", "--python", PY)
         self.assertEqual(p.returncode, 2)
+
+    def test_kok_olmayan_kullanici_kosmadan_durur(self):
+        with tempfile.TemporaryDirectory() as d, \
+                contextlib.redirect_stdout(io.StringIO()) as out, \
+                unittest.mock.patch.object(demo.os, "geteuid", return_value=30033):
+            kod = demo.main(["calistir", "aylik-satis", "--python", PY, "--cikti", str(Path(d) / "c")])
+            self.assertEqual(kod, 2)
+            self.assertFalse((Path(d) / "c").exists())
+        self.assertIn("Kök kullanıcı gerekli", out.getvalue())
 
     def test_surum_listesi_katalogla_ayni(self):
         with contextlib.redirect_stdout(io.StringIO()) as out:

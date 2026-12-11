@@ -94,5 +94,6 @@ gerçek işçiyle), **entegrasyon** (sunucu, servis, kafes, ortam), **güvenlik*
 | Kabul ölçütü gerçekten denetler | `test_f11.DemoKomutu.test_bozuk_beklenti_yakalanir`, `test_f11.DemoKomutu.test_durma_ayrintisi` |
 | Ağ/anahtar koşulu yoksa istek gitmez | `test_f11.DemoKomutu.test_anahtarsiz_github_senaryosu_istek_gondermeden_atlanir` |
 | PAT-54: kurulum denetimi ve hata giderme | `test_f11.DigerKomutlar.test_doktor_bu_ortamda_hazir`, `test_f11.DigerKomutlar.test_doktor_eksik_python_yol_gosterir` |
+| Kök olmayan kullanıcıda koşmadan durur | `test_f11.DigerKomutlar.test_kok_olmayan_kullanici_kosmadan_durur` |
 | PAT-58: sürüm ve bağımlılık listesi | `test_f11.DigerKomutlar.test_surum_listesi_katalogla_ayni` |
 | Kayıtlarda sızıntı yok | `test_f11.DemoKomutu.test_kayitlarda_sizinti_yok` |

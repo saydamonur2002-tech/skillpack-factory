@@ -349,6 +349,10 @@ def main(argv=None):
     if not Path(a.python).is_file():
         print(f"İşçi Python bulunamadı: {a.python}. Önce: demo.py doktor")
         return 2
+    if os.geteuid() != 0:
+        print(f"Kök kullanıcı gerekli (uid {os.geteuid()}): işçi kafesi ad alanı ve cgroup kurar. "
+              "sudo -i ile kök olun; ortamı denetlemek için: demo.py doktor")
+        return 2
     kok = Path(a.cikti) if a.cikti else CHAIN / "demo-cikti" / time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     hepsi = []
     for ad in secilen:

@@ -239,12 +239,18 @@ runner ve yürütücü değişmedi.
   kafeste gerçek bir beceri çağrısı), `liste`, `calistir`, `surum` (commit, bağımlılıklar, arşiv özetleri).
   Her koşu `run-log.json`, `rapor.txt`, `rapor.html` (rapor ekranı) ve `sonuc.json` yazar.
 - Yeni katalog paketi: `csv-select-columns` 0.1.0 (registry arşivinden bayt bayt) ve 0.1.1 (`sarmalayici/yenile.py`
-  ile, diğer üç paketle aynı uygunluk düzeltmesi; `perform` bayt bayt aynı, 16 vektör geçti). Künyede
-  `usta_onayi` `pending`.
-- Testler: `tests/test_f11.py` (17). Regresyon takımına eklendi; `kalite/altin.json` yeni arşivleri, planı ve
+  ile, diğer üç paketle aynı uygunluk düzeltmesi; `perform` bayt bayt aynı, 16 vektör geçti). Sydm 11 Aralık
+  2026'da sohbette onayladı (bu iki paket ve `kalite/altin.json`'a eklenen 6 kayıt). §9.2'nin istediği dış usta
+  kaydı ayrıca tutulmalı; künyede `usta_onayi` standarda göre `pending` kalır.
+- Testler: `tests/test_f11.py` (18). Regresyon takımına eklendi; `kalite/altin.json` yeni arşivleri, planı ve
   demo verisini içerir. `test_kapi` taranan arşiv sayısı 9 → 11.
 - Düzeltme: `kalite/regresyon.py` kirli dosya listesinde ilk yolun ilk harfini düşürüyordu (`git status`
   çıktısı bütün olarak strip ediliyordu).
+
+- `demo.py calistir` kök olmayan kullanıcıyla hiçbir senaryoyu koşmadan durur ve ne yapılacağını yazar
+  (önceden zincir `RUNNER_UNAVAILABLE` ile duruyordu).
+- Ek denemeler (kullanıcının isteğiyle): `github-satis` gerçek GitHub API'ye karşı koştu ve eşleşti
+  (`runs/f11-github/`); kurulum kök olmayan kullanıcıyla yapıldı (`runs/f11-rootsuz/`).
 
 F11 sınırları: DEMO.md "Desteklenen sınırlar". Temiz kurulum denemesi aynı bulut makinesinde, yeni dizine
 yeni klon ve önbelleksiz yeni Python ortamıyla yapıldı; farklı bir dağıtımda ya da cgroup v2'de denenmedi.

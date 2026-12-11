@@ -118,14 +118,16 @@ $PY demo/demo.py calistir github-satis --ag
 ```
 
 Kota defteri `/var/lib/skillchain/github-demo-defteri.json` (saatte en çok 60 istek). Bu senaryo
-11 Aralık'taki temiz kurulum denemesinde anahtar olmadığı için koşmadı; aynı uç F9'da gerçek GitHub'a
-karşı sınandı (`chain/runs/f9-github-zincir/`).
+11 Aralık'ta bu bulut makinesinde ortamın GitHub yetkisiyle gerçek API'ye karşı koştu: HTTP 200, 3 işçi,
+`aylik-satis` ile aynı XLSX; kayıtlarda anahtar yok (`chain/runs/f11-github/`). Kişisel bir fine-grained
+anahtarla ayrıca denenmedi.
 
 ## Hata giderme
 
 | Belirti | Neden | Ne yapmalı |
 | --- | --- | --- |
 | `doktor`: `kok_kullanici` SORUN | Kafes ad alanı ve cgroup kurar | `sudo -i` ile kök olun |
+| `calistir`: "Kök kullanıcı gerekli" | Kök olmayan kullanıcıyla çalıştırıldı; hiçbir senaryo koşmaz | `sudo -i` ile kök olun. Kurulum (klon, `uv venv`, `uv pip install`) kök olmadan da çalışır |
 | `doktor`: `cgroup_v1` SORUN | Sistem cgroup v2 kullanıyor | Bu sürüm desteklemiyor (bilinen sınır) |
 | `doktor`: `bagimliliklar` SORUN | Eksik ya da farklı paket sürümü | Adım 2'deki `uv pip install` komutunu yeniden çalıştırın |
 | `doktor`: `ortam_yeri` ya da `ortam_izinleri` SORUN | Ortam `/tmp`/`/opt` altında ya da `nobody` okuyamıyor | Ortamı `/home/py312`'ye kurun |
@@ -144,11 +146,13 @@ karşı sınandı (`chain/runs/f9-github-zincir/`).
 
 - Yalnız Linux x86_64; kök kullanıcı, cgroup v1 (`pids` ve `memory`) ve `unshare` gerekir.
 - İşçi Python 3.12 ve `requirements-runtime.txt`'teki sabit sürümler. Künye 3.12.14 ister; runner yalnız ana.alt sürümü denetler.
-- Katalogda 4 iş becerisi var: `csv-select-columns`, `sales-csv-read`, `sales-monthly-total`, `sales-xlsx-write` (0.1.1). Künyelerde `usta_onayi` `pending`; §9.2 dış usta kaydı yok.
+- Katalogda 4 iş becerisi var: `csv-select-columns`, `sales-csv-read`, `sales-monthly-total`, `sales-xlsx-write` (0.1.1). Künyelerde `usta_onayi` standarda göre `pending`; Sydm 11 Aralık'ta sohbette onayladı, §9.2 dış usta kaydı ayrıca tutulmalı.
 - Tarih yalnız YYYY-MM-DD; tutar nokta ondalıklı (en çok 24 tam, 8 kesir basamak). `7.800,00` reddedilir.
 - Para birimi planda sabit TRY; dosyadaki para birimi sütunu okunmaz, karışık para birimini ayırmaz.
 - Bir beceri çağrısı en çok 65 536 bayt JSON alır; daha büyük dosyalar bölünmelidir.
 - Excel hücreleri metin yazılır (`"2000.60"`); Excel'de TOPLA için sayıya çevirmek gerekir.
+- Kurulum kök olmayan kullanıcıyla da tamamlanır, ama senaryolar yalnız kökle koşar (`chain/runs/f11-rootsuz/`).
+- Denenemeyenler: macOS, Windows, cgroup v2 dağıtımları ve başka bir Python 3.12 yaması (makinede yalnız 3.12.3 var).
 - Google Sheets'e aktarım demoda yok (11 Aralık'ta sohbetteki Google bağlayıcısıyla ayrıca yapıldı).
 
 ## Sürüm ve bağımlılıklar
