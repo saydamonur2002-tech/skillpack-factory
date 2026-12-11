@@ -122,7 +122,8 @@ def macos_teshisi(python):
         g = subprocess.run(["log", "show", "--last", "2m", "--style", "compact",
                             "--predicate", 'sender == "Sandbox" OR eventMessage CONTAINS "deny("'],
                            capture_output=True, timeout=120)
-        satirlar = [x for x in g.stdout.decode("utf-8", "replace").splitlines() if "deny" in x]
+        satirlar = [x for x in g.stdout.decode("utf-8", "replace").splitlines()
+                    if "deny" in x and ("python" in x or "sandbox-exec" in x)]
         print(f"teşhis sandbox günlüğü ({len(satirlar)} ret satırı):")
         for x in satirlar[-30:]:
             print("  " + x[-400:])

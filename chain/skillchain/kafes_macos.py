@@ -122,6 +122,8 @@ def profil(okunur, yazilir, calistirilir):
         "(allow process-exec " + " ".join(f"(literal {_sbpl(p)})" for p in calistirilir) + ")",
         "(allow file-read* " + " ".join(f"(subpath {_sbpl(p)})" for p in (*SISTEM_OKUMA, *okunur, *yazilir)) + ")",
         "(allow file-read* " + " ".join(f"(literal {_sbpl(p)})" for p in AYGITLAR) + ")",
+        # dyld, okunabilen kod dosyalarını (yorumlayıcı, sistem kitaplıkları, C eklentileri) yürütülebilir eşlemeli.
+        "(allow file-map-executable " + " ".join(f"(subpath {_sbpl(p)})" for p in (*SISTEM_OKUMA, *okunur)) + ")",
         # Çalıştırılan yollar ve zincirdeki linkler okunabilmeli: link okunamazsa exec yolu çözülemez (EPERM).
         "(allow file-read* " + " ".join(f"(literal {_sbpl(p)})" for p in calistirilir) + ")",
         "(allow file-read-metadata " + " ".join(f"(literal {_sbpl(p)})"
