@@ -377,9 +377,15 @@ def python_onekleri(python):
         if str(gercek).startswith("/usr/"):
             return []
         onek = gercek.parent.parent
-    if len(onek.parts) < 2 or onek == Path("/"):
-        raise KafesHatasi("python-oneki")
-    return [str(onek)]
+    onekler = [onek]
+    # Sanal ortamın gerçek yorumlayıcısı /usr dışındaysa (ör. uv'nin kurduğu Python, /home/uv-python/...)
+    # onun kökü de salt okunur bağlanır; yoksa kafesteki bağlantı boşa çıkar ve işçi başlamaz.
+    if not str(gercek).startswith("/usr/") and onek not in gercek.parents:
+        onekler.append(gercek.parent.parent)
+    for o in onekler:
+        if len(o.parts) < 2 or o == Path("/"):
+            raise KafesHatasi("python-oneki")
+    return [str(o) for o in onekler]
 
 
 def _sahibi_olu(pid_metni):
