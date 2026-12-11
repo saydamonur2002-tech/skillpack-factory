@@ -1,0 +1,138 @@
+{
+  "adimlar": [
+    {
+      "istek": "GET /v1/saglik",
+      "yetki": null,
+      "durum": 200,
+      "yanit": {
+        "durum": "hazir",
+        "surum": "skillpack-sunucu/0.1",
+        "yalitim_gecti": true
+      }
+    },
+    {
+      "istek": "POST /v1/kosular",
+      "yetki": null,
+      "durum": 401,
+      "yanit": {
+        "hata": {
+          "kod": "YETKISIZ",
+          "mesaj": "Geçerli bir erişim anahtarı gerekli."
+        }
+      }
+    },
+    {
+      "istek": "GET /v1/kimlik",
+      "yetki": "Bearer <anahtar>",
+      "durum": 200,
+      "yanit": {
+        "kapsamlar": [
+          "kosu:baslat",
+          "kosu:oku"
+        ],
+        "kimlik": "demo"
+      }
+    },
+    {
+      "istek": "POST /v1/kosular",
+      "yetki": "Bearer <anahtar>",
+      "durum": 202,
+      "yanit": {
+        "durum": "kuyrukta",
+        "is": "satis-aylik-xlsx",
+        "kosu_id": "k-cbeb3eb3cccd2fc6b7683dab63ac15d5"
+      }
+    },
+    {
+      "istek": "GET /v1/kosular/k-cbeb3eb3cccd2fc6b7683dab63ac15d5",
+      "yetki": "Bearer <anahtar>",
+      "durum": 200,
+      "yanit": {
+        "adimlar": [
+          {
+            "deneme": 1,
+            "durum": "basarili",
+            "id": "oku"
+          },
+          {
+            "deneme": 1,
+            "durum": "basarili",
+            "id": "topla"
+          },
+          {
+            "deneme": 1,
+            "durum": "basarili",
+            "id": "yaz"
+          }
+        ],
+        "durum": "tamamlandi",
+        "is": "satis-aylik-xlsx",
+        "kayit_durumu": "completed",
+        "kosu_id": "k-cbeb3eb3cccd2fc6b7683dab63ac15d5",
+        "run_id": "run-20261211T085602Z-d6297886"
+      }
+    },
+    {
+      "istek": "GET /v1/kosular/k-cbeb3eb3cccd2fc6b7683dab63ac15d5/sonuc",
+      "yetki": "Bearer <anahtar>",
+      "durum": 200,
+      "yanit": {
+        "ciktilar": {
+          "aylik_toplamlar": {
+            "boyut": 321,
+            "dosya": "aylik_toplamlar.json",
+            "icerik_base64": "<428 karakter>",
+            "sha256": "66e924a7566eb0bbe14b310e128ef6b64906296917801832a8c844d175ea4a52"
+          },
+          "calisma_kitabi": {
+            "boyut": 5440,
+            "dosya": "aylik-satis.xlsx",
+            "icerik_base64": "<7256 karakter>",
+            "sha256": "bc9bdcf2e178ad8f209e1c64287b199fbca1cc954cf0f5eed725d273ad60c4d5"
+          }
+        },
+        "kosu_id": "k-cbeb3eb3cccd2fc6b7683dab63ac15d5",
+        "run_id": "run-20261211T085602Z-d6297886"
+      }
+    }
+  ],
+  "erisim_kaydi": [
+    {
+      "yontem": "GET",
+      "yol": "/v1/saglik",
+      "kod": 200,
+      "kimlik": null
+    },
+    {
+      "yontem": "POST",
+      "yol": "/v1/kosular",
+      "kod": 401,
+      "kimlik": null
+    },
+    {
+      "yontem": "GET",
+      "yol": "/v1/kimlik",
+      "kod": 200,
+      "kimlik": "demo"
+    },
+    {
+      "yontem": "POST",
+      "yol": "/v1/kosular",
+      "kod": 202,
+      "kimlik": "demo"
+    },
+    {
+      "yontem": "GET",
+      "yol": "/v1/kosular/<id>",
+      "kod": 200,
+      "kimlik": "demo"
+    },
+    {
+      "yontem": "GET",
+      "yol": "/v1/kosular/<id>/sonuc",
+      "kod": 200,
+      "kimlik": "demo"
+    }
+  ],
+  "xlsx_sha256": "bc9bdcf2e178ad8f209e1c64287b199fbca1cc954cf0f5eed725d273ad60c4d5"
+}

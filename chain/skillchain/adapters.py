@@ -35,6 +35,7 @@ class PythonAdapter:
     name = "python"
     experimental = False
     entry = "tool/main.py"
+    python_view = True  # F8: kafeste /usr ve yorumlayıcının sanal ortamı salt okunur görünür
 
     def check_manifest(self, manifest, files):
         runtime = manifest.get("runtime") or {}
@@ -47,7 +48,8 @@ class PythonAdapter:
     def ready_copy(self, root, package):
         pass
 
-    def command(self, environment, package):
+    def command(self, environment, package, root=None):
+        # Çalışma dizini paket köküdür (kafeste salt okunur /beceri); komut §5.3 adım 4 ile aynı.
         return [environment.python, "-B", self.entry]
 
     def describe(self, package):
@@ -85,6 +87,7 @@ class NativeElfAdapter:
     name = "native-elf"
     experimental = True
     entry = ELF_ENTRY
+    python_view = False  # F8: statik ikili; kafeste /usr bile görünmez
 
     def check_manifest(self, manifest, files):
         runtime = manifest.get("runtime") or {}
@@ -113,8 +116,8 @@ class NativeElfAdapter:
     def ready_copy(self, root, package):
         os.chmod(root / self.entry, 0o555)
 
-    def command(self, environment, package):
-        return [str(package.root / self.entry)]
+    def command(self, environment, package, root=None):
+        return [f"{root}/{self.entry}" if root else str(package.root / self.entry)]
 
     def describe(self, package):
         return f"native-elf-{package.manifest['runtime']['platform']}"

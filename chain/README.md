@@ -27,6 +27,9 @@ CSV oku → aylık toplam → XLSX yaz. Standart v3.0.0 §5.3 ve §10'a dayanır
 | `tests/test_sozlesme.py` | Uygunluk düzeltmesi: Node ECMA-262 tablosu, json.loads/rfc8785 eşdeğerliği, derinlik, 0.1.1 paketleri. |
 | `plans/satis-aylik-xlsx-karma.plan.json` | F7: Python → C → Python karma zincir. |
 | `tests/test_f7.py` | F7: adaptör seçimi, ELF denetimi, iki ortamda vektör ve kenar durum eşitliği, karma zincir, yeniden üretilebilir derleme. |
+| `skillchain/kafes.py` | F8: işçi kafesi (ad alanları, salt okunur kök, seccomp, cgroup sınırları) ve 19 denetimli zararsız ölçüm programı. |
+| `skillchain/sunucu.py`, `sunucu/` | F8: yalnız geri döngüde dinleyen HTTP API, anahtar ve kapsam denetimi, iş listesi, tehdit modeli. |
+| `tests/test_f8.py`, `tests/kacispack.py`, `tests/f8_kanit.py` | F8: ölçüm, kaçış denemeleri, kabul kapısı ve sunucu testleri; yalnız testte kurulan kaçış paketi; kanıt betiği. |
 
 ## Doğrulanan bağlantı kuralları
 
@@ -136,10 +139,22 @@ SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/test_sozlesme.py         # 11 test
 Desteklenmeyen ECMA-262 yapıları (geri başvuru `\1`, `\k<ad>`, `\p{…}`, değişken uzunlukta geri bakış): runner bunları
 taşıyan paketi yüklerken `PACKAGE_REJECTED` verir; anlamı farklı eşlemek yerine reddeder. Katalogdaki desenlerde yok.
 
+## F8 — Sunucu ve izolasyon (11 Aralık 2026)
+
+Ayrıntı: [sunucu/README.md](sunucu/README.md), tehdit modeli [sunucu/TEHDIT_MODELI.md](sunucu/TEHDIT_MODELI.md).
+Standarda kural eklenmedi, plan şeması değişmedi. Runner işçiyi artık kafeste çalıştırır: işçi ana makine dosyalarını,
+süreçlerini ve ağı görmez, paketi ve çalışma zamanını salt okunur görür, yalnız 16 MiB geçici alana yazar; süreç ve bellek
+sınırı cgroup ile bütün süreç ağacına uygulanır. Kafes her paket hazırlığında 19 denetimle ölçülür; ölçüm geçmezse
+`RUNNER_UNAVAILABLE` ve işçi başlamaz (§6: yalıtım sağlanamıyorsa güvenilmeyen kod çalışmaz). Testler: 85/85
+(`test_chain` 10, `test_f6` 22, `test_f7` 17, `test_sozlesme` 11, `test_f8` 25). Sunucu demosunun XLSX çıktısı F6 tam
+koşusuyla bayt bayt aynı. Standart alanı olmayan yeni öğeler: sunucu istek şeması (`is`, `girdiler`), `kimlikler.json`
+ve `sunucu/isler.json` biçimleri, HTTP API, Runner teşhisinde yeni neden etiketleri (`process_limit`, `memory_limit`,
+`sandbox_failed`, `sandbox_unavailable`).
+
 ## Bilinen sınırlar
 
 - Runner, F3'teki skill-runner prototipinin yerine geçmez; iki uygulama birleştirilmeli.
-- Çalışma kopyası salt okunur dosya izinleriyle korunur ve işçi `nobody` olarak çalışır; tam bağlama (mount) yalıtımı yok.
+- F8 kafesi ad alanı yalıtımıdır, sanal makine değildir (ortak çekirdek); kök yetkisi, cgroup v1 ve x86_64 ister. Artık riskler [sunucu/TEHDIT_MODELI.md](sunucu/TEHDIT_MODELI.md) içinde.
 - İşçi Python'u künyedeki 3.12.14 değil 3.12.3; yama farkı denetlenmiyor. Düzeltmek kurulum ister.
 - 0.1.1 paketlerini Sydm 11 Aralık 2026'da sohbette onayladı. §9.2'nin istediği dış usta kaydı ayrıca tutulmalı; künyelerde `usta_onayi` standarda göre `pending` kalır. Paket içi `tests/test_contract.py` pytest ister; pytest bu ortamda kurulu değil, vektörler aynı mantıkla `test_sozlesme.py` içinde koşuldu.
 - `usta_onayi` künyede hâlâ `pending`; §9.2 yayın kaydı yok. Katalog aday kaydı olarak kullanılıyor.

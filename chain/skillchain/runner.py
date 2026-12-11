@@ -14,6 +14,7 @@ import json
 import os
 import re
 import resource
+import selectors
 import shutil
 import signal
 import stat
@@ -27,6 +28,7 @@ from pathlib import Path, PurePosixPath
 
 import jsonschema
 
+from . import kafes
 from .adapters import NATIVE_ELF, PYTHON
 from .errors import RunnerError
 from .sozlesme import Dogrulayici, desenleri_denetle, gecerli_mi, jcs, json_coz
@@ -239,37 +241,55 @@ class Catalog:
 
 @dataclass
 class Environment:
-    """İşçi ortamı: Python yolu ve ağ yalıtımı öneki."""
+    """İşçi ortamı: Python yolu ve kafes (F8). Yalıtım her hazırlıkta ölçülür (§6)."""
     python: str
-    # Ağ ad alanı kapalı, işçi yetkisiz kullanıcı (nobody) olarak çalışır.
-    sandbox_prefix: tuple = ("unshare", "--net", "--", "setpriv", "--reuid=65534",
-                             "--regid=65534", "--clear-groups", "--")
+    # Son yalıtım ölçümü (kanıt için); yalnız denetim adları ve sonuçları, yol içermez.
+    last_isolation: dict = field(default_factory=dict)
 
-    def _probe(self, deps):
-        probe = ("import sys, json, importlib.metadata as m\n"
-                 "deps = json.loads(sys.argv[1])\n"
-                 "import os, socket\n"
-                 "out = {'python': '%d.%d.%d' % sys.version_info[:3], 'deps': {}, 'uid': os.getuid()}\n"
-                 "try:\n"
-                 "    socket.create_connection(('1.1.1.1', 53), timeout=1).close(); out['net'] = True\n"
-                 "except OSError:\n"
-                 "    out['net'] = False\n"
-                 "for d in deps:\n"
-                 "    try: out['deps'][d] = m.version(d)\n"
-                 "    except m.PackageNotFoundError: out['deps'][d] = None\n"
-                 "print(json.dumps(out))\n")
+    def _probe(self, deps, python=True):
+        """Zararsız kontrol programını işçiyle aynı kafeste çalıştırır; bir denetim bile tutmazsa
+        RUNNER_UNAVAILABLE (§6: yalıtım sağlanamazsa güvenilmeyen kod çalıştırılmaz)."""
+        isaret_dizini = tempfile.mkdtemp(prefix="kafes-isaret-")
+        os.chmod(isaret_dizini, 0o755)
+        isaret = Path(isaret_dizini) / "isaret"
+        isaret.write_bytes(os.urandom(16))
+        isaret.chmod(0o644)
+        bos_paket = Path(isaret_dizini) / "paket"  # ölçüm için salt okunur bağlanan boş paket kökü
+        bos_paket.mkdir(mode=0o755)
+        (bos_paket / "ornek").write_bytes(b"x")
+        onekler = kafes.python_onekleri(self.python)
+        izinli = sorted(kafes.IZINLI_KOK_GIRDILERI | {PurePosixPath(p).parts[1] for p in onekler})
+        arg = json.dumps({"deps": sorted(deps), "isaret": str(isaret), "izinli_kok": izinli})
+        kafes_ = kafes.Kafes({"processes": 1, "memory_bytes": 268435456}, python_yolu=self.python,
+                             paket_koku=bos_paket)
         try:
-            proc = subprocess.run([*self.sandbox_prefix, self.python, "-I", "-c", probe, json.dumps(sorted(deps))],
-                                  capture_output=True, timeout=30, env=_clean_env("/tmp"))
-            info = json.loads(proc.stdout)
-        except (OSError, subprocess.SubprocessError, ValueError):
+            command = kafes_.hazirla([self.python, "-I", "-c", kafes.OLCUM_PROGRAMI, arg], _clean_env(kafes.EV))
+            proc = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                    stderr=subprocess.DEVNULL, pass_fds=(kafes_.durum_w,), start_new_session=True)
+            kafes_.baslatildi()
+            try:
+                stdout, _ = proc.communicate(timeout=30)
+            except subprocess.TimeoutExpired:
+                _kill_group(proc)
+                proc.communicate()
+                raise RunnerError("RUNNER_UNAVAILABLE")
+            durum = kafes_.durum()
+            info = json.loads(stdout)
+        except (OSError, subprocess.SubprocessError, ValueError, kafes.KafesHatasi):
             raise RunnerError("RUNNER_UNAVAILABLE")
-        if info["net"] or info["uid"] == 0:  # yalıtım ölçülemiyorsa çalıştırma (§6)
+        finally:
+            kafes_.temizle()
+            shutil.rmtree(isaret_dizini, ignore_errors=True)
+        yalitim = info.get("yalitim") or {}
+        self.last_isolation = dict(yalitim)
+        if (durum or {}).get("tur") != "cikis" or not yalitim or not all(yalitim.values()):
+            raise RunnerError("RUNNER_UNAVAILABLE")
+        if info["net"] or info["uid"] == 0:
             raise RunnerError("RUNNER_UNAVAILABLE")
         return info
 
     def check_isolation(self):
-        """Ağ kapalı ve işçi kök değil mi? Ortamdan bağımsız ölçüm (yerel adaptör de kullanır)."""
+        """Kafesin bütün denetimleri (ağ, dosya sistemi, yetki, süreç sınırı) tutuyor mu?"""
         return self._probe([])
 
     def check(self, package):
@@ -293,9 +313,13 @@ def _clean_env(home):
 def _limits(manifest_limits):
     def apply():
         os.setsid()
+        # Bellek ve süreç sayısı süreç ağacına cgroup ile de uygulanır (kafes.py); rlimit ek korumadır.
         memory = int(manifest_limits["memory_bytes"])
         cpu_s = max(1, -(-int(manifest_limits["cpu_ms"]) // 1000))
-        resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
+        # F8: künyedeki bellek sınırı süreç ağacına cgroup ile uygulanır ve aşılması gözetmence
+        # doğrulanır (RESOURCE_LIMIT). Adres alanı sınırı yalnız geniş bir yedek korumadır.
+        address = max(4 * memory, 1 << 30)
+        resource.setrlimit(resource.RLIMIT_AS, (address, address))
         resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s + 1))
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     return apply
@@ -406,47 +430,50 @@ class Runner:
         limits = package.manifest["limits"]
         wall_s = min(int(limits.get("wall_ms", WALL_LIMIT_MS)), WALL_LIMIT_MS) / 1000
         out_limit = int(limits["output_bytes"])
-        scratch = tempfile.mkdtemp(prefix="skillhome-")
-        os.chmod(scratch, 0o700)
-        os.chown(scratch, 65534, 65534)
-        command = [*self.environment.sandbox_prefix, *package.adapter.command(self.environment, package)]
+        adapter = package.adapter
+        cage = kafes.Kafes(limits, python_yolu=self.environment.python if adapter.python_view else None,
+                           paket_koku=package.root, usr=adapter.python_view)
+        try:
+            command = cage.hazirla(adapter.command(self.environment, package, kafes.ICERDEKI_KOK),
+                                   _clean_env(kafes.EV))
+        except kafes.KafesHatasi:
+            self.last_call = {"cause": "sandbox_unavailable"}
+            return runner_error("RUNNER_UNAVAILABLE")
         self.workers_started += 1
         try:
-            proc = subprocess.Popen(command, cwd=package.root, stdin=subprocess.PIPE,
-                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                    env=_clean_env(scratch), preexec_fn=_limits(limits))
-        except OSError:
-            shutil.rmtree(scratch, ignore_errors=True)
-            self.last_call = {"cause": "spawn_failed"}
-            return runner_error("RUNNER_UNAVAILABLE")
-        deadline = time.monotonic() + wall_s
-        pending_input = raw
-        try:
-            while True:
-                # İptal işaretini kısa aralıklarla denetle; communicate tekrar çağrılınca çıktı kaybolmaz.
-                slice_s = 0.05 if cancel is not None else wall_s
-                remaining = deadline - time.monotonic()
-                try:
-                    stdout, _ = proc.communicate(pending_input, timeout=max(0.0, min(slice_s, remaining)))
-                    break
-                except subprocess.TimeoutExpired:
-                    pending_input = None
-                    if cancel is not None and cancel.is_set():
-                        _kill_group(proc)
-                        proc.communicate()
-                        self.last_call = {"cause": "cancelled", "worker_signal": "SIGKILL"}
-                        raise CallCancelled()
-                    if time.monotonic() >= deadline:
-                        _kill_group(proc)
-                        proc.communicate()
-                        self.last_call = {"cause": "wall_timeout", "wall_limit_ms": round(wall_s * 1000)}
-                        return skill_error("TIMEOUT")
+            try:
+                proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                        stderr=subprocess.DEVNULL, env=_clean_env("/nonexistent"),
+                                        pass_fds=(cage.durum_w,), preexec_fn=_limits(limits))
+            except OSError:
+                self.last_call = {"cause": "spawn_failed"}
+                return runner_error("RUNNER_UNAVAILABLE")
+            cage.baslatildi()
+            outcome, stdout = self._pump(proc, raw, wall_s, out_limit, cancel, cage)
+            status = cage.durum()
+            violations = cage.ihlaller()
         finally:
-            shutil.rmtree(scratch, ignore_errors=True)
-        code = proc.returncode
+            cage.oldur()
+            cage.temizle()
+        if outcome == "cancelled":
+            self.last_call = {"cause": "cancelled", "worker_signal": "SIGKILL"}
+            raise CallCancelled()
+        if outcome == "timeout":
+            self.last_call = {"cause": "wall_timeout", "wall_limit_ms": round(wall_s * 1000)}
+            return skill_error("TIMEOUT")
+        if outcome == "output_too_large":
+            self.last_call = {"cause": "output_too_large", "stdout_bytes": len(stdout)}
+            return skill_error("RESOURCE_LIMIT")
+        if status is None or status.get("tur") == "kurulum_hatasi":
+            self.last_call = {"cause": "sandbox_failed"}
+            return runner_error("RUNNER_UNAVAILABLE")
+        code = status["kod"] if status["tur"] == "cikis" else -int(status["sinyal"])
         diag = {"worker_exit": code, "stdout_bytes": len(stdout)}
         if code < 0:
             diag["worker_signal"] = _signal_name(-code)
+        if violations:  # gözetmenin doğruladığı süreç/bellek ihlali önceliklidir (§5.3 adım 5)
+            self.last_call = dict(diag, cause=violations[0])
+            return skill_error("RESOURCE_LIMIT")
         if code < 0 and -code in (9, 24):  # SIGKILL / SIGXCPU: gözetmen sınırı
             self.last_call = dict(diag, cause="cpu_limit" if -code == 24 else "killed")
             return skill_error("RESOURCE_LIMIT")
@@ -456,6 +483,76 @@ class Runner:
         result = self._check_response(package, code, stdout)
         self.last_call = dict(diag, cause=self._cause)
         return result
+
+    @staticmethod
+    def _pump(proc, raw, wall_s, out_limit, cancel, cage):
+        """stdin'i yazar, stdout'u en çok out_limit+1 bayt okur. (sonuç, stdout) döner.
+
+        Sonuç: "done", "timeout", "cancelled" veya "output_too_large". Sınır aşılınca, süre
+        dolunca veya iptalde süreç grubu ve cgroup'taki bütün süreçler öldürülür.
+        """
+        deadline = time.monotonic() + wall_s
+        sel = selectors.DefaultSelector()
+        os.set_blocking(proc.stdin.fileno(), False)
+        os.set_blocking(proc.stdout.fileno(), False)
+        pending = memoryview(raw)
+        if pending:
+            sel.register(proc.stdin, selectors.EVENT_WRITE)
+        else:
+            proc.stdin.close()
+        sel.register(proc.stdout, selectors.EVENT_READ)
+        chunks, size, outcome = [], 0, "done"
+        try:
+            while sel.get_map():
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    outcome = "timeout"
+                    break
+                if cancel is not None and cancel.is_set():
+                    outcome = "cancelled"
+                    break
+                for key, _ in sel.select(timeout=min(0.05, remaining)):
+                    if key.fileobj is proc.stdin:
+                        try:
+                            written = os.write(proc.stdin.fileno(), pending[:65536])
+                        except BrokenPipeError:
+                            written = len(pending)
+                        except BlockingIOError:
+                            written = 0
+                        pending = pending[written:]
+                        if not pending:
+                            sel.unregister(proc.stdin)
+                            proc.stdin.close()
+                    else:
+                        data = os.read(proc.stdout.fileno(), 65536)
+                        if not data:
+                            sel.unregister(proc.stdout)
+                            continue
+                        chunks.append(data)
+                        size += len(data)
+                        if size > out_limit:
+                            outcome = "output_too_large"
+                            break
+                if outcome != "done":
+                    break
+        finally:
+            sel.close()
+        stdout = b"".join(chunks)
+        if outcome != "done":
+            _kill_group(proc)
+            cage.oldur()
+        try:
+            proc.wait(timeout=max(0.1, deadline - time.monotonic()) if outcome == "done" else 5)
+        except subprocess.TimeoutExpired:
+            _kill_group(proc)
+            cage.oldur()
+            proc.wait()
+            if outcome == "done":
+                outcome = "timeout"
+        for stream in (proc.stdin, proc.stdout):
+            if stream and not stream.closed:
+                stream.close()
+        return outcome, stdout
 
     def _check_response(self, package, code, stdout):
         """Yanıtı §5.3 adım 5'e göre doğrular; teşhis etiketi self._cause'a yazılır."""
