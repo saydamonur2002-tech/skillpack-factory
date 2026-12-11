@@ -1,7 +1,7 @@
 """F7 testleri: ekosistem adaptörleri ve iki çalışma ortamında ortak sözleşme (PAT-19).
 
 İkinci ortam DENEYSEL ve Standart v3.0.0 dışıdır: C ile yazılmış, kütüphanesiz, statik
-linux-x86_64 ELF (sales-monthly-total-c). Python başvurusu sales-monthly-total 0.1.0'dır.
+linux-x86_64 ELF (sales-monthly-total-c). Python başvurusu sales-monthly-total 0.1.1'dir.
 
 Çalıştırma (chain/ dizininden):
     SKILLCHAIN_WORKER_PYTHON=<python3.12 ortamı> <aynı python> tests/test_f7.py
@@ -33,8 +33,8 @@ from skillchain.validate import load_plan, validate_plan  # noqa: E402
 
 WORKER_PYTHON = os.environ.get("SKILLCHAIN_WORKER_PYTHON", sys.executable)
 DENEYSEL = CHAIN / "catalog-deneysel"
-C_ARCHIVE = DENEYSEL / "sales-monthly-total-c-0.1.0.zip"
-PY_ARCHIVE = CHAIN / "catalog" / "sales-monthly-total-0.1.0.zip"
+C_ARCHIVE = DENEYSEL / "sales-monthly-total-c-0.1.1.zip"
+PY_ARCHIVE = CHAIN / "catalog" / "sales-monthly-total-0.1.1.zip"
 PLAN = CHAIN / "plans" / "satis-aylik-xlsx.plan.json"
 KARMA = CHAIN / "plans" / "satis-aylik-xlsx-karma.plan.json"
 FIXTURE = CHAIN / "fixture" / "sales.csv"
@@ -48,8 +48,8 @@ def sha(data):
 
 C_SHA = sha(C_ARCHIVE.read_bytes())
 PY_SHA = sha(PY_ARCHIVE.read_bytes())
-C_ID = ("sales-monthly-total-c", "0.1.0", C_SHA)
-PY_ID = ("sales-monthly-total", "0.1.0", PY_SHA)
+C_ID = ("sales-monthly-total-c", "0.1.1", C_SHA)
+PY_ID = ("sales-monthly-total", "0.1.1", PY_SHA)
 
 
 def extract(archive, directory):
@@ -120,15 +120,15 @@ def edge_cases():
     for lit in lits + ["-" + x for x in lits]:
         b = lit.encode()
         out[f"float:{lit[:24]}"] = b'{"a":' + b + b"}"
-        for n in (995, 996):  # n=995'te yalnız sıfır olmayan negatif kayan sayı sınırı aşar
+        for n in (995, 996, 20000):
             out[f"float-d{n}:{lit[:24]}"] = b"[" * n + b + b"]" * n
-    # İç içelik: başvurudaki Python yığın sınırına denk gelen bedel eşiği.
+    # İç içelik: 0.1.0'da Python yığın sınırına denk gelen eski eşiğin çevresi ve çok daha derini.
     leaves = [b"1", b"true", b'"x"', b'"a\\"b"', b"1.5", b"-1.5", b"-0.0", b"[]", b"{}", b'{"k":1}', b'{"k\\"":1}']
     for leaf in leaves:
-        for n in (994, 995, 996, 997):
+        for n in (994, 995, 996, 997, 5000, 30000):
             out[f"dizi-d{n}:{leaf.decode()}"] = b"[" * n + leaf + b"]" * n
             out[f"nesne-d{n}:{leaf.decode()}"] = b'{"q\\"":' * n + leaf + b"}" * n
-    # Kök dizi: başvuru ilk dolu nesnede bir kodek içe aktarır (12 çerçeve, bkz. ITHAL_BEDELI).
+    # Kök dizi biçimleri (0.1.0'da kodek içe aktarımı eşiği kaydırıyordu; artık eşik yok).
     shapes = {
         "once-bos-nesne": lambda n: b"[{}," + b"[" * n + b'{"k":1}' + b"]" * n + b"]",
         "once-dolu-nesne": lambda n: b'[{"a":1},' + b"[" * n + b'{"k":1}' + b"]" * n + b"]",
@@ -137,8 +137,14 @@ def edge_cases():
         "ic-ice-nesne": lambda n: b"[" * n + b'{"k":{"k":{"k":1}}}' + b"]" * n,
     }
     for name, shape in shapes.items():
-        for n in (982, 983, 984, 985, 993, 994, 995):
+        for n in (982, 983, 984, 985, 993, 994, 995, 9000):
             out[f"{name}-{n}"] = shape(n)
+    # Desen sonu: ECMA-262'de '$' sondaki LF'den önce tutmaz.
+    for cur in ("TRY", "TRY\n", "TRY\n\n", "\nTRY", "TRY\r", "TRY\u2028"):
+        out[f"para:{cur!r}"] = (b'{"currency":' + json.dumps(cur).encode()
+                                + b',"sales_rows":[{"date":"2026-01-01","amount":"1"}]}')
+    for amt in ("100", "100\n", "-1.5\n"):
+        out[f"tutar:{amt!r}"] = row("2026-01-01", amt)
     return out
 
 
@@ -267,12 +273,16 @@ class ParityTest(unittest.TestCase):
             with self.subTest(k=k):
                 self.assertEqual(self.w.c(raw), self.w.python(raw))
 
-    def test_known_quirks_are_followed(self):
-        """Python re '$' sondaki LF'yi kabul eder; C sürümü bunu bilerek izler."""
-        raw = b'{"currency":"TRY\\n","sales_rows":[{"date":"2026-01-01","amount":"100\\n"}]}'
-        code, body = self.w.c(raw)
-        self.assertEqual(code, 0)
-        self.assertEqual(json.loads(body)["result"]["monthly_totals"], [{"currency": "TRY\n", "month": "2026-01", "total": "100"}])
+    def test_standard_rules_applied(self):
+        """§5.1 desenler ECMA-262 anlamıyla; §5.2 derin ama geçerli JSON INVALID_INPUT'tur."""
+        lf = b'{"currency":"TRY\\n","sales_rows":[{"date":"2026-01-01","amount":"100\\n"}]}'
+        deep = b'{"currency":' + b"[" * 30000 + b"]" * 30000 + b',"sales_rows":[]}'
+        broken = b"[" * 30000 + b"]" * 29999
+        for raw, expected in ((lf, "INVALID_INPUT"), (deep, "INVALID_INPUT"), (broken, "INVALID_JSON")):
+            for run in (self.w.c, self.w.python):
+                code, body = run(raw)
+                self.assertEqual(code, 2)
+                self.assertEqual(json.loads(body)["error"]["code"], expected)
 
 
 class BuildTest(unittest.TestCase):
@@ -285,11 +295,9 @@ class BuildTest(unittest.TestCase):
             body = text.split(f"{name}[] =", 1)[1].split(";", 1)[0]
             return "".join(re.findall(r'"([0-9]*)"', body))
 
-        m, z = str(2 ** 1024 - 2 ** 970), str(5 ** 1075)
+        m = str(2 ** 1024 - 2 ** 970)
         self.assertEqual(literal("TASMA_RAKAM"), m)
         self.assertIn(f"#define TASMA_US {len(m)}", text)
-        self.assertEqual(literal("SIFIR_RAKAM"), z)
-        self.assertIn(f"#define SIFIR_US ({len(z) - 1075})", text)
 
     def test_no_third_party_code(self):
         source = (SOURCE / "tool" / "main.c").read_text(encoding="utf-8")

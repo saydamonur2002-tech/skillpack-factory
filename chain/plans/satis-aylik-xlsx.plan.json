@@ -1,7 +1,7 @@
 {
   "plan_format": "skillchain-plan/0.1",
   "name": "satis-aylik-xlsx",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "CSV satış kayıtlarını okur, takvim ayı başına TRY toplamını ondalık aritmetikle hesaplar ve sonucu yeni bir XLSX çalışma kitabına yazar.",
   "inputs": {
     "csv_text": {
@@ -12,19 +12,19 @@
   "steps": [
     {
       "id": "oku",
-      "skill": {"name": "sales-csv-read", "version": "0.1.0", "archive_sha256": "142f45889f1eb598d81e407665609be596ed8973b5717eaa556071d2f76156cf"},
+      "skill": {"name": "sales-csv-read", "version": "0.1.1", "archive_sha256": "51db7266d444544c04264ab9b4dd6d9d08fbe6f1908c3f6d2bb5ece3f3f48a4b"},
       "params": {"date_column": "tarih", "amount_column": "tutar", "delimiter": ","},
       "bind": {"csv_text": "inputs.csv_text"}
     },
     {
       "id": "topla",
-      "skill": {"name": "sales-monthly-total", "version": "0.1.0", "archive_sha256": "0c8a5dd10893c4ceb29dd3fe4e662a510b2623ba5c6028b79c2fdf16ee32d3e9"},
+      "skill": {"name": "sales-monthly-total", "version": "0.1.1", "archive_sha256": "96f5e28550cc5d666dde51c85a2667062d0eabaf38b9151a40f3cef1f0a1b2e4"},
       "params": {"currency": "TRY"},
       "bind": {"sales_rows": "steps.oku.result.sales_rows"}
     },
     {
       "id": "yaz",
-      "skill": {"name": "sales-xlsx-write", "version": "0.1.0", "archive_sha256": "721c408dd2615727a17259eaf6ce9745f747f8493f8d9c680b5f6450a98589b1"},
+      "skill": {"name": "sales-xlsx-write", "version": "0.1.1", "archive_sha256": "3f209ed473891099b083cdb4bbec29bcb72c66d160d659535bc131cdfe96d933"},
       "bind": {"rows": "steps.topla.result.monthly_totals"}
     }
   ],

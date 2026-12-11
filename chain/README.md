@@ -12,7 +12,7 @@ CSV oku → aylık toplam → XLSX yaz. Standart v3.0.0 §5.3 ve §10'a dayanır
 | `skillchain/runner.py` | Asgari Skill Runner (§5.3): katalogdan ad+sürüm+özetle paket, bütünlük, girdi/çıktı şeması, ağsız ve yetkisiz işçi. |
 | `skillchain/execute.py` | Zincir yürütücüsü (§10): hata, eksik girdi veya geçersiz başvuruda sonraki adımı çalıştırmaz. |
 | `skillchain/xlsx_check.py` | XLSX'i beceri kodundan bağımsız, standart kütüphaneyle okuyup beklenen sonuçla karşılaştırır. |
-| `catalog/` | Usta onaylı üç paketin özgün arşivleri (bayt bayt, registry arşivinden). |
+| `catalog/` | Üç paketin özgün 0.1.0 arşivleri (bayt bayt, registry arşivinden) ve uygunluk düzeltmesi sonrası 0.1.1 arşivleri. |
 | `fixture/` | PAT-123 test CSV'si (SHA-256 2c7a63b1…) ve beklenen aylık TRY toplamları. |
 | `tests/test_chain.py` | Plan, bağlantı, tam koşu, belirlenimlilik, hata sonrası durma ve runner sözleşmesi testleri. |
 | `skillchain/redact.py` | F6: kayıt ve raporda gizli değer ve sır/kişisel veri deseni maskeleme. |
@@ -21,7 +21,10 @@ CSV oku → aylık toplam → XLSX yaz. Standart v3.0.0 §5.3 ve §10'a dayanır
 | `tests/testpack.py`, `tests/f6_kosular.py` | F6: yalnız testte kullanılan deneme paketi ve kanıt koşularını üreten betik. |
 | `skillchain/adapters.py`, `skillchain/errors.py` | F7: ekosistem adaptörleri (Python; deneysel yerel ELF). |
 | `ekosistem/` | F7: seçim notu, destek matrisi, kenar durumlar raporu, kurulum; C paketinin kaynağı, `paketle.py`, `fark_tarama.py`. |
-| `catalog-deneysel/` | F7: standart dışı `sales-monthly-total-c` 0.1.0 (yalnız `--deneysel-katalog` ile). |
+| `catalog-deneysel/` | F7: standart dışı `sales-monthly-total-c` 0.1.1 (ve geçmiş 0.1.0; yalnız `--deneysel-katalog` ile). |
+| `skillchain/sozlesme.py` | Ortak sözleşme katmanı: özyinelemesiz JSON ayrıştırma ve JCS, ECMA-262 desenli Draft 2020-12 doğrulayıcı. Runner ve paket sarmalayıcısı aynı metni kullanır. |
+| `sarmalayici/` | 0.1.1 paketlerini 0.1.0'dan üreten `yenile.py` ve sarmalayıcının `main` bölümü `ana.py`. |
+| `tests/test_sozlesme.py` | Uygunluk düzeltmesi: Node ECMA-262 tablosu, json.loads/rfc8785 eşdeğerliği, derinlik, 0.1.1 paketleri. |
 | `plans/satis-aylik-xlsx-karma.plan.json` | F7: Python → C → Python karma zincir. |
 | `tests/test_f7.py` | F7: adaptör seçimi, ELF denetimi, iki ortamda vektör ve kenar durum eşitliği, karma zincir, yeniden üretilebilir derleme. |
 
@@ -97,14 +100,48 @@ SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/f6_kosular.py runs # kanıt koşularını
 Ayrıntı: [ekosistem/README.md](ekosistem/README.md). Standarda kural eklenmedi, plan şeması değişmedi. Runner işçi komutunu
 ve ortam denetimini adaptörden alır; Python yolu F5/F6 ile aynı (`test_chain` 10/10, `test_f6` 22/22). İkinci ortam deneysel
 C (kütüphanesiz statik ELF). Karma zincir `runs/f7-karma`, yalnız Python zinciriyle (`runs/f7-python`) bayt bayt aynı XLSX
-üretti; 1497 girdilik fark taramasında fark 0 (`runs/f7-capraz/`). Yeni alanlar: deneysel künyede `runtime.native`,
+üretti; 1524 girdilik fark taramasında fark 0 (`runs/f7-capraz/`). Yeni alanlar: deneysel künyede `runtime.native`,
 koşu kaydında adım/deneme başına `runtime`.
+
+## Uygunluk düzeltmesi: paketler 0.1.1 (11 Aralık 2026)
+
+Standart değişmedi, kural eklenmedi. Düzeltilen iki uyulmama, Standart v3.0.0'ın kendisi değil, uygulamadaki ortak
+katmandı (runner ve üç paketin aynı sarmalayıcısı). Becerilerin iş kodu (`perform`) bayt bayt aynı kaldı.
+
+| Bulgu (0.1.0) | Standart | Düzeltme |
+| --- | --- | --- |
+| `pattern` Python `re.search` ile; `"TRY\n"` `^[A-Z]{3}$`'e uyuyor | §5.1 Draft 2020-12 → ECMA-262 | Desenler ECMA-262 (u bayrağı) anlamıyla eşlenir: `$` yalnız sonda, `\d`/`\w` ASCII, `.` ve `\s` ECMA kümeleri. Node 22 ile 90 desen × 323 dize, fark 0. |
+| Derin ama geçerli JSON `INVALID_JSON` (eşik Python yığınına bağlı) | §5.2 kod tablosu, §6 aynı girdi aynı bayt | JSON ayrıştırma ve JCS denetimi özyinelemesiz; 65536 bayta sığan her geçerli JSON şemaya gider. json.loads ve rfc8785 ile 200 000 rastgele girdide fark 0. |
+
+- Runner (`runner.py`), plan doğrulaması (`validate.py`) ve başlangıç girdisi denetimi (`execute.py`) aynı doğrulayıcıyı kullanır.
+- Paketler: `tool/main.py`'nin ortak bölümü, künye `version` ve `files_sha256`, `TEACHING.md` kural sürümü (§9.2 paket sürümüyle aynı olmalı) ve vektörlerdeki `@0.1.1` başvuruları değişti. Künyenin geri kalanı (bağımlılıklar, `denetim`, sınırlar) aynı.
+
+| Paket | 0.1.1 arşiv SHA-256 |
+| --- | --- |
+| `sales-csv-read` | `51db7266d444544c04264ab9b4dd6d9d08fbe6f1908c3f6d2bb5ece3f3f48a4b` |
+| `sales-monthly-total` | `96f5e28550cc5d666dde51c85a2667062d0eabaf38b9151a40f3cef1f0a1b2e4` |
+| `sales-xlsx-write` | `3f209ed473891099b083cdb4bbec29bcb72c66d160d659535bc131cdfe96d933` |
+| `sales-monthly-total-c` (deneysel) | `9b05da54d8af8cb78ee13e026abbdc2a2e5d950e895ba390c959729c3aca68c1` |
+
+Kanıt: `sales-monthly-total` 0.1.0 ile 0.1.1 aynı 1524 girdide yalnız 214 girdide ayrıldı (3'ü sondaki LF: başarı →
+`INVALID_INPUT`; 211'i derin JSON: `INVALID_JSON` → `INVALID_INPUT`); başka fark yok (`runs/duzeltme/eski-yeni.json`).
+İki plan 0.1.1'e geçti; normal veride çıktı değişmedi (XLSX SHA-256 bc9bdcf2…, F6 tam koşusuyla aynı). 0.1.0 arşivleri
+katalogda duruyor; bozuk plan örnekleri onlara bağlı.
+
+```
+$PY sarmalayici/yenile.py --denetle                             # 0.1.1 arşivlerini yeniden üretip karşılaştırır
+SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/test_sozlesme.py         # 11 test
+```
+
+Desteklenmeyen ECMA-262 yapıları (geri başvuru `\1`, `\k<ad>`, `\p{…}`, değişken uzunlukta geri bakış): runner bunları
+taşıyan paketi yüklerken `PACKAGE_REJECTED` verir; anlamı farklı eşlemek yerine reddeder. Katalogdaki desenlerde yok.
 
 ## Bilinen sınırlar
 
 - Runner, F3'teki skill-runner prototipinin yerine geçmez; iki uygulama birleştirilmeli.
 - Çalışma kopyası salt okunur dosya izinleriyle korunur ve işçi `nobody` olarak çalışır; tam bağlama (mount) yalıtımı yok.
-- İşçi Python'u künyedeki 3.12.14 değil 3.12.3; yama farkı denetlenmiyor.
+- İşçi Python'u künyedeki 3.12.14 değil 3.12.3; yama farkı denetlenmiyor. Düzeltmek kurulum ister.
+- 0.1.1 paketlerini Sydm 11 Aralık 2026'da sohbette onayladı. §9.2'nin istediği dış usta kaydı ayrıca tutulmalı; künyelerde `usta_onayi` standarda göre `pending` kalır. Paket içi `tests/test_contract.py` pytest ister; pytest bu ortamda kurulu değil, vektörler aynı mantıkla `test_sozlesme.py` içinde koşuldu.
 - `usta_onayi` künyede hâlâ `pending`; §9.2 yayın kaydı yok. Katalog aday kaydı olarak kullanılıyor.
 - F6 desen maskelemesi bilinen biçimlerle sınırlı; gizli değerin güvenilir yolu planda `sensitive` işaretidir.
 - Deneme paketi `f6-test-davranis` yalnız testte geçici katalogda kurulur; gerçek katalogda değildir.

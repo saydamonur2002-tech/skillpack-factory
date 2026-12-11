@@ -44,24 +44,24 @@ $PY -m skillchain.execute plans/satis-aylik-xlsx-karma.plan.json --input csv_tex
 
 ## İki ortamda ortak sözleşme (PAT-118)
 
-`sales-monthly-total-c` 0.1.0, `sales-monthly-total` 0.1.0'ın C uyarlamasıdır. Şemalar, test vektörleri, LICENSE ve beklenen
+`sales-monthly-total-c` 0.1.1, `sales-monthly-total` 0.1.1'in C uyarlamasıdır. Şemalar, test vektörleri, LICENSE ve beklenen
 sonuçlar Python arşivinden bayt bayt kopyalanır (`ekosistem/c/paketle.py`). Kanıt:
 
 - **Ortak fixture'lar:** paketteki 6 vektör runner üzerinden iki ortamda aynı çıkış kodu ve aynı yanıt baytları.
 - **Karma zincir:** `plans/satis-aylik-xlsx-karma.plan.json`: `oku` (Python) → `topla` (C) → `yaz` (Python).
   `runs/f7-karma` ve `runs/f7-python`: her adımın istek ve yanıt özetleri aynı; `aylik-satis.xlsx` ve
   `aylik_toplamlar.json` bayt bayt aynı (F6 tam koşusunun XLSX'iyle de aynı, SHA-256 bc9bdcf2…); `xlsx_check` eşleşti.
-- **Geniş fark taraması:** `ekosistem/c/fark_tarama.py`, 1497 girdi, **fark 0** (`runs/f7-capraz/fark-tarama.json`).
+- **Geniş fark taraması:** `ekosistem/c/fark_tarama.py`, 1524 girdi (32766 kademeye kadar iç içelik ve desen sonu LF dahil), **fark 0** (`runs/f7-capraz/fark-tarama.json`).
 - **Yeniden üretilebilir derleme:** iki derleme aynı ikiliyi verir; `paketle.py --denetle` kayıtlı arşivle bayt bayt aynı.
 
 ## Kenar durumlar raporu (PAT-121)
 
-Aşağıdakiler iki ortamda aynı sonucu verir; ilk üçü **başvurunun kendi davranışıdır** ve C sürümü onları bilerek izler.
+Aşağıdakiler iki ortamda aynı sonucu verir. 0.1.1 ile ilk ikisi standarda uyduruldu (bkz. `chain/README.md`, "Uygunluk düzeltmesi").
 
 | Konu | Davranış | Not |
 | --- | --- | --- |
-| Desen ve sondaki LF | `"TRY\n"` para birimi, `"100\n"` tutarı kabul edilir; çıktıda para birimi `"TRY\n"` olur | jsonschema `pattern` Python `re.search` kullanır; `$` sondaki tek LF'den önce de tutar. Sözleşme açığı: düzeltmek şemanın değişmesi demektir, karar sizin. |
-| İç içelik sınırı | Derin JSON `INVALID_JSON` | Eşik, `rfc8785.dumps`'ın Python yığın sınırıdır (1000). Kök diziyse ilk dolu nesnede `utf-16be` kodeki içe aktarılır ve eşik 12 kademe düşer. **Python sürümüne bağlı**; sözleşmenin değil ortamın özelliği. C sürümü Python 3.12.3'teki değerleri izler. |
+| Desen ve sondaki LF | `"TRY\n"` para birimi, `"100\n"` tutarı → `INVALID_INPUT` | Desenler ECMA-262 anlamıyla (Draft 2020-12). 0.1.0'da Python `re.search` yüzünden kabul ediliyordu. |
+| İç içelik | Sınır yok: 65536 bayta sığan her geçerli JSON şemaya gider; şemaya uymayan derin değer `INVALID_INPUT` | §5.2. 0.1.0'da Python yığın sınırına bağlı `INVALID_JSON` veriyordu. |
 | Sayılar | `|tamsayı| ≤ 2^53−1`; ikili64'e yuvarlanınca sonsuz olan kayan sayı reddedilir; `NaN`, `Infinity`, `01`, `1.` reddedilir | Eşikler `sinirlar.h`'de ondalık olarak; test Python ile yeniden hesaplar. |
 | Unicode | Geçersiz UTF-8, aşırı uzun kodlama, UTF-8 vekil, U+10FFFF üstü, BOM, eşlenmemiş `\ud800` → `INVALID_JSON`; çözülmüş biçimi aynı yinelenen anahtar → `INVALID_JSON` | Para biriminde `Ü` gibi harf `INVALID_INPUT`. |
 | Tarih | 0000 yılı, 13. ay, 31 Nisan, 29 Şubat 1900 → `INVALID_INPUT`; 29 Şubat 2000/2024 geçerli | `date.fromisoformat` ile aynı. |
@@ -98,8 +98,8 @@ Python standart ortam olarak kalsın; C deneysel katalogda dursun. Standart değ
 | --- | --- | --- |
 | C paketi standarda uygun olamaz | Standardın kapsamı (bilinçli) | §1 yalnız Python 3; §5.2 ve §5.3 adım 4 komutu `python -B tool/main.py` olarak sabitler; Ek A `runtime.python` zorunlu. Kusur değil, kapsam kararı. |
 | Glibc statik bağlama LGPL kod katar | Benim derleme seçimim | §4.4 izin listesi pakete giren bileşene uygulanır, §4.6 paket dışı ortama uygulanmaz. Standart doğru; kütüphanesiz yazımla çözüldü. |
-| `"TRY\n"` kabul ediliyor | **Uyulmaması** (Python `jsonschema`) | §5.1 Draft 2020-12 der; Draft 2020-12 `pattern` için ECMA-262 ister. ECMA-262'de `^[A-Z]{3}$` `"TRY\n"`'i reddeder (Node 22 ile denendi); Python `re.search` kabul eder. Runner da aynı kütüphaneyi kullandığı için girdi ve çıktı doğrulaması aynı açığı taşır. Katalogdaki üç paketin 11 deseni etkilenir. C paketi bu davranışı bilerek kopyalar; yani o da Draft 2020-12'ye uymaz. |
-| Derin ama geçerli JSON `INVALID_JSON` alıyor | **Uyulmaması** + standartta küçük boşluk | §5.2 `INVALID_JSON` koşulları iç içelik saymaz; geçerli JSON için doğru kod `INVALID_INPUT`'tur. Python paketi ve runner `RecursionError`'ı `INVALID_JSON`'a bağlar, sonuç Python sürümüne göre değişir (§6 ile çelişir). Standart bir iç içelik sınırı da koymaz; sınır koymak kural eklemektir, karar sizindir. |
+| `"TRY\n"` kabul ediliyordu | **Uyulmaması** (Python `jsonschema`), **0.1.1'de düzeltildi** | §5.1 Draft 2020-12 der; Draft 2020-12 `pattern` için ECMA-262 ister. Runner ve paket sarmalayıcısı artık desenleri ECMA-262 anlamıyla eşler (`skillchain/sozlesme.py`). |
+| Derin ama geçerli JSON `INVALID_JSON` alıyordu | **Uyulmaması**, **0.1.1'de düzeltildi** | §5.2 `INVALID_JSON` koşulları iç içelik saymaz. Ayrıştırma ve JCS denetimi artık özyinelemesiz; sonuç Python sürümüne bağlı değil (§6). Standarda iç içelik sınırı eklenmedi. |
 | İşçi Python'u 3.12.3, künye 3.12.14 | **Uyulmaması** (ortam) | F5'ten beri bilinen sınır. |
 
 ## Kurulum yönergesi (PAT-104)
@@ -111,7 +111,7 @@ cd chain
 $PY ekosistem/c/paketle.py              # ikiliyi iki kez derler, aynı değilse durur; catalog-deneysel/ altına yazar
 $PY ekosistem/c/paketle.py --denetle    # kayıtlı arşivle bayt bayt karşılaştırır
 SKILLCHAIN_WORKER_PYTHON=$PY $PY tests/test_f7.py     # 17 test (~1 dk)
-$PY ekosistem/c/fark_tarama.py --cikti runs/f7-capraz/fark-tarama.json   # 1497 girdi (~4 dk)
+$PY ekosistem/c/fark_tarama.py --cikti runs/f7-capraz/fark-tarama.json   # 1524 girdi (~5 dk)
 ```
 
 Farklı gcc sürümü farklı ikili ve farklı arşiv özeti verir; bu durumda planlardaki `archive_sha256` de değişir.
@@ -121,4 +121,4 @@ Farklı gcc sürümü farklı ikili ve farklı arşiv özeti verir; bu durumda p
 
 - Deneysel katalogda tek paket var; CSV okuma ve XLSX yazma C'ye taşınmadı.
 - Yerel işçinin bellek sınırı runner'ın Python işçisiyle aynı yoldan uygulanır; C ikilisinin 16 MB sabit bölgesi bunun altında.
-- İç içelik eşiği Python sürümüne bağlı olduğu için C sürümünün eşiği yalnız ölçüldüğü ortamda (3.12.3) birebir doğrudur.
+- `catalog-deneysel/` 0.1.0 arşivi geçmiş kanıt olarak duruyor; o sürüm eski Python davranışını (LF, iç içelik eşiği) izler.

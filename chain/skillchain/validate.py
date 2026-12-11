@@ -8,9 +8,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-import jsonschema
-
 from .runner import Catalog, RunnerError
+from .sozlesme import Dogrulayici
 
 PLAN_SCHEMA = json.loads((Path(__file__).resolve().parent.parent / "schema" / "plan.schema.json")
                          .read_text(encoding="utf-8"))
@@ -27,7 +26,7 @@ class Problem:
 
 
 def schema_problems(plan):
-    validator = jsonschema.Draft202012Validator(PLAN_SCHEMA)
+    validator = Dogrulayici(PLAN_SCHEMA)
     out = []
     for err in sorted(validator.iter_errors(plan), key=lambda e: list(e.absolute_path)):
         where = "/".join(str(p) for p in err.absolute_path) or "(kök)"
@@ -106,7 +105,7 @@ def compatible(producer, consumer, path="$"):
             bad("tüketici sabit değer kümesi bekliyor, üretici daha geniş")
     if p_values is not None:  # sabit değerler doğrudan tüketiciye karşı sınanır
         for v in p_values:
-            if not jsonschema.Draft202012Validator(consumer).is_valid(v):
+            if not Dogrulayici(consumer).is_valid(v):
                 bad(f"üreticinin sabit değeri tüketici şemasına uymuyor: {v!r}")
         return problems
 
@@ -266,7 +265,7 @@ def link_problems(plan, catalog):
             if name not in props:
                 problems.append(Problem("UNKNOWN_TARGET", where, f"{package.name} girdisinde '{name}' alanı yok"))
         for name, value in params.items():
-            if name in props and not jsonschema.Draft202012Validator(props[name]).is_valid(value):
+            if name in props and not Dogrulayici(props[name]).is_valid(value):
                 problems.append(Problem("PARAM_INVALID", where,
                                         f"'{name}' sabit değeri {package.name} girdi şemasına uymuyor"))
         for name, ref in bind.items():

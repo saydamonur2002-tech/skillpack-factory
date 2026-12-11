@@ -1,13 +1,13 @@
 ---
 name: sales-monthly-total-c
-description: "Sum sales by calendar month using exact decimal arithmetic; experimental native C build of sales-monthly-total 0.1.0, outside Skillpack Standard v3.0.0."
+description: "Sum sales by calendar month using exact decimal arithmetic; experimental native C build of sales-monthly-total 0.1.1, outside Skillpack Standard v3.0.0."
 ---
 
 # sales-monthly-total-c
 
 DENEYSEL. Standart v3.0.0 yalnız Linux üzerinde Python 3 paketlerini kapsar; bu paket kapsam dışıdır ve yayın kaydı alamaz. Yalnız zincir çalıştırıcısının deneysel kataloğundan, yerel ELF adaptörüyle çalışır.
 
-Görev `sales-monthly-total` 0.1.0 ile aynıdır: satırlar takvim ayına göre kesin ondalık aritmetikle toplanır. Tarih sırası sonucu değiştirmez. Para birimi girdi tarafından belirtilir. Toplamlar ay sırasıyla ondalık dize olarak çıkar. Şemalar ve test vektörleri Python paketinden bayt bayt aynı kopyalanmıştır.
+Görev `sales-monthly-total` 0.1.1 ile aynıdır: satırlar takvim ayına göre kesin ondalık aritmetikle toplanır. Tarih sırası sonucu değiştirmez. Para birimi girdi tarafından belirtilir. Toplamlar ay sırasıyla ondalık dize olarak çıkar. Şemalar ve test vektörleri Python paketinden bayt bayt aynı kopyalanmıştır.
 
 [Girdi şeması](schema/input.schema.json) ve [çıktı şeması](schema/output.schema.json).
 

@@ -28,12 +28,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CHAIN = HERE.parent.parent
 SOURCE = HERE / "sales-monthly-total-c"
-PY_ARCHIVE = CHAIN / "catalog" / "sales-monthly-total-0.1.0.zip"
+PY_ARCHIVE = CHAIN / "catalog" / "sales-monthly-total-0.1.1.zip"
 PY_NAME = "sales-monthly-total"
 OUT_DIR = CHAIN / "catalog-deneysel"
 NAME = "sales-monthly-total-c"
-VERSION = "0.1.0"
-PRODUCER_VERSION = "0.1.0"
+VERSION = "0.1.1"
+PRODUCER_VERSION = "0.1.1"
 
 COMPILER = "gcc"
 FLAGS = [

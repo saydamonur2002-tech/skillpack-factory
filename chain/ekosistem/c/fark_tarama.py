@@ -1,6 +1,6 @@
 """F7 geniş fark taraması: aynı girdiler Python başvurusuna ve C paketine verilir, çıkış kodu ve
 yanıt baytları karşılaştırılır. Elle yazılmış kenar durumlar, sabit tohumlu (20261211) rastgele
-girdiler, kayan sayı eşikleri ve iç içelik sınırı. Sonuç JSON olarak yazılır.
+girdiler, kayan sayı eşikleri, desen sonu LF ve 65536 bayta sığan en derin iç içelik. Sonuç JSON olarak yazılır.
 
 Kullanım (chain/ dizininden):
     $PY ekosistem/c/fark_tarama.py [--cikti runs/f7-capraz/fark-tarama.json]
@@ -19,8 +19,8 @@ import zipfile
 from pathlib import Path
 
 CHAIN = Path(__file__).resolve().parents[2]
-PY_ARCHIVE = CHAIN / "catalog" / "sales-monthly-total-0.1.0.zip"
-C_ARCHIVE = CHAIN / "catalog-deneysel" / "sales-monthly-total-c-0.1.0.zip"
+PY_ARCHIVE = CHAIN / "catalog" / "sales-monthly-total-0.1.1.zip"
+C_ARCHIVE = CHAIN / "catalog-deneysel" / "sales-monthly-total-c-0.1.1.zip"
 ENV = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "PYTHONHASHSEED": "0", "TZ": "UTC"}
 
 
@@ -98,6 +98,17 @@ def cases():
             else: v=b'{'+rnd.choice([b'"a"',b'"q\\""'])+b':'+v+b'}'
         if rnd.random()<0.5: v=b'['+v+b',{"z":1}]'
         yield v
+    # sınırsız iç içelik: 65536 bayta sığan en derin değerler; hepsi şemaya gider
+    for n in (2000, 9000, 20000, 32766):
+        yield b'['*n+b']'*n
+        yield b'['*n+b']'*(n-1)
+        yield b'{"a":'*(n//5)+b'1'+b'}'*(n//5)
+    n=32740
+    yield b'{"currency":'+b'['*n+b']'*n+b',"sales_rows":[]}'
+    for leaf in (b'"\\ud800"', b'1e400', b'9007199254740992', b'{"a":1,"a":2}', b'NaN', b'"\x01"', b'1', b'"TRY"'):
+        yield b'{"currency":"TRY","sales_rows":'+b'['*20000+leaf+b']'*20000+b'}'
+    for s_ in (b'TRY', b'TRY\\n', b'TRY\\n\\n', b'\\nTRY', b'TRY\\r', b'TRY\\u2028'):
+        yield b'{"currency":"'+s_+b'","sales_rows":[{"date":"2026-01-01","amount":"1"}]}'
 
 
 def main(argv=None):

@@ -34,11 +34,10 @@ import threading
 import time
 from pathlib import Path
 
-import jsonschema
-
 from . import redact
 from .runner import (DEFAULT_CATALOG, Catalog, CallCancelled, Environment, Runner, RunnerError, parse_json_bytes,
                      runner_error)
+from .sozlesme import Dogrulayici
 from .validate import load_plan, validate_plan
 
 LOG_FORMAT = "skillchain-run/0.2"
@@ -190,7 +189,7 @@ def run_plan(plan, plan_bytes, inputs, runner, out_dir, *, cancel=None, run_id=N
                 log["validation"] = [{"code": "MISSING_INPUT", "where": f"inputs.{name}",
                                       "reason": f"'{name}' başlangıç girdisi verilmedi"}]
                 return finish("missing_input", _failure("baslangic", "MISSING_INPUT", where=f"inputs.{name}"))
-            if not jsonschema.Draft202012Validator(decl["schema"]).is_valid(inputs[name]):
+            if not Dogrulayici(decl["schema"]).is_valid(inputs[name]):
                 log["validation"] = [{"code": "INVALID_START_INPUT", "where": f"inputs.{name}",
                                       "reason": f"'{name}' bildirilen şemaya uymuyor"}]
                 return finish("missing_input",

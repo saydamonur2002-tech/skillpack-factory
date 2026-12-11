@@ -1,8 +1,8 @@
 /*
- * sales-monthly-total-c 0.1.0 — DENEYSEL, Standart v3.0.0 kapsamı dışında (F7).
+ * sales-monthly-total-c 0.1.1 — DENEYSEL, Standart v3.0.0 kapsamı dışında (F7).
  *
  * Satış satırlarını takvim ayına göre kesin ondalık aritmetikle toplar. sales-monthly-total
- * 0.1.0 (Python) paketinin C uyarlamasıdır: aynı şemalar, aynı yanıt baytları, aynı çıkış kodları.
+ * 0.1.1 (Python) paketinin C uyarlamasıdır: aynı şemalar, aynı yanıt baytları, aynı çıkış kodları.
  *
  * Bağımsız (freestanding) yazılmıştır: C kütüphanesi, libgcc, kayan nokta ve üçüncü taraf kod
  * yoktur. İkiliye yalnız bu dosya ve sinirlar.h girer. Linux x86_64 sistem çağrıları: read,
@@ -11,12 +11,8 @@
  * Çağrı: stdin'den EOF'a kadar tek JSON nesnesi; stdout'a RFC 8785 JCS + tek LF.
  * Çıkış kodları: 0 başarı, 2 girdi hatası, 3 iç hata.
  *
- * Python başvurusunun kenar davranışları bilerek aynen izlenir (SOURCE.md, "Bilinen farklar"):
- *  - Desenler Python re.search anlamıyla okunur: '$' metnin sonunda ya da sondaki tek LF'den
- *    önce tutar. Bu yüzden "TRY\n" para birimi ve "100\n" tutarı kabul edilir.
- *  - JSON iç içelik sınırı, başvurudaki rfc8785.dumps özyinelemesinin Python yığın sınırıdır
- *    (bkz. deger_oku, ITHAL_BEDELI). Sınırı aşan girdi INVALID_JSON olur. Bu eşik başvurunun
- *    Python sürümüne bağlıdır; sözleşmenin değil, ortamın özelliğidir.
+ * Desenler ECMA-262 anlamıyla okunur ('$' yalnız metnin sonunda tutar). JSON iç içeliğinin
+ * sınırı yoktur: 65536 bayta sığan her geçerli JSON ayrıştırılır ve şemaya gider (§5.2).
  */
 
 typedef unsigned long uzunluk;
@@ -268,17 +264,15 @@ static void utf8_ekle(unsigned char *t, uzunluk *u, u32 cp) {
 
 /*
  * Dize okur ve kaçışları çözer. Eşlenmemiş vekil (\ud800 tek başına) başvuruda rfc8785
- * tarafından reddedilir: INVALID_JSON. *kacisli: dizede " \ veya U+0000–U+001F var mı
- * (başvurudaki _ESCAPE düzenlisinin çağırdığı _replace bir Python çerçevesi daha açar).
+ * tarafından reddedilir: INVALID_JSON.
  * Çözülmüş dize kaynağından uzun olamaz: bölgenin boş ucuna yazılır, sonra yalnız
  * kullanılan kadarı ayrılır.
  */
-static int dize_oku(okur *o, const unsigned char **cikan, uzunluk *uz, int *kacisli) {
+static int dize_oku(okur *o, const unsigned char **cikan, uzunluk *uz) {
     o->i++; /* açılış tırnağı */
     if (o->n - o->i + 1 > BOLGE_BAYT - bolge_dolu) { o->hata = INTERNAL_ERROR; return 0; }
     unsigned char *t = bolge + bolge_dolu;
     uzunluk u = 0;
-    *kacisli = 0;
     for (;;) {
         if (o->i >= o->n) goto bozuk;
         unsigned char c = o->s[o->i];
@@ -319,8 +313,6 @@ static int dize_oku(okur *o, const unsigned char **cikan, uzunluk *uz, int *kaci
         }
         utf8_ekle(t, &u, cp);
     }
-    for (uzunluk k = 0; k < u; k++)
-        if (t[k] < 0x20 || t[k] == '"' || t[k] == '\\') *kacisli = 1;
     bolge_dolu += hizala(u + 1);
     *cikan = t;
     *uz = u;
@@ -349,12 +341,11 @@ static int ondalik_karsilastir(const unsigned char *a, uzunluk an, isaretli aus,
  * Sayı belirteci. JSON dilbilgisi; tamsayıda |n| <= 2^53-1 (rfc8785), kesirli/üslü sayıda
  * ikili64'e yuvarlanınca sonlu olmalı (Python float() inf verirse rfc8785 reddeder). Kayan
  * nokta hesaplanmaz: değer, sinirlar.h'deki iki eşikle ondalık basamak basamak karşılaştırılır.
- * *negatif_kayan: yuvarlanınca sıfır olmayan negatif kayan sayı mı (başvuruda bir çerçeve fazla).
  */
-static int sayi_oku(okur *o, int *kayan, int *negatif_kayan) {
+static int sayi_oku(okur *o) {
+    int kayan = 0;
     uzunluk tam_bas, tam_son, kesir_bas = 0, kesir_son = 0;
-    int eksi = 0;
-    if (o->i < o->n && o->s[o->i] == '-') { o->i++; eksi = 1; }
+    if (o->i < o->n && o->s[o->i] == '-') o->i++;
     tam_bas = o->i;
     if (o->i >= o->n) goto bozuk;
     if (o->s[o->i] == '0') o->i++;
@@ -362,13 +353,11 @@ static int sayi_oku(okur *o, int *kayan, int *negatif_kayan) {
         while (o->i < o->n && o->s[o->i] >= '0' && o->s[o->i] <= '9') o->i++;
     } else goto bozuk;
     tam_son = o->i;
-    *kayan = 0;
-    *negatif_kayan = 0;
     if (o->i + 1 < o->n && o->s[o->i] == '.' && o->s[o->i + 1] >= '0' && o->s[o->i + 1] <= '9') {
         kesir_bas = ++o->i;
         while (o->i < o->n && o->s[o->i] >= '0' && o->s[o->i] <= '9') o->i++;
         kesir_son = o->i;
-        *kayan = 1;
+        kayan = 1;
     }
     isaretli us = 0;
     if (o->i < o->n && (o->s[o->i] == 'e' || o->s[o->i] == 'E')) {
@@ -383,11 +372,11 @@ static int sayi_oku(okur *o, int *kayan, int *negatif_kayan) {
         }
         if (o->i == k) o->i = geri; /* üs eksik: sayı burada biter, kalan fazladan veridir */
         else {
-            *kayan = 1;
+            kayan = 1;
             if (us_eksi) us = -us;
         }
     }
-    if (!*kayan) {
+    if (!kayan) {
         if (tam_son - tam_bas > 16) goto bozuk;
         u64 v = 0;
         for (uzunluk k = tam_bas; k < tam_son; k++) v = v * 10 + (u64)(o->s[k] - '0');
@@ -409,8 +398,6 @@ static int sayi_oku(okur *o, int *kayan, int *negatif_kayan) {
     if (rn == 0) return 1; /* sıfır (ya da -0.0): sonlu, sıfır */
     isaretli E = (isaretli)(tam_n + kesir_n - sifir) + us - (isaretli)kesir_n;
     if (ondalik_karsilastir(r, rn, E, TASMA_RAKAM, sizeof TASMA_RAKAM - 1, TASMA_US) >= 0) goto bozuk;
-    if (eksi && ondalik_karsilastir(r, rn, E, SIFIR_RAKAM, sizeof SIFIR_RAKAM - 1, SIFIR_US) > 0)
-        *negatif_kayan = 1;
     return 1;
 bozuk:
     o->hata = INVALID_JSON;
@@ -431,38 +418,15 @@ static void ekle(dugum *d, dugum *c) {
     d->adet++;
 }
 
-/*
- * Başvurudaki rfc8785.dumps'ın Python yığınında ulaştığı en derin göreli çerçeve 997'yi
- * aşarsa RecursionError -> INVALID_JSON. Değerin bedeli (d = derinlik, kök 1):
- *   null/bool/tamsayı: d; dize: d+1 (+1 kaçışlıysa); kayan: d+1 (+1 sıfır olmayan negatifse);
- *   boş dizi/nesne: d; dolu dizi: öğelerin en büyüğü;
- *   dolu nesne: her anahtar için d+1 (+1 kaçışlıysa) ve değerlerin en büyüğü.
- * Model tests/test_f7.py'de başvuru paketiyle karşılaştırılır.
- */
-#define BEDEL_SINIRI 997
-
-/*
- * Başvuru ilk dolu nesnede anahtarları "utf-16be" ile kodlar; bu kodek o an içe aktarılır ve
- * içe aktarma bulunduğu derinliğin 12 çerçeve altına iner. Kök dolu bir nesneyse bu derinlik 1'dir
- * ve etkisizdir; kök bir diziyse ilk dolu nesnenin derinliği önemlidir. Belge sırası ile
- * başvurunun yazım sırası bu ilk nesne için aynıdır. (Python 3.12.3'te ölçüldü; ortam bağımlıdır.)
- */
-#define ITHAL_BEDELI 12
-static int ilk_nesne; /* ilk dolu nesnenin derinliği; yoksa 0 */
-
-static dugum *deger_oku(okur *o, int d, int *bedel) {
-    if (d > BEDEL_SINIRI) { o->hata = INVALID_JSON; return 0; }
+static dugum *deger_oku(okur *o) {
     bosluk(o);
     if (o->i >= o->n) { o->hata = INVALID_JSON; return 0; }
     dugum *v = ayir(sizeof *v);
     if (!v) { o->hata = INTERNAL_ERROR; return 0; }
     unsigned char c = o->s[o->i];
-    *bedel = d;
     if (c == '"') {
-        int kacisli;
         v->tur = T_DIZE;
-        if (!dize_oku(o, &v->dize, &v->dize_uz, &kacisli)) return 0;
-        *bedel = d + 1 + kacisli;
+        if (!dize_oku(o, &v->dize, &v->dize_uz)) return 0;
     } else if (c == '{') {
         v->tur = T_NESNE;
         o->i++;
@@ -473,16 +437,12 @@ static dugum *deger_oku(okur *o, int d, int *bedel) {
             if (o->i >= o->n || o->s[o->i] != '"') { o->hata = INVALID_JSON; return 0; }
             const unsigned char *k;
             uzunluk ku;
-            int kacisli, cb;
-            if (!dize_oku(o, &k, &ku, &kacisli)) return 0;
-            if (!ilk_nesne) ilk_nesne = d;
-            if (d + 1 + kacisli > *bedel) *bedel = d + 1 + kacisli;
+            if (!dize_oku(o, &k, &ku)) return 0;
             bosluk(o);
             if (o->i >= o->n || o->s[o->i] != ':') { o->hata = INVALID_JSON; return 0; }
             o->i++;
-            dugum *x = deger_oku(o, d + 1, &cb);
+            dugum *x = deger_oku(o);
             if (!x) return 0;
-            if (cb > *bedel) *bedel = cb;
             x->anahtar = k;
             x->anahtar_uz = ku;
             ekle(v, x);
@@ -505,10 +465,8 @@ static dugum *deger_oku(okur *o, int d, int *bedel) {
         bosluk(o);
         if (o->i < o->n && o->s[o->i] == ']') { o->i++; return v; }
         for (;;) {
-            int cb;
-            dugum *x = deger_oku(o, d + 1, &cb);
+            dugum *x = deger_oku(o);
             if (!x) return 0;
-            if (cb > *bedel) *bedel = cb;
             ekle(v, x);
             bosluk(o);
             if (o->i < o->n && o->s[o->i] == ',') { o->i++; continue; }
@@ -517,10 +475,8 @@ static dugum *deger_oku(okur *o, int d, int *bedel) {
             return 0;
         }
     } else if (c == '-' || (c >= '0' && c <= '9')) {
-        int kayan, negatif;
         v->tur = T_SAYI;
-        if (!sayi_oku(o, &kayan, &negatif)) return 0;
-        if (kayan) *bedel = d + 1 + negatif;
+        if (!sayi_oku(o)) return 0;
     } else if (sabit(o, "true") || sabit(o, "false")) {
         v->tur = T_BOOL;
     } else if (sabit(o, "null")) {
@@ -532,25 +488,19 @@ static dugum *deger_oku(okur *o, int d, int *bedel) {
     return v;
 }
 
-/* ---------- şema (input.schema.json, Python re.search anlamıyla) ---------- */
-
-/* '$' metnin sonunda ya da sondaki tek LF'den önce tutar: desenin bakacağı gövde uzunluğu. */
-static uzunluk govde(const dugum *d) {
-    if (d->dize_uz > 0 && d->dize[d->dize_uz - 1] == '\n') return d->dize_uz - 1;
-    return d->dize_uz;
-}
+/* ---------- şema (input.schema.json, ECMA-262 desen anlamıyla) ---------- */
 
 static int rakam(unsigned char c) { return c >= '0' && c <= '9'; }
 
 static int desen_para(const dugum *d) { /* ^[A-Z]{3}$ */
-    if (d->tur != T_DIZE || govde(d) != 3) return 0;
+    if (d->tur != T_DIZE || d->dize_uz != 3) return 0;
     for (int k = 0; k < 3; k++)
         if (d->dize[k] < 'A' || d->dize[k] > 'Z') return 0;
     return 1;
 }
 
 static int desen_tarih(const dugum *d) { /* ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ */
-    if (d->tur != T_DIZE || govde(d) != 10) return 0;
+    if (d->tur != T_DIZE || d->dize_uz != 10) return 0;
     for (int k = 0; k < 10; k++) {
         if (k == 4 || k == 7) {
             if (d->dize[k] != '-') return 0;
@@ -561,7 +511,7 @@ static int desen_tarih(const dugum *d) { /* ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ */
 
 static int desen_tutar(const dugum *d) { /* ^-?[0-9]{1,24}(\.[0-9]{1,8})?$ */
     if (d->tur != T_DIZE) return 0;
-    uzunluk n = govde(d), i = 0, b, k;
+    uzunluk n = d->dize_uz, i = 0, b, k;
     const unsigned char *s = d->dize;
     if (i < n && s[i] == '-') i++;
     b = i;
@@ -673,9 +623,9 @@ typedef struct {
     int basamak; /* en çok kesir basamağı */
 } ay_toplami;
 
-/* Tutarı 10^-8 birime çevirip biriktirir; Decimal(tutar) ile aynı değer ve üs. Sondaki LF yok sayılır. */
+/* Tutarı 10^-8 birime çevirip biriktirir; Decimal(tutar) ile aynı değer ve üs. */
 static void tutar_ekle(ay_toplami *t, const dugum *d) {
-    uzunluk n = govde(d), i = 0;
+    uzunluk n = d->dize_uz, i = 0;
     const unsigned char *s = d->dize;
     int eksi = 0, k = 0;
     unsigned char r[24 + 8];
@@ -772,13 +722,10 @@ int kok_main(void) {
     if (!utf8_gecerli(girdi, n)) return bitir(INVALID_JSON);
     if (n >= 3 && girdi[0] == 0xEF && girdi[1] == 0xBB && girdi[2] == 0xBF) return bitir(INVALID_JSON);
     okur o = {girdi, n, 0, HATA_YOK};
-    int bedel;
-    dugum *kok = deger_oku(&o, 1, &bedel);
+    dugum *kok = deger_oku(&o);
     if (!kok) return bitir(o.hata ? o.hata : INVALID_JSON);
     bosluk(&o);
     if (o.i != o.n) return bitir(INVALID_JSON);
-    if (ilk_nesne && ilk_nesne + ITHAL_BEDELI > bedel) bedel = ilk_nesne + ITHAL_BEDELI;
-    if (bedel > BEDEL_SINIRI) return bitir(INVALID_JSON);
     if (!sema_gecerli(kok)) return bitir(INVALID_INPUT);
     return bitir(islev(kok));
 }

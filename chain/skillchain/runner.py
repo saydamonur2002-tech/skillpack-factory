@@ -29,6 +29,7 @@ import jsonschema
 
 from .adapters import NATIVE_ELF, PYTHON
 from .errors import RunnerError
+from .sozlesme import Dogrulayici, desenleri_denetle, gecerli_mi, jcs, json_coz
 
 STANDARD_VERSION = "3.0.0"
 INPUT_LIMIT = 65536
@@ -77,7 +78,7 @@ def _jcs():
 
 
 def canonical(value):
-    return _jcs().dumps(value) + b"\n"
+    return jcs(value) + b"\n"
 
 
 def _fixed_body(code, message):
@@ -108,12 +109,15 @@ def _reject_constant(value):
 
 
 def parse_json_bytes(raw):
-    """§5.2 ayrıştırma: UTF-8, BOM yok, yinelenen anahtar yok, sonlu sayılar, |tamsayı| <= 2^53-1."""
+    """§5.2 ayrıştırma: UTF-8, BOM yok, yinelenen anahtar yok, sonlu sayılar, |tamsayı| <= 2^53-1.
+
+    İç içelik derinliği sınırsızdır (65536 baytlık girdiye sığan her geçerli JSON ayrıştırılır);
+    sonuç Python sürümüne bağlı değildir.
+    """
     if raw.startswith(b"\xef\xbb\xbf"):
         raise ValueError("bom")
-    value = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_keys,
-                       parse_constant=_reject_constant)
-    _jcs().dumps(value)  # aralık dışı sayıları reddeder
+    value = json_coz(raw.decode("utf-8"))
+    jcs(value)  # aralık dışı sayıları ve eşsiz vekilleri reddeder
     return value
 
 
@@ -223,8 +227,9 @@ class Catalog:
             if schema.get("$schema") != DRAFT:
                 raise RunnerError("PACKAGE_REJECTED")
             try:
-                jsonschema.Draft202012Validator.check_schema(schema)
-            except jsonschema.SchemaError:
+                Dogrulayici.check_schema(schema)
+                desenleri_denetle(schema)
+            except (jsonschema.SchemaError, ValueError):
                 raise RunnerError("PACKAGE_REJECTED")
         if input_schema.get("type") != "object" or input_schema.get("additionalProperties") is not False:
             raise RunnerError("PACKAGE_REJECTED")
@@ -383,15 +388,13 @@ class Runner:
             return skill_error("INPUT_TOO_LARGE")
         try:
             request = parse_json_bytes(raw)
-        except (ValueError, UnicodeDecodeError, OverflowError, RecursionError):
+        except (ValueError, UnicodeDecodeError, OverflowError):
             self.last_call = {"cause": "input_rejected"}
             return skill_error("INVALID_JSON")
         if not isinstance(request, dict):
             self.last_call = {"cause": "input_rejected"}
             return skill_error("INVALID_INPUT")
-        try:
-            jsonschema.Draft202012Validator(package.input_schema).validate(request)
-        except jsonschema.ValidationError:
+        if not gecerli_mi(package.input_schema, request):
             self.last_call = {"cause": "input_rejected"}
             return skill_error("INVALID_INPUT")
         try:
@@ -469,12 +472,10 @@ class Runner:
             response = parse_json_bytes(stdout[:-1])
             if canonical(response) != stdout:
                 raise ValueError("not canonical")
-        except (ValueError, UnicodeDecodeError, OverflowError, RecursionError):
+        except (ValueError, UnicodeDecodeError, OverflowError):
             self._cause = "malformed_output"
             return skill_error("INTERNAL_ERROR")
-        try:
-            jsonschema.Draft202012Validator(package.output_schema).validate(response)
-        except jsonschema.ValidationError:
+        if not gecerli_mi(package.output_schema, response):
             self._cause = "output_schema_mismatch"
             return skill_error("INTERNAL_ERROR")
         if response["ok"] is True:
