@@ -192,6 +192,78 @@ jobs:
                           print(f"ICERIK {s.name}/{ad} | {satir}")
           PYEOF
 
+      - name: "11 becerileri kafessiz calistir (Sydm, 11 Aralik): plan adimlari tool/main.py ile dogrudan"
+        if: always()
+        continue-on-error: true
+        working-directory: chain
+        run: |
+          "$VPY" - <<'PYEOF'
+          import base64, hashlib, json, subprocess, sys, tempfile, zipfile
+          from pathlib import Path
+          sys.stdout.reconfigure(encoding="utf-8")
+          sha = lambda b: hashlib.sha256(b).hexdigest()
+          cikti = Path("../kafessiz")
+          for sen in json.loads(Path("demo/senaryolar.json").read_text(encoding="utf-8"))["senaryolar"]:
+              if sen.get("ag"):
+                  print(f"KAFESSIZ {sen['ad']}: atlandi (ag gerektirir)")
+                  continue
+              plan = json.loads(Path(sen["plan"]).read_text(encoding="utf-8"))
+              girdiler = {k: Path(v[1:]).read_bytes().decode("utf-8") if v.startswith("@") else v
+                          for k, v in sen["girdiler"].items()}
+              sonuc, durdu = {}, None
+              with tempfile.TemporaryDirectory() as td:
+                  for adim in plan["steps"]:
+                      ref = adim["skill"]
+                      zp = Path("catalog") / f"{ref['name']}-{ref['version']}.zip"
+                      zb = zp.read_bytes()
+                      hedef = Path(td) / f"{ref['name']}-{ref['version']}"
+                      if not hedef.exists():
+                          zipfile.ZipFile(zp).extractall(hedef)
+                      kok = next(hedef.iterdir())
+                      istek = dict(adim.get("params", {}))
+                      for t, kaynak in adim.get("bind", {}).items():
+                          parca = kaynak.split(".")
+                          d = girdiler if parca[0] == "inputs" else sonuc[parca[1]]
+                          for x in (parca[1:] if parca[0] == "inputs" else parca[2:]):
+                              d = d[x]
+                          istek[t] = d
+                      ham = json.dumps(istek, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                      r = subprocess.run([sys.executable, "-I", "-B", "tool/main.py"], input=ham, capture_output=True,
+                                         cwd=kok, timeout=120)
+                      try:
+                          yanit = json.loads(r.stdout)
+                      except ValueError:
+                          yanit = {"ok": False, "error": {"code": "CIKTI_JSON_DEGIL"}}
+                      print(f"KAFESSIZ {sen['ad']} {adim['id']} {ref['name']} {ref['version']} zip_sha256_planla_ayni="
+                            f"{sha(zb) == ref['archive_sha256']} istek {len(ham)} bayt sha256 {sha(ham)} cikis {r.returncode} "
+                            f"ok={yanit.get('ok')} " + ("" if yanit.get("ok") else json.dumps(yanit.get("error"), ensure_ascii=False)))
+                      if r.stderr.strip():
+                          print(f"KAFESSIZ {sen['ad']} {adim['id']} stderr: {r.stderr.decode('utf-8', 'replace').strip()[-400:]}")
+                      if not yanit.get("ok"):
+                          durdu = adim["id"]
+                          break
+                      sonuc[adim["id"]] = {"result": yanit["result"]}
+              klasor = cikti / sen["ad"]
+              klasor.mkdir(parents=True, exist_ok=True)
+              if durdu:
+                  print(f"KAFESSIZ {sen['ad']}: durdu, adim {durdu}")
+                  continue
+              for ad, o in plan["outputs"].items():
+                  parca = o["from"].split(".")
+                  d = sonuc[parca[1]]
+                  for x in parca[2:]:
+                      d = d[x]
+                  if o["encoding"] == "base64":
+                      (klasor / o["file_name"]).write_bytes(base64.b64decode(d))
+                  else:
+                      (klasor / (ad + ".json")).write_bytes(json.dumps(d, ensure_ascii=False, indent=2).encode("utf-8") + b"\n")
+              for f in sorted(klasor.iterdir()):
+                  b = f.read_bytes()
+                  print(f"KAFESSIZ DOSYA {sen['ad']}/{f.name} {len(b)} bayt sha256 {sha(b)}")
+              print(f"KAFESSIZ {sen['ad']}: tamam, beklenen xlsx sha256 ile ayni="
+                    f"{sha((klasor / 'aylik-satis.xlsx').read_bytes()) == sen['beklenen'].get('xlsx_sha256')}")
+          PYEOF
+
       - name: "ozet"
         if: always()
         run: |
