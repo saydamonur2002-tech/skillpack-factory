@@ -1,0 +1,51 @@
++ id
+uid=30033(demokullanici) gid=30033(demokullanici) groups=30033(demokullanici)
++ cd /home/demokullanici
++ git clone https://github.com/saydamonur2002-tech/skillpack-factory
+Cloning into 'skillpack-factory'...
++ cd skillpack-factory
++ git checkout f11-prototip
+Switched to a new branch 'f11-prototip'
+branch 'f11-prototip' set up to track 'origin/f11-prototip'.
++ cd chain
++ uv venv --python python3.12 /home/demokullanici/py312
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.12.3 interpreter at: /usr/bin/python3.12
+Creating virtual environment at: /home/demokullanici/py312
+Activate with: source /home/demokullanici/py312/bin/activate
++ uv pip install --python /home/demokullanici/py312/bin/python --require-hashes --no-deps -r requirements-runtime.txt
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using Python 3.12.3 environment at: /home/demokullanici/py312
+Resolved 8 packages in 399ms
+Prepared 8 packages in 202ms
+Installed 8 packages in 3ms
+ + attrs==26.1.0
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + referencing==0.37.0
+ + rfc8785==0.1.4
+ + rpds-py==2026.9.1
+ + typing-extensions==4.16.0
+ + xlsxwriter==3.2.9
++ export PY=/home/demokullanici/py312/bin/python
++ PY=/home/demokullanici/py312/bin/python
++ /home/demokullanici/py312/bin/python demo/demo.py doktor
+[TAMAM] isletim_sistemi: Linux x86_64
+[SORUN] kok_kullanici: uid 30033
+        ne yapmalı: Komutları kök kullanıcıyla çalıştırın (ör. sudo -i). Kafes ad alanı ve cgroup kurar.
+[TAMAM] unshare: /usr/bin/unshare
+[TAMAM] cgroup_v1: pids ve memory bağlı
+[TAMAM] isci_python: Python 3.12.3 (/home/demokullanici/py312/bin/python)
+[TAMAM] bagimliliklar: requirements-runtime.txt ile aynı
+[TAMAM] ortam_yeri: önek /home/demokullanici/py312, taban /usr
+[TAMAM] ortam_izinleri: herkes geçebilir
+
+Ortam hazır değil; yukarıdaki SORUN satırlarını giderin.
++ echo 'doktor çıkış 2'
+doktor çıkış 2
++ /home/demokullanici/py312/bin/python demo/demo.py calistir aylik-satis --cikti /home/demokullanici/demo-ilk
+Kök kullanıcı gerekli (uid 30033): işçi kafesi ad alanı ve cgroup kurar. sudo -i ile kök olun; ortamı denetlemek için: demo.py doktor
++ echo 'calistir çıkış 2'
+calistir çıkış 2
++ git rev-parse HEAD
+14ae00583d4b33bf6e64e0305b14e4740a748083
