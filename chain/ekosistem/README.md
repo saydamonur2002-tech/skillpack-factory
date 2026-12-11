@@ -77,11 +77,30 @@ Aşağıdakiler iki ortamda aynı sonucu verir; ilk üçü **başvurunun kendi d
 | C, linux-aarch64 | Desteklenmiyor | | Adaptör mimariyi denetliyor; paket yok. |
 | Node, Go, Rust, Java, dinamik ELF | Desteklenmiyor | | Dinamik ELF adaptörce reddedilir. |
 
+**Ölçülen fark (11 Aralık 2026, aynı makine, ortanca, 30 çağrı, yalıtımsız doğrudan çağrı):**
+
+| Girdi | Python 3.12 | C | Yanıt baytları |
+| --- | --- | --- | --- |
+| 2 satır (110 bayt) | 84 ms | 0,24 ms | aynı |
+| 1400 satır (57 KB) | 110 ms | 0,75 ms | aynı |
+
+Bellek (en yüksek RSS, boş girdi): Python 19 MB, C 8,8 MB. Çalışma ortamı: Python ortamı 4,3 MB + yorumlayıcı, C ikilisi 19 KB.
+Zincir içinde fark küçülür (`topla` adımı 190 ms → 88 ms), çünkü runner'ın yalıtım ve ortam denetimi süresi baskındır.
+
 **Öneri (kabul kapısı "gerçek fayda yoksa çok dilli hedef küçültülür"):** *kapsamı daralt.* Ortak sözleşme dil bağımsız
-çalışıyor ve gerçek bir zincirde iki ortam yan yana bayt bayt aynı sonucu verdi. Ama bu örnekte C'nin ölçülen bir faydası yok:
-aynı işi yapıyor, Python başvurusunun ortam bağımlı kenar davranışlarını taklit etmek zorunda kalıyor. Python standart ortam
-olarak kalsın; C yalnız deneysel katalogda dursun. C'yi standarda almak Ek A'da `runtime`'ın değişmesi demektir; bu bir
-standart değişikliğidir ve kararı sizindir.
+çalışıyor ve iki ortam yan yana bayt bayt aynı sonucu verdi; C çağrı başına yaklaşık 100 kat hızlı. Ama bu fayda bugünkü
+zincirde runner yükü yüzünden görünmüyor ve C'yi standarda almak Ek A `runtime`, §5.2 ve §5.3 adım 4'ün değişmesi demektir.
+Python standart ortam olarak kalsın; C deneysel katalogda dursun. Standart değişikliği kararı sizindir.
+
+## Sorun standartta mı, uygulamada mı?
+
+| Bulgu | Kaynak | Açıklama |
+| --- | --- | --- |
+| C paketi standarda uygun olamaz | Standardın kapsamı (bilinçli) | §1 yalnız Python 3; §5.2 ve §5.3 adım 4 komutu `python -B tool/main.py` olarak sabitler; Ek A `runtime.python` zorunlu. Kusur değil, kapsam kararı. |
+| Glibc statik bağlama LGPL kod katar | Benim derleme seçimim | §4.4 izin listesi pakete giren bileşene uygulanır, §4.6 paket dışı ortama uygulanmaz. Standart doğru; kütüphanesiz yazımla çözüldü. |
+| `"TRY\n"` kabul ediliyor | **Uyulmaması** (Python `jsonschema`) | §5.1 Draft 2020-12 der; Draft 2020-12 `pattern` için ECMA-262 ister. ECMA-262'de `^[A-Z]{3}$` `"TRY\n"`'i reddeder (Node 22 ile denendi); Python `re.search` kabul eder. Runner da aynı kütüphaneyi kullandığı için girdi ve çıktı doğrulaması aynı açığı taşır. Katalogdaki üç paketin 11 deseni etkilenir. C paketi bu davranışı bilerek kopyalar; yani o da Draft 2020-12'ye uymaz. |
+| Derin ama geçerli JSON `INVALID_JSON` alıyor | **Uyulmaması** + standartta küçük boşluk | §5.2 `INVALID_JSON` koşulları iç içelik saymaz; geçerli JSON için doğru kod `INVALID_INPUT`'tur. Python paketi ve runner `RecursionError`'ı `INVALID_JSON`'a bağlar, sonuç Python sürümüne göre değişir (§6 ile çelişir). Standart bir iç içelik sınırı da koymaz; sınır koymak kural eklemektir, karar sizindir. |
+| İşçi Python'u 3.12.3, künye 3.12.14 | **Uyulmaması** (ortam) | F5'ten beri bilinen sınır. |
 
 ## Kurulum yönergesi (PAT-104)
 
