@@ -85,6 +85,36 @@ def python_onekleri(python):
     return onekler
 
 
+def yol_zinciri(yol):
+    """Bir yolu çözerken geçilen bütün sembolik linkler ve son gerçek yol.
+
+    uv'nin sanal ortamındaki python, sürüm dizinine değil ara bir linke (ör. /opt/uv-python/
+    cpython-3.12-macos-aarch64-none) gider. Seatbelt exec sırasında yolun her adımını denetler; yalnız son
+    gerçek yola izin verilirse execvp EPERM ile düşer (sandbox-exec 71). Linux kafesindeki python_linkleri
+    ile aynı çözüm: zinciri adım adım çöz, her linke izin ver.
+    """
+    linkler, kuyruk, simdiki, sayac = [], list(Path(yol).parts[1:]), Path("/"), 0
+    while kuyruk:
+        parca = kuyruk.pop(0)
+        if parca == "..":
+            simdiki = simdiki.parent
+            continue
+        aday = simdiki / parca
+        if aday.is_symlink():
+            sayac += 1
+            if sayac > 40:
+                raise KafesHatasi("python-link-dongusu")
+            linkler.append(str(aday))
+            hedef = os.readlink(aday)
+            if os.path.isabs(hedef):
+                simdiki, kuyruk = Path("/"), list(Path(hedef).parts[1:]) + kuyruk
+            else:
+                kuyruk = list(Path(hedef).parts) + kuyruk
+        else:
+            simdiki = aday
+    return linkler, str(simdiki)
+
+
 def profil(okunur, yazilir, calistirilir):
     satirlar = [
         "(version 1)",
@@ -137,7 +167,8 @@ class MacKafes:
         okunur, calistirilir = [], []
         if self.python_yolu:
             okunur += python_onekleri(self.python_yolu)
-            calistirilir += sorted({self.python_yolu, str(Path(self.python_yolu).resolve())})
+            linkler, gercek = yol_zinciri(self.python_yolu)
+            calistirilir += sorted({self.python_yolu, *linkler, gercek, str(Path(self.python_yolu).resolve())})
         else:
             calistirilir.append(komut[0])
         if self.paket_koku:
