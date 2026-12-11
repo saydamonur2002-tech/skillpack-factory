@@ -79,6 +79,12 @@ jobs:
           $S uv pip install --python "$VPY" --require-hashes --no-deps -r requirements-runtime.txt 2>&1 | tee ../kurulum-bagimlilik.log
           exit ${PIPESTATUS[0]}
 
+      - name: "kafes tanisi"
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        working-directory: chain
+        run: sudo "$VPY" kalite/kafes_tani.py --python "$VPY"
+
       - name: "3 doktor"
         id: doktor
         continue-on-error: true
