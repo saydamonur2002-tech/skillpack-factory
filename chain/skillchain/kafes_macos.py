@@ -250,12 +250,13 @@ libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
 s["kullanici_nobody"] = os.getuid() == arg["uid"] and os.geteuid() == arg["uid"] and os.getgid() == arg["gid"]
 def gruplar():
     # os.getgroups macOS'ta grup listesini opendirectoryd'den ister; kafeste o servis kapalı (EINVAL).
-    # Çekirdeğin kendi listesi getgroups sistem çağrısından (79) okunur.
+    # Çekirdeğin kendi listesi libc'nin düz getgroups'undan okunur (yalnız sistem çağrısı; syscall() değişken
+    # argümanlı olduğu için arm64'te ctypes'la doğru çağrılamıyor).
     try:
         return set(os.getgroups())
     except OSError:
         tampon = (ctypes.c_uint32 * 64)()
-        n = libc.syscall(79, 64, tampon)
+        n = libc.getgroups(64, tampon)
         if n < 0:
             raise
         return set(tampon[:n])
