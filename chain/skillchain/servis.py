@@ -672,8 +672,11 @@ class ServisBaglantisi:
                     hv = resp.getheader(header)
                     if hv is not None and hv.isdigit():
                         rec[key] = int(hv)
-                if status == 403 and resp.getheader("X-RateLimit-Remaining") == "0":
+                if (status == 403 and resp.getheader("X-RateLimit-Remaining") == "0"
+                        and resp.getheader("X-RateLimit-Limit") != "0"):
                     # GitHub birincil sınırı 403 ile bildirir; sıfırlanma zamanı X-RateLimit-Reset'tedir.
+                    # Sınır açıkça 0 ise kota bilgisi yoktur: EVDS kimlik hatalarında Limit/Remaining/Reset 0
+                    # gönderir; bu kota değil yetki reddidir (yeniden denenmez).
                     reset = resp.getheader("X-RateLimit-Reset")
                     wait = None
                     if reset and reset.isdigit():

@@ -330,6 +330,13 @@ class KotaTest(Temel):
         e = self.hata(self.baglan())
         self.assertEqual((e.kod, len(e.kayitlar)), ("SERVIS_KISITLADI", 1))  # tavanı aşan bekleme yok
 
+    def test_evds_tarzi_sifir_sinirli_403_yetki_reddidir(self):
+        # Gerçek EVDS anahtarsız istekte 403 ile Limit/Remaining/Reset hepsi 0 gönderir.
+        self.servis.program = [("durum", 403, {"X-RateLimit-Limit": "0", "X-RateLimit-Remaining": "0",
+                                               "X-RateLimit-Reset": "0"})]
+        e = self.hata(self.baglan())
+        self.assertEqual((e.kod, len(e.kayitlar), self.servis.sayi()), ("YETKI_REDDI", 1, 1))
+
     def test_kabul_basligi_gonderilir(self):
         uclar = {"aylik-satis": {"yontem": "GET", "yol": "/v1/satis.csv", "kapsam": "satis:oku", "tur": "metin",
                                  "kabul": "text/csv"}}

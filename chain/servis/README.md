@@ -141,6 +141,27 @@ anahtar bu süreçte hiç bulunmaz. Kanıt: `runs/f9-evds/evds.json` (yaklaşık
 | Yerel kota 1 çağrı | 2. çağrı `KOTA_DOLDU`, ağa çıkmadı |
 | Sızıntı taraması | Anahtar ve yetki başlığı çıktıda yok |
 
+### Kimlik başlığının gerçek EVDS'te sınanması
+
+Ortamın vekili evds3 isteklerindeki `key` başlığının üzerine kayıtlı anahtarı yazar (yanlış anahtar da 200
+alır). Bu yüzden vekil üzerinden runner'ın başlığı sınanamaz. `tests/f9_evds_baslik.py` adaptörü **vekilsiz**
+(IP sabitli doğrudan HTTPS) çağırır ve EVDS'in kendi yanıtlarını karşılaştırır. Kanıt: `runs/f9-evds-baslik/`.
+
+| Runner'ın gönderdiği | EVDS yanıtı | Adaptör kodu |
+| --- | --- | --- |
+| `key: <yanlış anahtar>` (öneksiz) | 401 "Invalid API Key": anahtar `key` başlığında tanındı | `YETKI_REDDI` |
+| Anahtarsız | 403 "Required request header 'key' is not present" | `YETKI_REDDI` |
+| `Authorization: Bearer <anahtar>` (eski varsayılan) | Gövdesiz 200 (seri yanlış olsa da) | `YANIT_BOZUK` (json); anahtar EVDS'e ulaşmaz |
+| `key: <gerçek anahtar>` | `EVDS_API_KEY` süreçte varsa çalışır; yoksa `atlandi` | — |
+
+Bulunan ve düzeltilen hata: EVDS kimlik hatalarında `X-RateLimit-Limit/Remaining/Reset: 0` gönderir. GitHub için
+yazılmış "403 + Remaining 0 = kota" kuralı bunu `SERVIS_KISITLADI` sayıp yeniden deniyordu. Artık sınır
+açıkça `0` ise 403 yetki reddidir (yeniden denenmez); sınırın pozitif olduğu ya da hiç verilmediği durum
+eskisi gibi kotadır.
+
+Dikkat: EVDS, `Authorization` başlığı taşıyan isteğe gövdesiz 200 döner. `tur: metin` olan bir uçta yanlış
+başlık yapılandırması hatasız boş veri üretir; EVDS ucunda kimlik her zaman `"baslik": "key"` olmalıdır.
+
 ## Sır yönetimi (PAT-50)
 
 - Anahtar ya ortam değişkeninden (`{"kaynak": "env", "ad": "SATIS_API_ANAHTARI"}`) ya da dosyadan
