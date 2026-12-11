@@ -259,10 +259,12 @@ class Environment:
         (bos_paket / "ornek").write_bytes(b"x")
         try:
             onekler = kafes.python_onekleri(self.python)
+            linkler = kafes.python_linkleri(self.python, onekler)
         except kafes.KafesHatasi:
             shutil.rmtree(isaret_dizini, ignore_errors=True)
             raise RunnerError("RUNNER_UNAVAILABLE") from None
-        izinli = sorted(kafes.IZINLI_KOK_GIRDILERI | {PurePosixPath(p).parts[1] for p in onekler})
+        izinli = sorted(kafes.IZINLI_KOK_GIRDILERI | {PurePosixPath(p).parts[1] for p in onekler}
+                        | {PurePosixPath(a).parts[1] for a, _ in linkler})
         arg = json.dumps({"deps": sorted(deps), "isaret": str(isaret), "izinli_kok": izinli})
         kafes_ = kafes.Kafes({"processes": 1, "memory_bytes": 268435456}, python_yolu=self.python,
                              paket_koku=bos_paket)

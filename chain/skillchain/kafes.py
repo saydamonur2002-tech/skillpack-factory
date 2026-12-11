@@ -169,6 +169,7 @@ def _kur(tarif):
     for kaynak, hedef in tarif["bagla"]:
         _salt_okunur_bagla(kaynak, kok + hedef)
     for ad, hedef in tarif["bag_linkleri"]:
+        os.makedirs(os.path.dirname(kok + ad), exist_ok=True)
         os.symlink(hedef, kok + ad)
     # /dev: yalnız dört aygıt
     os.makedirs(kok + "/dev")
@@ -388,6 +389,40 @@ def python_onekleri(python):
     return [str(o) for o in onekler]
 
 
+def python_linkleri(python, baglar):
+    """Yorumlayıcı yolunun geçtiği, bağlanan dizinlerin dışında kalan sembolik linkler.
+
+    uv'nin kurduğu Python'da sanal ortam ör. /home/uv-python/cpython-3.12-linux-x86_64-gnu/... yolunu
+    gösterir; o ara dizin de gerçek sürüm dizinine bir linktir. Kafeste yalnız gerçek dizin bağlanırsa
+    yol yarıda kopar (ENOENT). Bu işlev zinciri adım adım çözer ve kafeste aynen kurulacak linkleri döner.
+    """
+    kaynaklar = [Path(b) for b in baglar] + [Path("/usr")]
+    linkler, kuyruk, simdiki, sayac = [], list(Path(python).parts[1:]), Path("/"), 0
+    while kuyruk:
+        parca = kuyruk.pop(0)
+        if parca == "..":
+            simdiki = simdiki.parent
+            continue
+        aday = simdiki / parca
+        if aday.is_symlink():
+            sayac += 1
+            if sayac > 40:
+                raise KafesHatasi("python-link-dongusu")
+            hedef = os.readlink(aday)
+            if not any(k == aday or k in aday.parents for k in kaynaklar):
+                linkler.append([str(aday), hedef])
+            if os.path.isabs(hedef):
+                simdiki, kuyruk = Path("/"), list(Path(hedef).parts[1:]) + kuyruk
+            else:
+                kuyruk = list(Path(hedef).parts) + kuyruk
+        else:
+            simdiki = aday
+    for ad, _ in linkler:
+        if len(Path(ad).parts) < 3:  # kökün hemen altındaki linkler (/bin gibi) ayrı ele alınır
+            raise KafesHatasi("python-linki")
+    return linkler
+
+
 def _sahibi_olu(pid_metni):
     try:
         os.kill(int(pid_metni), 0)
@@ -562,7 +597,9 @@ class Kafes:
         linkler, baglar = _usr_linkleri() if self.usr else ([], [])
         bagla = [["/usr", "/usr"], *baglar] if self.usr else []
         if self.python_yolu:
-            bagla += [[p, p] for p in python_onekleri(self.python_yolu)]
+            onekler = python_onekleri(self.python_yolu)
+            bagla += [[p, p] for p in onekler]
+            linkler = linkler + python_linkleri(self.python_yolu, onekler)
         if self.paket_koku:
             bagla.append([str(self.paket_koku), ICERDEKI_KOK])
         self.durum_r, self.durum_w = os.pipe()

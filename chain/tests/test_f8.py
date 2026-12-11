@@ -191,6 +191,35 @@ class KabulKapisiTest(unittest.TestCase):
             self.assertEqual(self._cagir(), (*runner_error("RUNNER_UNAVAILABLE"), 0))
 
 
+class PythonLinkTest(unittest.TestCase):
+    """uv'nin kurduğu Python: sanal ortam ara bir sürüm linkinden geçer; kafeste aynı link kurulmalı."""
+
+    def test_ara_link_kafese_tasinir(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            gercek = d / "uv" / "cpython-3.12.13" / "bin"
+            gercek.mkdir(parents=True)
+            (gercek / "python3.12").write_text("")
+            os.chmod(gercek / "python3.12", 0o755)
+            (d / "uv" / "cpython-3.12").symlink_to("cpython-3.12.13")
+            venv = d / "venv"
+            (venv / "bin").mkdir(parents=True)
+            (venv / "pyvenv.cfg").write_text("home = x\n")
+            (venv / "bin" / "python").symlink_to(d / "uv" / "cpython-3.12" / "bin" / "python3.12")
+            onekler = kafes.python_onekleri(str(venv / "bin" / "python"))
+            self.assertEqual(onekler, [str(venv), str(d / "uv" / "cpython-3.12.13")])
+            self.assertEqual(kafes.python_linkleri(str(venv / "bin" / "python"), onekler),
+                             [[str(d / "uv" / "cpython-3.12"), "cpython-3.12.13"]])
+
+    def test_bagli_dizindeki_link_eklenmez(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "p" / "bin").mkdir(parents=True)
+            (d / "p" / "bin" / "python3.12").write_text("")
+            (d / "p" / "bin" / "python").symlink_to("python3.12")
+            self.assertEqual(kafes.python_linkleri(str(d / "p" / "bin" / "python"), [str(d / "p")]), [])
+
+
 class CgroupSurumTest(unittest.TestCase):
     """cgroup v1/v2 seçimi ve v2 dosya düzeni, sahte bir hiyerarşide (gerçek v2 sınaması GitHub iş akışında)."""
 

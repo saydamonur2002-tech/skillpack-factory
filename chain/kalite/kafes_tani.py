@@ -43,7 +43,10 @@ def main(argv=None):
     (paket / "ornek").write_bytes(b"x")
     onekler = kafes.python_onekleri(a.python)
     print("python önekleri:", onekler)
-    izinli = sorted(kafes.IZINLI_KOK_GIRDILERI | {PurePosixPath(x).parts[1] for x in onekler})
+    linkler = kafes.python_linkleri(a.python, onekler)
+    print("python linkleri:", linkler)
+    izinli = sorted(kafes.IZINLI_KOK_GIRDILERI | {PurePosixPath(x).parts[1] for x in onekler}
+                    | {PurePosixPath(x).parts[1] for x, _ in linkler})
     arg = json.dumps({"deps": [], "isaret": str(isaret), "izinli_kok": izinli})
     k = kafes.Kafes({"processes": 1, "memory_bytes": 268435456}, python_yolu=a.python, paket_koku=paket)
     try:
