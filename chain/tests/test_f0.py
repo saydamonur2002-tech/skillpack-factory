@@ -116,3 +116,41 @@ class SinirDenetcisi(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UstaKaydiDenetcisi(unittest.TestCase):
+    """§9.2 dış usta kaydı: özet, durum, süre ve alanlar denetlenir; künye pending kalır."""
+
+    def setUp(self):
+        self.arsiv = b"PK-ornek-arsiv"
+        self.kayit = {"role": "usta", "authority_id": "Sydm", "archive_sha256": f0_esik.sha256(self.arsiv),
+                      "standard_version": "3.0.0", "region": None, "status": "approved",
+                      "issued_at": "2026-12-11T16:50:52Z", "expires_at": None, "evidence_id": "kanit-1"}
+
+    def _denetle(self, kayit, arsiv=None, simdi="2026-12-12T00:00:00Z"):
+        with tempfile.TemporaryDirectory() as d:
+            if kayit is not None:
+                (Path(d) / "p-0.1.0.usta.json").write_text(json.dumps(kayit), encoding="utf-8")
+            return f0_esik.onay_denetle("p", "0.1.0", arsiv or self.arsiv, dizin=d, simdi=simdi)[0]
+
+    def test_gecerli_kayit_gecer(self):
+        self.assertTrue(self._denetle(self.kayit))
+
+    def test_kayit_yoksa_ya_da_ozet_farkliysa_gecmez(self):
+        self.assertFalse(self._denetle(None))
+        self.assertFalse(self._denetle(self.kayit, arsiv=b"baska-arsiv"))
+
+    def test_ret_sure_ve_eksik_alan_gecmez(self):
+        self.assertFalse(self._denetle(dict(self.kayit, status="rejected")))
+        self.assertFalse(self._denetle(dict(self.kayit, expires_at="2026-12-11T23:59:59Z")))
+        eksik = dict(self.kayit)
+        del eksik["evidence_id"]
+        self.assertFalse(self._denetle(eksik))
+
+    def test_ornek_paketlerin_kaydi_var_ve_kunye_pending(self):
+        for liste in f0_esik.ORNEKLEM.values():
+            for ad, surum, kaynak in liste:
+                arsiv = f0_esik.arsiv_bayti(kaynak)
+                with zipfile.ZipFile(io.BytesIO(arsiv)) as z:
+                    self.assertEqual(json.loads(z.read(f"{ad}/manifest.json"))["usta_onayi"], "pending")
+                self.assertTrue(f0_esik.onay_denetle(ad, surum, arsiv)[0], ad)

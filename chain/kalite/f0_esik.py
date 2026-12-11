@@ -330,6 +330,52 @@ def ozet_yaz(sonuc):
                   f"{s['tekrar_ayni']}/{s['vektor']} (x{sonuc['tekrar']})  sınıflar {s['siniflar']}")
 
 
+ONAY_DIZINI = CHAIN / "onay" / "usta"
+ONAY_ALANLARI = {"role", "authority_id", "archive_sha256", "standard_version", "region", "status", "issued_at",
+                 "expires_at", "evidence_id"}
+
+
+def onay_denetle(ad, surum, arsiv, dizin=ONAY_DIZINI, simdi=None):
+    """Bir paket arşivi için §9.2 usta kaydı: aynı özet, approved, süresi dolmamış, alanlar tam. (geçti, ayrıntı)"""
+    simdi = simdi or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    yol = Path(dizin) / f"{ad}-{surum}.usta.json"
+    if not yol.is_file():
+        return False, "kayıt yok"
+    k = json.loads(yol.read_text(encoding="utf-8"))
+    if set(k) != ONAY_ALANLARI:
+        return False, "alanlar eksik ya da fazla"
+    if k["role"] != "usta" or k["region"] is not None:
+        return False, "rol usta değil"
+    if k["archive_sha256"] != sha256(arsiv):
+        return False, "arşiv özeti kayıttakiyle eşleşmiyor"
+    if k["status"] != "approved":
+        return False, f"durum {k['status']}"
+    if k["expires_at"] is not None and k["expires_at"] <= simdi:
+        return False, "süresi dolmuş"
+    if not k["authority_id"] or not k["evidence_id"]:
+        return False, "yetkili ya da kanıt boş"
+    return True, f"{k['authority_id']}, {k['issued_at']}"
+
+
+def onay(a):
+    sonuc = {"olcum": "f0-onay/0.1", "paketler": []}
+    for grup, liste in ORNEKLEM.items():
+        for ad, surum, kaynak in liste:
+            arsiv = arsiv_bayti(kaynak)
+            with zipfile.ZipFile(io.BytesIO(arsiv)) as z:
+                kunye = json.loads(z.read(f"{ad}/manifest.json"))
+            gecti, ayrinti = onay_denetle(ad, surum, arsiv)
+            sonuc["paketler"].append({"grup": grup, "ad": ad, "surum": surum, "arsiv_sha256": sha256(arsiv),
+                                      "kunyede": kunye.get("usta_onayi"), "dis_kayit": gecti, "ayrinti": ayrinti})
+            print(("ONAYLI  " if gecti else "ONAYSIZ ") + f"{grup} {ad} {surum}: {ayrinti}")
+    gecen = sum(p["dis_kayit"] for p in sonuc["paketler"])
+    sonuc["onayli"] = gecen
+    print(f"{gecen}/{len(sonuc['paketler'])} paketin usta kaydı geçerli")
+    Path(a.cikti).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.cikti).write_text(json.dumps(sonuc, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return 0 if gecen == len(sonuc["paketler"]) else 1
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     alt = p.add_subparsers(dest="komut", required=True)
@@ -346,8 +392,10 @@ def main(argv=None):
     s.add_argument("--python", required=True)
     s.add_argument("--tekrar", type=int, default=10)
     s.add_argument("--cikti", required=True)
+    o = alt.add_parser("onay")
+    o.add_argument("--cikti", required=True)
     a = p.parse_args(argv)
-    return {"beceri": beceri, "zincir": zincir, "sinir": sinir}[a.komut](a)
+    return {"beceri": beceri, "zincir": zincir, "sinir": sinir, "onay": onay}[a.komut](a)
 
 
 if __name__ == "__main__":

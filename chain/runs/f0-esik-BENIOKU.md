@@ -9,16 +9,17 @@ ortamıyla):
 - **1. tur** (`f0-esik-1`, `f0-esik-2`, kod main `c5db280`): ilk tablo.
 - **2. tur** (`f0-esik-3`, `f0-esik-4`, kod `f0-esik-olcum` dalı): koşu kaydına CPU ve bellek eklendikten,
   pivot becerisinin iki bağımlılığı kurulduktan ve 3 beceriye dış sınır vakası yazıldıktan sonra.
-- **3. tur, Linux kurulumu** (`f0-kurulum-2`, `f0-github-linux`, `f0-regresyon-5`, kod `a441e67`): kafese
+- **3. tur, Linux kurulumu ve usta onayı** (`f0-kurulum-2`, `f0-github-linux`, `f0-regresyon-5`, kod `a441e67`): kafese
   cgroup v2 desteği eklendikten sonra kurulum eşiği yeniden ölçüldü: bu makinede (cgroup v1) iki kez, GitHub'ın
   temiz Ubuntu 26.04 makinesinde (cgroup v2) iki ayrı koşuda. macOS ve Windows sonraya ertelendi (Sydm, 11
-  Aralık); o iş `platform-macos-windows` dalında ve bitmedi.
+  Aralık); o iş `platform-macos-windows` dalında ve bitmedi. Aynı gün usta onayı 10 paket için dış kayda
+  yazıldı ve `kalite/f0_esik.py onay` ile iki kez denetlendi (`f0-esik-5`, `f0-esik-6`).
 
 Aşağıdaki tablo 2. ve 3. turun sonucudur.
 
 | Eşik | Hedef | Ölçülen | Kanıt | Sonuç |
 | --- | --- | --- | --- | --- |
-| Katalog | 10 aday, en az 5 kabul edilmiş ve çalışan paket | sales: 10 aday, 5/5 kafeste çalıştı. xlsx: 10 puanlanmış aday, 5/5 çalıştı (pivot artık dahil). Usta onayı sohbette 4 pakete verildi (sales üçlüsü ve xlsx-list-sheet-names, PAT-22); künyelerde `pending`; group-count ve xlsx beşlisi için onay kaydı yok | `f0-esik-3/4/beceri.json` | Koşullu: yalnız onay kaydı eksik |
+| Katalog | 10 aday, en az 5 kabul edilmiş ve çalışan paket | sales: 10 aday, 5/5 kafeste çalıştı. xlsx: 10 puanlanmış aday, 5/5 çalıştı (pivot dahil). Usta onayı: Sydm 11 Aralık'ta sohbette 10 paketin tamamını onayladı; her biri için arşiv özetine bağlı §9.2 dış usta kaydı yazıldı (`chain/onay/usta/`), denetim iki kez 10/10. Künyeler standart gereği `pending` kalır | `f0-esik-3/4/beceri.json`, `f0-esik-5/6/onay.json` | Geçti (onay kayıtları imzasız; SP09 yayın imzası ayrı iş) |
 | Golden testler | Kabul edilen 5 becerinin testlerinin %100'ü; her beceride normal, sınır ve hatalı girdi; bağımsız beklenen | Paket içi: 10 beceride 73/73 vektör (sales 43, xlsx 30). Dış sınır vakaları (`kalite/f0_sinir.py`, beklenen hücre içeriği sözleşmeden elle): sales-xlsx-write 6, xlsx-import-csv 6, xlsx-create-workbook 3, toplam 15/15. Bu üç becerinin her birinde artık normal, sınır ve hatalı var; xlsx-create-workbook'a bağımsız beklenenli bir vaka eklendi. Eksik kalan: xlsx-create-pivot-table'da sınır vakası ve bağımsız kahin yok (4 vektörün hepsi sözleşme kahinli) | `f0-esik-3/4/beceri.json`, `sinir.json` | Koşullu: pivot |
 | Tekrarlanabilirlik | Her beceri aynı girdiyle 10/10 aynı | 73 vektör ve 15 sınır vakası × 10 çağrı: hepsi bayt bayt aynı; iki koşu arasında da yanıt özetleri aynı | `f0-esik-3/4/beceri.json`, `sinir.json` | Geçti (10 beceri) |
 | Zincir | 3 becerilik CSV → TRY toplam → XLSX, 20/20 doğru | Her koşuda 20/20 ESLESTI; bu makinede iki turda 80 koşu, GitHub Ubuntu'da (cgroup v2) 40 koşu; hepsinde tek XLSX özeti `bc9bdcf2…` | `f0-esik-*/zincir.json`, `f0-github-linux/` | Geçti |
@@ -74,6 +75,7 @@ $PY kalite/f0_esik.py beceri --python $PY --cikti runs/<ad>/beceri.json      # g
 $PY kalite/f0_esik.py sinir --python $PY --cikti runs/<ad>/sinir.json        # 3 becerinin dış sınır vakaları
 $PY kalite/f0_esik.py zincir --python $PY --kez 20 --cikti runs/<ad>/zincir.json
 bash kalite/f0_kurulum.sh /home/<yeni-klon> /home/<yeni-ortam>                # kurulum kronometresi
+$PY kalite/f0_esik.py onay --cikti runs/<ad>/onay.json                        # usta kayıtları (§9.2)
 $PY kalite/regresyon.py --python $PY --cikti runs/<ad>
 ```
 
