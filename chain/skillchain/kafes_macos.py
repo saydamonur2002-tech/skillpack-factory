@@ -25,6 +25,7 @@ import resource
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -278,6 +279,35 @@ def yeni(limits, python_yolu=None, paket_koku=None, usr=True):
     return MacKafes(limits, python_yolu=python_yolu, paket_koku=paket_koku, usr=usr)
 
 
+BELLEK_DENEME = r"""
+import ctypes, json, os, struct
+libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
+f = libc.memorystatus_control
+f.argtypes = [ctypes.c_uint32, ctypes.c_int32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_size_t]
+sonuc = {}
+def dene(ad, *a):
+    ctypes.set_errno(0)
+    r = f(*a)
+    sonuc[ad] = "tamam" if r == 0 else "errno %d %s" % (ctypes.get_errno(), os.strerror(ctypes.get_errno()))
+buf = ctypes.create_string_buffer(16)
+dene("oku_8", 8, os.getpid(), 0, buf, 16)
+dene("gorev_siniri_6", 6, os.getpid(), 256, None, 0)
+ozellik = ctypes.create_string_buffer(struct.pack("iIiI", 256, 1, 256, 1))
+dene("ozellik_7", 7, os.getpid(), 0, ozellik, 16)
+print(json.dumps(sonuc, sort_keys=True))
+"""
+
+
+def bellek_siniri_dene(python=None):
+    """Çekirdeğin bellek sınırı çağrısını ayrı bir süreçte dener; her yol için sonuç ya da errno döner."""
+    try:
+        p = subprocess.run([python or sys.executable, "-I", "-c", BELLEK_DENEME], capture_output=True,
+                           text=True, timeout=20)
+        return json.loads(p.stdout) if p.returncode == 0 else {"hata": (p.stderr or "")[-300:]}
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return {"hata": f"{type(exc).__name__}: {exc}"}
+
+
 def on_kosullar():
     """doktor için macOS ön koşulları: (ad, tamam, ayrıntı, çözüm)."""
     import platform
@@ -287,4 +317,11 @@ def on_kosullar():
          else "bulunamadı", "macOS'un Seatbelt aracı /usr/bin/sandbox-exec gerekir (macOS 11 ve sonrası)."),
         ("macos_surumu", bool(surum), surum or "okunamadı", "macOS sürümü okunamadı."),
         ("gecici_taban", os.path.isdir(TABAN), TABAN, f"{TABAN} dizini gerekir."),
+        _bellek_kosulu(),
     ]
+
+
+def _bellek_kosulu():
+    sonuc = bellek_siniri_dene()
+    return ("bellek_siniri", sonuc.get("gorev_siniri_6") == "tamam", json.dumps(sonuc, ensure_ascii=False),
+            "Çekirdeğin süreç başına bellek sınırı (memorystatus_control) kurulamıyor; yönetici olarak çalıştırın.")
