@@ -248,7 +248,18 @@ def yaz(yol):
     return dene(f)
 libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
 s["kullanici_nobody"] = os.getuid() == arg["uid"] and os.geteuid() == arg["uid"] and os.getgid() == arg["gid"]
-s["ek_grup_yok"] = set(os.getgroups()) <= {arg["gid"]}
+def gruplar():
+    # os.getgroups macOS'ta grup listesini opendirectoryd'den ister; kafeste o servis kapalı (EINVAL).
+    # Çekirdeğin kendi listesi getgroups sistem çağrısından (79) okunur.
+    try:
+        return set(os.getgroups())
+    except OSError:
+        tampon = (ctypes.c_uint32 * 64)()
+        n = libc.syscall(79, 64, tampon)
+        if n < 0:
+            raise
+        return set(tampon[:n])
+s["ek_grup_yok"] = gruplar() <= {arg["gid"]}
 s["yetki_geri_alinamaz"] = not dene(lambda: os.setuid(0))
 s["seatbelt_icinde"] = libc.sandbox_check(os.getpid(), None, 0) == 1
 s["ag_soketi_yok"] = not dene(lambda: socket.socket(socket.AF_INET, socket.SOCK_STREAM).close())
