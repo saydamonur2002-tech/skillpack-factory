@@ -11,7 +11,7 @@ Adaptörün sağladıkları:
   Ana makine izin listesinde olmalı; `yalniz_yerel` servis yalnız geri döngü IP'sine bağlanır;
   yerel olmayan servis yalnız HTTPS ve yalnız genel adres (özel/yerel ağ adresi reddedilir).
   Bu sürümde yalnız GET (okuma) uçları tanımlanabilir. Yönlendirme izlenmez.
-* Kimlik bilgisi: anahtar ortam değişkeninden ya da sahibi bu kullanıcı olan, başkalarınca
+* Kimlik bilgisi: anahtar (varsayılan `Authorization: Bearer`, ya da yapılandırılan başlık ve önekle) ortam değişkeninden ya da sahibi bu kullanıcı olan, başkalarınca
   okunamayan (0600) ve depo dışındaki bir dosyadan, çağrı anında okunur. Anahtar kayda, hata
   metnine, repr çıktısına yazılmaz; koşu kaydı ayrıca anahtara karşı taranır.
 * Kota: servis başına pencere içindeki gönderilmiş istek sayısı; sınır dolunca istek ağa çıkmaz.
@@ -51,7 +51,15 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 ENV_RE = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
 SCOPE_RE = re.compile(r"^[a-z0-9:_.-]{1,64}$")
-PATH_RE = re.compile(r"^/[A-Za-z0-9._~/-]{0,255}$")
+# Yol sabit ve yapılandırmadan gelir. '=' ve '&' RFC 3986'da yol bölümünde geçerli alt ayraçlardır; EVDS gibi
+# servisler parametreyi yolun içinde ister (/series=X&startDate=...). '?', '#', '%', boşluk yine yasak.
+PATH_RE = re.compile(r"^/[A-Za-z0-9._~/=&-]{0,255}$")
+HEADER_RE = re.compile(r"^[A-Za-z][A-Za-z0-9-]{0,39}$")
+PREFIX_RE = re.compile(r"^[A-Za-z][A-Za-z0-9-]{0,15}$")
+# Kimlik bu başlıklara konamaz: bağlantıyı, gövdeyi, vekili veya çerezi etkilerler.
+YASAK_BASLIKLAR = {"host", "content-length", "content-type", "transfer-encoding", "connection", "keep-alive", "te",
+                   "trailer", "upgrade", "expect", "accept", "accept-encoding", "user-agent", "cookie",
+                   "proxy-authorization", "proxy-connection", "forwarded", "x-forwarded-for"}
 TOKEN_RE = re.compile(r"^[\x21-\x7e]{8,4096}$")  # görünür ASCII; CR/LF ve boşluk yok
 ACCEPT_RE = re.compile(r"^[a-z]+/[a-z0-9.+-]{1,100}$")
 DECIMAL_RE = re.compile(r"^(0|[1-9][0-9]{0,8})(\.[0-9]{1,6})?$")
@@ -194,16 +202,26 @@ def dogrula_yapilandirma(cfg):
                 add("VEKIL", f"{w}.vekil", "'ortam' ya da http://<geri döngü IP>:<port> olmalı")
         k = s.get("kimlik")
         if k is not None:
+            tasima = {"baslik", "onek"}
             if not isinstance(k, dict) or k.get("kaynak") not in ("env", "dosya"):
                 add("KIMLIK", f"{w}.kimlik", "kaynak 'env' veya 'dosya' olmalı (ya da null)")
-            elif k["kaynak"] == "env" and (set(k) != {"kaynak", "ad"} or not ENV_RE.match(str(k.get("ad")))):
-                add("KIMLIK", f"{w}.kimlik", "env için yalnız büyük harfli 'ad'")
+            elif k["kaynak"] == "env" and (set(k) - tasima != {"kaynak", "ad"} or not ENV_RE.match(str(k.get("ad")))):
+                add("KIMLIK", f"{w}.kimlik", "env için yalnız büyük harfli ASCII 'ad' (A-Z, 0-9, _)")
             elif k["kaynak"] == "dosya":
                 path = k.get("yol")
-                if set(k) != {"kaynak", "yol"} or not isinstance(path, str) or not os.path.isabs(path):
+                if set(k) - tasima != {"kaynak", "yol"} or not isinstance(path, str) or not os.path.isabs(path):
                     add("KIMLIK", f"{w}.kimlik", "dosya için mutlak 'yol'")
                 elif _under(Path(path), REPO_ROOT):
                     add("KIMLIK_DEPODA", f"{w}.kimlik", "kimlik dosyası depo içinde olamaz")
+            if isinstance(k, dict):
+                b = k.get("baslik")
+                if "baslik" in k and not (isinstance(b, str) and HEADER_RE.match(b)
+                                          and b.lower() not in YASAK_BASLIKLAR):
+                    add("KIMLIK_BASLIGI", f"{w}.kimlik.baslik",
+                        "harf ile başlayan, harf/rakam/tire başlık adı; bağlantı, gövde ve vekil başlıkları olamaz")
+                o = k.get("onek")
+                if "onek" in k and not (o is None or (isinstance(o, str) and PREFIX_RE.match(o))):
+                    add("KIMLIK_BASLIGI", f"{w}.kimlik.onek", "null ya da tek sözcük (ör. Bearer, Token)")
         ends = s.get("uclar")
         if not (isinstance(ends, dict) and ends):
             add("UC_YOK", f"{w}.uclar", "en az bir uç tanımlanmalı")
@@ -337,6 +355,14 @@ def oku_kimlik(spec, environ=None):
     if not TOKEN_RE.match(value):
         raise ServisHatasi("KIMLIK_BICIMI")
     return Sir(value)
+
+
+def kimlik_basligi(spec):
+    """Anahtarın taşınacağı (başlık, önek). Varsayılan Authorization: Bearer; 'baslik' verilip 'onek'
+    verilmezse önek yoktur (ör. EVDS: `key: <anahtar>`)."""
+    if "baslik" not in spec:
+        return "Authorization", spec.get("onek", "Bearer")
+    return spec["baslik"], spec.get("onek")
 
 
 # --------------------------------------------------------------------------- defter
@@ -590,7 +616,8 @@ class ServisBaglantisi:
                 return done(exc.kod)
             if sir.deger() not in self.sirlar:
                 self.sirlar.append(sir.deger())
-            headers["Authorization"] = "Bearer " + sir.deger()
+            name, prefix = kimlik_basligi(s["kimlik"])
+            headers[name] = (prefix + " " if prefix else "") + sir.deger()
         try:  # adres ve kimlik hazır; kota ve harcama yeri ancak şimdi, istek gerçekten gidecekse ayrılır
             self._reserve(servis, s)
         except ServisHatasi as exc:

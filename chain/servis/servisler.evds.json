@@ -1,0 +1,57 @@
+{
+  "format": "skillchain-servis/0.1",
+  "izinli_hostlar": [
+    "evds3.tcmb.gov.tr"
+  ],
+  "servisler": {
+    "evds": {
+      "taban": "https://evds3.tcmb.gov.tr",
+      "yalniz_yerel": false,
+      "vekil": "ortam",
+      "kimlik": {"kaynak": "env", "ad": "EVDS_API_KEY", "baslik": "key"},
+      "uclar": {
+        "usd-gunluk": {
+          "yontem": "GET",
+          "yol": "/igmevdsms-dis/series=TP.DK.USD.A.YTL&startDate=01-12-2026&endDate=10-12-2026&type=json",
+          "kapsam": "evds:oku",
+          "tur": "json",
+          "kabul": "application/json"
+        },
+        "usd-eur-gunluk": {
+          "yontem": "GET",
+          "yol": "/igmevdsms-dis/series=TP.DK.USD.A.YTL-TP.DK.EUR.A.YTL&startDate=08-12-2026&endDate=10-12-2026&type=json",
+          "kapsam": "evds:oku",
+          "tur": "json",
+          "kabul": "application/json"
+        },
+        "usd-aylik-ortalama": {
+          "yontem": "GET",
+          "yol": "/igmevdsms-dis/series=TP.DK.USD.A.YTL&startDate=01-09-2026&endDate=30-11-2026&frequency=5&aggregationTypes=avg&type=json",
+          "kapsam": "evds:oku",
+          "tur": "json",
+          "kabul": "application/json"
+        },
+        "usd-csv": {
+          "yontem": "GET",
+          "yol": "/igmevdsms-dis/series=TP.DK.USD.A.YTL&startDate=08-12-2026&endDate=10-12-2026&type=csv",
+          "kapsam": "evds:oku",
+          "tur": "metin",
+          "kabul": "text/plain"
+        },
+        "olmayan-seri": {
+          "yontem": "GET",
+          "yol": "/igmevdsms-dis/series=TP.YOK.BOYLE&startDate=01-12-2026&endDate=10-12-2026&type=json",
+          "kapsam": "evds:oku",
+          "tur": "json",
+          "kabul": "application/json"
+        }
+      },
+      "zaman_asimi_ms": 10000,
+      "en_fazla_yanit_bayti": 60000,
+      "kota": {"cagri": 100, "pencere_s": 3600},
+      "yeniden_deneme": {"en_fazla_deneme": 2, "bekleme_ms": 500, "retry_after_tavani_ms": 10000},
+      "ucretli": false,
+      "defter": "/var/lib/skillchain/evds-defteri.json"
+    }
+  }
+}

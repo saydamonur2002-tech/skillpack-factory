@@ -107,13 +107,47 @@ raw.githubusercontent.com `X-RateLimit-*` başlığı vermez; bu yolda servis ko
 yerel kota sayılır. Açık depoda satış biçiminde CSV yok; zinciri bu depodan tam koşmak için oraya
 `tarih,tutar` biçiminde bir dosya eklemek gerekir.
 
+## Gerçek servis: TCMB EVDS
+
+`servisler.evds.json`: yalnız `GET`, yalnız `https://evds3.tcmb.gov.tr` (evds2 buraya 302 ile yönlendirir;
+yönlendirme izlenmediği için doğrudan evds3 yazılır). Ücretsiz servis; yerel kota 100 çağrı/saat.
+
+EVDS iki noktada GitHub'dan ayrılır; adaptör bunlar için genişletildi:
+
+- **Parametre yolun içinde.** Adres `/igmevdsms-dis/series=X&startDate=GG-AA-YYYY&endDate=…&type=json`
+  biçimindedir; `?series=…` 404 döner. Uç yolu artık `=` ve `&` içerebilir (RFC 3986'da yol bölümünde geçerli
+  alt ayraçlar). `?`, `#`, `%`, boşluk ve `..` yine reddedilir; yol yine yalnız yapılandırmadan gelir.
+- **Anahtar `key` başlığında, öneksiz.** `kimlik` nesnesi isteğe bağlı `baslik` ve `onek` alır:
+  `{"kaynak": "env", "ad": "EVDS_API_KEY", "baslik": "key"}` → `key: <anahtar>`. `baslik` yoksa eski davranış
+  (`Authorization: Bearer`). `baslik` verilip `onek` verilmezse önek yoktur. Bağlantı, gövde, vekil ve çerez
+  başlıkları (`Host`, `Content-Length`, `Cookie`, `Proxy-Authorization` …) kimlik başlığı olamaz.
+
+Ortam değişkeni adı yalnız ASCII büyük harf, rakam ve `_` olabilir. Türkçe noktalı `İ` içeren
+`EVDS_APİ_KEY`, `EVDS_API_KEY` ile aynı ad değildir; yapılandırma bunu reddeder, çağrıda `KIMLIK_YOK` döner ve
+istek ağa çıkmaz.
+
+Bu bulut ortamında anahtar ağ sırrı olarak kayıtlıdır: yerel vekil evds3 isteklerine `key` başlığını kendisi
+ekler. `tests/f9_evds.py` `EVDS_API_KEY` yoksa `kimlik: null` ile çalışır (`kimlik_yolu: "ortam-vekili"`);
+anahtar bu süreçte hiç bulunmaz. Kanıt: `runs/f9-evds/evds.json` (yaklaşık 7 istek).
+
+| Sınama | Sonuç |
+| --- | --- |
+| `TP.DK.USD.A.YTL`, 01–10.12.2026 | 200; 10 kayıt, 50.7195 → 50.9776, hafta sonu 2 gün `null` |
+| USD + EUR çoklu seri | 200; 10.12.2026 USD 50.9776, EUR 55.3863 |
+| Aylık ortalama (`frequency=5&aggregationTypes=avg`) | 200; 2026-9 48.5187, 2026-10 49.3112, 2026-11 50.2238 |
+| CSV (`type=csv`) | 200; `Accept: text/csv` 406 döndürür, uçta `text/plain` kullanılır |
+| Olmayan seri kodu | 400 → `ISTEK_REDDI`, yeniden deneme yok |
+| Süre sınırı 1 ms | `ZAMAN_ASIMI`, istek gitmeden kesildi |
+| Yerel kota 1 çağrı | 2. çağrı `KOTA_DOLDU`, ağa çıkmadı |
+| Sızıntı taraması | Anahtar ve yetki başlığı çıktıda yok |
+
 ## Sır yönetimi (PAT-50)
 
 - Anahtar ya ortam değişkeninden (`{"kaynak": "env", "ad": "SATIS_API_ANAHTARI"}`) ya da dosyadan
   (`{"kaynak": "dosya", "yol": "/guvenli/x.anahtar"}`) okunur. Yapılandırmada anahtarın kendisi yoktur.
 - Dosya: sahibi çalışan kullanıcı, izin 0600, sembolik bağlantı değil, depo dışında; değilse istek gitmez
   (`KIMLIK_IZNI`, `KIMLIK_DEPODA`). CR/LF veya boşluk içeren anahtar reddedilir (başlık enjeksiyonu yok).
-- Anahtar yalnız istek anında okunur, yalnız `Authorization` başlığına konur. `repr` çıktısı `Sir(***)`;
+- Anahtar yalnız istek anında okunur, yalnız kimlik başlığına konur (varsayılan `Authorization: Bearer`, ya da `baslik`/`onek`). `repr` çıktısı `Sir(***)`;
   hata metinleri sabittir. Koşu kaydı diske yazılmadan önce anahtara ve özetine karşı taranır.
 - Anahtar işçiye hiç geçmez (işçi ayrı ad alanında, ortam devralmaz).
 - Kanıt: `runs/f9-sinirlar/ozet.json` → `sizinti` bütün dosyalarda boş; testler anahtarın kayıt, özet,

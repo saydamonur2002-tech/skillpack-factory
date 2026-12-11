@@ -233,6 +233,56 @@ class KimlikTest(Temel):
         self.assertNotIn(DAR_ANAHTAR, str(e) + repr(e) + json.dumps(e.kayitlar))
 
 
+class EvdsBicimiTest(Temel):
+    """EVDS parametreyi yolun içinde (`=` ve `&`) ve anahtarı önek olmadan `key` başlığında ister."""
+
+    YOL = "/evds/series=TP.DK.USD.A.YTL&startDate=10-12-2026&endDate=10-12-2026&type=json"
+
+    def evds(self, kimlik, environ):
+        uclar = {"usd": {"yontem": "GET", "yol": self.YOL, "kapsam": "satis:oku", "tur": "json"}}
+        return self.baglan(degisen={"uclar": uclar, "kimlik": kimlik}, environ=environ)
+
+    def test_yolda_esittir_ve_ve_isareti_gecerli(self):
+        cfg = self.cfg(uclar={"usd": {"yontem": "GET", "yol": self.YOL, "kapsam": "satis:oku", "tur": "json"}})
+        self.assertEqual(dogrula_yapilandirma(cfg), [])
+        for kotu in ("/evds/x?series=A", "/evds/x#a", "/evds/a%0d%0a", "/evds/a b", "/evds/../gizli", "evds/x=1"):
+            cfg = self.cfg(uclar={"u": {"yontem": "GET", "yol": kotu, "kapsam": "satis:oku", "tur": "json"}})
+            self.assertIn("YOL", kodlar(dogrula_yapilandirma(cfg)), kotu)
+
+    def test_anahtar_key_basliginda_oneksiz_gider(self):
+        spec = {"kaynak": "env", "ad": "EVDS_API_KEY", "baslik": "key"}
+        deger, kayit = self.evds(spec, {"EVDS_API_KEY": ANAHTAR}).getir("satis-sahte", "usd")
+        self.assertEqual(deger["items"][0], {"Tarih": "10-12-2026", "TP_DK_USD_A_YTL": "50.97760000"})
+        self.assertEqual(self.servis.istekler[-1], (self.YOL, True, ["satis:oku"]))
+        self.assertEqual(servis.kimlik_basligi(spec), ("key", None))
+        self.assertEqual(servis.kimlik_basligi({"kaynak": "env", "ad": "A"}), ("Authorization", "Bearer"))
+        self.assertNotIn(ANAHTAR, json.dumps(kayit))
+
+    def test_bearer_ile_giden_anahtari_evds_reddeder(self):
+        e = self.hata(self.evds({"kaynak": "env", "ad": "EVDS_API_KEY"}, {"EVDS_API_KEY": ANAHTAR}), "usd")
+        self.assertEqual((e.kod, e.kayitlar[0]["http"]), ("YETKI_REDDI", 401))
+
+    def test_baslik_ve_onek_denetimi(self):
+        for b in ("Host", "content-length", "Cookie", "Proxy-Authorization", "x y", "key\r\nX: 1", "", 5):
+            cfg = self.cfg(kimlik={"kaynak": "env", "ad": "A", "baslik": b})
+            self.assertIn("KIMLIK_BASLIGI", kodlar(dogrula_yapilandirma(cfg)), b)
+        for o in ("Bearer x", "", "1abc"):
+            cfg = self.cfg(kimlik={"kaynak": "env", "ad": "A", "baslik": "Authorization", "onek": o})
+            self.assertIn("KIMLIK_BASLIGI", kodlar(dogrula_yapilandirma(cfg)), o)
+        for spec in ({"kaynak": "env", "ad": "A", "baslik": "key"},
+                     {"kaynak": "env", "ad": "A", "baslik": "Authorization", "onek": "Token"},
+                     {"kaynak": "dosya", "yol": "/guvenli/x", "baslik": "X-Api-Key", "onek": None}):
+            self.assertEqual(dogrula_yapilandirma(self.cfg(kimlik=spec)), [], spec)
+
+    def test_turkce_harfli_degisken_adi_reddedilir(self):
+        # Ortamdaki `EVDS_APİ_KEY` (noktalı İ) ne ENV_RE'ye uyar ne de EVDS_API_KEY ile aynı addır.
+        cfg = self.cfg(kimlik={"kaynak": "env", "ad": "EVDS_AP\u0130_KEY", "baslik": "key"})
+        self.assertIn("KIMLIK", kodlar(dogrula_yapilandirma(cfg)))
+        e = self.hata(self.evds({"kaynak": "env", "ad": "EVDS_API_KEY", "baslik": "key"},
+                                {"EVDS_AP\u0130_KEY": ANAHTAR}), "usd")
+        self.assertEqual((e.kod, self.servis.sayi()), ("KIMLIK_YOK", 0))  # istek ağa çıkmadı
+
+
 class KotaTest(Temel):
     def test_zaman_asimi(self):
         self.servis.program = [("uyku", 1.5)] * 3

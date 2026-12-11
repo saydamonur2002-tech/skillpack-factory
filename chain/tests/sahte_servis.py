@@ -1,7 +1,7 @@
 """F9: yalnız testte kullanılan sahte (stub) API servisi.
 
 127.0.0.1 üzerinde rastgele bir portta çalışır; gerçek bir üçüncü taraf servisin davranışını taklit eder:
-Bearer anahtar ve kapsam denetimi, CSV ucu, programlanabilir yanıtlar (429 + Retry-After, 5xx, yavaş
+Bearer (ya da EVDS biçiminde `key` başlığı) anahtar ve kapsam denetimi, CSV ucu, programlanabilir yanıtlar (429 + Retry-After, 5xx, yavaş
 yanıt, yönlendirme, büyük veya bozuk gövde). Anahtarların yalnız SHA-256 özetini tutar. İnternete
 açılmaz; adres sabit olarak geri döngüdür.
 """
@@ -46,7 +46,10 @@ class SahteServis:
             def do_GET(self):
                 auth = self.headers.get("Authorization", "")
                 scopes = None
-                if auth.startswith("Bearer "):
+                if self.path.startswith("/evds/"):  # EVDS biçimi: önek yok, anahtar yalnız `key` başlığında
+                    key = self.headers.get("key", "")
+                    scopes = servis._keys.get(hashlib.sha256(key.encode()).hexdigest()) if key else None
+                elif auth.startswith("Bearer "):
                     scopes = servis._keys.get(hashlib.sha256(auth[7:].encode()).hexdigest())
                 with servis.lock:
                     servis.istekler.append((self.path, scopes is not None, sorted(scopes or ())))
@@ -80,6 +83,11 @@ class SahteServis:
                     if "satis:oku" not in scopes:
                         return self._send(403, b'{"hata":"kapsam"}', {"Content-Type": "application/json"})
                     return self._send(200, servis.csv, {"Content-Type": "text/csv; charset=utf-8"})
+                if self.path.startswith("/evds/series="):  # parametreler yolun içinde, '?' yok
+                    params = dict(kv.split("=", 1) for kv in self.path[len("/evds/"):].split("&"))
+                    body = ('{"totalCount":1,"items":[{"Tarih":"%s","%s":"50.97760000"}]}'
+                            % (params.get("startDate"), params.get("series", "").replace(".", "_"))).encode()
+                    return self._send(200, body, {"Content-Type": "application/json"})
                 if self.path == "/v1/yanki":  # anahtarı gövdede geri yansıtan kötü servis
                     return self._send(200, ("yanki " + auth).encode())
                 return self._send(404, b'{"hata":"yok"}', {"Content-Type": "application/json"})
