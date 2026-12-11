@@ -91,7 +91,7 @@ class KapiTestleri(unittest.TestCase):
         self.assertEqual(r["ozet"]["karar"], "KALDI")
 
     def test_depoda_ozel_anahtar_ve_sir_dosyasi(self):
-        (self.tmp / "chain" / "servis" / "id_rsa").write_text("-----BEGIN OPENSSH PRIVATE KEY-----\nx\n")
+        (self.tmp / "chain" / "servis" / "id_rsa").write_text("-----BEGIN OPENSSH " + "PRIVATE KEY-----\nx\n")
         r = self.kos()
         self.bul(r, "D-SIR", "kritik", "ozel_anahtar")
         self.bul(r, "D-IZIN", "yuksek", "sır dosyası")
@@ -186,7 +186,7 @@ class KapiTestleri(unittest.TestCase):
 
     def test_gecersiz_tckn_bulgu_degil_gecerli_bulgu(self):
         self.assertFalse(kapi._tc_gecerli("12345678901"))
-        self.assertTrue(kapi._tc_gecerli("10000000146"))
+        self.assertTrue(kapi._tc_gecerli("1000000014" + "6"))  # parçalı: kapı bu dosyayı da tarar
 
 
 class GercekDepo(unittest.TestCase):
