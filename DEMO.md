@@ -21,9 +21,9 @@ Veriler sentetiktir (`chain/fixture/`, `chain/demo/veri/`). Senaryo tanımları 
 
 ## Ne gerekir
 
-- Linux x86_64 ve kök kullanıcı. Kafes Linux ad alanları, seccomp ve **cgroup v1** (`pids`, `memory`)
-  kullanır. macOS, Windows ve rootless konteyner desteklenmez; cgroup v2 kullanan dağıtımlarda bu sürüm
-  çalışmaz.
+- Linux x86_64 ve kök kullanıcı. Kafes Linux ad alanları, seccomp ve cgroup (`pids`, `memory`) kullanır;
+  **cgroup v1 ve v2** ikisi de çalışır (v2: Ubuntu 22.04 ve sonrası, güncel dağıtımların çoğu). macOS,
+  Windows ve rootless konteyner bu sürümde desteklenmez (macOS ve Windows sonraki iş).
 - `git`, `unshare` (util-linux), Python 3.12 (`python3.12`) ve [uv](https://docs.astral.sh/uv/).
 - Kurulum sırasında PyPI'ye erişim (8 sabit sürümlü paket, özetleriyle). Demo koşusu ağ istemez.
 - Deponun okuma izni (depo özeldir).
@@ -38,7 +38,6 @@ Bütün komutlar kök kullanıcıyla. Yollar örnektir; Python ortamı `/home` a
 cd /home
 git clone https://github.com/saydamonur2002-tech/skillpack-factory
 cd skillpack-factory
-git checkout f11-prototip      # main'e birleşene kadar
 cd chain
 ```
 
@@ -52,6 +51,14 @@ export PY=/home/py312/bin/python
 
 `--require-hashes` her paketin özetini `requirements-runtime.txt` ile karşılaştırır; farklı bir dosya
 inerse kurulum durur. Ortam `/tmp` altında olursa kafes onu göremez, `/opt` altında olursa bir test düşer.
+
+Makinede `python3.12` yoksa uv'nin kendi Python'unu `/home` altına kurun (kafesteki `nobody` okuyabilsin
+diye; uv'nin varsayılan yeri `/root` altıdır ve oradan çalışmaz):
+
+```
+UV_PYTHON_INSTALL_DIR=/home/uv-python uv python install 3.12
+UV_PYTHON_INSTALL_DIR=/home/uv-python uv venv --python 3.12 --managed-python /home/py312
+```
 
 **3. Ortamı denetleyin**
 
@@ -128,7 +135,8 @@ anahtarla ayrıca denenmedi.
 | --- | --- | --- |
 | `doktor`: `kok_kullanici` SORUN | Kafes ad alanı ve cgroup kurar | `sudo -i` ile kök olun |
 | `calistir`: "Kök kullanıcı gerekli" | Kök olmayan kullanıcıyla çalıştırıldı; hiçbir senaryo koşmaz | `sudo -i` ile kök olun. Kurulum (klon, `uv venv`, `uv pip install`) kök olmadan da çalışır |
-| `doktor`: `cgroup_v1` SORUN | Sistem cgroup v2 kullanıyor | Bu sürüm desteklemiyor (bilinen sınır) |
+| `doktor`: `cgroup` SORUN | `pids` ya da `memory` denetleyicisi yok (v1'de bağlı değil, v2'de etkin değil) | v2'de `cat /sys/fs/cgroup/cgroup.controllers` ikisini de göstermeli; konteyner içindeyseniz konteynerin cgroup'u yazılabilir olmalı |
+| `doktor`: `ortam_izinleri` SORUN, `geçilemeyen dizin: /root` | uv, `/root` altındaki kendi Python'unu seçti | Adım 2'deki `UV_PYTHON_INSTALL_DIR=/home/uv-python` yolunu izleyin ya da `uv venv --python /usr/bin/python3.12 /home/py312` |
 | `doktor`: `bagimliliklar` SORUN | Eksik ya da farklı paket sürümü | Adım 2'deki `uv pip install` komutunu yeniden çalıştırın |
 | `doktor`: `ortam_yeri` ya da `ortam_izinleri` SORUN | Ortam `/tmp`/`/opt` altında ya da `nobody` okuyamıyor | Ortamı `/home/py312`'ye kurun |
 | `doktor`: `kafesli_cagri` SORUN, yanıtta `RUNNER_UNAVAILABLE` | Kafes ölçümü geçmedi (yetkisiz konteyner, seccomp yok) | Ayrıntı: `chain/sunucu/README.md`, `chain/sunucu/TEHDIT_MODELI.md` |
@@ -144,7 +152,7 @@ anahtarla ayrıca denenmedi.
 
 `$PY demo/demo.py liste` aynı listeyi yazar; her `rapor.html` de gösterir.
 
-- Yalnız Linux x86_64; kök kullanıcı, cgroup v1 (`pids` ve `memory`) ve `unshare` gerekir.
+- Yalnız Linux x86_64; kök kullanıcı, cgroup v1 ya da v2 (`pids` ve `memory`) ve `unshare` gerekir.
 - İşçi Python 3.12 ve `requirements-runtime.txt`'teki sabit sürümler. Künye 3.12.14 ister; runner yalnız ana.alt sürümü denetler.
 - Katalogda 4 iş becerisi var: `csv-select-columns`, `sales-csv-read`, `sales-monthly-total`, `sales-xlsx-write` (0.1.1). Künyelerde `usta_onayi` standarda göre `pending`; Sydm 11 Aralık'ta sohbette onayladı, §9.2 dış usta kaydı ayrıca tutulmalı.
 - Tarih yalnız YYYY-MM-DD; tutar nokta ondalıklı (en çok 24 tam, 8 kesir basamak). `7.800,00` reddedilir.
@@ -152,7 +160,8 @@ anahtarla ayrıca denenmedi.
 - Bir beceri çağrısı en çok 65 536 bayt JSON alır; daha büyük dosyalar bölünmelidir.
 - Excel hücreleri metin yazılır (`"2000.60"`); Excel'de TOPLA için sayıya çevirmek gerekir.
 - Kurulum kök olmayan kullanıcıyla da tamamlanır, ama senaryolar yalnız kökle koşar (`chain/runs/f11-rootsuz/`).
-- Denenemeyenler: macOS, Windows, cgroup v2 dağıtımları ve başka bir Python 3.12 yaması (makinede yalnız 3.12.3 var).
+- cgroup v2 GitHub'ın temiz Ubuntu 26.04 makinesinde uv'nin Python 3.12.13'üyle denendi (`chain/runs/f0-github-linux/`).
+- macOS ve Windows sonraya ertelendi; kafes denemesi ayrı dalda (`platform-macos-windows`), bitmedi.
 - Google Sheets'e aktarım demoda yok (11 Aralık'ta sohbetteki Google bağlayıcısıyla ayrıca yapıldı).
 
 ## Sürüm ve bağımlılıklar

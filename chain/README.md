@@ -164,7 +164,7 @@ ve `sunucu/isler.json` biçimleri, HTTP API, Runner teşhisinde yeni neden etike
 ## Bilinen sınırlar
 
 - Runner, F3'teki skill-runner prototipinin yerine geçmez; iki uygulama birleştirilmeli.
-- F8 kafesi ad alanı yalıtımıdır, sanal makine değildir (ortak çekirdek); kök yetkisi, cgroup v1 ve x86_64 ister. Artık riskler [sunucu/TEHDIT_MODELI.md](sunucu/TEHDIT_MODELI.md) içinde.
+- F8 kafesi ad alanı yalıtımıdır, sanal makine değildir (ortak çekirdek); kök yetkisi, cgroup v1 ya da v2 ve x86_64 ister. Artık riskler [sunucu/TEHDIT_MODELI.md](sunucu/TEHDIT_MODELI.md) içinde.
 - İşçi Python'u künyedeki 3.12.14 değil 3.12.3; yama farkı denetlenmiyor. Düzeltmek kurulum ister.
 - 0.1.1 paketlerini Sydm 11 Aralık 2026'da sohbette onayladı. §9.2'nin istediği dış usta kaydı ayrıca tutulmalı; künyelerde `usta_onayi` standarda göre `pending` kalır. Paket içi `tests/test_contract.py` pytest ister; pytest bu ortamda kurulu değil, vektörler aynı mantıkla `test_sozlesme.py` içinde koşuldu.
 - API çağıran deney paketi `github-blob-read` 0.2.0 (`catalog-deney-ag/`, kaynak ve doğrulama `ekosistem/api/`, kanıt `runs/deney-api/`): Sydm 11 Aralık 2026'da sohbette onayladı; künyede `usta_onayi` yine `pending` kalır. Vektörler kayıtlı yanıtla ağsız koşar, gerçek GitHub koşusu ayrı kanıttır.

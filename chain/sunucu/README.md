@@ -6,9 +6,9 @@ Tehdit modeli ve izin varsayılanları: [TEHDIT_MODELI.md](TEHDIT_MODELI.md). St
 
 `skillchain/kafes.py`, Runner'ın her işçiyi çalıştırdığı yerdir. Linux ad alanları (mount, pid, ipc, uts, net),
 `pivot_root` ile boş kök, salt okunur paket ve çalışma zamanı görünümü, 16 MiB `noexec` `/tmp` ve `/ev`,
-`nobody` kullanıcısı, boş yetki kümesi, `no_new_privs`, seccomp süzgeci ve cgroup v1 (`pids`, `memory`) sınırları.
+`nobody` kullanıcısı, boş yetki kümesi, `no_new_privs`, seccomp süzgeci ve cgroup v1 ya da v2 (`pids`, `memory`) sınırları.
 Runner her paket hazırlığında zararsız kontrol programıyla 19 denetimi ölçer; biri tutmazsa `RUNNER_UNAVAILABLE`
-döner ve işçi başlamaz. Gereksinim: Linux, kök yetkisi, `unshare` (util-linux), cgroup v1 `pids` ve `memory`, x86_64.
+döner ve işçi başlamaz. Gereksinim: Linux, kök yetkisi, `unshare` (util-linux), cgroup v1 ya da v2 `pids` ve `memory`, x86_64.
 
 ## Sunucu (PAT-42)
 
