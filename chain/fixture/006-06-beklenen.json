@@ -1,0 +1,87 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 8 satır, hücreler metin. taylor-tool-life (speed_column V_m_dak, taylor_n sütun n, taylor_c sütun C_m_dak, output_column T_dak, decimals 2; T = (C/V)^(1/n), sözleşmedeki K bağlamında ln/exp yoluyla T50, sonra half_up): 1/n tam sayı olan satırlarda T kesin kesirdir. T01: (40/30)^8 = (4/3)^8 = 65536/6561 = 9.98872… → 9.99. T02: (300/200)^4 = 1.5^4 = 81/16 = 5.0625 → 5.06 (T50 = 5.0625000…0001, 2 basamakta yarı değil). T03: (300/250)^4 = 1.2^4 = 2.0736 → 2.07. T04: V = C → r = 1, ln = 0, T = 1 → 1.00 (sınır: 1 dakikalık ömür tanımı). T05: V > C (360 > 300, sözleşmede serbest) → (5/6)^4 = 625/1296 = 0.482253… → 0.48 (sınır: T < 1 dk). T06: n = 0.3 (1/n tam değil) → T = (250/180)^(10/3) = exp(ln(25/18) / 0.3) = exp(0.328504… / 0.3) = exp(1.095014…) = 2.989223… → 2.99. T07: (700/500)^2 = 1.4^2 = 1.96 → 1.96. T08: (170/150)^8 = (17/15)^8 = 6975757441/2562890625 = 2.721831… → 2.72. Satır sırası ve öteki hücreler değişmez; T_dak en sona eklenir. table-xlsx-write: sayfa 'Takim omru', başlık ve 8 satır; V_m_dak, n, C_m_dak, T_dak sayı hücresi, takim, takim_tipi, is_malzemesi metin.",
+  "sayfa": "Takim omru",
+  "columns": [
+    "takim",
+    "takim_tipi",
+    "is_malzemesi",
+    "V_m_dak",
+    "n",
+    "C_m_dak",
+    "T_dak"
+  ],
+  "rows": [
+    [
+      "T01",
+      "HSS",
+      "S235 yapı çeliği",
+      "30",
+      "0.125",
+      "40",
+      "9.99"
+    ],
+    [
+      "T02",
+      "P25 karbür",
+      "C45 çelik",
+      "200",
+      "0.25",
+      "300",
+      "5.06"
+    ],
+    [
+      "T03",
+      "P25 karbür",
+      "C45 çelik",
+      "250",
+      "0.25",
+      "300",
+      "2.07"
+    ],
+    [
+      "T04",
+      "P25 karbür",
+      "C45 çelik",
+      "300",
+      "0.25",
+      "300",
+      "1.00"
+    ],
+    [
+      "T05",
+      "P25 karbür",
+      "C45 çelik",
+      "360",
+      "0.25",
+      "300",
+      "0.48"
+    ],
+    [
+      "T06",
+      "Kaplamalı karbür M20",
+      "1.4301 paslanmaz",
+      "180",
+      "0.3",
+      "250",
+      "2.99"
+    ],
+    [
+      "T07",
+      "Seramik",
+      "GG25 dökme demir",
+      "500",
+      "0.5",
+      "700",
+      "1.96"
+    ],
+    [
+      "T08",
+      "HSS",
+      "CuZn39Pb3 pirinç",
+      "150",
+      "0.125",
+      "170",
+      "2.72"
+    ]
+  ]
+}

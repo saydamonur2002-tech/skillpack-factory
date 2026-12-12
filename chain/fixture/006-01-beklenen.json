@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 10 satır, hücreler metin; boş alanlar \"\" olarak gelir. cnc-cutting-time (f, n ve vf sütunlarının üçü verildi, karışık liste; decimals 2, half_up, kesin kesir): MIL-01 torna-kaba 120/(0.25·800) = 120/200 = 0.6 → 0.60; MIL-01 torna-ince 120/(0.1·1200) = 120/120 = 1 → 1.00; MIL-01 freze-kama 45/150 = 0.3 → 0.30; FLN-02 alin-tornalama 85/(0.2·600) = 85/120 = 0.708333… → 0.71; FLN-02 delme 32/(0.16·1000) = 32/160 = 0.2 → 0.20; FLN-02 freze-cep 250/400 = 0.625 → tam yarı, half_up → 0.63 (sınır durumu; half_even 0.62 verirdi); BRK-03 freze-yuzey 600/480 = 1.25 → 1.25; MIL-01 delme 18.5/(0.12·1500) = 18.5/180 = 0.102777… → 0.10; BRK-03 delme 24/(0.15·1600) = 24/240 = 0.1 → 0.10; BRK-03 pah 2/1000 = 0.002 → 0.00 (sınır durumu: yuvarlanınca sıfır, 0.00 yazılır, satır geçerli). table-group-sum keys [parca], sum_columns [kesme_dk]; sonuç yalnız parca ve kesme_dk sütunları, gruplar ilk görülme sırasıyla MIL-01, FLN-02, BRK-03; toplam yuvarlanmış 2 basamaklı değerlerin kesin toplamı, 2 kesir basamağı: MIL-01 0.60 + 1.00 + 0.30 + 0.10 = 2.00; FLN-02 0.71 + 0.20 + 0.63 = 1.54 (kesin işlem sürelerinin toplamı 1.5333… olurdu; zincir önce işlem başına yuvarlar, sonra toplar); BRK-03 1.25 + 0.10 + 0.00 = 1.35. table-xlsx-write: sayfa Kesme suresi, başlık ve 3 satır; kesme_dk sayı hücresi, parca metin.",
+  "sayfa": "Kesme suresi",
+  "columns": [
+    "parca",
+    "kesme_dk"
+  ],
+  "rows": [
+    [
+      "MIL-01",
+      "2.00"
+    ],
+    [
+      "FLN-02",
+      "1.54"
+    ],
+    [
+      "BRK-03",
+      "1.35"
+    ]
+  ]
+}

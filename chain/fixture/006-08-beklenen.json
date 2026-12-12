@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 9 satır, hücreler metin. table-group-sum (keys [makine], sum_columns [maliyet_tl, calisma_saat]; kesin toplam, yuvarlama yok, kesir basamağı gruptaki en çok kesir basamağı; sütunlar önce anahtar sonra toplamlar, ay sütunu düşer; gruplar ilk görülme sırasıyla CNC-01, CNC-02, TORNA-03, FREZE-04): CNC-01 maliyet 18500.00 + 17250.50 + 19000 = 54750.50, saat 160 + 152 + 168 = 480; CNC-02 12600.40 + 12648.60 = 25249.00, 100 + 100 = 200; TORNA-03 4200 + 8400.25 = 12600.25, 0 + 120 = 120 (Ekim'de bakımda: saat 0 olan satır maliyetiyle toplama girer; toplam saat sıfır olmadığından bölme geçerli); FREZE-04 7310.5 + 6890.25 = 14200.75, 85.5 + 79.25 = 164.75. table-column-divide (maliyet_tl / calisma_saat, 2 basamak, half_up): CNC-01 54750.50 / 480 = 114.063541… → 114.06; CNC-02 25249.00 / 200 = 126.245 tam yarı → half_up 126.25 (half_even 126.24 verirdi; sınır durumu); TORNA-03 12600.25 / 120 = 105.002083… → 105.00; FREZE-04 14200.75 / 164.75 = 56803/659 = 86.195751… → 86.20. table-xlsx-write: sayfa 'Saat ucreti', başlık ve 4 satır; maliyet_tl, calisma_saat, saat_ucreti_tl sayı hücresi, makine metin.",
+  "sayfa": "Saat ucreti",
+  "columns": [
+    "makine",
+    "maliyet_tl",
+    "calisma_saat",
+    "saat_ucreti_tl"
+  ],
+  "rows": [
+    [
+      "CNC-01",
+      "54750.50",
+      "480",
+      "114.06"
+    ],
+    [
+      "CNC-02",
+      "25249.00",
+      "200",
+      "126.25"
+    ],
+    [
+      "TORNA-03",
+      "12600.25",
+      "120",
+      "105.00"
+    ],
+    [
+      "FREZE-04",
+      "14200.75",
+      "164.75",
+      "86.20"
+    ]
+  ]
+}
