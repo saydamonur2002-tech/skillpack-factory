@@ -1,0 +1,48 @@
+{
+  "plan_format": "skillchain-plan/0.1",
+  "name": "gida-fefo-xlsx",
+  "version": "0.1.0",
+  "description": "Sektör 3, gıda üretimi: parti kayıtlarını CSV'den okur, üretim tarihine raf ömrünü ekleyip son kullanma tarihini bulur, rapor tarihinden (2026-12-12) önce süresi dolanları çıkarır, ilk son kullanma ilk çıkar (FEFO) sırasına dizer ve tek sayfalık XLSX'e yazar.",
+  "inputs": {
+    "csv_text": {
+      "description": "UTF-8 CSV; başlıkta parti, urun, uretim_tarihi, raf_omru_gun, miktar_kg sütunları.",
+      "schema": {"type": "string"}
+    }
+  },
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {"name": "csv-table-read", "version": "0.1.0", "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696"},
+      "params": {"delimiter": ","},
+      "bind": {"csv_text": "inputs.csv_text"}
+    },
+    {
+      "id": "skt",
+      "skill": {"name": "date-add-days", "version": "0.1.0", "archive_sha256": "e9aee083e35e8e49d0d4916529e7c3b22e6513ddc3a39d923d5d2b8a336b384c"},
+      "params": {"date_column": "uretim_tarihi", "days": {"column": "raf_omru_gun"}, "output_column": "son_kullanma"},
+      "bind": {"table": "steps.oku.result.table"}
+    },
+    {
+      "id": "suz",
+      "skill": {"name": "table-filter-rows", "version": "0.1.0", "archive_sha256": "c2bf0174e5dffc1ae2b1b90ff4dd87f5a8f8132f7105cea79ee5ef700611783e"},
+      "params": {"column": "son_kullanma", "operator": "ge", "type": "date", "value": "2026-12-12"},
+      "bind": {"table": "steps.skt.result.table"}
+    },
+    {
+      "id": "sirala",
+      "skill": {"name": "table-sort-rows", "version": "0.1.0", "archive_sha256": "ae8379f2229d418bed35bbcbb9511ba820675aa1e14030e1289cbea069f2cdb8"},
+      "params": {"keys": [{"column": "son_kullanma", "order": "asc", "type": "text"}, {"column": "parti", "order": "asc", "type": "text"}]},
+      "bind": {"table": "steps.suz.result.table"}
+    },
+    {
+      "id": "yaz",
+      "skill": {"name": "table-xlsx-write", "version": "0.1.0", "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b"},
+      "params": {"sheet_name": "FEFO", "number_columns": ["raf_omru_gun", "miktar_kg"]},
+      "bind": {"table": "steps.sirala.result.table"}
+    }
+  ],
+  "outputs": {
+    "fefo_tablosu": {"from": "steps.sirala.result.table", "encoding": "json"},
+    "calisma_kitabi": {"from": "steps.yaz.result.xlsx_base64", "encoding": "base64", "file_name": "gida-fefo.xlsx"}
+  }
+}

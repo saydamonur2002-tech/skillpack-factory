@@ -1,0 +1,13 @@
+{
+  "aciklama": "Elle hesaplandı. Rapor tarihi 2026-12-12. csv-table-read (ayraç virgül): 8 satır, hücreler metin. date-add-days (uretim_tarihi + raf_omru_gun → son_kullanma, en sona): P-110 2026-09-16+90: Eyl 30'a 14, Eki 31'e 45, Kas 30'a 75, +15 → 2026-12-15. P-099 2026-06-14+180: Haz 30'a 16, Tem 47, Ağu 78, Eyl 108, Eki 139, Kas 169, +11 → 2026-12-11. P-107 2026-11-28+14: Kas 30'a 2, +12 → 2026-12-12. P-102 2024-12-15+730: 2025-12-15'e 365, 2026-12-15'e 365 (arada 29 Şubat yok) → 2026-12-15. P-120 2026-12-01+21 → 2026-12-22. P-101 2026-10-01+30 → 2026-10-31. P-115 2026-03-01+365 (2027 artık değil, arada 29 Şubat yok) → 2027-03-01. P-130 2025-12-31+347: +1 → 2026-01-01, +346 → 2026'nın 347. günü (Ara 31 = 365 → Ara 13) → 2026-12-13. table-filter-rows (son_kullanma ge 2026-12-12, date): P-099 (2026-12-11, süresi bir gün önce dolmuş) ve P-101 (2026-10-31) elenir; P-107 tam son gününde (2026-12-12 = rapor tarihi) kalır. Kalan girdi sırası: P-110, P-107, P-102, P-120, P-115, P-130. table-sort-rows (son_kullanma text asc, parti text asc; YYYY-MM-DD metin sırası tarih sırasıyla aynı): 2026-12-12 P-107; 2026-12-13 P-130; 2026-12-15 P-102 ve P-110 eşit, parti kod noktasıyla P-102 < P-110 ('0' U+0030 < '1' U+0031; kararlı sıra tek başına P-110'u önce koyardı); 2026-12-22 P-120; 2027-03-01 P-115. table-xlsx-write: sayfa FEFO, başlık satırı ve 6 satır; hücre değerleri metin olarak aynı (number_columns verilmezse hepsi metin hücresi).",
+  "sayfa": "FEFO",
+  "columns": ["parti", "urun", "uretim_tarihi", "raf_omru_gun", "miktar_kg", "son_kullanma"],
+  "rows": [
+    ["P-107", "Yoğurt", "2026-11-28", "14", "120", "2026-12-12"],
+    ["P-130", "Lor", "2025-12-31", "347", "30", "2026-12-13"],
+    ["P-102", "Süt tozu", "2024-12-15", "730", "500", "2026-12-15"],
+    ["P-110", "Peynir", "2026-09-16", "90", "40", "2026-12-15"],
+    ["P-120", "Ayran", "2026-12-01", "21", "80", "2026-12-22"],
+    ["P-115", "Kaşar", "2026-03-01", "365", "60.25", "2027-03-01"]
+  ]
+}
