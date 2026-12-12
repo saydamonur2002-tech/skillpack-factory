@@ -12,25 +12,25 @@
   "steps": [
     {
       "id": "oku",
-      "skill": {"name": "csv-table-read", "version": "0.1.0", "archive_sha256": "SHA_CSV"},
+      "skill": {"name": "csv-table-read", "version": "0.1.0", "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696"},
       "params": {"delimiter": ","},
       "bind": {"csv_text": "inputs.csv_text"}
     },
     {
       "id": "planli",
-      "skill": {"name": "table-column-multiply", "version": "0.1.0", "archive_sha256": "SHA_CARP"},
+      "skill": {"name": "table-column-multiply", "version": "0.1.0", "archive_sha256": "e38348e6254337fdecabb1479bc72676b89009672e006277684a608f42a36412"},
       "params": {"left_column": "vardiya_sayisi", "right": {"constant": "480"}, "result_column": "planlanan_dk", "decimals": 0, "rounding": "half_up"},
       "bind": {"table": "steps.oku.result.table"}
     },
     {
       "id": "topla",
-      "skill": {"name": "table-group-sum", "version": "0.1.0", "archive_sha256": "SHA_TOPLA"},
+      "skill": {"name": "table-group-sum", "version": "0.1.0", "archive_sha256": "66687fbcff3c276a439b7221fa852fdece4e6d47cf16ae3d683fccffc7687512"},
       "params": {"keys": ["hat", "cevrim_sn"], "sum_columns": ["planlanan_dk", "calisma_dk", "toplam_adet", "saglam_adet"]},
       "bind": {"table": "steps.planli.result.table"}
     },
     {
       "id": "oee",
-      "skill": {"name": "oee-calc", "version": "0.1.0", "archive_sha256": "SHA_OEE"},
+      "skill": {"name": "oee-calc", "version": "0.1.0", "archive_sha256": "01a97f99dad5c4a1fa98dfd46f7084d0c3ac058e6fe54faa40a275082decdf8b"},
       "params": {
         "columns": {"planned_minutes": "planlanan_dk", "run_minutes": "calisma_dk", "ideal_cycle_seconds": "cevrim_sn", "total_count": "toplam_adet", "good_count": "saglam_adet"},
         "output_columns": {"availability": "kullanilabilirlik_yuzde", "performance": "performans_yuzde", "quality": "kalite_yuzde", "oee": "oee_yuzde"}
@@ -39,7 +39,7 @@
     },
     {
       "id": "yaz",
-      "skill": {"name": "table-xlsx-write", "version": "0.1.0", "archive_sha256": "SHA_XLSX"},
+      "skill": {"name": "table-xlsx-write", "version": "0.1.0", "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b"},
       "params": {"sheet_name": "OEE", "number_columns": ["cevrim_sn", "planlanan_dk", "calisma_dk", "toplam_adet", "saglam_adet", "kullanilabilirlik_yuzde", "performans_yuzde", "kalite_yuzde", "oee_yuzde"]},
       "bind": {"table": "steps.oee.result.table"}
     }
