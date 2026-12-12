@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 7 satır, sütunlar ilac, doz_mg, yari_omur_saat, gecen_saat; hücreler metin. half-life (N0 = doz_mg, T½ = yari_omur_saat, t = gecen_saat; r = t/T½ kesin kesir; decimals 2, half_up, tam 2 kesir basamağı; yüzde = 100·N/N0 yuvarlanmamış değerden): Parasetamol: r = 5/2.5 = 2 (tam sayı, kesin yol) → N = 1000/4 = 250 → 250.00; yüzde 100/4 = 25 → 25.00. İbuprofen: r = 3/2 (tam değil, bağlam yolu prec 50) → rd = 1.5; f = exp(−1.5·ln2) = 0.35355339059327376220042218105242451964241796884423 (= 2^−1.5); N = 400·f = 141.42135623730950488016887242096980785696718753769 → 141.42; yüzde 35.355339059327… → 35.36. Amoksisilin: t = 0 → r = 0 (tam sayı, k = 0) → N = 500/1 = 500.00, yüzde 100.00 (sınır: geçen süre sıfır). Diazepam: r = 24/43; rd = 0.55813953488372093023255813953488372093023255813953; f = 0.67917745026961176200924561305049517856357200804247; N = 10·f = 6.7917745026961… → 6.79; yüzde 67.917745026961… → 67.92. Kafein: r = 12/5 = 2.4 (tam değil); f = 0.18946457081379976029340747516330565483516044287227; N = 200·f = 37.892914162759952… → 37.89; yüzde 18.946457081379976… → 18.95. Metformin: r = 8/6.2 = 40/31; rd = 1.2903225806451612903225806451612903225806451612903; f = 0.40885959974189443124350208062834795039923090202860; N = 850·f = 347.53065978061026… → 347.53; yüzde 40.885959974189443… → 40.89. Digoksin: r = 72/36 = 2 (kesin yol) → N = 0.5/4 = 0.125 → tam yarı, sıfırdan uzağa → 0.13 (sınır); yüzde 25 → 25.00. table-xlsx-write: sayfa 'Yari omur', başlık ve 7 satır; doz_mg, yari_omur_saat, gecen_saat, kalan_mg, kalan_yuzde sayı hücresi, ilac metin.",
+  "sayfa": "Yari omur",
+  "columns": [
+    "ilac",
+    "doz_mg",
+    "yari_omur_saat",
+    "gecen_saat",
+    "kalan_mg",
+    "kalan_yuzde"
+  ],
+  "rows": [
+    [
+      "Parasetamol",
+      "1000",
+      "2.5",
+      "5",
+      "250.00",
+      "25.00"
+    ],
+    [
+      "İbuprofen",
+      "400",
+      "2",
+      "3",
+      "141.42",
+      "35.36"
+    ],
+    [
+      "Amoksisilin",
+      "500",
+      "1",
+      "0",
+      "500.00",
+      "100.00"
+    ],
+    [
+      "Diazepam",
+      "10",
+      "43",
+      "24",
+      "6.79",
+      "67.92"
+    ],
+    [
+      "Kafein",
+      "200",
+      "5",
+      "12",
+      "37.89",
+      "18.95"
+    ],
+    [
+      "Metformin",
+      "850",
+      "6.2",
+      "8",
+      "347.53",
+      "40.89"
+    ],
+    [
+      "Digoksin",
+      "0.5",
+      "36",
+      "72",
+      "0.13",
+      "25.00"
+    ]
+  ]
+}

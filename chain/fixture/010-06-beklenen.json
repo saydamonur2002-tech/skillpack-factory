@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 12 satır, hücreler metin; P-103'ün 45 dk satırı 30 dk satırından önce gelir (sözleşme: satır sırası sonucu değiştirmez; zaman yalnız eşleştirme denetimidir). dissolution-f2 (group_column profil, decimals 2; f1 = 100·Σ|R−T|/ΣR kesin kesir; f2 sözleşmedeki 50 basamaklı Decimal yoluyla: a = A, s = sqrt(a), q = 100/s, L = log10(q), f2 = 50·L; A = 1 + S/n, S = Σ(R−T)²). P-101: R 35, 58, 79, 92; T 30, 52, 80, 91; farklar 5, 6, −1, 1; n 4; Σ|d| = 13, ΣR = 264 → f1 = 1300/264 = 4.924… → 4.92. S = 25+36+1+1 = 63, A = 1 + 63/4 = 16.75; s = 4.0926763859362249849768518623669647294402434077490; q = 24.433888871261044686428966342489341668299960643278; L = 1.3879925943135679781391730801114587362933768411778; f2 = 69.399629715678398906958654005572936814668842058890 → 69.40; f1 ≤ 15 ve f2 ≥ 50 → similar. P-102 (sınır: f1 tam 15): R 20, 40, 60, 80; T 10, 30, 55, 75; farklar 10, 10, 5, 5; Σ|d| = 30, ΣR = 200 → f1 = 3000/200 = 15 tam → 15.00, sınır dahil (≤ 15). S = 100+100+25+25 = 250, A = 1 + 62.5 = 63.5; s = 7.9686887252546136833155803731227105591788461993958; q = 12.549116102763171154827685626964898518391883778576; L = 1.0986131373540121654833757364486033840958133208349; f2 = 54.930656867700608274168786822430169204790666041745 → 54.93 → similar. P-103 (sınır: f2 yazımda 50.00 ama < 50): zaman sırasıyla R 45, 70, 88, 96; T 27, 64, 82, 95.6; farklar 18, 6, 6, 0.4; Σ|d| = 30.4, ΣR = 299 → f1 = 3040/299 = 10.167… → 10.17. S = 324+36+36+0.16 = 396.16, A = 1 + 99.04 = 100.04; s = 10.001999800039990002799160263914228590279358024696; q = 9.9980005998000699748092365692865139846854838311633; L = 0.99991315847076754058868092341275589883486392306434; f2 = 49.995657923538377029434046170637794941743196153217 → half_up 2 basamak 50.00; karar yuvarlanmamış değerle: 49.9956… < 50 → not_similar (f1 ≤ 15 olduğu hâlde). Profil sırası ilk görülme: P-101, P-102, P-103. Çıkış sütunları profil, n, f1, f2, result; dakika/referans/test sütunları düşer. table-xlsx-write: sayfa 'Cozunme f2', başlık + 3 satır; n, f1, f2 sayı hücresi, profil ve result metin.",
+  "sayfa": "Cozunme f2",
+  "columns": [
+    "profil",
+    "n",
+    "f1",
+    "f2",
+    "result"
+  ],
+  "rows": [
+    [
+      "P-101",
+      "4",
+      "4.92",
+      "69.40",
+      "similar"
+    ],
+    [
+      "P-102",
+      "4",
+      "15.00",
+      "54.93",
+      "similar"
+    ],
+    [
+      "P-103",
+      "4",
+      "10.17",
+      "50.00",
+      "not_similar"
+    ]
+  ]
+}

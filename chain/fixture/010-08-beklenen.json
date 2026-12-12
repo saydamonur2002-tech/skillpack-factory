@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 10 satır. table-threshold-flag (uyari): cfu, yalnız upper 25 (dahil; değer > 25 → high, aksi ok; lower verilmediği için low yazılmaz): 3 ok, 25 ok (sınır: eşit → ok), 12 ok, 26 high, 50 high, 0 ok, 51 high, 7 ok, 18 ok, 31 high. table-threshold-flag (aksiyon): cfu, yalnız upper 50: 3 ok, 25 ok, 12 ok, 26 ok, 50 ok (sınır: aksiyon limitine eşit → aşılmadı), 0 ok, 51 high (sınır+1), 7 ok, 18 ok, 31 ok. Ara tablo sütunları oda, nokta, cfu, uyari, aksiyon. table-group-count keys [oda, uyari, aksiyon], output nokta_sayisi; gruplar ilk görülme sırasıyla: (C-101, ok, ok) satır 1, 2, 3, 9 → 4; (C-102, high, ok) satır 4, 5 → 2; (C-102, ok, ok) satır 6 → 1; (C-103, high, high) satır 7 → 1; (C-103, ok, ok) satır 8 → 1; (C-103, high, ok) satır 10 → 1. Toplam 10. nokta ve cfu sütunları düşer. table-xlsx-write: sayfa 'Ortam izleme', başlık + 6 satır; nokta_sayisi sayı hücresi.",
+  "sayfa": "Ortam izleme",
+  "columns": [
+    "oda",
+    "uyari",
+    "aksiyon",
+    "nokta_sayisi"
+  ],
+  "rows": [
+    [
+      "C-101",
+      "ok",
+      "ok",
+      "4"
+    ],
+    [
+      "C-102",
+      "high",
+      "ok",
+      "2"
+    ],
+    [
+      "C-102",
+      "ok",
+      "ok",
+      "1"
+    ],
+    [
+      "C-103",
+      "high",
+      "high",
+      "1"
+    ],
+    [
+      "C-103",
+      "ok",
+      "ok",
+      "1"
+    ],
+    [
+      "C-103",
+      "high",
+      "ok",
+      "1"
+    ]
+  ]
+}
