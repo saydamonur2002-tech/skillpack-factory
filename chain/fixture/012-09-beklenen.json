@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. UYARI: dönüşüm tablosu (012-09-donusum.csv) ÖRNEK, UYDURMA sayılardır, gerçek dönüşüm değildir; ASTM E140 / ISO 18265'ten ya da bellekten alınmadı, yalnız aradeğerleme kuralını sınamak için kuruldu. csv-table-read: ölçüm 7 satır; dönüşüm 4 satır, sütunlar HB, HRC, HV, not (not kullanılmaz, denetlenmez); 180 satırının HRC hücresi boş metin. Dönüşüm tablosu: HB 180, 240, 300, 360 kesin artan; HRC '', 20, 30, 40 (boş atlanır, aynı yönde); HV 190, 250, 315, 380 aynı yönde. hardness-convert from_scale HB, hedefler HRC → hrc, HV → hv, decimals 1, half_up: N1 240 tam eşleşme → HRC 20 → 20.0, HV 250 → 250.0. N2 270, 240 < 270 < 300 → HRC 20 + 30·10/60 = 25 → 25.0; HV 250 + 30·65/60 = 282.5 → 282.5. N3 190, 180 < 190 < 240 → HRC: 180 satırı boş → '' (boşluğun üzerinden aradeğerleme yok, sınır durumu); HV 190 + 10·60/60 = 200 → 200.0. N4 365 > 360 tablo dışı → '', '' (dış değerleme yok, sınır durumu). N5 180 tam eşleşme → HRC hücresi boş → '' (komşudan aradeğerleme yok); HV 190 → 190.0. N6 301.5, 300 < 301.5 < 360 → HRC 30 + 1.5·10/60 = 30.25 → tam yarı → 30.3 (sınır durumu); HV 315 + 1.5·65/60 = 316.625 → 316.6. N7 '300.0' sayısal olarak 300'e eşit, tam eşleşme → HRC 30.0, HV 315.0; hb hücresi '300.0' olarak aynen taşınır. Çıkış sütunları numune, hb, hrc, hv. table-xlsx-write: sayfa 'Sertlik', başlık + 7 satır; yalnız hb sayı hücresi (hrc ve hv boş metin içerdiği için sayı sütunu yapılamaz, metin hücresi olarak yazılır; boş hücreler boş metin).",
+  "sayfa": "Sertlik",
+  "columns": [
+    "numune",
+    "hb",
+    "hrc",
+    "hv"
+  ],
+  "rows": [
+    [
+      "N1",
+      "240",
+      "20.0",
+      "250.0"
+    ],
+    [
+      "N2",
+      "270",
+      "25.0",
+      "282.5"
+    ],
+    [
+      "N3",
+      "190",
+      "",
+      "200.0"
+    ],
+    [
+      "N4",
+      "365",
+      "",
+      ""
+    ],
+    [
+      "N5",
+      "180",
+      "",
+      "190.0"
+    ],
+    [
+      "N6",
+      "301.5",
+      "30.3",
+      "316.6"
+    ],
+    [
+      "N7",
+      "300.0",
+      "30.0",
+      "315.0"
+    ]
+  ]
+}

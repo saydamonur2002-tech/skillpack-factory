@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: stok 4 satır, fiyat 7 satır, hücreler metin. table-join keys [metal], iç birleşim, sol stok, sağ fiyat: sütunlar metal, miktar_ton, ardından sağın anahtar olmayanları tarih, fiyat_usd_ton; her stok satırı için eşleşen fiyat satırları fiyat sırasıyla (bir-çok eşleşme): bakir (07, 08), aluminyum (07, 08), cinko (07, 08) → 6 satır. Sınır durumları: kalay fiyat listesinde yok → düşer (değeri 0 olarak raporlanmaz, tabloda görünmez); nikel stokta yok → düşer. table-column-multiply deger_usd = miktar_ton × fiyat_usd_ton, kesin çarpım, 2 basamak half_up: bakir 12.5 × 9850.5 = 123131.25 → 123131.25; bakir 12.5 × 9902 = 123775 → 123775.00; aluminyum 40.25 × 2410 = 97002.5 → 97002.50; aluminyum 40.25 × 2398.75 = 96549.6875 → 96549.69; cinko 8.125 × 2988.2 = 24279.125 → tam yarı → 24279.13 (sınır durumu); cinko 8.125 × 2975.4 = 24175.125 → tam yarı → 24175.13. table-xlsx-write: sayfa 'Metal fiyat', başlık + 6 satır; miktar_ton, fiyat_usd_ton, deger_usd sayı hücresi; metal ve tarih metin.",
+  "sayfa": "Metal fiyat",
+  "columns": [
+    "metal",
+    "miktar_ton",
+    "tarih",
+    "fiyat_usd_ton",
+    "deger_usd"
+  ],
+  "rows": [
+    [
+      "bakir",
+      "12.5",
+      "2026-12-07",
+      "9850.5",
+      "123131.25"
+    ],
+    [
+      "bakir",
+      "12.5",
+      "2026-12-08",
+      "9902",
+      "123775.00"
+    ],
+    [
+      "aluminyum",
+      "40.25",
+      "2026-12-07",
+      "2410",
+      "97002.50"
+    ],
+    [
+      "aluminyum",
+      "40.25",
+      "2026-12-08",
+      "2398.75",
+      "96549.69"
+    ],
+    [
+      "cinko",
+      "8.125",
+      "2026-12-07",
+      "2988.2",
+      "24279.13"
+    ],
+    [
+      "cinko",
+      "8.125",
+      "2026-12-08",
+      "2975.4",
+      "24175.13"
+    ]
+  ]
+}

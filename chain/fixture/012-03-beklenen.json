@@ -1,0 +1,78 @@
+{
+  "aciklama": "Elle hesaplandı. Örnek alınan kural: sözleşmede anılan genel pratik kural biçimi 'her 25 mm kesit için 1 saat' (rate = 60/25 = 2.4 dk/mm, base 0), en kısa süre 30 dk; parametreler planda açıkça verildi, gerçek bir malzeme ya da işlem talimatı değildir ve malzeme/işlem sütunları hesabı etkilemez. csv-table-read: 8 satır. heat-treatment-time süre_dk = max(30, 2.4 × t); dakika kesin değerden 0 basamak half_up, saat kesin süre_dk / 60'tan (= t / 25 ya da 0.5) 2 basamak half_up: Pim t 8: 19.2 < 30 → 30 → 30; 0.5 → 0.50 (en kısa süre devrede). Kapak t 12.5: 2.4 × 12.5 = 30 = en kısa süre (eşitlik sınırı) → 30; 0.50. Burç t 12.9: 30.96 → 31; saat kesin 30.96 / 60 = 0.516 → 0.52 (yuvarlanmış 31 dk'dan 0.5166… → 0.52; aynı çıkar). Dişli t 13.125: 31.5 → tam yarı → 32; saat 31.5 / 60 = 0.525 → tam yarı → 0.53 (sınır durumu: iki tam yarı; yuvarlanmış 32 dk'dan türetilseydi 0.5333… → 0.53, aynı). Mil t 21: 50.4 → 50; 0.84 → 0.84 (yuvarlanmış 50 dk'dan türetilseydi 0.8333… → 0.83 olurdu; kesin değerden 0.84 doğrudur). Flanş t 50: 120 → 120; 2.00. Kalıp bloğu t 63.5: 152.4 → 152; 2.54 (yuvarlanmış 152'den 2.5333… → 2.53 olurdu; doğru 2.54). Gövde t 110: 264 → 264; 4.40. Girdi sütunları aynen, ardından tutma_dk, tutma_saat. table-xlsx-write: sayfa 'Isıl işlem', kalinlik_mm, tutma_dk, tutma_saat sayı hücresi.",
+  "sayfa": "Isıl işlem",
+  "columns": [
+    "parca",
+    "malzeme",
+    "islem",
+    "kalinlik_mm",
+    "tutma_dk",
+    "tutma_saat"
+  ],
+  "rows": [
+    [
+      "Pim",
+      "C45",
+      "sertleştirme",
+      "8",
+      "30",
+      "0.50"
+    ],
+    [
+      "Kapak",
+      "C45",
+      "normalizasyon",
+      "12.5",
+      "30",
+      "0.50"
+    ],
+    [
+      "Burç",
+      "42CrMo4",
+      "sertleştirme",
+      "12.9",
+      "31",
+      "0.52"
+    ],
+    [
+      "Dişli",
+      "42CrMo4",
+      "sertleştirme",
+      "13.125",
+      "32",
+      "0.53"
+    ],
+    [
+      "Mil",
+      "42CrMo4",
+      "menevişleme",
+      "21",
+      "50",
+      "0.84"
+    ],
+    [
+      "Flanş",
+      "S355",
+      "gerilim giderme",
+      "50",
+      "120",
+      "2.00"
+    ],
+    [
+      "Kalıp bloğu",
+      "1.2311",
+      "menevişleme",
+      "63.5",
+      "152",
+      "2.54"
+    ],
+    [
+      "Gövde",
+      "GS-C25",
+      "tavlama",
+      "110",
+      "264",
+      "4.40"
+    ]
+  ]
+}

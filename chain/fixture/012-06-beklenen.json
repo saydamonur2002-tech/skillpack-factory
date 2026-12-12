@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 12 satır, hücreler metin. table-group-count keys [parti, kusur] → adet; gruplar (parti, kusur) çiftinin ilk görülme sırasıyla: (D-101, yok) 5 [101-01, 03, 05, 07, 08]; (D-101, gaz boşluğu) 1; (D-102, yok) 2 [102-01, 03]; (D-101, çekinti) 2 [101-04, 06]; (D-103, gaz boşluğu) 1; (D-102, soğuk birleşme) 1. table-group-count keys [parti] → muayene: D-101 8, D-102 3, D-103 1 (toplam 12). table-join keys [parti], iç birleşim, sol = kusur sayımı, sağ = parti sayımı: sütunlar parti, kusur, adet, muayene; her sol satır sağda tam bir eşleşme bulur, 6 satır sol sırasıyla (partiye göre gruplanmaz; sıralama adımı yok). table-column-divide oran = adet / muayene, 2 basamak half_up: D-101 yok 5/8 = 0.625 → tam yarı → 0.63 (sınır durumu); D-101 gaz boşluğu 1/8 = 0.125 → tam yarı → 0.13 (sınır durumu; half_even olsaydı 0.12); D-102 yok 2/3 = 0.666… → 0.67; D-101 çekinti 2/8 = 0.25 → 0.25; D-103 gaz boşluğu 1/1 = 1 → 1.00 (tek dökümlü parti, sınır durumu); D-102 soğuk birleşme 1/3 = 0.333… → 0.33. Not: D-101'in yuvarlanmış oranları toplamı 0.63 + 0.13 + 0.25 = 1.01 (yuvarlama etkisi). table-xlsx-write: sayfa 'Dokum kalitesi', başlık + 6 satır; adet, muayene, oran sayı hücresi; parti ve kusur metin.",
+  "sayfa": "Dokum kalitesi",
+  "columns": [
+    "parti",
+    "kusur",
+    "adet",
+    "muayene",
+    "oran"
+  ],
+  "rows": [
+    [
+      "D-101",
+      "yok",
+      "5",
+      "8",
+      "0.63"
+    ],
+    [
+      "D-101",
+      "gaz boşluğu",
+      "1",
+      "8",
+      "0.13"
+    ],
+    [
+      "D-102",
+      "yok",
+      "2",
+      "3",
+      "0.67"
+    ],
+    [
+      "D-101",
+      "çekinti",
+      "2",
+      "8",
+      "0.25"
+    ],
+    [
+      "D-103",
+      "gaz boşluğu",
+      "1",
+      "1",
+      "1.00"
+    ],
+    [
+      "D-102",
+      "soğuk birleşme",
+      "1",
+      "3",
+      "0.33"
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: döküm 8 satır, fiyat 4 satır. table-join keys [malzeme], sol döküm, sağ fiyat, iç birleşim: sütunlar siparis, parca, malzeme, dokulen_kg, birim_fiyat_tl_kg; satırlar sol sırasıyla. Sınır durumu: S-102 Burç (CuSn10, 4.2 kg) fiyat listesinde yok → iç birleşimde düşer, maliyete girmez (S-102 dökülen kg'ı da 68.45 değil 64.25 olur); GX5CrNi19-10 fiyatı hiçbir satırla eşleşmez, kullanılmaz. 7 satır kalır. table-column-multiply maliyet_tl = dokulen_kg × birim_fiyat_tl_kg, 2 basamak half_up: S-101 Pompa gövdesi 125.4 × 38.50 = 4827.9 → 4827.90; S-101 Kapak 18.75 × 38.50 = 721.875 → tam yarı → 721.88 (half_even 721.88 de olurdu); S-101 Rotor 32.5 × 46.20 = 1501.5 → 1501.50; S-102 Vana gövdesi 64.25 × 46.20 = 2968.35 → 2968.35; S-103 Kapak 6.35 × 142.75 = 906.4625 → 906.46; S-103 Braket 2.15 × 142.75 = 306.9125 → 306.91; S-103 Flanş 40 × 38.50 = 1540 → 1540.00. table-group-sum keys [siparis], sum_columns [dokulen_kg, maliyet_tl], ilk görülme sırası, toplam yuvarlanmaz, kesir basamağı gruptaki en uzun: S-101 kg 125.4 + 18.75 + 32.5 = 176.65; TL 4827.90 + 721.88 + 1501.50 = 7051.28. S-102 kg 64.25 (tek satır); TL 2968.35. S-103 kg 6.35 + 2.15 + 40 = 48.50 (2 kesir basamağı); TL 906.46 + 306.91 + 1540.00 = 2753.37. Satır satır yuvarlandığından S-101 toplamı 7051.28'dir (yuvarlanmamış 4827.9 + 721.875 + 1501.5 = 7051.275 tek seferde half_up ile de 7051.28; S-103 yuvarlanmamış 2753.375 → 2753.38 olurdu, satır yuvarlamalı toplam 2753.37). Sütunlar siparis, dokulen_kg, maliyet_tl. table-xlsx-write: sayfa 'Döküm maliyeti', dokulen_kg ve maliyet_tl sayı hücresi.",
+  "sayfa": "Döküm maliyeti",
+  "columns": [
+    "siparis",
+    "dokulen_kg",
+    "maliyet_tl"
+  ],
+  "rows": [
+    [
+      "S-101",
+      "176.65",
+      "7051.28"
+    ],
+    [
+      "S-102",
+      "64.25",
+      "2968.35"
+    ],
+    [
+      "S-103",
+      "48.50",
+      "2753.37"
+    ]
+  ]
+}
