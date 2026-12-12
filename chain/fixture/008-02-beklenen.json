@@ -1,0 +1,56 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 12 satır, hücreler metin. bom-explode (item Komodin, quantity 4): Seviye 1 (doğrudan bileşen): Gövde 4×1 = 4; Çekmece grubu 4×2 = 8; Ayak 4×4 = 16. Gövde altı: Yan panel 4×2 = 8, Üst panel 4×1 = 4, Alt panel 4×1 = 4, Raf 4×1 = 4. Raf ayrıca Komodin'e doğrudan bağlı (ek raf): 4×1 = 4; iki yol toplanır → Raf 8; seviye en uzun yol Komodin→Gövde→Raf = 2 (sınır durumu: iki farklı yol, farklı uzunluk). Çekmece grubu altı: Çekmece önü 8×1 = 8; (Çekmece grubu, Çekmece yanı) çifti iki satırda geçer (sol ve sağ yan), miktarlar toplanır 1 + 1 = 2 → 8×2 = 16 (sınır durumu: yinelenen çift). Şifonyer→Çekmece grubu bağı Komodin'den ulaşılmaz, sayılmaz; Şifonyer ve Komodin listelenmez (döngü yok, bütün hücreler geçerli). Çıkış sütunları component, level, total_quantity; tam sayılar en kısa biçimde. bom-explode sırası level artan, eşitlikte Unicode kod noktası (A < G < R < Y < Ç U+00C7 < Ü U+00DC; 'Çekmece yanı' < 'Çekmece önü' çünkü y U+0079 < ö U+00F6): Ayak, Gövde, Çekmece grubu, Alt panel, Raf, Yan panel, Çekmece yanı, Çekmece önü, Üst panel. table-sort-rows keys total_quantity desc decimal, sonra component asc text: 16 → Ayak, Çekmece yanı; 8 → Raf, Yan panel, Çekmece grubu, Çekmece önü ('Çekmece ' sonrası g U+0067 < ö U+00F6); 4 → Alt panel, Gövde, Üst panel. Sınır durumları: decimal sıralama 16 > 8 (metin sıralamada '8' > '16' olurdu); Türkçe harfler yerel ayarsız kod noktasıyla ASCII harflerden sonra gelir; eşit anahtarlarda hiçbir ad ötekinin öneki değildir. Ara montajlar (Gövde, Çekmece grubu) da listede kalır (bom-explode ara montajları listeler; süzme becerisi zincirde yok). table-xlsx-write: sayfa Kesim listesi, başlık ve 9 satır; level ve total_quantity sayı hücresi.",
+  "sayfa": "Kesim listesi",
+  "columns": [
+    "component",
+    "level",
+    "total_quantity"
+  ],
+  "rows": [
+    [
+      "Ayak",
+      "1",
+      "16"
+    ],
+    [
+      "Çekmece yanı",
+      "2",
+      "16"
+    ],
+    [
+      "Raf",
+      "2",
+      "8"
+    ],
+    [
+      "Yan panel",
+      "2",
+      "8"
+    ],
+    [
+      "Çekmece grubu",
+      "1",
+      "8"
+    ],
+    [
+      "Çekmece önü",
+      "2",
+      "8"
+    ],
+    [
+      "Alt panel",
+      "2",
+      "4"
+    ],
+    [
+      "Gövde",
+      "1",
+      "4"
+    ],
+    [
+      "Üst panel",
+      "2",
+      "4"
+    ]
+  ]
+}

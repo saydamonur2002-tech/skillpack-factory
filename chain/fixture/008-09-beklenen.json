@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: teklif 8 satır, fiyat 7 satır, hücreler metin. table-join (keys [model_kodu], iç birleşim, birebir dizgi eşitliği): sütunlar oda, model_kodu, adet, birim_fiyat_tl; satırlar teklif sırasıyla. Sınır durumu: Mutfak/ms-120 küçük harfli, fiyat listesindeki MS-120 ile eşleşmez ve düşer (Salon/MS-120 eşleşir). table-column-multiply tutar_tl = adet × birim_fiyat_tl, 2 basamak half_up: Mutfak/UD-60 4 × 3450.00 = 13800.00; Mutfak/AD-80 3 × 4125.50 = 12376.50; Mutfak/TZ-M2 3.85 × 2180.90 = 8396.465 → tam yarı → 8396.47 (half_even olsaydı 8396.46; sınır durumu); Yatak Odası/GR-3K 1 × 18990 = 18990.00; Yatak Odası/KM-2C 2 × 2745.90 = 5491.80; Salon/MS-120 1 × 8650 = 8650.00; Salon/SN-6 6 × 1249.99 = 7499.94. table-group-sum keys [oda], sum [tutar_tl]: Mutfak = 13800.00 + 12376.50 + 8396.47 = 34572.97; Yatak Odası = 18990.00 + 5491.80 = 24481.80; Salon = 8650.00 + 7499.94 = 16149.94. Sıra ilk görülme: Mutfak, Yatak Odası, Salon. Sonuç sütunları yalnız oda, tutar_tl. Tutarlar KDV hariç. table-xlsx-write: sayfa 'Fiyat teklifi', başlık ve 3 satır; tutar_tl sayı hücresi.",
+  "sayfa": "Fiyat teklifi",
+  "columns": [
+    "oda",
+    "tutar_tl"
+  ],
+  "rows": [
+    [
+      "Mutfak",
+      "34572.97"
+    ],
+    [
+      "Yatak Odası",
+      "24481.80"
+    ],
+    [
+      "Salon",
+      "16149.94"
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır. table-column-multiply kesit_mm2 = en_mm × kalinlik_mm (0 basamak; tam sayı çarpımları): 6400, 1600, 2250, 5500, 990, 27000, 1000, 1200. table-column-multiply parca_hacim_cm3 = kesit_mm2 × boy_m (2 basamak; mm² × m = 10^-6 m³ = cm³): Masa ayağı 6400×0.75 = 4800.00; Sandalye ayağı 1600×0.45 = 720.00; Tabla kayıtı 2250×1.6 = 3600.00; Raf 5500×1.1 = 6050.00; Sandalye kayıtı 990×0.42 = 415.80; Tabla 27000×1.6 = 43200.00; Kapak çıtası 1000×0.7 = 700.00; Arkalık çıtası 1200×0.42 = 504.00. table-column-multiply toplam_hacim_cm3 = parca_hacim_cm3 × adet (2 basamak): 19200.00, 11520.00, 7200.00, 18150.00, 6652.80, 43200.00, 2100.00, 4032.00. table-group-sum keys [agac_turu], sum [toplam_hacim_cm3], ilk görülme sırası Meşe, Kayın, Ceviz: Meşe 19200 + 7200 + 43200 = 69600.00; Kayın 11520 + 6652.80 + 4032 = 22204.80; Ceviz 18150 + 2100 = 20250.00. table-column-multiply hacim_m3 = toplam_hacim_cm3 × 0.000001 (4 basamak, half_up, tek yuvarlama toplamdan sonra): Meşe 0.0696 tam → 0.0696; Kayın 0.0222048 → 0.0222; Ceviz 0.02025 → tam yarı, half_up → 0.0203 (sınır durumu; half_even 0.0202 verirdi). table-xlsx-write: sayfa Kereste m3, başlık ve 3 satır; toplam_hacim_cm3 ve hacim_m3 sayı hücresi.",
+  "sayfa": "Kereste m3",
+  "columns": [
+    "agac_turu",
+    "toplam_hacim_cm3",
+    "hacim_m3"
+  ],
+  "rows": [
+    [
+      "Meşe",
+      "69600.00",
+      "0.0696"
+    ],
+    [
+      "Kayın",
+      "22204.80",
+      "0.0222"
+    ],
+    [
+      "Ceviz",
+      "20250.00",
+      "0.0203"
+    ]
+  ]
+}

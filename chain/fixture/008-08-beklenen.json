@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 7 satır, hücreler metin. volumetric-weight (bölen sabit 5000, adet sütundan, gerçek ağırlık agirlik_kg, 2 basamak half_up; V = adet × boy × en × yük / 5000, G = adet × agirlik_kg, C = max(V, G), karşılaştırma yuvarlanmamış değerle): SV-01/K-A: V = 2 × 96000 / 5000 = 38.4 → 38.40; G = 28.4; C = 38.40. SV-01/K-B: V = 22500 / 5000 = 4.5 → 4.50; G = 9.5; C = 9.50. SV-02/K-C: V = 960000 / 5000 = 192 → 192.00; G = 95; C = 192.00. SV-02/K-A: V = 96000 / 5000 = 19.2 → 19.20; G = 20; C = 20.00. SV-03/K-D: V = 3 × 30300 / 5000 = 18.18; G = 3 × 4.0 = 12; C = 18.18. SV-01/K-E: V = 36000 / 5000 = 7.2 → 7.20; G = 7.2; V = G (sınır durumu) → C = 7.20. SV-03/K-F: V = 25 × 20 × 10.05 / 5000 = 5025 / 5000 = 1.005 → tam yarı, half_up → 1.01 (sınır durumu); G = 0.8; C = 1.005 → 1.01. table-group-sum keys [sevkiyat], sum [volumetric_kg, chargeable_kg] (yuvarlanmış satır değerlerinin kesin toplamı, hepsi 2 kesir basamaklı): SV-01: V 38.40 + 4.50 + 7.20 = 50.10; C 38.40 + 9.50 + 7.20 = 55.10. SV-02: V 192.00 + 19.20 = 211.20; C 192.00 + 20.00 = 212.00. SV-03: V 18.18 + 1.01 = 19.19; C 18.18 + 1.01 = 19.19. Sıra ilk görülme: SV-01, SV-02, SV-03. Not: chargeable_kg satır bazında max'ların toplamıdır; sevkiyat düzeyinde max(ΣV, ΣG) değildir (SV-02 için max(211.2, 115) = 211.2 olurdu, tabloda 212.00). Sonuç sütunları yalnız sevkiyat, volumetric_kg, chargeable_kg. table-xlsx-write: sayfa 'Sevkiyat ağırlığı', başlık ve 3 satır; volumetric_kg, chargeable_kg sayı hücresi.",
+  "sayfa": "Sevkiyat ağırlığı",
+  "columns": [
+    "sevkiyat",
+    "volumetric_kg",
+    "chargeable_kg"
+  ],
+  "rows": [
+    [
+      "SV-01",
+      "50.10",
+      "55.10"
+    ],
+    [
+      "SV-02",
+      "211.20",
+      "212.00"
+    ],
+    [
+      "SV-03",
+      "19.19",
+      "19.19"
+    ]
+  ]
+}

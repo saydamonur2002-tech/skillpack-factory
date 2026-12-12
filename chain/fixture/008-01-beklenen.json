@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 9 satır, hücreler metin. table-column-multiply parca_alan_mm2 = boy_mm × en_mm (2 basamak, half_up; çarpımlar tam, yuvarlama olmaz): Yan dikme 2100×600 = 1260000.00; Arkalık 2000×1260 = 2520000.00; Üst tabla 1200×600 = 720000.00; Raf 1164×580 = 675120.00; Çekmece önü 596.5×180 = 107370.00; Arkalık üst 1000×1260 = 1260000.00; Kapak 2096×596.5 = 1250264.00; Çekmece yanı 450×150 = 67500.00; Alt tabla 720000.00. table-column-multiply toplam_alan_mm2 = parca_alan_mm2 × adet (2 basamak): 2520000.00, 2520000.00, 720000.00, 2700480.00, 322110.00, 2520000.00, 2500528.00, 405000.00, 720000.00. table-group-sum keys [malzeme], sum [toplam_alan_mm2], ilk görülme sırası MDF18, HDF3, SUNTA18; kesir basamağı 2: MDF18 = 2520000 + 720000 + 2700480 + 2500528 + 720000 = 9161008.00; HDF3 = 2520000 + 2520000 = 5040000.00; SUNTA18 = 322110 + 405000 = 727110.00. Sütunlar malzeme, toplam_alan_mm2 (parca, boy_mm, en_mm, adet, parca_alan_mm2 düşer). panel-sheet-requirement (area_unit mm2 → k = 1; levha 2800 × 2070 = 5796000 mm²; fire 15 → x = alan × 115 / (100 × 5796000)): MDF18 9161008 × 1.15 = 10535159.2; / 5796000 = 572563/315000 ≈ 1.8177 → ⌈x⌉ = 2. HDF3 5040000 × 1.15 = 5796000; / 5796000 = 1 tam → 1 (sınır durumu: tam sayıya denk gelen x yukarı kaymaz, 2 değil). SUNTA18 727110 × 1.15 = 836176.5; / 5796000 = 8079/56000 ≈ 0.1443 → 1. levha_adet ondalıksız tam sayı metni, en sona eklenir; toplam_alan_mm2 hücreleri aynen taşınır. table-xlsx-write: sayfa Levha, başlık ve 3 satır; toplam_alan_mm2 ve levha_adet sayı hücresi, malzeme metin.",
+  "sayfa": "Levha",
+  "columns": [
+    "malzeme",
+    "toplam_alan_mm2",
+    "levha_adet"
+  ],
+  "rows": [
+    [
+      "MDF18",
+      "9161008.00",
+      "2"
+    ],
+    [
+      "HDF3",
+      "5040000.00",
+      "1"
+    ],
+    [
+      "SUNTA18",
+      "727110.00",
+      "1"
+    ]
+  ]
+}

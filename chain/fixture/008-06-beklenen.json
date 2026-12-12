@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): sipariş 9 satır, fiyat 4 satır, hücreler metin. table-join (keys [malzeme_kodu], iç birleşim): sütunlar siparis_no, malzeme_kodu, miktar, birim_fiyat_tl; satırlar sipariş sırasıyla. Sınır durumu: S-104/MN-X fiyat listesinde yok, düşer; S-104'ün başka kalemi olmadığından sipariş sonuçta hiç görünmez (0 olarak raporlanmaz). VD-M6 fiyatı kullanılmaz. table-column-multiply tutar_tl = miktar × birim_fiyat_tl, 2 basamak half_up: S-101/VD-M8 250 × 0.415 = 103.75; S-101/SC-2MM 12.5 × 48.30 = 603.75; S-102/VD-M8 100 × 0.415 = 41.5 → 41.50; S-101/PR-40 6 × 212.75 = 1276.50; S-102/PR-40 3 × 212.75 = 638.25; S-102/SC-2MM 0.75 × 48.30 = 36.225 → tam yarı → 36.23 (half_even olsaydı 36.22; sınır durumu); S-103/VD-M8 7 × 0.415 = 2.905 → tam yarı → 2.91 (half_even olsaydı 2.90); S-103/PR-40 1 × 212.75 = 212.75. table-group-sum keys [siparis_no], sum [tutar_tl] (yuvarlamasız kesin toplam; bütün tutarlar 2 kesir basamaklı): S-101 = 103.75 + 603.75 + 1276.50 = 1984.00; S-102 = 41.50 + 638.25 + 36.23 = 715.98; S-103 = 2.91 + 212.75 = 215.66. Sıra ilk görülme: S-101, S-102, S-103. Sonuç sütunları yalnız siparis_no, tutar_tl (malzeme_kodu, miktar, birim_fiyat_tl düşer). table-xlsx-write: sayfa 'Sipariş maliyeti', başlık ve 3 satır; tutar_tl sayı hücresi, siparis_no metin.",
+  "sayfa": "Sipariş maliyeti",
+  "columns": [
+    "siparis_no",
+    "tutar_tl"
+  ],
+  "rows": [
+    [
+      "S-101",
+      "1984.00"
+    ],
+    [
+      "S-102",
+      "715.98"
+    ],
+    [
+      "S-103",
+      "215.66"
+    ]
+  ]
+}
