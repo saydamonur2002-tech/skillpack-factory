@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir). csv-table-read: 6 satır, hücreler metin. fabric-requirement satır başına m = boy × kat × (1 + fire/100) → 2 basamak half_up; kg = kesin m × en/100 × gramaj/1000 → 3 basamak half_up (yazılan m'den değil). P01: 5.40 × 60 = 324 × 1.03 = 333.72 → 333.72; kg 333.72 × 1.80 × 0.160 = 96.11136 → 96.111. P02: kat '40.0' tam sayı değerli = 40 (sınır); 4.85 × 40 = 194 × 1.03 = 199.82; kg 199.82 × 0.288 = 57.54816 → 57.548. P03: fire 0 (alt sınır, dahil): 1.25 × 60 = 75 → 75.00; kg 75 × 1.00 × 0.220 = 16.5 → 16.500. P04: 6.10 × 30 = 183 × 1.025 = 187.575 → tam yarı → 187.58; kg kesin m'den 187.575 × 1.70 × 0.200 = 63.7755 → tam yarı → 63.776 (sınır: yuvarlanmış 187.58'den hesaplansaydı 63.7772 → 63.777 olurdu). P05: 2.345 × 3 = 7.035 → tam yarı → 7.04; kg 7.035 × 1.00 × 0.220 = 1.5477 → 1.548 (7.04'ten 1.5488 → 1.549 olurdu). P06: 3.725 × 25 = 93.125 × 1.025 = 95.453125 → 95.45; kg 95.453125 × 0.340 = 32.4540625 → 32.454 (95.45'ten 32.453 olurdu). table-group-sum keys [kumas], sum [fabric_m, fabric_kg], yazılan değerler kesin toplanır, ilk görülme sırası Süprem 30/1, Ribana 2x1, Interlok: Süprem 333.72 + 199.82 = 533.54 m, 96.111 + 57.548 = 153.659 kg; Ribana 75.00 + 7.04 = 82.04 m, 16.500 + 1.548 = 18.048 kg; Interlok 187.58 + 95.45 = 283.03 m, 63.776 + 32.454 = 96.230 kg (kesir basamağı 3 korunur). Çıkış sütunları yalnız kumas, fabric_m, fabric_kg (pastal, boy, kat, en, gramaj, fire düşer). table-xlsx-write: sayfa 'Kumaş ihtiyacı', başlık ve 3 satır; fabric_m ve fabric_kg sayı hücresi.",
+  "sayfa": "Kumaş ihtiyacı",
+  "columns": [
+    "kumas",
+    "fabric_m",
+    "fabric_kg"
+  ],
+  "rows": [
+    [
+      "Süprem 30/1",
+      "533.54",
+      "153.659"
+    ],
+    [
+      "Ribana 2x1",
+      "82.04",
+      "18.048"
+    ],
+    [
+      "Interlok",
+      "283.03",
+      "96.230"
+    ]
+  ]
+}

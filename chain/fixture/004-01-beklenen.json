@@ -1,0 +1,72 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 5 satır, hücreler metin. size-ratio-cut-plan (max_plies 60): oranı > 0 bedenlerde ⌈sipariş/oran⌉: S ⌈118/1⌉ = 118; M ⌈240/2⌉ = 120 (tam bölünür); L ⌈236/2⌉ = 118; XL ⌈95/1⌉ = 95; XXL oranı 0 ve siparişi 0 (geçerli, hesaba girmez; sınır durumu) → toplam kat P = 120. Pastal sayısı L = ⌈120/60⌉ = 2; P tam 2 × 60 olduğundan son pastal 120 − 1 × 60 = 60 kat (0 değil, max_plies'a eşit; sınır durumu). Kesilen = oran × P: S 120, M 240, L 240, XL 120, XXL 0. Fazla = kesilen − sipariş: S 2, M 0 (P'yi belirleyen beden, fazla yok), L 4, XL 25, XXL 0. total_plies 120, lay_count 2, last_lay_plies 60 her satırda aynı. model sütunu adı geçmediği için aynen taşınır; girdi sütunları ve satır sırası korunur, beş sabit sütun sona eklenir. table-xlsx-write: sayfa 'Kesim planı', başlık ve 5 satır; siparis_adet, oran ve beş yeni sütun sayı hücresi, model ve beden metin.",
+  "sayfa": "Kesim planı",
+  "columns": [
+    "model",
+    "beden",
+    "siparis_adet",
+    "oran",
+    "cut_quantity",
+    "excess_quantity",
+    "total_plies",
+    "lay_count",
+    "last_lay_plies"
+  ],
+  "rows": [
+    [
+      "TS-210",
+      "S",
+      "118",
+      "1",
+      "120",
+      "2",
+      "120",
+      "2",
+      "60"
+    ],
+    [
+      "TS-210",
+      "M",
+      "240",
+      "2",
+      "240",
+      "0",
+      "120",
+      "2",
+      "60"
+    ],
+    [
+      "TS-210",
+      "L",
+      "236",
+      "2",
+      "240",
+      "4",
+      "120",
+      "2",
+      "60"
+    ],
+    [
+      "TS-210",
+      "XL",
+      "95",
+      "1",
+      "120",
+      "25",
+      "120",
+      "2",
+      "60"
+    ],
+    [
+      "TS-210",
+      "XXL",
+      "0",
+      "0",
+      "0",
+      "0",
+      "120",
+      "2",
+      "60"
+    ]
+  ]
+}

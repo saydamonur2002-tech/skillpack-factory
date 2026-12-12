@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır, hücreler metin. table-column-divide gsm = numune_g / 0.01 (= × 100), 1 basamak half_up: T-101 180.12 → 180.1; T-102 170.95 → tam yarı → 171.0; T-103 170.94 → 170.9; T-104 189.45 → tam yarı → 189.5; T-105 189.00 → 189.0; T-106 183.50 → 183.5; T-107 168.80 → 168.8; T-108 176.55 → tam yarı → 176.6. table-threshold-flag gsm, lower 171, upper 189 (dahil), yuvarlanmış gsm metni sayısal karşılaştırılır: T-101 180.1 ok; T-102 171.0 = alt eşik → ok (sınır; ham 170.95 alttaydı, yuvarlama eşiğe taşır); T-103 170.9 < 171 → low (eşiğin hemen dışı); T-104 189.5 > 189 → high (ham 189.45 de üstte; yuvarlama sonucu değiştirmez); T-105 189.0 = üst eşik → ok (sınır); T-106 183.5 ok; T-107 168.8 → low; T-108 176.6 ok. Girdi sütunları aynen (numune_g '1.8900' değişmeden), sona gsm ve durum. table-xlsx-write: sayfa 'Gramaj kontrolü', başlık ve 8 satır; numune_g ve gsm sayı hücresi, top_no, artikel, durum metin.",
+  "sayfa": "Gramaj kontrolü",
+  "columns": [
+    "top_no",
+    "artikel",
+    "numune_g",
+    "gsm",
+    "durum"
+  ],
+  "rows": [
+    [
+      "T-101",
+      "Süprem 180",
+      "1.8012",
+      "180.1",
+      "ok"
+    ],
+    [
+      "T-102",
+      "Süprem 180",
+      "1.7095",
+      "171.0",
+      "ok"
+    ],
+    [
+      "T-103",
+      "Süprem 180",
+      "1.7094",
+      "170.9",
+      "low"
+    ],
+    [
+      "T-104",
+      "Süprem 180",
+      "1.8945",
+      "189.5",
+      "high"
+    ],
+    [
+      "T-105",
+      "Süprem 180",
+      "1.8900",
+      "189.0",
+      "ok"
+    ],
+    [
+      "T-106",
+      "Süprem 180",
+      "1.8350",
+      "183.5",
+      "ok"
+    ],
+    [
+      "T-107",
+      "Süprem 180",
+      "1.6880",
+      "168.8",
+      "low"
+    ],
+    [
+      "T-108",
+      "Süprem 180",
+      "1.7655",
+      "176.6",
+      "ok"
+    ]
+  ]
+}

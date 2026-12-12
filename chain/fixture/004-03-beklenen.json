@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 7 satır, hücreler metin. table-column-multiply kazanilan_dk = uretilen_adet × sam_dk, 2 basamak half_up: H1 12-07 420 × 12.50 = 5250 → 5250.00; H2 12-07 900 × 6.25 = 5625 → 5625.00; H3 12-07 213 × 14.375 = 3061.875 → tam yarı → 3061.88 (sınır); H4 300 × 12.50 = 3750 → 3750.00; H1 12-08 455 × 12.50 = 5687.5 → 5687.50; H2 12-08 600 × 6.25 = 3750 → 3750.00; H3 12-08 240 × 14.375 = 3450 → 3450.00. table-group-sum keys [hat], sum [kazanilan_dk, mevcut_dk], ilk görülme sırası H1, H2, H3, H4: H1 5250.00 + 5687.50 = 10937.50, 6240 + 6240 = 12480; H2 5625.00 + 3750.00 = 9375.00, 7200 + 4800 = 12000; H3 3061.88 + 3450.00 = 6511.88, 5280 + 5280 = 10560; H4 tek satır 3750.00, 4320. Çıkış sütunları hat, kazanilan_dk, mevcut_dk (tarih, model, adet, SAM düşer). table-column-divide verimlilik = kazanilan_dk / mevcut_dk, 4 basamak half_up: H1 10937.5 / 12480 = 0.87640224… → 0.8764; H2 9375 / 12000 = 0.78125 → tam yarı → 0.7813 (sınır; half_even olsaydı 0.7812); H3 6511.88 / 10560 = 0.61665530… → 0.6167 (bölüm yuvarlanmış 3061.88 üzerinden); H4 3750 / 4320 = 0.86805555… → 0.8681. table-xlsx-write: sayfa 'Hat verimliliği', başlık ve 4 satır; kazanilan_dk, mevcut_dk, verimlilik sayı hücresi.",
+  "sayfa": "Hat verimliliği",
+  "columns": [
+    "hat",
+    "kazanilan_dk",
+    "mevcut_dk",
+    "verimlilik"
+  ],
+  "rows": [
+    [
+      "H1",
+      "10937.50",
+      "12480",
+      "0.8764"
+    ],
+    [
+      "H2",
+      "9375.00",
+      "12000",
+      "0.7813"
+    ],
+    [
+      "H3",
+      "6511.88",
+      "10560",
+      "0.6167"
+    ],
+    [
+      "H4",
+      "3750.00",
+      "4320",
+      "0.8681"
+    ]
+  ]
+}

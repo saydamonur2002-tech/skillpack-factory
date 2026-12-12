@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: üretim 9 satır, ücret 6 satır, hücreler metin. table-join keys [model, operasyon], iç birleşim: sütunlar fasoncu, model, operasyon, adet, birim_ucret; satırlar üretim sırasıyla. Sınır durumu: Kaya Tekstil / M-20 / utu (480 adet) ücret tablosunda M-20 utu olmadığı için düşer (ücretsiz sayılmaz, tabloda görünmez). 8 satır kalır. table-column-multiply tutar = adet × birim_ucret, 2 basamak half_up, her satırda ayrı: Atölye Yıldız M-10 overlok 1200 × 0.85 = 1020 → 1020.00; Atölye Yıldız M-10 dikis 1150 × 1.20 = 1380 → 1380.00; Kaya Tekstil M-20 dikis 125 × 1.333 = 166.625 → tam yarı → 166.63 (sınır); Atölye Yıldız M-20 overlok 600 × 0.95 = 570 → 570.00; Kaya Tekstil M-20 overlok 480 × 0.95 = 456 → 456.00; Ersoy Konfeksiyon M-10 utu 2000 × 0.35 = 700 → 700.00; Ersoy Konfeksiyon M-20 paketleme 1999 × 0.25 = 499.75; Atölye Yıldız M-10 utu 1150 × 0.35 = 402.5 → 402.50. table-group-sum keys [fasoncu], sum_columns [adet, tutar]; çıkış yalnız fasoncu, adet, tutar; gruplar ilk görülme sırasıyla; toplam yuvarlanmaz, kesir basamağı gruptaki en çok basamak: Atölye Yıldız adet 1200 + 1150 + 600 + 1150 = 4100, tutar 1020.00 + 1380.00 + 570.00 + 402.50 = 3372.50; Kaya Tekstil adet 125 + 480 = 605, tutar 166.63 + 456.00 = 622.63 (satır başı yuvarlamadan sonra toplandığı için; yuvarlanmamış toplam 622.625 olurdu); Ersoy Konfeksiyon adet 2000 + 1999 = 3999, tutar 700.00 + 499.75 = 1199.75. adet, farklı operasyonların işlem adedi toplamıdır. table-xlsx-write: sayfa 'Fason ucret', başlık ve 3 satır; adet ve tutar sayı hücresi.",
+  "sayfa": "Fason ucret",
+  "columns": [
+    "fasoncu",
+    "adet",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "Atölye Yıldız",
+      "4100",
+      "3372.50"
+    ],
+    [
+      "Kaya Tekstil",
+      "605",
+      "622.63"
+    ],
+    [
+      "Ersoy Konfeksiyon",
+      "3999",
+      "1199.75"
+    ]
+  ]
+}
