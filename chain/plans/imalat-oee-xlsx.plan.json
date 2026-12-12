@@ -1,0 +1,51 @@
+{
+  "plan_format": "skillchain-plan/0.1",
+  "name": "imalat-oee-xlsx",
+  "version": "0.1.0",
+  "description": "Sektör 1, genel imalat: günlük hat kayıtlarını CSV'den okur, planlı dakikayı vardiya sayısı x 480 ile bulur, hat ve çevrim süresine göre toplar, OEE bileşenlerini yüzde olarak hesaplar ve sonucu tek sayfalık XLSX'e yazar.",
+  "inputs": {
+    "csv_text": {
+      "description": "UTF-8 CSV; başlıkta hat, vardiya_sayisi, calisma_dk, cevrim_sn, toplam_adet, saglam_adet sütunları.",
+      "schema": {"type": "string"}
+    }
+  },
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {"name": "csv-table-read", "version": "0.1.0", "archive_sha256": "SHA_CSV"},
+      "params": {"delimiter": ","},
+      "bind": {"csv_text": "inputs.csv_text"}
+    },
+    {
+      "id": "planli",
+      "skill": {"name": "table-column-multiply", "version": "0.1.0", "archive_sha256": "SHA_CARP"},
+      "params": {"left_column": "vardiya_sayisi", "right": {"constant": "480"}, "result_column": "planlanan_dk", "decimals": 0, "rounding": "half_up"},
+      "bind": {"table": "steps.oku.result.table"}
+    },
+    {
+      "id": "topla",
+      "skill": {"name": "table-group-sum", "version": "0.1.0", "archive_sha256": "SHA_TOPLA"},
+      "params": {"keys": ["hat", "cevrim_sn"], "sum_columns": ["planlanan_dk", "calisma_dk", "toplam_adet", "saglam_adet"]},
+      "bind": {"table": "steps.planli.result.table"}
+    },
+    {
+      "id": "oee",
+      "skill": {"name": "oee-calc", "version": "0.1.0", "archive_sha256": "SHA_OEE"},
+      "params": {
+        "columns": {"planned_minutes": "planlanan_dk", "run_minutes": "calisma_dk", "ideal_cycle_seconds": "cevrim_sn", "total_count": "toplam_adet", "good_count": "saglam_adet"},
+        "output_columns": {"availability": "kullanilabilirlik_yuzde", "performance": "performans_yuzde", "quality": "kalite_yuzde", "oee": "oee_yuzde"}
+      },
+      "bind": {"table": "steps.topla.result.table"}
+    },
+    {
+      "id": "yaz",
+      "skill": {"name": "table-xlsx-write", "version": "0.1.0", "archive_sha256": "SHA_XLSX"},
+      "params": {"sheet_name": "OEE", "number_columns": ["cevrim_sn", "planlanan_dk", "calisma_dk", "toplam_adet", "saglam_adet", "kullanilabilirlik_yuzde", "performans_yuzde", "kalite_yuzde", "oee_yuzde"]},
+      "bind": {"table": "steps.oee.result.table"}
+    }
+  ],
+  "outputs": {
+    "oee_tablosu": {"from": "steps.oee.result.table", "encoding": "json"},
+    "calisma_kitabi": {"from": "steps.yaz.result.xlsx_base64", "encoding": "base64", "file_name": "hat-oee.xlsx"}
+  }
+}
