@@ -1,0 +1,12 @@
+{
+  "aciklama": "Elle hesaplandı. edifact-delfor-parse: UNA ayraçları bileşen ':', öğe '+', ondalık ',', serbest bırakma '?', ayrılmış ' ', sonlandırıcı '''; UNA'dan ve her sonlandırıcıdan sonraki LF atlanır. Tek UNH, öğe 2 bileşen 1 DELFOR. UNB, BGM, UNZ, DTM+137 (belge tarihi), NAD+SE ve QTY+48 yok sayılır; UNT okumayı bitirir. NAD+ST TR16-BURSA: LIN 4N0-821-105 → QTY+113 600 + DTM+2 20261215; QTY+113 400 + DTM+2 20261222 (aynı LIN altında iki çağrı, iki satır); LIN 4N0-821-106 → 250, 20261215. NAD+ST TR41-KOCAELI: LIN 4N0-821-105 → 300, 20261216; LIN BOBIN-DC04 → 1250,5 → '1250.5' (ondalık işareti virgül, noktaya çevrilir, basamak korunur; sınır durumu), 20261231; 800, 20270104 (yıl geçişi). Çözüm tablosu (ship_to, part, delivery_date, quantity) 6 satır mesaj sırasıyla. csv-table-read sevk: 6 satır metin. table-join keys [ship_to, part, delivery_date], sol = DELFOR, iç birleşim: sütunlar ship_to, part, delivery_date, quantity, sevk_miktari. Sol 2. satır (TR16-BURSA, 4N0-821-105, 2026-12-22, 400) sağda eşleşmez (plan 2026-12-23'te) → DÜŞER; sağın 2026-12-23 satırı da düşer. Kalan 5 satır sol sırasıyla. table-column-subtract fark = sevk_miktari − quantity, kesir basamağı iki işlenenin büyüğü: 600 − 600 = 0; 200 − 250 = -50; 320 − 300 = 20; 1250.50 − 1250.5 = 0.00 (iki basamak; sınır); 750.25 − 800 = -49.75. table-threshold-flag fark, lower 0, upper 0 (dahil): 0 → ok; -50 → low; 20 → high; 0.00 sayısal olarak 0 → ok; -49.75 → low. table-xlsx-write: sayfa 'DELFOR karşılama', quantity, sevk_miktari, fark sayı hücresi; ship_to, part, delivery_date, durum metin.",
+  "sayfa": "DELFOR karşılama",
+  "columns": ["ship_to", "part", "delivery_date", "quantity", "sevk_miktari", "fark", "durum"],
+  "rows": [
+    ["TR16-BURSA", "4N0-821-105", "2026-12-15", "600", "600", "0", "ok"],
+    ["TR16-BURSA", "4N0-821-106", "2026-12-15", "250", "200", "-50", "low"],
+    ["TR41-KOCAELI", "4N0-821-105", "2026-12-16", "300", "320", "20", "high"],
+    ["TR41-KOCAELI", "BOBIN-DC04", "2026-12-31", "1250.5", "1250.50", "0.00", "ok"],
+    ["TR41-KOCAELI", "BOBIN-DC04", "2027-01-04", "800", "750.25", "-49.75", "low"]
+  ]
+}

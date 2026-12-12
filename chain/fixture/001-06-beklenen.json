@@ -1,0 +1,66 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 9 satır, bütün hücreler metin; A satırının onculler hücresi boş (\"\") → öncül yok. line-balancing (takt 60): E'nin öncülü 'C;C' aynı adı iki kez yazar, bir kez sayılır (sınır durumu). Aday listesi süreye göre azalan, eşitlikte tablo sırası: G 60, F 35, A 30, B 25, D 20, E 20, C 12.50, I 10, H 10 (I tabloda H'den önce, eşit sürede I önce gelir). İstasyon 1 (kalan 60): G, F öncül eksik; A (öncülsüz, 30 ≤ 60) atanır, kalan 30; baştan: G, F (B yok) olmaz, B (A atanmış, 25 ≤ 30) atanır, kalan 5; baştan: F 35 > 5, D 20 > 5, E (C yok), C 12.50 > 5, I/H (G yok) → istasyon kapanır, yük 55, boşta 5. İstasyon 2: F (B atanmış, 35 ≤ 60) atanır, kalan 25; baştan: G (D, E yok), D (20 ≤ 25) atanır, kalan 5; E (C yok), C 12.50 > 5 → yük 55, boşta 5. İstasyon 3: G (E yok), E (C yok), C (12.50 ≤ 60) atanır, kalan 47.5; baştan: G (E yok), E (C bu istasyonda atanmış, 20 ≤ 47.5) atanır, kalan 27.5; G 60 > 27.5 → yük 32.5, boşta 27.5 (12.50 + 20 = 32.50 en kısa biçimde 32.5). İstasyon 4: G (D, E, F atanmış, 60 ≤ 60; süre = takt kabul, sınır durumu) atanır, kalan 0; I 10 > 0 → yük 60, boşta 0 (-0 değil). İstasyon 5: I (10 ≤ 60) atanır, kalan 50; H (10 ≤ 50) atanır → yük 20, boşta 40. Satırlar atanma sırasıyla: A, B, F, D, C, E, G, I, H. Çıkış sütunları gorev, station, station_load, station_idle; aciklama, sure_sn, onculler taşınmaz. table-xlsx-write: sayfa 'Hat dengeleme', başlık ve 9 satır; station, station_load, station_idle sayı hücresi, gorev metin.",
+  "sayfa": "Hat dengeleme",
+  "columns": [
+    "gorev",
+    "station",
+    "station_load",
+    "station_idle"
+  ],
+  "rows": [
+    [
+      "A",
+      "1",
+      "55",
+      "5"
+    ],
+    [
+      "B",
+      "1",
+      "55",
+      "5"
+    ],
+    [
+      "F",
+      "2",
+      "55",
+      "5"
+    ],
+    [
+      "D",
+      "2",
+      "55",
+      "5"
+    ],
+    [
+      "C",
+      "3",
+      "32.5",
+      "27.5"
+    ],
+    [
+      "E",
+      "3",
+      "32.5",
+      "27.5"
+    ],
+    [
+      "G",
+      "4",
+      "60",
+      "0"
+    ],
+    [
+      "I",
+      "5",
+      "20",
+      "40"
+    ],
+    [
+      "H",
+      "5",
+      "20",
+      "40"
+    ]
+  ]
+}

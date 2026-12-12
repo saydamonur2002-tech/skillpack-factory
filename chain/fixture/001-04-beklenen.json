@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: talep 7 satır, vardiya 4 satır, hücreler metin. table-join (keys [vardiya], left talep, right vardiya, iç birleşim): sütunlar gun, vardiya, talep_adet, net_sure_sn; satırlar talep sırasıyla; V4 (21600) talepte yok → düşer. takt-time-calc takt_sn = net_sure_sn / talep_adet, 2 basamak half_up, her zaman 2 kesir basamağı: 2026-12-14 V1 27000/450 = 60 → 60.00; V2 25200/384 = 65.625 kesin, tam yarı → 65.63 (sınır); V3 23400/400 = 58.5 → 58.50; 2026-12-15 V1 27000/520 = 51.923076… → 51.92; V2 25200/480 = 52.5 → 52.50; V3 23400/'450.0' (tam sayı değerli talep, 450 sayılır; sınır) = 52 → 52.00; 2026-12-16 V1 27000/540 = 50 → 50.00. talep_adet hücresi '450.0' olarak aynen taşınır. table-threshold-flag takt_sn, lower 52, upper 60 (eşikler dahil): 60.00 = üst eşik → ok (sınır); 65.63 > 60 → high; 58.50 → ok; 51.92 < 52 → low; 52.50 → ok; 52.00 = alt eşik → ok (sınır); 50.00 < 52 → low. table-xlsx-write sayfa 'Takt denetimi', başlık + 7 satır; talep_adet, net_sure_sn, takt_sn sayı hücresi; gun, vardiya, durum metin.",
+  "sayfa": "Takt denetimi",
+  "columns": [
+    "gun",
+    "vardiya",
+    "talep_adet",
+    "net_sure_sn",
+    "takt_sn",
+    "durum"
+  ],
+  "rows": [
+    [
+      "2026-12-14",
+      "V1",
+      "450",
+      "27000",
+      "60.00",
+      "ok"
+    ],
+    [
+      "2026-12-14",
+      "V2",
+      "384",
+      "25200",
+      "65.63",
+      "high"
+    ],
+    [
+      "2026-12-14",
+      "V3",
+      "400",
+      "23400",
+      "58.50",
+      "ok"
+    ],
+    [
+      "2026-12-15",
+      "V1",
+      "520",
+      "27000",
+      "51.92",
+      "low"
+    ],
+    [
+      "2026-12-15",
+      "V2",
+      "480",
+      "25200",
+      "52.50",
+      "ok"
+    ],
+    [
+      "2026-12-15",
+      "V3",
+      "450.0",
+      "23400",
+      "52.00",
+      "ok"
+    ],
+    [
+      "2026-12-16",
+      "V1",
+      "540",
+      "27000",
+      "50.00",
+      "low"
+    ]
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 12 satır, hücreler metin ('İzmir' birebir korunur). date-diff-days gecikme_gun = teslim_tarihi − vade_tarihi (takvim günü): S-1001 11-02→11-02 = 0; S-1002 11-03→11-05 = 2; S-1003 11-05→11-02 = −3; S-1004 11-06→11-10 = 4; S-1005 11-10→11-06 = −4; S-1006 11-12→11-13 = 1; S-1007 11-28→12-01 = 3 (11-29, 11-30, 12-01; ay geçişi); S-1008 11-30→12-03 = 3; S-1009 12-01→11-30 = −1; S-1010 0; S-1011 0; S-1012 12-04→12-07 = 3. table-threshold-flag gecikme_gun, lower −3, upper 0 (ikisi de dahil): değer < −3 → low, > 0 → high, yoksa ok. S-1001 0 = upper → ok (sınır); S-1002 high; S-1003 −3 = lower → ok (sınır); S-1004 high; S-1005 −4 < −3 → low; S-1006 1 → high (bir gün geç); S-1007 high; S-1008 high; S-1009 ok; S-1010 ok; S-1011 ok; S-1012 high. table-group-count keys [musteri, durum] → adet, ilk görülme sırası: (Ankara, ok) S-1001, S-1003, S-1009 = 3; (İzmir, high) S-1002, S-1007 = 2; (Bursa, high) S-1004, S-1008 = 2; (İzmir, low) S-1005 = 1; (Ankara, high) S-1006 = 1; (İzmir, ok) S-1010 = 1; (Bursa, ok) S-1011 = 1; (Konya, high) S-1012 = 1. table-group-count keys [musteri] → toplam: Ankara 4, İzmir 4, Bursa 3, Konya 1. table-join left say_durum, right say_toplam, keys [musteri]: sütunlar musteri, durum, adet, toplam; satırlar sol sırasıyla, her sol satır tam bir sağ satırla eşleşir, hiçbiri düşmez. table-column-divide oran = adet / toplam, 4 basamak half_up: 3/4 = 0.75 → 0.7500; 2/4 → 0.5000; 2/3 = 0.6666… → 0.6667; 1/4 → 0.2500; 1/4 → 0.2500; 1/4 → 0.2500; 1/3 = 0.3333… → 0.3333; 1/1 → 1.0000. Tam yarı oluşmaz (payda 1, 3, 4). OTD oranları (durum ok satırları): Ankara 0.7500, İzmir 0.2500, Bursa 0.3333; Konya'nın ok satırı yoktur (sınır: OTD 0, tabloda ok satırı hiç oluşmaz, yalnız high 1.0000 görünür). table-xlsx-write: sayfa 'OTD', başlık ve 8 satır; adet, toplam, oran sayı hücresi.",
+  "sayfa": "OTD",
+  "columns": ["musteri", "durum", "adet", "toplam", "oran"],
+  "rows": [
+    ["Ankara", "ok", "3", "4", "0.7500"],
+    ["İzmir", "high", "2", "4", "0.5000"],
+    ["Bursa", "high", "2", "3", "0.6667"],
+    ["İzmir", "low", "1", "4", "0.2500"],
+    ["Ankara", "high", "1", "4", "0.2500"],
+    ["İzmir", "ok", "1", "4", "0.2500"],
+    ["Bursa", "ok", "1", "3", "0.3333"],
+    ["Konya", "high", "1", "1", "1.0000"]
+  ]
+}

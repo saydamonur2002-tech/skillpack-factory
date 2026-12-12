@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): plan 6 satır, gerçekleşen 6 satır, hücreler metin. table-join (keys [is_emri], iç birleşim, left plan, right gerçekleşen): sütunlar is_emri, urun, plan_kg, gercek_kg; satırlar plan sırasıyla. Sınır durumları: IE-106 (plan 1000) gerçekleşende yok → düşer (üretilmemiş iş emri −%100 olarak raporlanmaz, tabloda hiç görünmez); IE-107 (gerçekleşen 90) planda yok → düşer. Kalan sıra IE-101, IE-102, IE-103, IE-104, IE-105 (gerçekleşen dosyasındaki sıra değil, plan sırası). table-column-subtract sapma_kg = gercek_kg − plan_kg, kesin, kesir basamağı iki işlenenin büyüğü: IE-101 1250.25 − 1200 = 50.25 (2 basamak); IE-102 799 − 800 = -1; IE-103 500.5 − 500.5 = 0.0 (1 basamak, negatif sıfır yok; sınır: tam plan); IE-104 330 − 300 = 30; IE-105 617.5 − 650 = -32.5. table-column-divide sapma_orani = sapma_kg / plan_kg, 4 basamak half_up: IE-101 50.25/1200 = 0.041875 → 0.0419; IE-102 -1/800 = -0.00125 kesin, tam yarı → sıfırdan uzağa → -0.0013 (sınır; half_even -0.0012 verirdi); IE-103 0.0/500.5 = 0 → 0.0000; IE-104 30/300 = 0.1 → 0.1000; IE-105 -32.5/650 = -0.05 → -0.0500. table-xlsx-write sayfa 'Plan sapma', başlık + 5 satır; plan_kg, gercek_kg, sapma_kg, sapma_orani sayı hücresi, is_emri ve urun metin.",
+  "sayfa": "Plan sapma",
+  "columns": [
+    "is_emri",
+    "urun",
+    "plan_kg",
+    "gercek_kg",
+    "sapma_kg",
+    "sapma_orani"
+  ],
+  "rows": [
+    [
+      "IE-101",
+      "Boya-A",
+      "1200",
+      "1250.25",
+      "50.25",
+      "0.0419"
+    ],
+    [
+      "IE-102",
+      "Boya-B",
+      "800",
+      "799",
+      "-1",
+      "-0.0013"
+    ],
+    [
+      "IE-103",
+      "Vernik",
+      "500.5",
+      "500.5",
+      "0.0",
+      "0.0000"
+    ],
+    [
+      "IE-104",
+      "Astar",
+      "300",
+      "330",
+      "30",
+      "0.1000"
+    ],
+    [
+      "IE-105",
+      "Tiner",
+      "650",
+      "617.5",
+      "-32.5",
+      "-0.0500"
+    ]
+  ]
+}

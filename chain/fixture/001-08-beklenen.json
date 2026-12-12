@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 11 satır, hücreler metin (zamanların bir kısmı saniyeli). timestamp-to-shift (A [06:00, 14:00), B [14:00, 22:00), C [22:00, 06:00) gece yarısını aşar): 2026-12-07 05:59:59 → 06:00'dan önce → C, vardiya günü bir önceki gün 2026-12-06 (sınır: saniye karşılaştırmaya girer); 06:00:00 → A 12-07 (başlangıç dahil, sınır); 09:45 → A 12-07; 13:59 → A 12-07; 14:00 → B 12-07 (A'nın bitişi hariç, sınır); 17:30 → B 12-07; 21:59:59 → B 12-07; 22:00 → C 12-07; 2026-12-08 00:30 → C, vardiya günü 2026-12-07; 2026-12-08 03:15 → C 12-07; 2026-12-08 06:10 → A 12-08. vardiya ve vardiya_gunu sona eklenir. table-group-sum keys [vardiya_gunu, vardiya, hat], sum [adet, hurda_kg], ilk görülme sırası: (12-06, C, H1) 40, 0.8; (12-07, A, H1) 55 + 50 = 105, 1.2 + 0.0 = 1.2; (12-07, A, H2) 60, 0.5; (12-07, B, H1) 45, 1.0; (12-07, B, H2) 52 + 30 = 82, 0.7 + 0.3 = 1.0; (12-07, C, H1) 35 + 38 = 73, 0.9 + 1.1 = 2.0; (12-07, C, H2) 41, 0.4; (12-08, A, H2) 58, 0.6. Bütün hurda değerleri tek kesir basamaklı olduğundan toplamlar tek basamakla yazılır; adet tam sayı. Çıkış sütunları vardiya_gunu, vardiya, hat, adet, hurda_kg (zaman düşer). table-xlsx-write: sayfa 'Vardiya ozeti', başlık ve 8 satır; adet ve hurda_kg sayı hücresi.",
+  "sayfa": "Vardiya ozeti",
+  "columns": [
+    "vardiya_gunu",
+    "vardiya",
+    "hat",
+    "adet",
+    "hurda_kg"
+  ],
+  "rows": [
+    [
+      "2026-12-06",
+      "C",
+      "H1",
+      "40",
+      "0.8"
+    ],
+    [
+      "2026-12-07",
+      "A",
+      "H1",
+      "105",
+      "1.2"
+    ],
+    [
+      "2026-12-07",
+      "A",
+      "H2",
+      "60",
+      "0.5"
+    ],
+    [
+      "2026-12-07",
+      "B",
+      "H1",
+      "45",
+      "1.0"
+    ],
+    [
+      "2026-12-07",
+      "B",
+      "H2",
+      "82",
+      "1.0"
+    ],
+    [
+      "2026-12-07",
+      "C",
+      "H1",
+      "73",
+      "2.0"
+    ],
+    [
+      "2026-12-07",
+      "C",
+      "H2",
+      "41",
+      "0.4"
+    ],
+    [
+      "2026-12-08",
+      "A",
+      "H2",
+      "58",
+      "0.6"
+    ]
+  ]
+}

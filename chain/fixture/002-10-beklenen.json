@@ -1,0 +1,12 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 11 satır, hücreler metin. date-diff-days yas_gun = iade_tarihi − satis_tarihi (takvim günü): R-01 2026-10-15→2026-11-14: Ekim'de 16 gün (16–31) + Kasım'da 14 = 30; R-02 aynı gün = 0; R-03 2025-12-01→2026-11-30: 2026-12-01'e 365 gün, bir gün önce → 364; R-04 2024-02-28→2025-02-28: 2024-02-29 aralıkta (artık yıl) → 366; R-05 2026-08-03→2026-11-01: 08-03→09-03 31, →10-03 30, →11-01 29 = 90; R-06 2026-09-10→2026-12-07: →10-10 30, →11-10 31, →12-07 27 = 88; R-07 2025-12-08→2026-12-08: arada 29 Şubat yok → 365; R-08 2026-11-15→2026-12-14: Kasım'da 15 (16–30) + Aralık'ta 14 = 29; R-09 2026-05-20→2026-11-16: →06-20 31, →07-20 30, →08-20 31, →09-20 31, →10-20 30, →11-16 27 = 180; R-10 2026-06-01→2026-09-28: →07-01 30, →08-01 31, →09-01 31, →09-28 27 = 119; R-11 2026-11-02→2026-11-25 = 23. table-bucketize breaks [30, 90, 180, 365], alt sınır dahil üst sınır hariç: x < 30 → 0-29; 30 ≤ x < 90 → 30-89; 90 ≤ x < 180 → 90-179; 180 ≤ x < 365 → 180-364; x ≥ 365 → 365+. R-01 30 → 30-89 (sınır); R-02 0 → 0-29; R-03 364 → 180-364 (sınırın bir altı); R-04 366 → 365+; R-05 90 → 90-179 (sınır); R-06 88 → 30-89; R-07 365 → 365+ (sınır); R-08 29 → 0-29 (sınırın bir altı); R-09 180 → 180-364 (sınır); R-10 119 → 90-179; R-11 23 → 0-29. table-group-count keys [yas_araligi] → iade_adedi, ilk görülme sırası (sıralama yapılmaz): 30-89 (R-01, R-06) = 2; 0-29 (R-02, R-08, R-11) = 3; 180-364 (R-03, R-09) = 2; 365+ (R-04, R-07) = 2; 90-179 (R-05, R-10) = 2. Toplam 11. table-xlsx-write: sayfa 'İade yaşı', başlık ve 5 satır; iade_adedi sayı hücresi, yas_araligi metin.",
+  "sayfa": "İade yaşı",
+  "columns": ["yas_araligi", "iade_adedi"],
+  "rows": [
+    ["30-89", "2"],
+    ["0-29", "3"],
+    ["180-364", "2"],
+    ["365+", "2"],
+    ["90-179", "2"]
+  ]
+}

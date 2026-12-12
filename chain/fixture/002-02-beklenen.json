@@ -1,0 +1,15 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 8 satır, bütün hücreler metin. date-diff-days (start sunum_tarihi, end onay_tarihi, onay_gun = bitiş − başlangıç, takvim günü): P-1001 05.01→26.01.2026 = 21; P-1002 12.01→11.02.2026: Ocak'ta 31 − 12 = 19 + 11 = 30; P-1003 20.01→20.02.2026: 11 + 20 = 31; P-1004 10.02→12.03.2024: 2024 artık yıl, Şubat 29 gün → 29 − 10 = 19 + 12 = 31 (sınır durumu: artık gün sayılmazsa 30 çıkar ve ok olurdu); P-1005 02.03→02.03.2026 aynı gün = 0; P-1006 10.03→07.03.2026 onay sunumdan önce = −3 (eksi işaretli, veri hatası); P-1007 15.12.2025→09.01.2026 yıl geçişi: 31 − 15 = 16 + 9 = 25; P-1008 02.02→15.04.2026: 28 − 2 = 26 + 31 + 15 = 72. table-threshold-flag onay_gun, lower 0, upper 30 (eşikler dahil): 21 ok; 30 = üst eşik → ok (sınır); 31 high; 31 high; 0 = alt eşik → ok (sınır); −3 < 0 → low; 25 ok; 72 high. Satır sırası değişmez. table-xlsx-write: sayfa 'PPAP onay', başlık ve 8 satır; onay_gun sayı hücresi, tarihler ve diğerleri metin.",
+  "sayfa": "PPAP onay",
+  "columns": ["parca", "tedarikci", "sunum_tarihi", "onay_tarihi", "onay_gun", "durum"],
+  "rows": [
+    ["P-1001", "Akın Döküm", "2026-01-05", "2026-01-26", "21", "ok"],
+    ["P-1002", "Bora Plastik", "2026-01-12", "2026-02-11", "30", "ok"],
+    ["P-1003", "Akın Döküm", "2026-01-20", "2026-02-20", "31", "high"],
+    ["P-1004", "Cem Metal", "2024-02-10", "2024-03-12", "31", "high"],
+    ["P-1005", "Bora Plastik", "2026-03-02", "2026-03-02", "0", "ok"],
+    ["P-1006", "Cem Metal", "2026-03-10", "2026-03-07", "-3", "low"],
+    ["P-1007", "Akın Döküm", "2025-12-15", "2026-01-09", "25", "ok"],
+    ["P-1008", "Deniz Kauçuk", "2026-02-02", "2026-04-15", "72", "high"]
+  ]
+}

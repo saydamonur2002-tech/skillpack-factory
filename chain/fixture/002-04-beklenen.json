@@ -1,0 +1,12 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: teslimat 8 satır, tedarikçi listesi 6 satır (unvanlarda Türkçe harf; hücreler metin). table-join keys [tedarikci], sol teslimat, iç birleşim: sütunlar tedarikci, irsaliye, teslim_adet, kabul_adet, unvan; T09 (IRS-2605, 100/60) listede yok → DÜŞER; T07 listede var ama teslimatı yok → satır oluşmaz. Kalan 7 satır sol sırasıyla. table-group-sum keys [tedarikci, unvan], sum [teslim_adet, kabul_adet]; sütunlar önce anahtarlar sonra toplamlar (irsaliye düşer); gruplar ilk görülme sırasıyla T03, T01, T05, T02, T04: T03 1000/950; T01 800+800 = 1600 / 790+780 = 1570; T05 400/392; T02 500+300 = 800 / 500+294 = 794; T04 250/245. table-column-divide kabul_orani = kabul_adet / teslim_adet, 4 basamak half_up: T03 950/1000 = 0.95 → 0.9500; T01 1570/1600 = 0.98125 → tam yarı, half_up → 0.9813 (sınır durumu; half_even 0.9812 verirdi); T05 392/400 = 0.98 → 0.9800; T02 794/800 = 0.9925 → 0.9925; T04 245/250 = 0.98 → 0.9800. table-sort-rows kabul_orani desc decimal, kararlı: 0.9925 T02, 0.9813 T01, 0.9800 T05 ve T04 eşit → girdideki sıra korunur, T05 önce (sınır durumu: tedarikci koduna göre sıralansa T04 önce gelirdi), 0.9500 T03. table-xlsx-write: sayfa 'Tedarikçi puanı', teslim_adet, kabul_adet, kabul_orani sayı hücresi.",
+  "sayfa": "Tedarikçi puanı",
+  "columns": ["tedarikci", "unvan", "teslim_adet", "kabul_adet", "kabul_orani"],
+  "rows": [
+    ["T02", "Bora Plastik Ltd.", "800", "794", "0.9925"],
+    ["T01", "Akın Döküm A.Ş.", "1600", "1570", "0.9813"],
+    ["T05", "Ege Kablo Ltd.", "400", "392", "0.9800"],
+    ["T04", "Deniz Kauçuk A.Ş.", "250", "245", "0.9800"],
+    ["T03", "Cem Metal San.", "1000", "950", "0.9500"]
+  ]
+}

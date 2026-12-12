@@ -1,0 +1,11 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): uretim 9 satır, kalip 5 satır, hücreler metin. table-group-sum keys [kalip], sum_columns [baski_adedi]; sütunlar kalip, baski_adedi (pres ve donem düşer); ilk görülme sırası K-101, K-102, K-103, K-106, K-104; toplamlar tam sayı, kesir basamağı yok: K-101 120000 + 125000 + 130000 = 375000; K-102 90000 + 90010 = 180010; K-103 60000 + 120000 = 180000; K-106 15000; K-104 333333. table-join left topla, right kalip ana verisi, keys [kalip], iç birleşim: sütunlar kalip, baski_adedi, tanim, omur_baski; satırlar sol sırasıyla. Sınır durumları: K-106 ana veride yok → düşer; K-105 ana veride var ama üretimde yok → sol tabloda olmadığı için görünmez. Kalan sıra K-101, K-102, K-103, K-104. table-column-divide kullanim_orani = baski_adedi / omur_baski, 4 basamak half_up: K-101 375000/500000 = 0.75 → 0.7500; K-102 180010/200000 = 0.90005 → tam yarı, sıfırdan uzağa → 0.9001 (sınır: half_even 0.9000 verirdi); K-103 180000/200000 = 0.9 → 0.9000; K-104 333333/300000 = 1.11111 → 1.1111. table-threshold-flag kullanim_orani, yalnız upper 0.9 (dahil): K-101 0.7500 → ok; K-102 0.9001 > 0.9 → high; K-103 0.9000 = eşik → ok (sınır); K-104 1.1111 → high (ömür aşılmış). lower yok, low yazılmaz. table-xlsx-write: sayfa 'Kalıp ömrü', başlık ve 4 satır; baski_adedi, omur_baski, kullanim_orani sayı hücresi.",
+  "sayfa": "Kalıp ömrü",
+  "columns": ["kalip", "baski_adedi", "tanim", "omur_baski", "kullanim_orani", "durum"],
+  "rows": [
+    ["K-101", "375000", "Kapı iç sacı kalıbı", "500000", "0.7500", "ok"],
+    ["K-102", "180010", "Bağlantı braketi progresif kalıp", "200000", "0.9001", "high"],
+    ["K-103", "180000", "Menteşe kesme kalıbı", "200000", "0.9000", "ok"],
+    ["K-104", "333333", "Arka panel derin çekme kalıbı", "300000", "1.1111", "high"]
+  ]
+}

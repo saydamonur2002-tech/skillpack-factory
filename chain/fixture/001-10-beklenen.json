@@ -1,0 +1,94 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 7 satır, hücreler metin. table-sort-rows: teslim_saat asc decimal, eşitse sure_saat asc decimal (EDD, eşitlikte SPT). Teslimler: IS-02 6, IS-04 6, IS-05 9, IS-01 10, IS-06 15, IS-07 18, IS-03 22. IS-02 (3) ile IS-04 (2) teslimde eşit, ikinci anahtar IS-04'ü öne alır (girdide IS-02 önce; sınır durumu). Sıra: IS-04, IS-02, IS-05, IS-01, IS-06, IS-07, IS-03. single-machine-schedule start 0: IS-04 S 0, C 0+2 = 2, L 2−6 = −4, T 0; IS-02 S 2, C 5, L −1, T 0; IS-05 S 5, C 6.5, L −2.5, T 0; IS-01 S 6.5, C 10.5, L 0.5, T 0.5; IS-06 S 10.5, C 15.5, L 0.5, T 0.5; IS-07 S 15.5, C 18, L 0 (−0 değil), T 0 (tam teslimde biter, sınır durumu); IS-03 S 18, C 24, L 2, T 2. Değerler en kısa biçimde (18.0 → 18). Girdi sütunları aynen, sona start_time, completion_time, lateness, tardiness. table-threshold-flag tardiness, yalnız upper 0: T > 0 → high (IS-01, IS-06, IS-03); T = 0 eşik dahil → ok (IS-07 dahil). durum sona eklenir. table-xlsx-write: sayfa 'EDD sira', başlık ve 7 satır; sure_saat, teslim_saat, start_time, completion_time, lateness, tardiness sayı hücresi, is_no, musteri, durum metin.",
+  "sayfa": "EDD sira",
+  "columns": [
+    "is_no",
+    "musteri",
+    "sure_saat",
+    "teslim_saat",
+    "start_time",
+    "completion_time",
+    "lateness",
+    "tardiness",
+    "durum"
+  ],
+  "rows": [
+    [
+      "IS-04",
+      "Demir Kalıp",
+      "2",
+      "6",
+      "0",
+      "2",
+      "-4",
+      "0",
+      "ok"
+    ],
+    [
+      "IS-02",
+      "Bora Döküm",
+      "3",
+      "6",
+      "2",
+      "5",
+      "-1",
+      "0",
+      "ok"
+    ],
+    [
+      "IS-05",
+      "Ege Pres",
+      "1.5",
+      "9",
+      "5",
+      "6.5",
+      "-2.5",
+      "0",
+      "ok"
+    ],
+    [
+      "IS-01",
+      "Aksoy Makina",
+      "4",
+      "10",
+      "6.5",
+      "10.5",
+      "0.5",
+      "0.5",
+      "high"
+    ],
+    [
+      "IS-06",
+      "Feza Otomotiv",
+      "5",
+      "15",
+      "10.5",
+      "15.5",
+      "0.5",
+      "0.5",
+      "high"
+    ],
+    [
+      "IS-07",
+      "Gür Metal",
+      "2.5",
+      "18",
+      "15.5",
+      "18",
+      "0",
+      "0",
+      "ok"
+    ],
+    [
+      "IS-03",
+      "Çelik Yapı",
+      "6",
+      "22",
+      "18",
+      "24",
+      "2",
+      "2",
+      "high"
+    ]
+  ]
+}

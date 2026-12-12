@@ -1,0 +1,10 @@
+{
+  "aciklama": "Elle hesaplandı (aritmetik denetimi kendi küçük decimal/fractions hesabımla, sözleşmedeki yol: prec 50, ROUND_HALF_EVEN bağlam; yazımda 4 basamak half_up). csv-table-read 12 satır metin. process-capability-cpk group karakteristik, lsl alt_sinir, usl ust_sinir sütunlarından; gruplar ilk görülme sırasıyla. Sıkma torku Nm (LSL 20, USL 30): 22.99, 24.99, 23.99, 22.99, 24.99; n 5; μ = 119.95 / 5 = 23.99; sapmalar −1, 1, 0, −1, 1 → Σ = 4; V = 4/4 = 1; s = 1; Cp = 10 / 6 = 1.6666… → 1.6667; Cpk = min(30 − 23.99 = 6.01, 23.99 − 20 = 3.99) / 3 = 1.33 tam → 1.3300. Pim çapı mm (LSL 11.95, USL 12.05; bir satırda '12.050' yazılı, sayısal değerce 12.05 ile aynı, geçerli; sınır durumu): 12.01, 12.00, 12.02, 11.99; n 4; μ = 48.02 / 4 = 12.005 → 12.0050; sapmalar 0.005, −0.005, 0.015, −0.015 → Σ = 0.0005; V = 0.0005/3 = 1/6000; s = 0.0129099… → 0.0129; Cp = 0.1 / (6s) = 1.29099… → 1.2910; Cpk = min(0.045, 0.055) / (3s) = 0.045 / 0.0387298… = 1.16189… → 1.1619. Kaplama kalınlığı µm (LSL 8, USL 12): 12.4, 12.8, 12.2; n 3; μ = 37.4 / 3 = 12.4666… → 12.4667; Σ sapma² = 14/75; V = 7/75; s = 0.305505… → 0.3055; Cp = 4 / (6s) = 2.18217… → 2.1822; Cpk = min(12 − 12.4667 = −0.4667, 4.4667) / (3s) = (−7/15) / 0.916515… = −0.509175… → −0.5092 (ortalama USL dışında, negatif). table-threshold-flag cpk, yalnız lower 1.33 (dahil): 1.3300 = eşik → ok (sınır durumu); 1.1619 → low; −0.5092 → low. Upper yok, high yazılmaz. table-xlsx-write: sayfa 'Cpk', n, mean, stdev, cp, cpk sayı hücresi; karakteristik ve durum metin.",
+  "sayfa": "Cpk",
+  "columns": ["karakteristik", "n", "mean", "stdev", "cp", "cpk", "durum"],
+  "rows": [
+    ["Sıkma torku Nm", "5", "23.9900", "1.0000", "1.6667", "1.3300", "ok"],
+    ["Pim çapı mm", "4", "12.0050", "0.0129", "1.2910", "1.1619", "low"],
+    ["Kaplama kalınlığı µm", "3", "12.4667", "0.3055", "2.1822", "-0.5092", "low"]
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 10 satır, hücreler metin. table-sort-rows: makine asc text, eşitse baslangic asc text (aynı 'YYYY-MM-DD HH:MM' biçiminde kod noktası sırası zaman sırasıdır); makine sırası CNC-1 < KYN-3 < PRS-2. Sıralı tablo: CNC-1: IS-101 06:00, IS-108 08:00, IS-103 09:30, IS-104 11:15; KYN-3: IS-110 12-14 18:00, IS-106 12-14 22:00, IS-107 12-15 01:45; PRS-2: IS-102 07:00, IS-109 07:00, IS-105 10:00 (IS-102 ile IS-109 iki anahtarda eşit, kararlı sıralama girdi sırasını korur: IS-102 önce; sınır durumu). schedule-conflict-check aralık [başlangıç, bitiş): CNC-1: IS-101 [06:00, 09:30) – IS-108 [08:00, 08:20) çakışır, 08:00–08:20 = 20 dk; IS-101 – IS-103 uç uca (09:30 = 09:30) çakışma değil (sınır); IS-101 – IS-104, IS-108 – IS-103, IS-108 – IS-104 ayrık; IS-103 [09:30, 12:00) – IS-104 [11:15, 14:00) → 11:15–12:00 = 45 dk. KYN-3: IS-110 [18:00, 22:00) – IS-106 [22:00, …) uç uca, çakışma değil (sınır); IS-110 – IS-107 ayrık; IS-106 [12-14 22:00, 12-15 02:30) – IS-107 [12-15 01:45, 04:00) → 2026-12-15 01:45–02:30 = 45 dk (gece yarısını aşan iş). PRS-2: IS-102 [07:00, 11:00) – IS-109 [07:00, 07:30) → 07:00–07:30 = 30 dk (aynı başlangıç); IS-102 – IS-105 [10:00, 13:00) → 10:00–11:00 = 60 dk; IS-109 – IS-105 ayrık. Farklı makineler (ör. CNC-1 IS-108 08:00 ile PRS-2 IS-102) çakışmaz. job_a sıralı tabloda önce gelen iş; satırlar job_a satır sırası, eşitlikte job_b satır sırası: (IS-101, IS-108), (IS-103, IS-104), (IS-106, IS-107), (IS-102, IS-109), (IS-102, IS-105). Çıkış sütunları makine, job_a, job_b, overlap_start, overlap_end, overlap_minutes. table-xlsx-write: sayfa 'Cakismalar', başlık ve 5 satır; overlap_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Cakismalar",
+  "columns": [
+    "makine",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "CNC-1",
+      "IS-101",
+      "IS-108",
+      "2026-12-14 08:00",
+      "2026-12-14 08:20",
+      "20"
+    ],
+    [
+      "CNC-1",
+      "IS-103",
+      "IS-104",
+      "2026-12-14 11:15",
+      "2026-12-14 12:00",
+      "45"
+    ],
+    [
+      "KYN-3",
+      "IS-106",
+      "IS-107",
+      "2026-12-15 01:45",
+      "2026-12-15 02:30",
+      "45"
+    ],
+    [
+      "PRS-2",
+      "IS-102",
+      "IS-109",
+      "2026-12-14 07:00",
+      "2026-12-14 07:30",
+      "30"
+    ],
+    [
+      "PRS-2",
+      "IS-102",
+      "IS-105",
+      "2026-12-14 10:00",
+      "2026-12-14 11:00",
+      "60"
+    ]
+  ]
+}

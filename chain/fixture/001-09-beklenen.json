@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: ağaç 10 satır, maliyet 8 satır, hücreler metin. bom-explode (item MASA-01, quantity 1): SEHPA-01 → TABLA-ASSY satırı MASA-01'den ulaşılmaz, sonuca girmez (döngü yok, hücreleri geçerli). Seviye 1: TABLA-ASSY 1×1 = 1, AYAK-ASSY 1×4 = 4. Seviye 2: MDF-18 1×1.2 = 1.2; KENAR-BANT 1×4.5 = 4.5; PROFIL-40 4×0.72 = 2.88; AYAK-TAPA 4×1 = 4; VIDA-M8 üç yoldan: doğrudan 8 + TABLA 1×4 = 4 + AYAK 4×2 = 8 → 20; doğrudan bağ olsa da en uzun yol 2 bağ olduğundan seviye 2 (sınır durumu). Sıra seviye artan, eşitlikte kod noktası: AYAK-ASSY, TABLA-ASSY, AYAK-TAPA, KENAR-BANT, MDF-18, PROFIL-40, VIDA-M8; sütunlar component, level, total_quantity (en kısa biçim). table-join keys [component], iç birleşim: sütunlar component, level, total_quantity, maliyet_turu, birim_maliyet; satırlar sol sırasıyla; CAM-6MM ağaçta yok, düşer. table-column-multiply maliyet = total_quantity × birim_maliyet, 2 basamak half_up: AYAK-ASSY 4×6.50 = 26.00; TABLA-ASSY 1×18.75 = 18.75; AYAK-TAPA 4×3.20 = 12.80; KENAR-BANT 4.5×7.85 = 35.325 → tam yarı → 35.33 (sınır durumu; half_even 35.32 verirdi); MDF-18 1.2×412.30 = 494.760 → 494.76; PROFIL-40 2.88×96.40 = 277.632 → 277.63; VIDA-M8 20×1.15 = 23.00. table-group-sum keys [maliyet_turu], sum [maliyet], ilk görülme sırası montaj (AYAK-ASSY ilk satır), malzeme: montaj 26.00 + 18.75 = 44.75; malzeme 12.80 + 35.33 + 494.76 + 277.63 + 23.00 = 843.52 (birim başına toplam standart maliyet 888.27, tabloda ayrı satır değildir). Çıkış sütunları maliyet_turu, maliyet. table-xlsx-write: sayfa 'Standart maliyet', başlık ve 2 satır; maliyet sayı hücresi.",
+  "sayfa": "Standart maliyet",
+  "columns": [
+    "maliyet_turu",
+    "maliyet"
+  ],
+  "rows": [
+    [
+      "montaj",
+      "44.75"
+    ],
+    [
+      "malzeme",
+      "843.52"
+    ]
+  ]
+}
