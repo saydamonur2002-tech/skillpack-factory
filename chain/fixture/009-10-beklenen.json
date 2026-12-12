@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 lot satırı, hücreler metin. table-group-sum keys [urun, istasyon], sum_columns [test_edilen, gecen]; lot düşer; gruplar ilk görülme sırası (KART-A ICT, KART-A FCT, KART-B ICT, KART-B FCT): KART-A/ICT 200 + 120 = 320 test, 194 + 117 = 311 geçen; KART-A/FCT 200 + 120 = 320, 191 + 115 = 306; KART-B/ICT 120 + 80 = 200, 108 + 76 = 184; KART-B/FCT 120 + 80 = 200, 118 + 72 = 190. table-column-divide verim = gecen / test_edilen, kesin bölüm, 4 kesir, half_up: 311/320 = 0.971875 → 0.9719; 306/320 = 0.95625 → tam yarı → 0.9563 (sınır; half_even 0.9562 verirdi); 184/200 = 0.92 → 0.9200; 190/200 = 0.95 → 0.9500. table-threshold-flag verim, yalnız lower 0.95 (dahil): 0.9719 → ok; 0.9563 → ok; 0.9200 → low; 0.9500 = alt eşik → ok (sınır; upper yok, high yazılmaz). table-xlsx-write: sayfa 'Test verimi', başlık + 4 satır; test_edilen, gecen, verim sayı hücresi; urun, istasyon, durum metin.",
+  "sayfa": "Test verimi",
+  "columns": [
+    "urun",
+    "istasyon",
+    "test_edilen",
+    "gecen",
+    "verim",
+    "durum"
+  ],
+  "rows": [
+    [
+      "KART-A",
+      "ICT",
+      "320",
+      "311",
+      "0.9719",
+      "ok"
+    ],
+    [
+      "KART-A",
+      "FCT",
+      "320",
+      "306",
+      "0.9563",
+      "ok"
+    ],
+    [
+      "KART-B",
+      "ICT",
+      "200",
+      "184",
+      "0.9200",
+      "low"
+    ],
+    [
+      "KART-B",
+      "FCT",
+      "200",
+      "190",
+      "0.9500",
+      "ok"
+    ]
+  ]
+}

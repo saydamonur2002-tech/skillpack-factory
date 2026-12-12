@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı; ara değerler sözleşmedeki bağlayıcı yolun (prec 50, ROUND_HALF_EVEN, adım sırası a = εr+1.41, r = √a, c = 87/r, n = 5.98·h, m = 0.8·w + t, q = n/m, L = ln q, Z50 = c·L; son adım 2 basamağa half_up) kendi küçük decimal hesabımla denetlenmiş değerleridir (kısaltılmış gösterim). csv-table-read: 6 satır. Geçerlilik: her satırda 0.1·h ≤ w ≤ 2·h, 1 ≤ εr ≤ 15, 5.98·h > 0.8·w + t. USB_DP: w/h 1.5; a 5.71, c = 87/2.38956… = 36.40836…; n 1.196, m 0.24 + 0.035 = 0.275, q = 4.34909…, L = 1.46996…; Z50 = 53.51909… → 53.52 (sözleşme örnek 1 ile aynı). CLK: w/h 1.5; a 5.91, c 35.78701…; n 0.598, m 0.155, q 3.85806…, L 1.35016…; Z50 48.31840… → 48.32. RF_ANT: w/h = 2.0 (üst sınır, dahil); a 5.07, c 38.63805…; n 1.196, m 0.355, q 3.36901…, L 1.21462…; Z50 46.93056… → 46.93. DDR_DQ: w/h 1.333…; a 5.61, r 2.36854…, c 36.73142…; n 0.5382, m 0.096 + 0.018 = 0.114, q 4.72105…, L 1.55203…; Z50 57.00834… → 57.01. TEST_KUPON: w = 0.1·h kesin (0.1 = 0.1·1.0; alt sınır, dahil); a 5.71, c 36.40836…; n 5.980, m 0.08 + 0.035 = 0.115, q = 52 (tam), L = ln 52 = 3.95124…; Z50 143.85833… → 143.86. GUC (2 oz bakır, t 0.070): w/h 1.666…; c 36.40836…; n 1.794, m 0.4 + 0.070 = 0.470, q 3.81702…, L 1.33947…; Z50 48.76792… → 48.77. Hiçbir satır yuvarlamada tam yarıya düşmez. Girdi sütunları ve hücreleri aynen (1.0, 0.070 dahil), ardından z0_ohm; satır sırası değişmez. table-xlsx-write: sayfa 'Empedans', başlık + 6 satır; w_mm, h_mm, t_mm, er, z0_ohm sayı hücresi, net metin.",
+  "sayfa": "Empedans",
+  "columns": [
+    "net",
+    "w_mm",
+    "h_mm",
+    "t_mm",
+    "er",
+    "z0_ohm"
+  ],
+  "rows": [
+    [
+      "USB_DP",
+      "0.3",
+      "0.2",
+      "0.035",
+      "4.3",
+      "53.52"
+    ],
+    [
+      "CLK",
+      "0.15",
+      "0.1",
+      "0.035",
+      "4.5",
+      "48.32"
+    ],
+    [
+      "RF_ANT",
+      "0.4",
+      "0.2",
+      "0.035",
+      "3.66",
+      "46.93"
+    ],
+    [
+      "DDR_DQ",
+      "0.12",
+      "0.09",
+      "0.018",
+      "4.2",
+      "57.01"
+    ],
+    [
+      "TEST_KUPON",
+      "0.1",
+      "1.0",
+      "0.035",
+      "4.3",
+      "143.86"
+    ],
+    [
+      "GUC",
+      "0.5",
+      "0.3",
+      "0.070",
+      "4.3",
+      "48.77"
+    ]
+  ]
+}

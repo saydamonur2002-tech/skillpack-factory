@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır, hücreler metin. table-group-sum keys [parca_no, min_stok], sum_columns [adet]; lokasyon düşer; sütunlar parca_no, min_stok, adet; gruplar ilk görülme sırası: RC0402-10K/2000 = 1500 + 500 = 2000; C0603-100N/3000 = 4000 + (-200) = 3800 (eksi sayım düzeltmesi); U-STM32F103/50 = 12 + 30 = 42; D-1N4148/1000 = 0; L-10UH/500 = 750. Hepsi tam sayı, kesir basamağı yok. table-column-subtract fark = adet − min_stok (kesin, tam sayı): 2000 − 2000 = 0; 3800 − 3000 = 800; 42 − 50 = -8; 0 − 1000 = -1000; 750 − 500 = 250. table-threshold-flag fark, yalnız lower 0 (dahil): 0 → ok (sınır: stok tam minimumda); 800 → ok; -8 → low; -1000 → low; 250 → ok (upper yok, high yazılmaz). Sabit eşik satıra bağlı minimumu taşıyamadığı için fark sütunu 0 eşikle işaretlendi. table-xlsx-write: sayfa 'Envanter', başlık + 5 satır; min_stok, adet, fark sayı hücresi; parca_no ve durum metin.",
+  "sayfa": "Envanter",
+  "columns": [
+    "parca_no",
+    "min_stok",
+    "adet",
+    "fark",
+    "durum"
+  ],
+  "rows": [
+    [
+      "RC0402-10K",
+      "2000",
+      "2000",
+      "0",
+      "ok"
+    ],
+    [
+      "C0603-100N",
+      "3000",
+      "3800",
+      "800",
+      "ok"
+    ],
+    [
+      "U-STM32F103",
+      "50",
+      "42",
+      "-8",
+      "low"
+    ],
+    [
+      "D-1N4148",
+      "1000",
+      "0",
+      "-1000",
+      "low"
+    ],
+    [
+      "L-10UH",
+      "500",
+      "750",
+      "250",
+      "ok"
+    ]
+  ]
+}

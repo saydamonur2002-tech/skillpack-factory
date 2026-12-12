@@ -1,0 +1,325 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261212T210519Z-57303e0b",
+  "plan": {
+    "name": "009-09-pcb-iz-genisligi",
+    "version": "0.1.0",
+    "sha256": "3eb32fec4e486b1d402d7bbc696b782de5a375872a8cedba1d6c5cea23dc0166"
+  },
+  "inputs": {
+    "iz_csv": {
+      "sha256": "06cee74150aecbd409152213a30c919c4fe55694fafe6a91727eee0f2a61057f"
+    }
+  },
+  "validation": [],
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {
+        "name": "csv-table-read",
+        "version": "0.1.0",
+        "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696"
+      },
+      "request_bytes": 296,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 427,
+          "wall_ms": 323,
+          "response_sha256": "1464c42118f29ef365f4ba570ebea39049eee44ad9f0a194e43b585e57795149",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 139,
+          "max_rss_kb": 20504
+        }
+      ],
+      "request_sha256": "6c45a55058ed647d7f9feed7a8704b04924cd5bdf16438e1ad512f3ed7c881f0",
+      "started_at": "2026-12-12T21:05:19.120Z",
+      "wall_ms": 323,
+      "cpu_ms": 139,
+      "max_rss_kb": 20504,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "1464c42118f29ef365f4ba570ebea39049eee44ad9f0a194e43b585e57795149",
+      "finished_at": "2026-12-12T21:05:19.443Z"
+    },
+    {
+      "id": "genislik",
+      "skill": {
+        "name": "pcb-trace-width",
+        "version": "0.1.0",
+        "archive_sha256": "024b0265ea36ec7e781a71da92449c00f8b0af2c5389fd26ceb1cc3c6a8a47f1"
+      },
+      "request_bytes": 550,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 586,
+          "wall_ms": 309,
+          "response_sha256": "1e06cbcd9fb7f49f5494c7ae892f682b131c7e3541670ee25668a2e06ea37d5a",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 123,
+          "max_rss_kb": 20808
+        }
+      ],
+      "request_sha256": "61a2c0de522630c78620cf1bc2beb0cfcbd16bf92e4e00acb2b9f79084c2c80d",
+      "started_at": "2026-12-12T21:05:19.443Z",
+      "wall_ms": 310,
+      "cpu_ms": 123,
+      "max_rss_kb": 20808,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "1e06cbcd9fb7f49f5494c7ae892f682b131c7e3541670ee25668a2e06ea37d5a",
+      "finished_at": "2026-12-12T21:05:19.754Z"
+    },
+    {
+      "id": "yaz",
+      "skill": {
+        "name": "table-xlsx-write",
+        "version": "0.1.0",
+        "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b"
+      },
+      "request_bytes": 661,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 7044,
+          "wall_ms": 258,
+          "response_sha256": "ac0ce7d77fea1ab5a87079532bf73b13678a94a147a72ad5bddc435f0c3b9a59",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 134,
+          "max_rss_kb": 20484
+        }
+      ],
+      "request_sha256": "941c59417b63f0d1e1540f7e692cb276c99d78c1c0fd516848d3d369b182f44c",
+      "started_at": "2026-12-12T21:05:19.754Z",
+      "wall_ms": 258,
+      "cpu_ms": 134,
+      "max_rss_kb": 20484,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "ac0ce7d77fea1ab5a87079532bf73b13678a94a147a72ad5bddc435f0c3b9a59",
+      "finished_at": "2026-12-12T21:05:20.012Z"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "tablo",
+      "file": "tablo.json",
+      "bytes": 1136,
+      "sha256": "db42169e553150b87844962ecfac1263405c9de58006b32fd7a762082b2ed498"
+    },
+    {
+      "name": "calisma_kitabi",
+      "file": "pcb-iz-genisligi.xlsx",
+      "bytes": 5253,
+      "sha256": "0d07ee8fd2fd4d988577dd08442644a33fc2d8572219edd9012ce47ac6e40fd3"
+    }
+  ],
+  "status": "completed",
+  "report": {
+    "total_wall_ms": 919,
+    "counts": {
+      "basarili": 3,
+      "basarisiz": 0,
+      "atlandi": 0,
+      "iptal": 0
+    },
+    "steps": [
+      {
+        "step": "oku",
+        "skill": "csv-table-read 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 323
+      },
+      {
+        "step": "genislik",
+        "skill": "pcb-trace-width 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 310
+      },
+      {
+        "step": "yaz",
+        "skill": "table-xlsx-write 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 258
+      }
+    ]
+  },
+  "events": [
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 1,
+      "at": "2026-12-12T21:05:19.094Z",
+      "event": "run_started",
+      "plan": "009-09-pcb-iz-genisligi",
+      "plan_version": "0.1.0"
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 2,
+      "at": "2026-12-12T21:05:19.120Z",
+      "event": "step_started",
+      "step": "oku",
+      "skill": "csv-table-read",
+      "skill_version": "0.1.0",
+      "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 3,
+      "at": "2026-12-12T21:05:19.121Z",
+      "event": "attempt_started",
+      "step": "oku",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 4,
+      "at": "2026-12-12T21:05:19.443Z",
+      "event": "attempt_finished",
+      "step": "oku",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 5,
+      "at": "2026-12-12T21:05:19.443Z",
+      "event": "step_finished",
+      "step": "oku",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 323
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 6,
+      "at": "2026-12-12T21:05:19.443Z",
+      "event": "step_started",
+      "step": "genislik",
+      "skill": "pcb-trace-width",
+      "skill_version": "0.1.0",
+      "archive_sha256": "024b0265ea36ec7e781a71da92449c00f8b0af2c5389fd26ceb1cc3c6a8a47f1",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 7,
+      "at": "2026-12-12T21:05:19.443Z",
+      "event": "attempt_started",
+      "step": "genislik",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 8,
+      "at": "2026-12-12T21:05:19.753Z",
+      "event": "attempt_finished",
+      "step": "genislik",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 9,
+      "at": "2026-12-12T21:05:19.754Z",
+      "event": "step_finished",
+      "step": "genislik",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 310
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 10,
+      "at": "2026-12-12T21:05:19.754Z",
+      "event": "step_started",
+      "step": "yaz",
+      "skill": "table-xlsx-write",
+      "skill_version": "0.1.0",
+      "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 11,
+      "at": "2026-12-12T21:05:19.754Z",
+      "event": "attempt_started",
+      "step": "yaz",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 12,
+      "at": "2026-12-12T21:05:20.012Z",
+      "event": "attempt_finished",
+      "step": "yaz",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 13,
+      "at": "2026-12-12T21:05:20.012Z",
+      "event": "step_finished",
+      "step": "yaz",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 258
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 14,
+      "at": "2026-12-12T21:05:20.012Z",
+      "event": "output_written",
+      "output": "tablo",
+      "file": "tablo.json"
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 15,
+      "at": "2026-12-12T21:05:20.012Z",
+      "event": "output_written",
+      "output": "calisma_kitabi",
+      "file": "pcb-iz-genisligi.xlsx"
+    },
+    {
+      "run_id": "run-20261212T210519Z-57303e0b",
+      "seq": 16,
+      "at": "2026-12-12T21:05:20.012Z",
+      "event": "run_finished",
+      "status": "completed"
+    }
+  ],
+  "worker_starts": 3,
+  "resources": {
+    "workers_cpu_ms": 396,
+    "workers_max_rss_kb": 20808,
+    "executor_cpu_ms": 177,
+    "executor_max_rss_kb": 27444,
+    "output_bytes": 6389,
+    "external_calls": 0
+  }
+}
