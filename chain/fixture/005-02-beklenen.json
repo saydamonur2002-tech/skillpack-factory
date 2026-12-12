@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 12 satır, sütunlar karisim, bilesen, yuzde, sinif; Su ve HM-310 satırlarında sinif boş metin (\"\", sınıfsız bileşen). clp-mixture-classify (apply_cutoff true: yalnız c ≥ 1 toplanır; S1 = Skin Corr. 1/1A/1B/1C toplamı, S2 = Skin Irrit. 2 toplamı, W = 10 × S1 + S2; karar S1 ≥ 5 → Skin Corr. 1/H314, değilse W ≥ 10 → Skin Irrit. 2/H315, değilse not classified/-; en kısa yazım). Karışım sırası ilk görülme: KR-01, KR-02, KR-03, KR-04, KR-05 (KR-01'in Su satırı KR-02 satırından sonra gelir; yine KR-01 grubunda toplanır). KR-01: 2.5 (1A) + 2.50 (1C) = 5 → S1 5 (alt kategoriler toplanır, sınır S1 = 5 dahil), S2 0, W 50 → Skin Corr. 1, H314; derişim toplamı 2.5 + 2.50 + 95 = 100 (sınır, geçerli). KR-02: 1 (1B) c = 1 kesme sınırında girer → S1 1, S2 0, W 10 → W = 10 sınırı dahil → Skin Irrit. 2, H315; toplam 100. KR-03: 0.99 (Skin Corr. 1) < 1 kesme altında düşer; S1 0, S2 9.5, W 9.5 < 10 → not classified, -; toplam 0.99 + 9.5 + 89.51 = 100. KR-04: 4.99 (1B) → S1 4.99 < 5; HM-220 c = 0 kesme altında düşer → S2 0; W = 49.90 → 49.9 → Skin Irrit. 2, H315; toplam 4.99. KR-05: hiç sınıflı bileşen yok → 0, 0, 0 → not classified, -; toplam 100. table-xlsx-write: sayfa 'CLP deri', başlık ve 5 satır; sum_skin_corr_1, sum_skin_irrit_2, weighted_sum sayı hücresi; karisim, classification, hazard_statement metin.",
+  "sayfa": "CLP deri",
+  "columns": [
+    "karisim",
+    "sum_skin_corr_1",
+    "sum_skin_irrit_2",
+    "weighted_sum",
+    "classification",
+    "hazard_statement"
+  ],
+  "rows": [
+    [
+      "KR-01",
+      "5",
+      "0",
+      "50",
+      "Skin Corr. 1",
+      "H314"
+    ],
+    [
+      "KR-02",
+      "1",
+      "0",
+      "10",
+      "Skin Irrit. 2",
+      "H315"
+    ],
+    [
+      "KR-03",
+      "0",
+      "9.5",
+      "9.5",
+      "not classified",
+      "-"
+    ],
+    [
+      "KR-04",
+      "4.99",
+      "0",
+      "49.9",
+      "Skin Irrit. 2",
+      "H315"
+    ],
+    [
+      "KR-05",
+      "0",
+      "0",
+      "0",
+      "not classified",
+      "-"
+    ]
+  ]
+}

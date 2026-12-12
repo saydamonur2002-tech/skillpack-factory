@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 7 satır, hücreler metin. dilution-calc (V1 = C2 × V2 / C1 kesin, 8 basamak half_up; seyreltici = V2 − yuvarlanmış V1; en kısa yazım): NaCl 0.15 × 500 / 5 = 15, seyreltici 485. HCl 1 × 250 / 12 = 20.8333…→ 20.83333333, seyreltici 250 − 20.83333333 = 229.16666667. Tris 0.05 × 1000 / 1 = 50, seyreltici 950. NaOH C2 = C1 = 10 (sınır, geçerli): V1 = 100 = V2, seyreltici 0. EDTA 0.002 × 50 / 0.5 = 0.2, seyreltici 49.8. H2SO4 0.5 × 100 / 18 = 2.7777…→ 2.77777778, seyreltici 97.22222222. KCl 0.25 × 1 / 2 = 0.125, seyreltici 0.875. table-column-round (stok_hacim_mL, seyreltici_mL; 2 basamak half_up, tam 2 basamak yazım): 15→15.00, 485→485.00; 20.83333333→20.83, 229.16666667→229.17; 50→50.00, 950→950.00; 100→100.00, 0→0.00; 0.2→0.20, 49.8→49.80; 2.77777778→2.78, 97.22222222→97.22; KCl tam yarı (sınır durumu): 0.125→0.13 ve 0.875→0.88, iki yuvarlanmış hacmin toplamı 1.01 mL olur, V2 = 1'e eşit değildir (sözleşmedeki çift yuvarlama notu: bu adımdan sonra toplam güvence değildir). Öteki satırlarda toplam V2'ye eşittir. Girdi sütunları ve satır sırası değişmez. table-xlsx-write: sayfa Seyreltme, başlık ve 7 satır; cozelti metin, öteki beş sütun sayı hücresi.",
+  "sayfa": "Seyreltme",
+  "columns": [
+    "cozelti",
+    "stok_M",
+    "hedef_M",
+    "son_hacim_mL",
+    "stok_hacim_mL",
+    "seyreltici_mL"
+  ],
+  "rows": [
+    [
+      "NaCl",
+      "5",
+      "0.15",
+      "500",
+      "15.00",
+      "485.00"
+    ],
+    [
+      "HCl",
+      "12",
+      "1",
+      "250",
+      "20.83",
+      "229.17"
+    ],
+    [
+      "Tris",
+      "1",
+      "0.05",
+      "1000",
+      "50.00",
+      "950.00"
+    ],
+    [
+      "NaOH",
+      "10",
+      "10",
+      "100",
+      "100.00",
+      "0.00"
+    ],
+    [
+      "EDTA",
+      "0.5",
+      "0.002",
+      "50",
+      "0.20",
+      "49.80"
+    ],
+    [
+      "H2SO4",
+      "18",
+      "0.5",
+      "100",
+      "2.78",
+      "97.22"
+    ],
+    [
+      "KCl",
+      "2",
+      "0.25",
+      "1",
+      "0.13",
+      "0.88"
+    ]
+  ]
+}

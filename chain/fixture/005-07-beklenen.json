@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: stok 12 satır, sınıf 11 satır, hücreler metin. table-join (keys [madde], iç birleşim, birebir dizgi eşitliği): sütunlar bolge, madde, miktar_kg, sinif, un_no; satırlar stok sırasıyla. Sınır durumu: D1/Etil asetat sınıf tablosunda yok, iç birleşimde düşer ve denetime hiç girmez (uyarı üretilmez); Sodyum klorür satırı stokta yok, düşer. Aseton iki bölgede geçer, ikisi de 3 sınıfıyla eşleşir. Birleşik 11 satır: D1 Aseton 3; D2 Nitrik asit %65 8L; D1 Hidrojen peroksit %35 5.1; D3 Propan 2.1; D2 Sodyum metal 4.3; D3 Klor gazı 2.3B; D1 Metanol 3; D2 Sodyum hidroksit katı 8S; D3 Fenol 6.1; D4 Akrolein 6.1A; D4 Aseton 3. storage-compatibility-check (bölge ilk görülme sırası D1, D2, D3, D4; bölge içinde tablo sırasıyla i<j çiftleri; gömülü ızgara): D1 (Aseton 3, Hidrojen peroksit 5.1, Metanol 3): Aseton–H2O2 3–5.1 O; Aseton–Metanol 3–3 köşegen boş; H2O2–Metanol 5.1–3 O. D2 (Nitrik asit 8L, Sodyum metal 4.3, NaOH 8S): 8L–4.3 O; 8L–8S boş (8S satırı olmayan kod); 4.3–8S boş. D3 (Propan 2.1, Klor 2.3B, Fenol 6.1): 2.1–2.3B O; 2.1–6.1 boş; 2.3B–6.1 boş (6.1 PG I bölge A dışı, kısıtsız). D4 (Akrolein 6.1A, Aseton 3): 6.1A–3 X; item_a Akrolein çünkü tabloda önce gelir. Bölgeler arası çift karşılaştırılmaz (D1 Aseton ile D4 Akrolein yok). miktar_kg ve un_no çıkışa taşınmaz. Sütunlar bolge, item_a, class_a, item_b, class_b, segregation. table-xlsx-write: sayfa Depolama uyumu, başlık ve 5 satır, bütün hücreler metin (number_columns verilmedi).",
+  "sayfa": "Depolama uyumu",
+  "columns": [
+    "bolge",
+    "item_a",
+    "class_a",
+    "item_b",
+    "class_b",
+    "segregation"
+  ],
+  "rows": [
+    [
+      "D1",
+      "Aseton",
+      "3",
+      "Hidrojen peroksit %35",
+      "5.1",
+      "O"
+    ],
+    [
+      "D1",
+      "Hidrojen peroksit %35",
+      "5.1",
+      "Metanol",
+      "3",
+      "O"
+    ],
+    [
+      "D2",
+      "Nitrik asit %65",
+      "8L",
+      "Sodyum metal",
+      "4.3",
+      "O"
+    ],
+    [
+      "D3",
+      "Propan",
+      "2.1",
+      "Klor gazı",
+      "2.3B",
+      "O"
+    ],
+    [
+      "D4",
+      "Akrolein",
+      "6.1A",
+      "Aseton",
+      "3",
+      "X"
+    ]
+  ]
+}
