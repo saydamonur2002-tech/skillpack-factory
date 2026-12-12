@@ -1,0 +1,51 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 10 satır. net-quantity-check (Qn 500 → bant 500–1000 → TNE 15 → 15.0; Qn − TNE = 485, Qn − 2×TNE = 470): P-A: 502.5, 498.0, 503.1 → 1503.6 / 3 = 501.2 → 501.20; T1 yok; ⌊3 × 0.025⌋ = 0 → pass. P-B: 500.0, 499.99 → 999.99 / 2 = 499.995 → yazılan 500.00 ama kesin ortalama < 500 → fail (sınır durumu). P-C: 512.0, 485.0, 484.9 → 1481.9 / 3 = 493.966… → 493.97; 485.0 sınıra eşit, hatalı değil; 484.9 < 485 → t1 1; t2 0 → fail. P-D: 530, 469.9 → 999.9 / 2 = 499.95; 469.9 < 485 ve < 470 → t1 1, t2 1 → fail. Sıra ilk görülme: P-A, P-B, P-C, P-D. table-xlsx-write: sayfa Net miktar, başlık ve 4 satır; count, mean, tne, t1_count, t2_count sayı hücresi, parti ve result metin.",
+  "sayfa": "Net miktar",
+  "columns": [
+    "parti",
+    "count",
+    "mean",
+    "tne",
+    "t1_count",
+    "t2_count",
+    "result"
+  ],
+  "rows": [
+    [
+      "P-A",
+      "3",
+      "501.20",
+      "15.0",
+      "0",
+      "0",
+      "pass"
+    ],
+    [
+      "P-B",
+      "2",
+      "500.00",
+      "15.0",
+      "0",
+      "0",
+      "fail"
+    ],
+    [
+      "P-C",
+      "3",
+      "493.97",
+      "15.0",
+      "1",
+      "0",
+      "fail"
+    ],
+    [
+      "P-D",
+      "2",
+      "499.95",
+      "15.0",
+      "1",
+      "1",
+      "fail"
+    ]
+  ]
+}

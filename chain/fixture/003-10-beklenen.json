@@ -1,0 +1,10 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read 14 satır (5. satırın madde alanı tırnaklı ve virgül içerir; bütün hücreler metin). table-group-count keys [bolum] → toplam, ilk görülme sırası Depolama, Hijyen, Etiketleme, Belgeleme: Depolama 2, Hijyen 10, Etiketleme 1, Belgeleme 1. table-filter-rows sonuc eq 'uygun' (text, birebir; 'uygunsuz' eşit değil) 10 satır bırakır; ilk uygun satır Hijyen olduğundan sıra Hijyen, Depolama, Belgeleme: say_uygun Hijyen 9, Depolama 1, Belgeleme 1 (Etiketleme'nin uygun maddesi yok, grubu hiç oluşmaz). table-join left say_tum, right say_uygun, keys [bolum], iç birleşim: sütunlar bolum, toplam, uygun; satırlar sol sırasıyla Depolama, Hijyen, Belgeleme; Etiketleme sağda eşleşmediği için DÜŞER (uyum oranı 0 olarak raporlanmaz, tabloda hiç görünmez). table-column-divide uyum_orani = uygun / toplam, 4 basamak half_up: Depolama 1/2 = 0.5 → 0.5000; Hijyen 9/10 = 0.9 → 0.9000; Belgeleme 1/1 = 1 → 1.0000. Tam yarıda yuvarlama bu veride mümkün değil: payda en çok 14 iken k/n'nin 5. kesir basamağında biten 5 ile sonlanması için n'nin 2^5 = 32 ya da 5^5 bölenini taşıması gerekir; bütün oranlar tam bölünür, yalnız 4 basamağa sıfırla doldurulur. table-threshold-flag uyum_orani, yalnız lower 0.9 (dahil): Depolama 0.5000 < 0.9 → low; Hijyen 0.9000 = alt eşik → ok (sınır); Belgeleme 1.0000 → ok (upper yok, high yazılmaz). table-xlsx-write sayfa 'Denetim', toplam, uygun, uyum_orani sayı hücresi.",
+  "sayfa": "Denetim",
+  "columns": ["bolum", "toplam", "uygun", "uyum_orani", "durum"],
+  "rows": [
+    ["Depolama", "2", "1", "0.5000", "low"],
+    ["Hijyen", "10", "9", "0.9000", "ok"],
+    ["Belgeleme", "1", "1", "1.0000", "ok"]
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. table-join keys [bilesen] (sol reçete, sağ fiyat): sütunlar urun, bilesen, miktar_kg, birim_fiyat_tl; reçete sırası; vanilin fiyat tablosunda yok → düşer (sınır: eşleşmeyen satır); tuz kullanılmaz. table-column-multiply miktar_kg × birim_fiyat_tl, 2 basamak half_up: Kek un 0.450×18.75 = 8.4375 → 8.44; Kek şeker 0.200×32.40 = 6.48; Kek yumurta 0.125×64.00 = 8 → 8.00; Kurabiye un 0.300×18.75 = 5.625 → tam yarı → 5.63 (half_even 5.62 verirdi); Kurabiye tereyağı 0.150×385.50 = 57.825 → tam yarı → 57.83; Poğaça un 0.500×18.75 = 9.375 → 9.38; Poğaça tereyağı 0.075×385.50 = 28.9125 → 28.91. table-group-sum keys [urun], sum [maliyet_tl], ilk görülme sırası, 2 kesir basamağı: Kek 8.44+6.48+8.00 = 22.92; Kurabiye 5.63+57.83 = 63.46; Poğaça 9.38+28.91 = 38.29. Satır satır yuvarlandığı için Kurabiye toplamı 63.46'dır (yuvarlanmamış 5.625+57.825 = 63.45 olurdu). Sütunlar yalnız urun, maliyet_tl. table-xlsx-write sayfa 'Reçete maliyeti', maliyet_tl sayı hücresi.",
+  "sayfa": "Reçete maliyeti",
+  "columns": [
+    "urun",
+    "maliyet_tl"
+  ],
+  "rows": [
+    [
+      "Kek",
+      "22.92"
+    ],
+    [
+      "Kurabiye",
+      "63.46"
+    ],
+    [
+      "Poğaça",
+      "38.29"
+    ]
+  ]
+}
