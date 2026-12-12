@@ -1,0 +1,3288 @@
+{
+ "katalog": "beceri-katalogu-100",
+ "surum": "0.1.0",
+ "tablo_sozlesmesi": "{columns:[...], rows:[[...]]}",
+ "cekirdek": {
+  "csv-table-read": "CSV metnini ortak tablo biçimine çevirir (başlık zorunlu, değerler metin).",
+  "table-xlsx-write": "Ortak tabloyu tek sayfalık XLSX çalışma kitabına yazar (Base64).",
+  "table-filter-rows": "Tek koşulla satır süzer (=, ≠, <, ≤, >, ≥; ondalık, tarih veya metin).",
+  "table-sort-rows": "Satırları verilen sütunlara göre kararlı sıralar.",
+  "table-join": "İki tabloyu anahtar sütunla iç birleşimle birleştirir.",
+  "table-group-sum": "Anahtar sütunlara göre ondalık sütunları kayıpsız toplar.",
+  "table-group-count": "Anahtar sütunlara göre satır sayar.",
+  "table-column-subtract": "İki sütunun farkını yeni sütun olarak yazar.",
+  "table-column-multiply": "İki sütunun (ya da sütun ile sabitin) çarpımını yeni sütun olarak yazar.",
+  "table-column-divide": "Bölme sonucunu belirtilen basamağa yuvarlayarak yeni sütun yazar.",
+  "table-column-round": "Sütunu belirtilen basamağa belirtilen kuralla yuvarlar.",
+  "table-column-stats": "Bir sütunun adet, toplam, en küçük, en büyük ve ortalamasını verir.",
+  "date-to-period": "Tarih sütununu ay, çeyrek, yıl ya da ISO hafta anahtarına çevirir.",
+  "date-diff-days": "İki tarih sütunu arasındaki gün farkını yazar.",
+  "date-add-days": "Tarih sütununa gün sayısı ekleyip yeni tarih sütunu yazar.",
+  "table-threshold-flag": "Değer alt ya da üst eşiğin dışındaysa işaret sütunu yazar.",
+  "table-running-total": "Sıralı satırlarda birikimli toplam yazar.",
+  "table-bucketize": "Değeri verilen aralık tablosuna göre etikete çevirir (yaşlandırma, harf notu).",
+  "table-allocate-by-weight": "Bir tutarı ağırlıklara göre en büyük kalan yöntemiyle kuruşu kuruşuna dağıtır.",
+  "tiered-rate-apply": "Kademeli oran tablosunu bir değere uygular (tarife, telif, prim)."
+ },
+ "alan": {
+  "oee-calc": "Planlanan süre, çalışma süresi, ideal süre, toplam ve sağlam adetten kullanılabilirlik, performans, kalite ve OEE yüzdesini hesaplar.",
+  "ppm-defect-rate": "Hatalı ve toplam adetten milyonda hata (PPM) değerini hesaplar.",
+  "size-ratio-cut-plan": "Sipariş adetlerini beden oranı ve kat sayısına göre kesim planına çevirir.",
+  "recipe-scale": "Reçete bileşen miktarlarını hedef parti büyüklüğüne oranlar.",
+  "cnc-cutting-time": "Kesme boyu, ilerleme ve devirden işleme süresini hesaplar.",
+  "injection-output-rate": "Göz sayısı, çevrim süresi ve verimden saatlik parça adedini hesaplar.",
+  "panel-sheet-requirement": "Parça alanı, levha ölçüsü ve fire oranından tam levha sayısını hesaplar.",
+  "bom-explode": "Çok seviyeli ürün ağacını üretim adediyle çarparak yaprak malzeme ihtiyacına açar.",
+  "batch-yield-reconciliation": "Teorik ve gerçek miktardan verim yüzdesini ve kabul aralığını hesaplar.",
+  "pallet-load-count": "Koli ve palet ölçülerinden kat başı koli, kat sayısı ve palet başı koliyi hesaplar.",
+  "casting-pour-weight": "Parça hacmi, yoğunluk ve besleyici/yolluk oranından döküm ağırlığını hesaplar.",
+  "mtbf-mttr": "Çalışma süresi, arıza sayısı ve onarım süresinden MTBF ve MTTR hesaplar.",
+  "spc-xbar-r-limits": "Alt grup ölçümlerinden X̄, R ve sabit A2/D3/D4 tablosuyla kontrol limitlerini hesaplar.",
+  "pv-yield-estimate": "Kurulu güç, aylık ışınım ve performans oranından aylık üretimi hesaplar.",
+  "gas-sm3-to-kwh": "Hacmi verilen üst ısıl değerle kWh enerjiye çevirir.",
+  "water-balance-nrw": "Sisteme giren, faturalanan ve faturalanmayan hacimden gelir getirmeyen su oranını hesaplar.",
+  "ewc-code-validate": "Altı haneli atık kodunu biçim ve bölüm tablosuna göre denetler, bölümünü yazar.",
+  "emission-factor-apply": "Faaliyet verisine verilen emisyon faktörü tablosunu uygulayıp ton CO2e hesaplar.",
+  "progress-payment": "Sözleşme miktarı, birim fiyat, gerçekleşme ve önceki hakedişten bu dönem hakedişini hesaplar.",
+  "concrete-mix-quantities": "Su/çimento oranı ve karışım oranlarından m³ başına malzeme miktarını hesaplar.",
+  "floor-area-ratio-check": "Parsel alanı, taban ve toplam inşaat alanından TAKS/KAKS'ı hesaplayıp sınırla karşılaştırır.",
+  "rent-indexation": "Kira bedeline verilen endeks oranını ve tavanı uygulayıp yeni kirayı hesaplar.",
+  "fertilizer-npk-requirement": "Hedef besin miktarı ve gübre içerik yüzdelerinden gübre miktarını hesaplar.",
+  "crop-water-requirement": "Referans evapotranspirasyon, bitki katsayısı ve etkili yağıştan sulama ihtiyacını hesaplar.",
+  "epef-calc": "Yaşama gücü, canlı ağırlık, yaş ve FCR'den EPEF hesaplar.",
+  "tree-volume-huber": "Orta çap ve boydan Huber formülüyle tomruk hacmini hesaplar.",
+  "fish-feeding-table": "Ortalama ağırlık ve su sıcaklığına göre yemleme oranı tablosundan günlük yemi hesaplar.",
+  "seeding-rate": "Hedef bitki sayısı, bin dane ağırlığı, çimlenme ve saflıktan dekara tohum miktarını hesaplar.",
+  "reorder-point": "Günlük talep, tedarik süresi ve emniyet stokundan yeniden sipariş noktasını hesaplar.",
+  "eoq-calc": "Yıllık talep, sipariş ve elde tutma maliyetinden EOQ hesaplar.",
+  "marketplace-fee-net": "Satış tutarına komisyon oranı ve sabit hizmet bedelini uygulayıp net hakedişi hesaplar.",
+  "tank-strapping-lookup": "Ölçülen seviyeyi kalibrasyon tablosunda doğrusal aradeğerlemeyle litreye çevirir.",
+  "gold-fineness-value": "Brüt gram ve milyemden has gram ve verilen gram fiyatıyla değeri hesaplar.",
+  "volumetric-weight": "Ölçüler ve bölenle hacim ağırlığını, gerçek ağırlıkla karşılaştırıp ücretlendirilecek ağırlığı hesaplar.",
+  "demurrage-charge": "Serbest gün ve kademeli günlük ücretle demuraj bedelini hesaplar.",
+  "axle-load-check": "Vagon darası, yük ve dingil sayısından dingil yükünü hesaplayıp hat sınıfı sınırıyla karşılaştırır.",
+  "cif-value-calc": "FOB bedeli, navlun ve sigortadan CIF kıymetini hesaplar.",
+  "loan-amortization-schedule": "Anapara, dönem faizi ve vadeden eşit taksitli ödeme planını kuruş yuvarlamasıyla üretir.",
+  "deposit-interest-net": "Anapara, yıllık faiz, gün ve stopaj oranından brüt ve net faizi hesaplar.",
+  "trial-balance-check": "Hesap bazında borç ve alacak toplamlarından mizanın dengede olup olmadığını denetler.",
+  "payroll-gross-to-net": "Brüt ücrete girdiyle verilen kesinti oranları ve vergi dilimlerini uygulayıp net ücreti hesaplar.",
+  "portfolio-return-twr": "Dönem başı/sonu değer ve nakit akışlarından zaman ağırlıklı getiriyi hesaplar.",
+  "bmr-mifflin-st-jeor": "Kilo, boy, yaş ve cinsiyetten Mifflin-St Jeor bazal enerji ihtiyacını hesaplar.",
+  "tender-threshold-value": "Geçerli teklifler ve yaklaşık maliyetten sınır değeri ihale formülüyle hesaplar.",
+  "survey-margin-of-error": "Örneklem büyüklüğü, oran ve güven düzeyinden hata payını hesaplar.",
+  "cdr-billing-rounding": "Görüşme süresini ilk dilim ve artım kuralıyla yuvarlayıp ücretlendirir.",
+  "cvss31-base-score": "CVSS v3.1 vektör metninden taban skoru ve önem düzeyini hesaplar.",
+  "late-interest-simple": "Anapara, gün ve yıllık orandan basit gecikme faizini hesaplar.",
+  "erlang-c-staffing": "Çağrı sayısı, ortalama süre ve hizmet hedefinden Erlang C ile gereken temsilci sayısını hesaplar.",
+  "print-sheet-requirement": "Tiraj, forma sayısı, tabaka başı forma ve fire oranından tabaka ihtiyacını hesaplar.",
+  "overtime-hours": "Haftalık çalışma saatlerinden verilen haftalık sınırı aşan fazla mesaiyi hesaplar."
+ },
+ "mevcut": {
+  "sales-csv-read": "0.1.1",
+  "sales-monthly-total": "0.1.1",
+  "sales-xlsx-write": "0.1.2",
+  "csv-select-columns": "0.1.1",
+  "github-blob-read": "0.2.0 (deneysel, ağlı)"
+ },
+ "ilk_uretim_sektoru": {
+  "csv-table-read": 1,
+  "table-column-multiply": 1,
+  "table-group-sum": 1,
+  "oee-calc": 1,
+  "table-xlsx-write": 1,
+  "ppm-defect-rate": 2,
+  "table-sort-rows": 2,
+  "date-add-days": 3,
+  "table-filter-rows": 3,
+  "size-ratio-cut-plan": 4,
+  "recipe-scale": 5,
+  "table-column-round": 5,
+  "cnc-cutting-time": 6,
+  "injection-output-rate": 7,
+  "panel-sheet-requirement": 8,
+  "bom-explode": 9,
+  "batch-yield-reconciliation": 10,
+  "table-threshold-flag": 10,
+  "pallet-load-count": 11,
+  "casting-pour-weight": 12,
+  "table-group-count": 13,
+  "table-join": 13,
+  "mtbf-mttr": 13,
+  "spc-xbar-r-limits": 14,
+  "date-to-period": 15,
+  "table-column-divide": 15,
+  "tiered-rate-apply": 16,
+  "pv-yield-estimate": 17,
+  "gas-sm3-to-kwh": 19,
+  "water-balance-nrw": 20,
+  "ewc-code-validate": 21,
+  "emission-factor-apply": 22,
+  "progress-payment": 24,
+  "concrete-mix-quantities": 25,
+  "floor-area-ratio-check": 26,
+  "table-column-stats": 27,
+  "rent-indexation": 28,
+  "table-allocate-by-weight": 29,
+  "fertilizer-npk-requirement": 31,
+  "crop-water-requirement": 32,
+  "epef-calc": 34,
+  "tree-volume-huber": 35,
+  "fish-feeding-table": 36,
+  "seeding-rate": 37,
+  "reorder-point": 39,
+  "eoq-calc": 40,
+  "marketplace-fee-net": 41,
+  "table-running-total": 42,
+  "table-bucketize": 42,
+  "tank-strapping-lookup": 43,
+  "date-diff-days": 44,
+  "gold-fineness-value": 46,
+  "volumetric-weight": 47,
+  "demurrage-charge": 50,
+  "axle-load-check": 53,
+  "cif-value-calc": 54,
+  "loan-amortization-schedule": 56,
+  "deposit-interest-net": 57,
+  "trial-balance-check": 58,
+  "payroll-gross-to-net": 59,
+  "portfolio-return-twr": 63,
+  "bmr-mifflin-st-jeor": 67,
+  "tender-threshold-value": 77,
+  "survey-margin-of-error": 79,
+  "cdr-billing-rounding": 88,
+  "cvss31-base-score": 90,
+  "late-interest-simple": 91,
+  "erlang-c-staffing": 96,
+  "print-sheet-requirement": 97,
+  "overtime-hours": 98,
+  "table-column-subtract": 100
+ },
+ "kullanim_sayisi": {
+  "csv-table-read": 99,
+  "table-xlsx-write": 99,
+  "table-group-sum": 45,
+  "table-column-divide": 24,
+  "table-column-multiply": 12,
+  "date-diff-days": 10,
+  "table-group-count": 10,
+  "table-join": 8,
+  "table-bucketize": 7,
+  "table-sort-rows": 7,
+  "table-threshold-flag": 7,
+  "table-column-round": 6,
+  "date-to-period": 5,
+  "date-add-days": 4,
+  "table-filter-rows": 3,
+  "tiered-rate-apply": 3,
+  "loan-amortization-schedule": 2,
+  "recipe-scale": 2,
+  "volumetric-weight": 2,
+  "axle-load-check": 1,
+  "batch-yield-reconciliation": 1,
+  "bmr-mifflin-st-jeor": 1,
+  "bom-explode": 1,
+  "casting-pour-weight": 1,
+  "cdr-billing-rounding": 1,
+  "cif-value-calc": 1,
+  "cnc-cutting-time": 1,
+  "concrete-mix-quantities": 1,
+  "crop-water-requirement": 1,
+  "cvss31-base-score": 1,
+  "demurrage-charge": 1,
+  "deposit-interest-net": 1,
+  "emission-factor-apply": 1,
+  "eoq-calc": 1,
+  "epef-calc": 1,
+  "erlang-c-staffing": 1,
+  "ewc-code-validate": 1,
+  "fertilizer-npk-requirement": 1,
+  "fish-feeding-table": 1,
+  "floor-area-ratio-check": 1,
+  "gas-sm3-to-kwh": 1,
+  "gold-fineness-value": 1,
+  "injection-output-rate": 1,
+  "late-interest-simple": 1,
+  "marketplace-fee-net": 1,
+  "mtbf-mttr": 1,
+  "oee-calc": 1,
+  "overtime-hours": 1,
+  "pallet-load-count": 1,
+  "panel-sheet-requirement": 1,
+  "payroll-gross-to-net": 1,
+  "portfolio-return-twr": 1,
+  "ppm-defect-rate": 1,
+  "print-sheet-requirement": 1,
+  "progress-payment": 1,
+  "pv-yield-estimate": 1,
+  "rent-indexation": 1,
+  "reorder-point": 1,
+  "sales-csv-read": 1,
+  "sales-monthly-total": 1,
+  "sales-xlsx-write": 1,
+  "seeding-rate": 1,
+  "size-ratio-cut-plan": 1,
+  "spc-xbar-r-limits": 1,
+  "survey-margin-of-error": 1,
+  "table-allocate-by-weight": 1,
+  "table-column-stats": 1,
+  "table-column-subtract": 1,
+  "table-running-total": 1,
+  "tank-strapping-lookup": 1,
+  "tender-threshold-value": 1,
+  "tree-volume-huber": 1,
+  "trial-balance-check": 1,
+  "water-balance-nrw": 1
+ },
+ "sektorler": [
+  {
+   "no": 1,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Genel imalat (üretim hattı)",
+   "uygulama": "Hat bazında OEE raporu",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 5,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-column-multiply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "oee-calc",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Otomotiv yan sanayi",
+   "uygulama": "Tedarikçi PPM kalite raporu",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 2,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "ppm-defect-rate",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-sort-rows",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Gıda üretimi",
+   "uygulama": "Parti raf ömrü ve FEFO sevk listesi",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 2,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-add-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-filter-rows",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-sort-rows",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Tekstil ve hazır giyim",
+   "uygulama": "Beden oranına göre kesim planı",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "size-ratio-cut-plan",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Kimya",
+   "uygulama": "Reçete ölçekleme (parti büyüklüğü)",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 2,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "recipe-scale",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-column-round",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Metal işleme (CNC)",
+   "uygulama": "Talaşlı imalat kesme süresi",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "cnc-cutting-time",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Plastik enjeksiyon",
+   "uygulama": "Kalıp göz başına saatlik çıktı",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "injection-output-rate",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Mobilya",
+   "uygulama": "Levha (panel) ihtiyacı",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-multiply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "panel-sheet-requirement",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Elektronik montaj",
+   "uygulama": "Çok seviyeli BOM malzeme ihtiyacı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "bom-explode",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "grup": "İmalat ve sanayi",
+   "sektor": "İlaç üretimi",
+   "uygulama": "Parti verim uzlaştırması",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 2,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "batch-yield-reconciliation",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-threshold-flag",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Ambalaj",
+   "uygulama": "Palet yükleme planı",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "pallet-load-count",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 12,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Döküm ve dövme",
+   "uygulama": "Döküm ağırlığı ve besleyici payı",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "casting-pour-weight",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 13,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Bakım planlama",
+   "uygulama": "MTBF / MTTR raporu",
+   "beceri_sayisi": 6,
+   "yeni_uretilecek": 3,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-count",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-join",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "mtbf-mttr",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 14,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Kalite kontrol (SPC)",
+   "uygulama": "X̄-R kontrol limitleri",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "spc-xbar-r-limits",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-threshold-flag",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 15,
+   "grup": "İmalat ve sanayi",
+   "sektor": "Enerji yoğun sanayi (çimento, cam)",
+   "uygulama": "Özgül enerji tüketimi (kWh/ton)",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 2,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-to-period",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 16,
+   "grup": "Enerji, su ve çevre",
+   "sektor": "Elektrik dağıtımı",
+   "uygulama": "Kademeli tarife fatura hesabı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "tiered-rate-apply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-column-round",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 17,
+   "grup": "Enerji, su ve çevre",
+   "sektor": "Güneş enerjisi",
+   "uygulama": "PV yıllık üretim tahmini",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "pv-yield-estimate",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 18,
+   "grup": "Enerji, su ve çevre",
+   "sektor": "Rüzgâr enerjisi",
+   "uygulama": "Kapasite faktörü raporu",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-to-period",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 19,
+   "grup": "Enerji, su ve çevre",
+   "sektor": "Doğalgaz dağıtımı",
+   "uygulama": "Sm³ → kWh enerji dönüşümü",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "gas-sm3-to-kwh",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 20,
+   "grup": "Enerji, su ve çevre",
+   "sektor": "Su ve kanalizasyon",
+   "uygulama": "Su kayıp-kaçak dengesi",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "water-balance-nrw",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 21,
+   "grup": "Enerji, su ve çevre",
+   "sektor": "Atık yönetimi",
+   "uygulama": "Atık kodu bazında tonaj beyanı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "ewc-code-validate",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 22,
+   "grup": "Enerji, su ve çevre",
+   "sektor": "Karbon ve emisyon muhasebesi",
+   "uygulama": "Kapsam 1-2 emisyon hesabı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "emission-factor-apply",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 23,
+   "grup": "Enerji, su ve çevre",
+   "sektor": "Madencilik",
+   "uygulama": "Cevher tenörü ve metal içeriği",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-multiply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 24,
+   "grup": "İnşaat ve gayrimenkul",
+   "sektor": "İnşaat taahhüt",
+   "uygulama": "Metraj ve hakediş",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "progress-payment",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 25,
+   "grup": "İnşaat ve gayrimenkul",
+   "sektor": "Hazır beton",
+   "uygulama": "Beton karışım miktarları",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "concrete-mix-quantities",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 26,
+   "grup": "İnşaat ve gayrimenkul",
+   "sektor": "Mimarlık",
+   "uygulama": "Emsal (KAKS) ve TAKS denetimi",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "floor-area-ratio-check",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 27,
+   "grup": "İnşaat ve gayrimenkul",
+   "sektor": "Gayrimenkul satış",
+   "uygulama": "m² birim fiyat karşılaştırması",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-stats",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 28,
+   "grup": "İnşaat ve gayrimenkul",
+   "sektor": "Gayrimenkul kiralama",
+   "uygulama": "Kira artış hesabı",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "rent-indexation",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 29,
+   "grup": "İnşaat ve gayrimenkul",
+   "sektor": "Tesis ve site yönetimi",
+   "uygulama": "Aidat paylaştırma (arsa payı)",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-allocate-by-weight",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 30,
+   "grup": "İnşaat ve gayrimenkul",
+   "sektor": "Asansör ve teknik denetim",
+   "uygulama": "Periyodik kontrol takvimi",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-add-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-filter-rows",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-sort-rows",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 31,
+   "grup": "Tarım, hayvancılık, ormancılık ve balıkçılık",
+   "sektor": "Bitkisel üretim",
+   "uygulama": "Gübre (N-P-K) ihtiyacı",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "fertilizer-npk-requirement",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 32,
+   "grup": "Tarım, hayvancılık, ormancılık ve balıkçılık",
+   "sektor": "Sulama",
+   "uygulama": "Bitki su ihtiyacı (ET0 × Kc)",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "crop-water-requirement",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 33,
+   "grup": "Tarım, hayvancılık, ormancılık ve balıkçılık",
+   "sektor": "Süt hayvancılığı",
+   "uygulama": "Süt verimi ve yem dönüşüm oranı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 34,
+   "grup": "Tarım, hayvancılık, ormancılık ve balıkçılık",
+   "sektor": "Kanatlı yetiştiriciliği",
+   "uygulama": "FCR ve Avrupa verim faktörü (EPEF)",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "epef-calc",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 35,
+   "grup": "Tarım, hayvancılık, ormancılık ve balıkçılık",
+   "sektor": "Ormancılık",
+   "uygulama": "Tomruk hacmi (Huber)",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "tree-volume-huber",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 36,
+   "grup": "Tarım, hayvancılık, ormancılık ve balıkçılık",
+   "sektor": "Su ürünleri",
+   "uygulama": "Biyokütle ve günlük yem miktarı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "fish-feeding-table",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 37,
+   "grup": "Tarım, hayvancılık, ormancılık ve balıkçılık",
+   "sektor": "Tohum ve fidecilik",
+   "uygulama": "Ekim normu",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "seeding-rate",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 38,
+   "grup": "Ticaret ve perakende",
+   "sektor": "Perakende",
+   "uygulama": "Aylık satış raporu",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "sales-csv-read",
+     "sinif": "mevcut",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "sales-monthly-total",
+     "sinif": "mevcut",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "sales-xlsx-write",
+     "sinif": "mevcut",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 39,
+   "grup": "Ticaret ve perakende",
+   "sektor": "Toptan ticaret",
+   "uygulama": "Yeniden sipariş noktası",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "reorder-point",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-threshold-flag",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 40,
+   "grup": "Ticaret ve perakende",
+   "sektor": "Stok yönetimi",
+   "uygulama": "Ekonomik sipariş miktarı (EOQ)",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "eoq-calc",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 41,
+   "grup": "Ticaret ve perakende",
+   "sektor": "E-ticaret",
+   "uygulama": "Pazar yeri net hakediş",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "marketplace-fee-net",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 42,
+   "grup": "Ticaret ve perakende",
+   "sektor": "Market zinciri",
+   "uygulama": "ABC stok sınıflandırması",
+   "beceri_sayisi": 6,
+   "yeni_uretilecek": 2,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-sort-rows",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-running-total",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-bucketize",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 43,
+   "grup": "Ticaret ve perakende",
+   "sektor": "Akaryakıt istasyonu",
+   "uygulama": "Tank kalibrasyonu (cm → litre)",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "tank-strapping-lookup",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 44,
+   "grup": "Ticaret ve perakende",
+   "sektor": "Eczane",
+   "uygulama": "Miad takibi",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-diff-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-bucketize",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-sort-rows",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 45,
+   "grup": "Ticaret ve perakende",
+   "sektor": "Otomotiv galeri",
+   "uygulama": "Stok yaşlandırma",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-diff-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-bucketize",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-count",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 46,
+   "grup": "Ticaret ve perakende",
+   "sektor": "Kuyumculuk",
+   "uygulama": "Milyem ve has altın değeri",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "gold-fineness-value",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 47,
+   "grup": "Lojistik ve ulaşım",
+   "sektor": "Kara taşımacılığı",
+   "uygulama": "Desi (hacim ağırlığı) ücreti",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "volumetric-weight",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "tiered-rate-apply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 48,
+   "grup": "Lojistik ve ulaşım",
+   "sektor": "Filo yönetimi",
+   "uygulama": "Yakıt tüketimi (L/100 km)",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-multiply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 49,
+   "grup": "Lojistik ve ulaşım",
+   "sektor": "Depo",
+   "uygulama": "Lokasyon doluluk oranı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 50,
+   "grup": "Lojistik ve ulaşım",
+   "sektor": "Denizcilik ve liman",
+   "uygulama": "Demuraj ücreti",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-diff-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "demurrage-charge",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 51,
+   "grup": "Lojistik ve ulaşım",
+   "sektor": "Hava kargo",
+   "uygulama": "Ücretlendirilebilir ağırlık",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "volumetric-weight",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 52,
+   "grup": "Lojistik ve ulaşım",
+   "sektor": "Kurye ve son mil",
+   "uygulama": "Teslimat SLA başarı oranı",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-diff-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-threshold-flag",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-count",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 53,
+   "grup": "Lojistik ve ulaşım",
+   "sektor": "Demiryolu",
+   "uygulama": "Dingil yükü denetimi",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "axle-load-check",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 54,
+   "grup": "Lojistik ve ulaşım",
+   "sektor": "Gümrük müşavirliği",
+   "uygulama": "CIF kıymet hesabı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "cif-value-calc",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 55,
+   "grup": "Lojistik ve ulaşım",
+   "sektor": "Toplu taşıma",
+   "uygulama": "Hat doluluk oranı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 56,
+   "grup": "Finans, sigorta ve muhasebe",
+   "sektor": "Bankacılık (kredi)",
+   "uygulama": "Kredi ödeme planı",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "loan-amortization-schedule",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 57,
+   "grup": "Finans, sigorta ve muhasebe",
+   "sektor": "Mevduat",
+   "uygulama": "Net faiz getirisi",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "deposit-interest-net",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 58,
+   "grup": "Finans, sigorta ve muhasebe",
+   "sektor": "Muhasebe",
+   "uygulama": "Mizan denetimi",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "trial-balance-check",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 59,
+   "grup": "Finans, sigorta ve muhasebe",
+   "sektor": "Bordro",
+   "uygulama": "Brütten nete ücret",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "payroll-gross-to-net",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 60,
+   "grup": "Finans, sigorta ve muhasebe",
+   "sektor": "Sigorta",
+   "uygulama": "Hasar/prim oranı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 61,
+   "grup": "Finans, sigorta ve muhasebe",
+   "sektor": "Finansal kiralama (leasing)",
+   "uygulama": "Kira ödeme planı",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "loan-amortization-schedule",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 62,
+   "grup": "Finans, sigorta ve muhasebe",
+   "sektor": "Tahsilat",
+   "uygulama": "Alacak yaşlandırma",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-diff-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-bucketize",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 63,
+   "grup": "Finans, sigorta ve muhasebe",
+   "sektor": "Portföy yönetimi",
+   "uygulama": "Zaman ağırlıklı getiri (TWR)",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "portfolio-return-twr",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 64,
+   "grup": "Finans, sigorta ve muhasebe",
+   "sektor": "Döviz büroları",
+   "uygulama": "Kur çevrimi",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-join",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-multiply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-round",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 65,
+   "grup": "Sağlık ve sosyal hizmet",
+   "sektor": "Hastane işletmesi",
+   "uygulama": "Yatak doluluk ve ortalama yatış süresi",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-diff-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 66,
+   "grup": "Sağlık ve sosyal hizmet",
+   "sektor": "Tıbbi laboratuvar",
+   "uygulama": "Referans aralığı işaretleme",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-join",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-threshold-flag",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 67,
+   "grup": "Sağlık ve sosyal hizmet",
+   "sektor": "Diyetisyenlik",
+   "uygulama": "Bazal enerji ihtiyacı (Mifflin-St Jeor)",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "bmr-mifflin-st-jeor",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 68,
+   "grup": "Sağlık ve sosyal hizmet",
+   "sektor": "Diş klinikleri",
+   "uygulama": "Koltuk doluluk oranı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 69,
+   "grup": "Sağlık ve sosyal hizmet",
+   "sektor": "Yaşlı ve hasta bakımı",
+   "uygulama": "Vardiya başı personel oranı",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-count",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-join",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 70,
+   "grup": "Sağlık ve sosyal hizmet",
+   "sektor": "Veteriner klinikleri",
+   "uygulama": "Aşı hatırlatma takvimi",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-add-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-filter-rows",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-sort-rows",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 71,
+   "grup": "Sağlık ve sosyal hizmet",
+   "sektor": "Spor salonu",
+   "uygulama": "Üyelik yenileme ve kayıp oranı",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-to-period",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-count",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 72,
+   "grup": "Sağlık ve sosyal hizmet",
+   "sektor": "Medikal cihaz servisi",
+   "uygulama": "Kalibrasyon periyodu takibi",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-add-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-diff-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-bucketize",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 73,
+   "grup": "Eğitim, kamu ve sivil toplum",
+   "sektor": "Okullar",
+   "uygulama": "Not ortalaması ve harf notu",
+   "beceri_sayisi": 6,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-multiply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-bucketize",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 74,
+   "grup": "Eğitim, kamu ve sivil toplum",
+   "sektor": "Üniversiteler",
+   "uygulama": "AKTS ağırlıklı ortalama (GANO)",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-multiply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 75,
+   "grup": "Eğitim, kamu ve sivil toplum",
+   "sektor": "Kurs ve eğitim merkezleri",
+   "uygulama": "Devam oranı",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-count",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-threshold-flag",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 76,
+   "grup": "Eğitim, kamu ve sivil toplum",
+   "sektor": "Belediyeler",
+   "uygulama": "Emlak vergisi tahakkuku",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-join",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-multiply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-round",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 77,
+   "grup": "Eğitim, kamu ve sivil toplum",
+   "sektor": "Kamu ihale",
+   "uygulama": "Aşırı düşük teklif sınır değeri",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "tender-threshold-value",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 78,
+   "grup": "Eğitim, kamu ve sivil toplum",
+   "sektor": "Vakıf ve dernekler",
+   "uygulama": "Bağış özeti",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-to-period",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 79,
+   "grup": "Eğitim, kamu ve sivil toplum",
+   "sektor": "Anket ve araştırma",
+   "uygulama": "Oran ve hata payı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-count",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "survey-margin-of-error",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 80,
+   "grup": "Turizm, yeme-içme ve kültür",
+   "sektor": "Otelcilik",
+   "uygulama": "Doluluk, ADR ve RevPAR",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 81,
+   "grup": "Turizm, yeme-içme ve kültür",
+   "sektor": "Restoran",
+   "uygulama": "Reçete maliyeti ve yemek maliyeti yüzdesi",
+   "beceri_sayisi": 6,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-join",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-multiply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 82,
+   "grup": "Turizm, yeme-içme ve kültür",
+   "sektor": "Catering",
+   "uygulama": "Porsiyon ölçekleme",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "recipe-scale",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-round",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 83,
+   "grup": "Turizm, yeme-içme ve kültür",
+   "sektor": "Seyahat acentesi",
+   "uygulama": "Kişi başı tur fiyatı",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-multiply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 84,
+   "grup": "Turizm, yeme-içme ve kültür",
+   "sektor": "Etkinlik ve organizasyon",
+   "uygulama": "Bilet satış raporu",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-count",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 85,
+   "grup": "Turizm, yeme-içme ve kültür",
+   "sektor": "Müze ve kültür",
+   "uygulama": "Ziyaretçi analizi",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-to-period",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-count",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 86,
+   "grup": "Turizm, yeme-içme ve kültür",
+   "sektor": "Yayıncılık ve medya",
+   "uygulama": "Kademeli telif hesabı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "tiered-rate-apply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 87,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "Yazılım",
+   "uygulama": "Hata kaydı SLA raporu",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-diff-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-threshold-flag",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-count",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 88,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "Telekom",
+   "uygulama": "Arama kaydı (CDR) faturalama",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "cdr-billing-rounding",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 89,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "BT hizmetleri",
+   "uygulama": "Erişilebilirlik (uptime) yüzdesi",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 90,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "Siber güvenlik",
+   "uygulama": "CVSS v3.1 taban skoru",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "cvss31-base-score",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-sort-rows",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 91,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "Hukuk büroları",
+   "uygulama": "Gecikme faizi",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-diff-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "late-interest-simple",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 92,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "Danışmanlık",
+   "uygulama": "Saat bazlı proje faturası",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-join",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-multiply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 93,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "Mali müşavirlik",
+   "uygulama": "KDV oran grubu özeti",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-multiply",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-round",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 94,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "İnsan kaynakları",
+   "uygulama": "Yıllık izin hakkı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "date-diff-days",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-bucketize",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 95,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "Reklam ve pazarlama",
+   "uygulama": "CTR, CPC ve ROAS",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 96,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "Çağrı merkezi",
+   "uygulama": "Erlang C personel ihtiyacı",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "erlang-c-staffing",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 97,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "Matbaa ve baskı",
+   "uygulama": "Kâğıt ihtiyacı (forma ve fire)",
+   "beceri_sayisi": 3,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "print-sheet-requirement",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 98,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "Özel güvenlik",
+   "uygulama": "Vardiya ve fazla mesai saatleri",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "overtime-hours",
+     "sinif": "alan",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 99,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "Temizlik hizmetleri",
+   "uygulama": "m² bazlı adam-saat planı",
+   "beceri_sayisi": 4,
+   "yeni_uretilecek": 0,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-group-sum",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  },
+  {
+   "no": 100,
+   "grup": "Bilişim, telekom ve profesyonel hizmetler",
+   "sektor": "Ar-Ge",
+   "uygulama": "Proje bütçe sapması",
+   "beceri_sayisi": 5,
+   "yeni_uretilecek": 1,
+   "beceriler": [
+    {
+     "beceri": "csv-table-read",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-join",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-column-subtract",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": true
+    },
+    {
+     "beceri": "table-column-divide",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    },
+    {
+     "beceri": "table-xlsx-write",
+     "sinif": "cekirdek",
+     "bu_sektorde_uretilir": false
+    }
+   ]
+  }
+ ]
+}
