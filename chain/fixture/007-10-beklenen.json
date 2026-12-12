@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır, hücreler metin. date-add-days sonraki_bakim = son_bakim + aralik_gun (gün ekleyerek, ay sonuna kırpma yok): K-101 2026-10-02 + 90: Eki 31 +29, Kas 30 +59, Ara 31 +90 → 2026-12-31; K-102 2026-11-02 + 60: Kas 30 +28, Ara 31 +59, Oca 1 +60 → 2027-01-01 (yıl geçişi); K-205 2026-09-15 + 45: Eyl 30 +15, Eki 30 +45 → 2026-10-30; K-310 2026-12-01 + 180: Ara 31 +30, Oca 31 +61, Şub 28 +89 (2027 artık değil), Mar 31 +120, Nis 30 +150, May 30 +180 → 2027-05-30; K-077 2026-11-30 + 30 → 2026-12-30; K-150 2026-01-31 + 300: Şub 28 +28 (2026 artık değil), Mar 31 +59, Nis 30 +89, May 31 +120, Haz 30 +150, Tem 31 +181, Ağu 31 +212, Eyl 30 +242, Eki 31 +273, Kas 27 +300 → 2026-11-27 (ay sonundan başlama); K-118 2025-12-20 + 365 → 2026-12-20 (arada 29 Şubat yok); K-260 2025-02-28 + 672: +365 → 2026-02-28, kalan 307: Mar 31 +31, … Ara 31 +306, Oca 1 +307 → 2027-01-01. table-filter-rows sonraki_bakim le 2026-12-31 (date, dahil): K-101 2026-12-31 eşit → kalır (sınır); K-102 2027-01-01 → düşer (sınır: bir gün sonrası); K-205 2026-10-30 → kalır (gecikmiş); K-310 → düşer; K-077 → kalır; K-150 → kalır (gecikmiş); K-118 → kalır; K-260 2027-01-01 → düşer. Kalan 5 satır girdi sırasıyla. table-xlsx-write: sayfa 'Kalip bakim', başlık + 5 satır; aralik_gun sayı hücresi, kalip ve tarihler metin.",
+  "sayfa": "Kalip bakim",
+  "columns": [
+    "kalip",
+    "son_bakim",
+    "aralik_gun",
+    "sonraki_bakim"
+  ],
+  "rows": [
+    [
+      "K-101",
+      "2026-10-02",
+      "90",
+      "2026-12-31"
+    ],
+    [
+      "K-205",
+      "2026-09-15",
+      "45",
+      "2026-10-30"
+    ],
+    [
+      "K-077",
+      "2026-11-30",
+      "30",
+      "2026-12-30"
+    ],
+    [
+      "K-150",
+      "2026-01-31",
+      "300",
+      "2026-11-27"
+    ],
+    [
+      "K-118",
+      "2025-12-20",
+      "365",
+      "2026-12-20"
+    ]
+  ]
+}

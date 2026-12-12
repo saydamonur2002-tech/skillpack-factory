@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır, hücreler metin. table-group-sum keys [kalip_no, omur_baski], sum_columns [baski_sayisi]: sonuç sütunları kalip_no, omur_baski, baski_sayisi (donem anahtar ya da toplam olmadığı için düşer; donem değerleri yine de ondalık desenine uyar, böylece toplanmayan sütunun denetlenip denetlenmediğine dayanılmaz); anahtarlar metin olarak karşılaştırılır; gruplar ilk görülme sırasıyla 101, 102, 205, 310. 101: 152300 + 160200 + 171000 = 483500; 102: 98000 + 110500 + 95000 = 303500; 205: 250000 (tek satır); 310: 12000. Hepsi tam sayı. table-column-subtract kalan_baski = omur_baski − baski_sayisi (iki işlenen 0 kesir basamaklı → tam sayı yazım; tablodaki bütün hücreler ondalık desenine uyar): 101: 500000 − 483500 = 16500; 102: 300000 − 303500 = -3500; 205: 250000 − 250000 = 0 (sınır); 310: 800000 − 12000 = 788000. table-threshold-flag kalan_baski, yalnız lower 0 (dahil): 101 → ok; 102 -3500 < 0 → low (ömür aşıldı); 205 0 = eşik → ok (sınır: tam ömrüne ulaşan kalıp aşılmış sayılmaz); 310 → ok; upper yok, high yazılmaz. table-xlsx-write: sayfa 'Kalip omru', başlık + 4 satır; omur_baski, baski_sayisi, kalan_baski sayı hücresi (-3500 eksi sayı), kalip_no ve durum metin.",
+  "sayfa": "Kalip omru",
+  "columns": [
+    "kalip_no",
+    "omur_baski",
+    "baski_sayisi",
+    "kalan_baski",
+    "durum"
+  ],
+  "rows": [
+    [
+      "101",
+      "500000",
+      "483500",
+      "16500",
+      "ok"
+    ],
+    [
+      "102",
+      "300000",
+      "303500",
+      "-3500",
+      "low"
+    ],
+    [
+      "205",
+      "250000",
+      "250000",
+      "0",
+      "ok"
+    ],
+    [
+      "310",
+      "800000",
+      "12000",
+      "788000",
+      "ok"
+    ]
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Kaynak kodları: 11020 PP-H, 11035 ABS, 11048 TPE, 11052 PC (kg başına TL), 12007 siyah masterbatch (kg), 90250 250 t pres, 90450 450 t pres (saat başına TL), 13090 boya (fiyat listesinde yok). csv-table-read: kalem 9 satır, fiyat 7 satır, hücreler metin. table-join (left kalem, right fiyat, keys [kaynak], iç birleşim, birebir dizgi eşitliği): sütunlar parca, kaynak, miktar, birim_fiyat_tl; satırlar kalem sırasıyla. Sınır: TUTAMAK-02/13090 fiyat tablosunda yok, iç birleşimde DÜŞER (maliyete girmez); 11052 fiyatı kullanılmaz, sonuca girmez. Kalan 8 satır. table-column-multiply maliyet_tl = miktar × birim_fiyat_tl (kesin, 4 basamak half_up): KAPAK-01: 11020 0.0425×58.40 = 2.482 → 2.4820; 12007 0.00085×210.00 = 0.1785; 90250 0.00694×1450 = 10.063 → 10.0630. TUTAMAK-02: 11035 0.118×96.75 = 11.4165; 11048 0.0213×142.50 = 3.03525 → tam yarı → half_up 3.0353 (sınır; half_even 3.0352 olurdu); 90450 0.0125×2380 = 29.75 → 29.7500. GOVDE-03: 11035 0.264×96.75 = 25.542 → 25.5420; 90450 0.01875×2380 = 44.625 → 44.6250. table-group-sum keys [parca], sum_columns [maliyet_tl]: sütunlar parca, maliyet_tl (kaynak, miktar, birim_fiyat_tl düşer; bu sütunların hücreleri ondalık desenine uyar); kesin toplam, grubun en çok kesir basamağı (4): KAPAK-01 2.4820 + 0.1785 + 10.0630 = 12.7235; TUTAMAK-02 11.4165 + 3.0353 + 29.7500 = 44.2018; GOVDE-03 25.5420 + 44.6250 = 70.1670. Sıra ilk görülme: KAPAK-01, TUTAMAK-02, GOVDE-03. table-xlsx-write: sayfa 'Parca maliyeti', başlık + 3 satır; maliyet_tl sayı hücresi, parca metin.",
+  "sayfa": "Parca maliyeti",
+  "columns": [
+    "parca",
+    "maliyet_tl"
+  ],
+  "rows": [
+    [
+      "KAPAK-01",
+      "12.7235"
+    ],
+    [
+      "TUTAMAK-02",
+      "44.2018"
+    ],
+    [
+      "GOVDE-03",
+      "70.1670"
+    ]
+  ]
+}

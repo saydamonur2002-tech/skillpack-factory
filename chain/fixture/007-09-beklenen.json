@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 11 satır, hücreler metin. table-group-sum keys [hammadde], sum_columns [miktar_kg]: sütunlar hammadde, miktar_kg; ilk görülme sırası PP-H, ABS, PA6-GF30, PE-HD, POM; toplam kesin, grubun en çok kesir basamağıyla. PP-H: 5000 − 1250.5 − 2749.5 = 1000 → 1 kesir basamağı → 1000.0; ABS: 3000 − 2000 + 250 = 1250; PA6-GF30: 2500.0 − 2500.0 = 0 → 0.0 (sınır: tükenen stok, -0.0 yazılmaz); PE-HD: 12500 + 8000 = 20500; POM: 999.9 (tek satır). table-threshold-flag miktar_kg, lower 1000, upper 20000 (dahil, sayısal): PP-H 1000.0 = 1000 → ok (sınır: alt eşiğe eşit, 1000.0 ile 1000 sayısal eşit); ABS 1250 → ok; PA6-GF30 0.0 < 1000 → low; PE-HD 20500 > 20000 → high; POM 999.9 < 1000 → low (sınır: eşiğin 0.1 altı). table-xlsx-write: sayfa 'Hammadde stok', başlık + 5 satır; miktar_kg sayı hücresi, hammadde ve durum metin.",
+  "sayfa": "Hammadde stok",
+  "columns": [
+    "hammadde",
+    "miktar_kg",
+    "durum"
+  ],
+  "rows": [
+    [
+      "PP-H",
+      "1000.0",
+      "ok"
+    ],
+    [
+      "ABS",
+      "1250",
+      "ok"
+    ],
+    [
+      "PA6-GF30",
+      "0.0",
+      "low"
+    ],
+    [
+      "PE-HD",
+      "20500",
+      "high"
+    ],
+    [
+      "POM",
+      "999.9",
+      "low"
+    ]
+  ]
+}

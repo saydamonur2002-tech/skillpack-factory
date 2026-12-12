@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır. table-column-multiply maliyet_tl = gram × tl_g, kesin çarpım, 2 basamak half_up: S-01 kapak 42.5 × 0.65 = 27.625 → tam yarı → 27.63 (sınır durumu; half_even 27.62 verirdi); S-01 govde 118 × 0.65 = 76.7 → 76.70; S-02 disli 12.5 × 0.85 = 10.625 → 10.63 (tam yarı); S-01 mentese 7.35 × 1.40 = 10.29 → 10.29; S-03 braket 64.20 × 0.72 = 46.224 → 46.22; S-02 mil 9 × 0.85 = 7.65; S-03 tutucu 0.5 × 0.72 = 0.36; S-02 yatak 23.15 × 3.10 = 71.765 → 71.77 (tam yarı). table-group-sum keys [siparis], sum_columns [gram, maliyet_tl], ilk görülme sırası S-01, S-02, S-03; sütunlar siparis, gram, maliyet_tl (parca, filament, tl_g düşer); toplam kesin, yuvarlanmaz. Gram: S-01 42.5 + 118 + 7.35 = 167.85; S-02 12.5 + 9 + 23.15 = 44.65; S-03 64.20 + 0.5 = 64.70. Her grupta gram sütununda 2 kesir basamaklı bir değer bulunduğundan ve maliyet hep 2 basamaklı olduğundan, kesir basamağının sütun başına mı grup başına mı sayıldığı sonucu değiştirmez. Maliyet (yuvarlanmış parça maliyetlerinin toplamı): S-01 27.63 + 76.70 + 10.29 = 114.62; S-02 10.63 + 7.65 + 71.77 = 90.05 (yuvarlanmamış çarpımların toplamı 90.04 olurdu; zincir önce yuvarlar sonra toplar); S-03 46.22 + 0.36 = 46.58. table-xlsx-write: sayfa Filament maliyeti; gram ve maliyet_tl sayı hücresi.",
+  "sayfa": "Filament maliyeti",
+  "columns": [
+    "siparis",
+    "gram",
+    "maliyet_tl"
+  ],
+  "rows": [
+    [
+      "S-01",
+      "167.85",
+      "114.62"
+    ],
+    [
+      "S-02",
+      "44.65",
+      "90.05"
+    ],
+    [
+      "S-03",
+      "64.70",
+      "46.58"
+    ]
+  ]
+}
