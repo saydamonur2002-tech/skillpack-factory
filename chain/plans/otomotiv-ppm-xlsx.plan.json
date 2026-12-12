@@ -1,0 +1,48 @@
+{
+  "plan_format": "skillchain-plan/0.1",
+  "name": "otomotiv-ppm-xlsx",
+  "version": "0.1.0",
+  "description": "Sektör 2, otomotiv yan sanayi: tedarikçi muayene kayıtlarını CSV'den okur, tedarikçiye göre muayene ve hatalı adetleri toplar, PPM'i hesaplar, PPM'e göre azalan (eşitlikte tedarikçi adına göre) sıralar ve tek sayfalık XLSX'e yazar.",
+  "inputs": {
+    "csv_text": {
+      "description": "UTF-8 CSV; başlıkta tedarikci, parca, muayene_adet, hatali_adet sütunları.",
+      "schema": {"type": "string"}
+    }
+  },
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {"name": "csv-table-read", "version": "0.1.0", "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696"},
+      "params": {"delimiter": ","},
+      "bind": {"csv_text": "inputs.csv_text"}
+    },
+    {
+      "id": "topla",
+      "skill": {"name": "table-group-sum", "version": "0.1.0", "archive_sha256": "66687fbcff3c276a439b7221fa852fdece4e6d47cf16ae3d683fccffc7687512"},
+      "params": {"keys": ["tedarikci"], "sum_columns": ["muayene_adet", "hatali_adet"]},
+      "bind": {"table": "steps.oku.result.table"}
+    },
+    {
+      "id": "ppm",
+      "skill": {"name": "ppm-defect-rate", "version": "0.1.0", "archive_sha256": "819d0ee05c3f10cf7af358e66e0f2a4ba49ce0bb4cbf491832e512d0cf529d90"},
+      "params": {"inspected_column": "muayene_adet", "defect_column": "hatali_adet", "output_column": "ppm"},
+      "bind": {"table": "steps.topla.result.table"}
+    },
+    {
+      "id": "sirala",
+      "skill": {"name": "table-sort-rows", "version": "0.1.0", "archive_sha256": "ae8379f2229d418bed35bbcbb9511ba820675aa1e14030e1289cbea069f2cdb8"},
+      "params": {"keys": [{"column": "ppm", "order": "desc", "type": "decimal"}, {"column": "tedarikci", "order": "asc", "type": "text"}]},
+      "bind": {"table": "steps.ppm.result.table"}
+    },
+    {
+      "id": "yaz",
+      "skill": {"name": "table-xlsx-write", "version": "0.1.0", "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b"},
+      "params": {"sheet_name": "PPM", "number_columns": ["muayene_adet", "hatali_adet", "ppm"]},
+      "bind": {"table": "steps.sirala.result.table"}
+    }
+  ],
+  "outputs": {
+    "ppm_tablosu": {"from": "steps.sirala.result.table", "encoding": "json"},
+    "calisma_kitabi": {"from": "steps.yaz.result.xlsx_base64", "encoding": "base64", "file_name": "tedarikci-ppm.xlsx"}
+  }
+}
