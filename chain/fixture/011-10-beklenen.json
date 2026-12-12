@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı (GS1: ilk 12 hane, sağdan sola ağırlık 3, 1, 3, …; hane = (10 − toplam mod 10) mod 10; son hane eşitse valid). csv-table-read 11 satır; barkod metin olarak kalır (baştaki sıfır korunur). gs1-check-digit verify, output_column kontrol: UK-001 869123400001 → toplam 56 → 4, son hane 4 → valid; UK-002 …0002 → 59 → 1 → valid; UK-003 …0003 → 62 → 8, son hane 5 → invalid; UK-004 869123400108 → 80 → 0, son hane 0 → valid (kontrol hanesi 0 sınır durumu); UK-005 …0010 → 54 → 6 → valid; UK-006 869123400072 → 66 → 4, son hane 4 → valid (sınır durumu: doğru kod 8691234000274 olsaydı da valid; 2 ile 7 komşu yer değiştirmesi farkları 5 olduğu için mod-10 ile yakalanmaz); UK-007 869123400043 → 66 → 4, son hane 2 → invalid (…0342 kodunda 3↔4 yer değiştirmesi yakalanır); UK-008 001234567890 → 85 → 5 → valid (baştaki iki sıfır sayılır, ağırlıkları değişmez); UK-009 869765400105 → 99 → 1 → valid; UK-010 869765400112 → 91 → 9, son hane 0 → invalid; UK-011 869765400129 → 113 → 7 → valid. table-filter-rows kontrol eq 'valid' (text, birebir eşitlik; 'invalid' eşit değil): 3 invalid satır (UK-003, UK-007, UK-010) elenir, 8 satır girdi sırasıyla kalır. table-xlsx-write: sayfa 'Gecerli barkod'; yalnız koli_ici_adet sayı hücresi; barkod metin hücresi (sayı yazılsaydı UK-008'in baştaki sıfırları kaybolurdu).",
+  "sayfa": "Gecerli barkod",
+  "columns": [
+    "urun_kodu",
+    "urun_adi",
+    "barkod",
+    "koli_ici_adet",
+    "kontrol"
+  ],
+  "rows": [
+    [
+      "UK-001",
+      "Domates salçası 830 g",
+      "8691234000014",
+      "12",
+      "valid"
+    ],
+    [
+      "UK-002",
+      "Biber salçası 650 g",
+      "8691234000021",
+      "12",
+      "valid"
+    ],
+    [
+      "UK-004",
+      "Mayonez 500 g",
+      "8691234001080",
+      "20",
+      "valid"
+    ],
+    [
+      "UK-005",
+      "Hardal 250 g",
+      "8691234000106",
+      "24",
+      "valid"
+    ],
+    [
+      "UK-006",
+      "Turşu 1 kg",
+      "8691234000724",
+      "6",
+      "valid"
+    ],
+    [
+      "UK-008",
+      "İthal fıstık ezmesi 340 g",
+      "0012345678905",
+      "12",
+      "valid"
+    ],
+    [
+      "UK-009",
+      "Vişne reçeli 380 g",
+      "8697654001051",
+      "12",
+      "valid"
+    ],
+    [
+      "UK-011",
+      "Üzüm pekmezi 700 g",
+      "8697654001297",
+      "12",
+      "valid"
+    ]
+  ]
+}

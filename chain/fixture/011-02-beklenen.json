@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 10 satır, hücreler metin. table-column-multiply agirlik_kg = adet × birim_agirlik_kg, kesin çarpım, 3 kesir basamağı half_up, tam 3 basamak yazılır: K-001 VIDA-M6 200 × 0.0042 = 0.84 → 0.840; K-001 SOMUN-M6 200 × 0.0021 = 0.42 → 0.420; K-001 DARA 1 × 0.350 = 0.350; K-002 MENTESE-35 24 × 0.0875 = 2.1 → 2.100; K-002 DARA 0.420; K-001 PUL-M6 150 × 0.0011 = 0.165; K-003 KULP-128 3 × 0.1235 = 0.3705 → tam yarı, half_up → 0.371 (sınır durumu; half_even 0.370 verirdi); K-003 DARA 0.180; K-002 RAY-450 6 × 0.6667 = 4.0002 → 4.000; K-004 DARA 0.215. table-group-sum keys [koli_no], sum_columns [agirlik_kg], kesin toplam, yuvarlama yok, kesir basamağı gruptaki en uzun (hepsi 3): ilk görülme sırası K-001, K-002, K-003, K-004 (K-001'in PUL-M6 satırı ve K-002'nin RAY-450 satırı aradan sonra gelir, aynı gruba girer). K-001 = 0.840 + 0.420 + 0.350 + 0.165 = 1.775; K-002 = 2.100 + 0.420 + 4.000 = 6.520; K-003 = 0.371 + 0.180 = 0.551 (yuvarlanmış satır değeriyle; yuvarlanmamış 0.3705 ile 0.5505 olurdu); K-004 = 0.215 (yalnız dara, tek satırlı grup). Sonuç sütunları koli_no, agirlik_kg; kalem, adet, birim_agirlik_kg düşer. table-xlsx-write: sayfa Koli agirligi, başlık ve 4 satır; agirlik_kg sayı hücresi.",
+  "sayfa": "Koli agirligi",
+  "columns": [
+    "koli_no",
+    "agirlik_kg"
+  ],
+  "rows": [
+    [
+      "K-001",
+      "1.775"
+    ],
+    [
+      "K-002",
+      "6.520"
+    ],
+    [
+      "K-003",
+      "0.551"
+    ],
+    [
+      "K-004",
+      "0.215"
+    ]
+  ]
+}

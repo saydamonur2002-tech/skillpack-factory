@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: ambalaj 12 satır, fiyat 9 satır, hücreler metin. table-join (keys [malzeme], iç birleşim, left ambalaj, right fiyat): sütunlar urun, malzeme, miktar_bin, malzeme_adi, birim, birim_fiyat_tl; satırlar ambalaj sırasıyla. Sınır durumu: SU-05/KOL-20 (50 adet) fiyat listesinde yok → düşer, SU-05 maliyetine koli girmez; KLP-01 hiçbir üründe yok → düşer. 11 satır kalır. table-column-multiply maliyet_tl_bin = miktar_bin × birim_fiyat_tl, 2 basamak half_up: MS-1L/KTN-1L 1000 × 2.35 = 2350 → 2350.00; SU-05/PET-500 1000 × 1.92 = 1920.00; MS-1L/KPK-28 1000 × 0.415 = 415.00; SU-15/PET-1500 1000 × 2.95 = 2950.00; SU-05/KPK-28 415.00; MS-1L/KOL-12 83.34 × 14.60 = 1216.764 → 1216.76; SU-05/ETK-A5 1000 × 0.0875 = 87.5 → 87.50; SU-15/KPK-28 415.00; MS-1L/STR-23 0.85 × 96.50 = 82.025 → tam yarı, half_up → 82.03 (sınır durumu); SU-15/KOL-6 166.67 × 9.80 = 1633.366 → 1633.37; SU-05/STR-23 0.6 × 96.50 = 57.9 → 57.90. table-group-sum keys [urun], sum_columns [maliyet_tl_bin], kesin toplam, yuvarlamasız, ilk görülme sırası MS-1L, SU-05, SU-15; sonuç sütunları yalnız urun, maliyet_tl_bin: MS-1L 2350.00 + 415.00 + 1216.76 + 82.03 = 4063.79; SU-05 1920.00 + 415.00 + 87.50 + 57.90 = 2480.40; SU-15 2950.00 + 415.00 + 1633.37 = 4998.37 (toplam, satırda yuvarlanmış değerlerin toplamıdır). table-xlsx-write: sayfa 'Ambalaj maliyeti', maliyet_tl_bin sayı hücresi.",
+  "sayfa": "Ambalaj maliyeti",
+  "columns": [
+    "urun",
+    "maliyet_tl_bin"
+  ],
+  "rows": [
+    [
+      "MS-1L",
+      "4063.79"
+    ],
+    [
+      "SU-05",
+      "2480.40"
+    ],
+    [
+      "SU-15",
+      "4998.37"
+    ]
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: stok 9 satır, tüketim 9 satır. table-join (keys [malzeme], iç birleşim, left stok, right tüketim): sütunlar malzeme, malzeme_adi, stok_miktari, birim, gunluk_tuketim; satırlar stok sırasıyla. KLP-01 tüketim listesinde yok → düşer; KOL-20 stokta yok → düşer. 8 satır. table-column-divide stok_gun = stok_miktari / gunluk_tuketim, kesin bölüm, 1 basamak half_up: KTN-1L 42000/3000 = 14 → 14.0; KPK-28 250000/7500 = 33.333… → 33.3; ETK-A5 610000/4000 = 152.5 → 152.5; KOL-12 2790/200 = 13.95 → tam yarı, half_up → 14.0 (sınır durumu); STR-23 38.5/4.2 = 9.1666… → 9.2; PET-500 180000/6000 = 30 → 30.0; PET-1500 45000/750 = 60 → 60.0; KOL-6 1200/61 = 19.672… → 19.7. table-threshold-flag stok_gun, lower 14, upper 60, eşikler dahil, sayısal karşılaştırma yazılmış (yuvarlanmış) sütun değeriyle: KTN-1L 14.0 = alt eşik → ok (sınır); KPK-28 33.3 → ok; ETK-A5 152.5 > 60 → high; KOL-12 yazılan 14.0 = alt eşik → ok (kesin değer 13.95 < 14 olsa da işaret yuvarlanmış sütuna bakar; bu zincir tasarımının sonucudur); STR-23 9.2 < 14 → low; PET-500 30.0 → ok; PET-1500 60.0 = üst eşik → ok (sınır); KOL-6 19.7 → ok. table-xlsx-write: sayfa 'Stok gun'; stok_miktari, gunluk_tuketim, stok_gun sayı hücresi.",
+  "sayfa": "Stok gun",
+  "columns": [
+    "malzeme",
+    "malzeme_adi",
+    "stok_miktari",
+    "birim",
+    "gunluk_tuketim",
+    "stok_gun",
+    "stok_durumu"
+  ],
+  "rows": [
+    [
+      "KTN-1L",
+      "Aseptik karton kutu 1 L",
+      "42000",
+      "adet",
+      "3000",
+      "14.0",
+      "ok"
+    ],
+    [
+      "KPK-28",
+      "Vidalı kapak 28 mm",
+      "250000",
+      "adet",
+      "7500",
+      "33.3",
+      "ok"
+    ],
+    [
+      "ETK-A5",
+      "Sarma etiket",
+      "610000",
+      "adet",
+      "4000",
+      "152.5",
+      "high"
+    ],
+    [
+      "KOL-12",
+      "Oluklu koli 12'li",
+      "2790",
+      "adet",
+      "200",
+      "14.0",
+      "ok"
+    ],
+    [
+      "STR-23",
+      "Streç film 23 mikron",
+      "38.5",
+      "kg",
+      "4.2",
+      "9.2",
+      "low"
+    ],
+    [
+      "PET-500",
+      "PET şişe 500 ml",
+      "180000",
+      "adet",
+      "6000",
+      "30.0",
+      "ok"
+    ],
+    [
+      "PET-1500",
+      "PET şişe 1.5 L",
+      "45000",
+      "adet",
+      "750",
+      "60.0",
+      "ok"
+    ],
+    [
+      "KOL-6",
+      "Oluklu koli 6'lı",
+      "1200",
+      "adet",
+      "61",
+      "19.7",
+      "ok"
+    ]
+  ]
+}
