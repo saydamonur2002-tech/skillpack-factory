@@ -39,6 +39,8 @@ def platform_tanisi(python):
     olcum = kullanim_denemesi(python)
     for ad, (tuttu, ayrinti) in olcum.items():
         print("ölçülüyor, sınırsız", ad, "TAMAM" if tuttu else "SORUN", ayrinti)
+    if kafes.PLATFORM == "macos":
+        yerel_program_teshisi()
     if kafes.PLATFORM == "macos" and (tutmayan or not ortam.last_isolation):
         macos_teshisi(python)
     return 0 if ortam.last_isolation and not tutmayan and all(t for t, _ in olcum.values()) else 1
@@ -95,6 +97,38 @@ def _kafeste(python, kod, arg, limits, sure_s):
     finally:
         cage.oldur()
         cage.temizle()
+
+
+def yerel_program_teshisi():
+    """macOS: Python olmayan bir program aynı kafes profiliyle (kök yalnız künye) açılabiliyor mu?
+
+    Yalnız teşhis; Runner'a dokunmaz. Python açılışta kökün içeriğini okumak istediği için çöküyor
+    (080e29c). Burada sistemin derlenmiş iki programı denenir: /bin/echo açılabiliyorsa kökü okuma
+    ihtiyacı Python'dan gelir, macOS'un yükleyicisinden değil; /bin/ls / reddediliyorsa
+    "kok_listelenemez" ölçütü Python olmayan bir işçi için tutar.
+    """
+    modul = kafes.platform_modulu()
+    for ad, komut in (("echo", ["/bin/echo", "bitti"]), ("ls kök", ["/bin/ls", "/"])):
+        cage = modul.yeni({"processes": 1})
+        try:
+            k = cage.hazirla(komut, _clean_env(kafes.EV))
+            r = subprocess.run(k, stdin=subprocess.DEVNULL, capture_output=True, env=cage.env, cwd=cage.cwd,
+                               preexec_fn=cage._hazirlik_isi({}), timeout=60)
+            print(f"yerel program teşhisi {ad}: çıkış {r.returncode}, "
+                  f"stdout {r.stdout.decode('utf-8', 'replace').strip()[-200:]!r}, "
+                  f"stderr {r.stderr.decode('utf-8', 'replace').strip()[-300:]!r}")
+        except (kafes.KafesHatasi, OSError, subprocess.TimeoutExpired) as exc:
+            print(f"yerel program teşhisi {ad}: çalıştırılamadı ({exc!r})")
+        finally:
+            cage.temizle()
+    g = subprocess.run(["log", "show", "--last", "2m", "--style", "compact",
+                        "--predicate", 'sender == "Sandbox" OR eventMessage CONTAINS "deny("'],
+                       capture_output=True, timeout=120)
+    satirlar = [x for x in g.stdout.decode("utf-8", "replace").splitlines()
+                if "deny" in x and ("echo(" in x or " ls(" in x)]
+    print(f"yerel program teşhisi sandbox günlüğü ({len(satirlar)} ret satırı):")
+    for x in satirlar[-30:]:
+        print("  " + x[-400:])
 
 
 def macos_teshisi(python):
