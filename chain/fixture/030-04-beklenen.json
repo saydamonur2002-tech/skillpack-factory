@@ -1,0 +1,78 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir; A = k1·P_d·S_t/S_d, B = k2·P_d, P_t = max(A, B), A > B ise oran, A ≤ B ise taban; P_t 2 basamak half_up). Veriler uydurma örnektir: hat kodları, tasarım basınçları, gerilme değerleri ve k1 = 1.2, k2 = 1.4 gerçek ya da standart değer değildir. k2/k1 = 7/6 olduğundan S_t/S_d > 7/6 ise oran, ≤ 7/6 ise taban belirleyicidir. csv-table-read: 7 satır. BH-01 (S_t = S_d, oran 1): A = 1.2·16 = 19.2, B = 1.4·16 = 22.4 → 22.40, taban. BH-02: A = 1.2·10·147/103 = 1764/103 = 17.1262…, B = 14 → 17.13, oran. BH-03 (eşitlik sınır durumu; S_t/S_d = 140/120 = 7/6): A = 1.2·25·140/120 = 35, B = 1.4·25 = 35 → 35.00, taban. BH-04: A = 1.2·6.5·130/95 = 1014/95 = 10.6736…, B = 9.1 → 10.67, oran. BH-05 (oran 1): A = 9.9, B = 1.4·8.25 = 11.55 → 11.55, taban. BH-06 (S_t/S_d = 1.175, 7/6'nın az üstü): A = 1.2·4·141/120 = 5.64, B = 5.6 → 5.64, oran. BH-07 (oran 1, tam yarı sınır durumu): A = 4.05, B = 1.4·3.375 = 4.725 kesin → half_up 4.73 (half_even olsaydı 4.72), taban. Girdi sütunları değişmez; test_pressure ve governing sona eklenir. table-xlsx-write: sayfa 'Hidrostatik test', başlık ve 7 satır; Pd_bar, St_MPa, Sd_MPa, test_pressure sayı hücresi; hat_kodu, akiskan, governing metin.",
+  "sayfa": "Hidrostatik test",
+  "columns": [
+    "hat_kodu",
+    "akiskan",
+    "Pd_bar",
+    "St_MPa",
+    "Sd_MPa",
+    "test_pressure",
+    "governing"
+  ],
+  "rows": [
+    [
+      "BH-01",
+      "Buhar",
+      "16",
+      "138",
+      "138",
+      "22.40",
+      "taban"
+    ],
+    [
+      "BH-02",
+      "Kızgın yağ",
+      "10",
+      "147",
+      "103",
+      "17.13",
+      "oran"
+    ],
+    [
+      "BH-03",
+      "Kondens",
+      "25",
+      "140",
+      "120",
+      "35.00",
+      "taban"
+    ],
+    [
+      "BH-04",
+      "Sıcak su",
+      "6.5",
+      "130",
+      "95",
+      "10.67",
+      "oran"
+    ],
+    [
+      "BH-05",
+      "Basınçlı hava",
+      "8.25",
+      "120",
+      "120",
+      "11.55",
+      "taban"
+    ],
+    [
+      "BH-06",
+      "Soğutma suyu",
+      "4",
+      "141",
+      "120",
+      "5.64",
+      "oran"
+    ],
+    [
+      "BH-07",
+      "Azot",
+      "3.375",
+      "110",
+      "110",
+      "4.73",
+      "taban"
+    ]
+  ]
+}

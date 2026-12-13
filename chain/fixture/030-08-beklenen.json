@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; tarihler, ekipman, denetçi ve müşteri kodları, katsayılar, sınır değerleri ve ücret kademeleri gerçek değer değildir, hiçbir standart ya da yönetmelik tablosundan alınmamıştır; kişi adı yerine kod kullanılır. Katsayılar k1 = 1.2, k2 = 1.35 uydurmadır. csv-table-read: 6 satır, bütün satırlarda S_t ≠ S_d. pressure-test-value: A = 1.2·P_d·S_t/S_d, B = 1.35·P_d, P_t = max(A, B), A > B ise oran, A ≤ B (eşitlik dahil) taban; A > B ⇔ S_t/S_d > 1.125. BK-01: S_t/S_d = 180/150 = 1.2; A = 1.2·10·1.2 = 14.4; B = 13.5 → 14.40, oran. BK-02: 160/150 = 16/15; A = 1.2·16·16/15 = 20.48; B = 21.6 → 21.60, taban. BK-03: 225/200 = 1.125; A = 1.2·8·1.125 = 10.8; B = 1.35·8 = 10.8; tam eşitlik → 10.80, taban (sınır durumu). BK-04: A = 1.2·12.5·140/110 = 210/11 = 19.0909…; B = 16.875 → 19.09, oran. BK-05: 130/125 = 1.04; A = 1.2·4.3·1.04 = 5.3664; B = 1.35·4.3 = 5.805 → kesin değer tam yarı, half_up → 5.81 (sınır durumu; half_even 5.80 verirdi), taban. BK-06: 138/115 = 1.2; A = 1.2·25·1.2 = 36; B = 33.75 → 36.00, oran. Girdi hücreleri aynen kalır (12.5, 4.3); sonuna test_pressure, governing eklenir. table-xlsx-write sayfa 'Test basinci', pd_bar, st_mpa, sd_mpa, test_pressure sayı hücresi; kap ve governing metin.",
+  "sayfa": "Test basinci",
+  "columns": [
+    "kap",
+    "pd_bar",
+    "st_mpa",
+    "sd_mpa",
+    "test_pressure",
+    "governing"
+  ],
+  "rows": [
+    [
+      "BK-01",
+      "10",
+      "180",
+      "150",
+      "14.40",
+      "oran"
+    ],
+    [
+      "BK-02",
+      "16",
+      "160",
+      "150",
+      "21.60",
+      "taban"
+    ],
+    [
+      "BK-03",
+      "8",
+      "225",
+      "200",
+      "10.80",
+      "taban"
+    ],
+    [
+      "BK-04",
+      "12.5",
+      "140",
+      "110",
+      "19.09",
+      "oran"
+    ],
+    [
+      "BK-05",
+      "4.3",
+      "130",
+      "125",
+      "5.81",
+      "taban"
+    ],
+    [
+      "BK-06",
+      "25",
+      "138",
+      "115",
+      "36.00",
+      "oran"
+    ]
+  ]
+}

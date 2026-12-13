@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (ekipman kodları, türler, tarihler ve kontrol aralıkları gerçek değer değildir; İş Ekipmanları Yönetmeliği tablosundan alınmamıştır). csv-table-read (virgül): 10 satır, hücreler metin. date-add-days (son_kontrol + aralik_gun → sonraki_kontrol, en sona): EK-101 2026-01-20 + 365 = 2027-01-20 (2026 artık yıl değil, 365 gün tam bir yıl); EK-102 2026-07-15 + 180 = 2027-01-11 (Tem 16 + Ağu 31 + Eyl 30 + Eki 31 + Kas 30 + Ara 31 = 169, +11); EK-103 2026-10-03 + 120 = 2027-01-31 (Eki 28 + Kas 30 + Ara 31 = 89, +31); EK-104 2026-12-01 + 90 = 2027-03-01 (Ara 30 + Oca 31 + Şub 28 = 89, +1); EK-105 2025-02-01 + 730 = 2027-02-01 (2025 ve 2026 365'er gün); EK-106 2026-11-10 + 60 = 2027-01-09 (Kas 20 + Ara 31 = 51, +9); EK-107 2026-04-30 + 270 = 2027-01-25 (Mayıs–Aralık 245, +25); EK-108 2026-12-20 + 30 = 2027-01-19 (Ara 11, +19); EK-109 2026-03-01 + 180 = 2026-08-28 (Mar 30 + Nis 30 + May 31 + Haz 30 + Tem 31 = 152, +28; gecikmiş kontrol); EK-110 2026-12-12 + 30 = 2027-01-11 (Ara 19, +11). table-filter-rows sonraki_kontrol lt 2027-02-01 (date): EK-104 (2027-03-01) düşer; EK-105 tam eşik 2027-02-01, lt kesin küçük olduğundan DÜŞER (sınır durumu); 8 satır kalır. table-sort-rows sonraki_kontrol asc text (YYYY-MM-DD sabit genişlik, kod noktası sırası tarih sırasıyla aynı): EK-109 2026-08-28, EK-106 2027-01-09, EK-102 2027-01-11, EK-110 2027-01-11 (eşit; kararlı sıralama girdi sırasını korur, EK-102 önce), EK-108 2027-01-19, EK-101 2027-01-20, EK-107 2027-01-25, EK-103 2027-01-31. table-xlsx-write: sayfa 'Kontrol takvimi', başlık ve 8 satır; aralik_gun sayı hücresi, diğerleri metin.",
+  "sayfa": "Kontrol takvimi",
+  "columns": [
+    "ekipman_kodu",
+    "ekipman_turu",
+    "son_kontrol",
+    "aralik_gun",
+    "sonraki_kontrol"
+  ],
+  "rows": [
+    [
+      "EK-109",
+      "Akülü transpalet",
+      "2026-03-01",
+      "180",
+      "2026-08-28"
+    ],
+    [
+      "EK-106",
+      "Zincirli vinç",
+      "2026-11-10",
+      "60",
+      "2027-01-09"
+    ],
+    [
+      "EK-102",
+      "Basınçlı hava tankı",
+      "2026-07-15",
+      "180",
+      "2027-01-11"
+    ],
+    [
+      "EK-110",
+      "Kaldırma halatı seti",
+      "2026-12-12",
+      "30",
+      "2027-01-11"
+    ],
+    [
+      "EK-108",
+      "Yangın pompası",
+      "2026-12-20",
+      "30",
+      "2027-01-19"
+    ],
+    [
+      "EK-101",
+      "Köprülü vinç",
+      "2026-01-20",
+      "365",
+      "2027-01-20"
+    ],
+    [
+      "EK-107",
+      "Yük asansörü",
+      "2026-04-30",
+      "270",
+      "2027-01-25"
+    ],
+    [
+      "EK-103",
+      "Forklift",
+      "2026-10-03",
+      "120",
+      "2027-01-31"
+    ]
+  ]
+}
