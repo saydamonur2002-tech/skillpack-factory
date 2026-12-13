@@ -215,6 +215,8 @@ class Sunucu:
         try:
             ortam.check_isolation()
             self.yalitim = {"gecti": True, "denetimler": len(ortam.last_isolation)}
+            if ortam.bilinen_aciklar:
+                self.yalitim["bilinen_aciklar"] = list(ortam.bilinen_aciklar)
         except RunnerError:
             self.yalitim = {"gecti": False, "basarisiz": sorted(k for k, v in ortam.last_isolation.items() if not v)}
         return self.yalitim

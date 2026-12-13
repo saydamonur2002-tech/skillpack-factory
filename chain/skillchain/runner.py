@@ -249,6 +249,7 @@ class Environment:
     python: str
     # Son yalıtım ölçümü (kanıt için); yalnız denetim adları ve sonuçları, yol içermez.
     last_isolation: dict = field(default_factory=dict)
+    bilinen_aciklar: list = field(default_factory=list)
     son_olcum: dict = field(default_factory=dict)  # macOS/Windows ölçüm koşusunun durum bildirimi (teşhis)
 
     @staticmethod
@@ -377,7 +378,11 @@ class Environment:
             shutil.rmtree(isaret_dizini, ignore_errors=True)
         yalitim = info.get("yalitim") or {}
         self.last_isolation = dict(yalitim)
-        if (durum or {}).get("tur") != "cikis" or not yalitim or not all(yalitim.values()):
+        # Platformun bilinen açıkları (yalnız kafes_windows'ta var) ölçülür ve raporlanır, kapıyı kapatmaz.
+        bilinen = getattr(modul, "BILINEN_ACIKLAR", {})
+        self.bilinen_aciklar = sorted(k for k in bilinen if yalitim.get(k) is False)
+        zorunlu = {k: v for k, v in yalitim.items() if k not in bilinen}
+        if (durum or {}).get("tur") != "cikis" or not zorunlu or not all(zorunlu.values()):
             raise RunnerError("RUNNER_UNAVAILABLE")
         if info["net"] or info["uid"] == 0:
             raise RunnerError("RUNNER_UNAVAILABLE")

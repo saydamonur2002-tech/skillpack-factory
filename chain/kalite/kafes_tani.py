@@ -33,9 +33,12 @@ def platform_tanisi(python):
     except RunnerError as e:
         print("ölçüm geçmedi:", e)
     print("kafes:", json.dumps(ortam.son_olcum, ensure_ascii=False)[:3000])
-    tutmayan = sorted(k for k, v in ortam.last_isolation.items() if not v)
+    bilinen = set(getattr(ortam, "bilinen_aciklar", []))
+    tutmayan = sorted(k for k, v in ortam.last_isolation.items() if not v and k not in bilinen)
     print("ölçümler:", json.dumps(ortam.last_isolation, sort_keys=True))
     print("tutmayan ölçümler:", ", ".join(tutmayan) if tutmayan else ("yok" if ortam.last_isolation else "ölçüm yok"))
+    if bilinen:
+        print("bilinen açıklar (kapıyı kapatmaz, üreticiye bırakıldı):", ", ".join(sorted(bilinen)))
     olcum = kullanim_denemesi(python)
     for ad, (tuttu, ayrinti) in olcum.items():
         print("ölçülüyor, sınırsız", ad, "TAMAM" if tuttu else "SORUN", ayrinti)

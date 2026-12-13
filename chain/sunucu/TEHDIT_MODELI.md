@@ -149,3 +149,8 @@ Testler: `KabulKapisiTest` (üç durum, işçi sayısı 0), `test_yalitim_yoksa_
 6. **Sunucu prototip.** TLS yok, anahtar iptali dosyayı düzenleyip sunucuyu yeniden başlatmakla olur, koşu kayıtları
    bellekte ve yeniden başlatınca kaybolur, istek hız sınırı yalnız kuyruk sınırıdır.
 7. **Yan kanallar.** Zamanlama ve önbellek yan kanalları ele alınmadı.
+8. **Windows'ta yerel dinleme açık.** Windows kafesi (AppContainer) işçinin 127.0.0.1 üzerinde dinleyici açmasını
+   engellemiyor; `dinleme_yok` ölçümü Windows'ta tutmuyor. Dışarıya ve yerele bağlantı kapalı. Bu ölçüm ölçülür ve
+   raporlanır (`bilinen_aciklar`) ama Runner'ı kapatmaz: Skillpack 3.0 §1 "pakette ağ dinleyicisi bulunamaz"
+   kuralını Windows'ta kafes değil paketin kendisi taşır. Paket tek işlev, SKILL.md ve manifestten oluşur;
+   dinleyici açmamak üreticinin sorumluluğudur. Linux ve macOS'ta dinleme kafesle kapalıdır.

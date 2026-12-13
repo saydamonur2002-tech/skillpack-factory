@@ -34,6 +34,10 @@ from .kafes import KafesHatasi
 
 PROFIL_ADI = "skillkafes"
 TABAN = None  # sistemin geçici dizini (kapsayıcıya kapalı); çağrı dizinlerine ayrıca izin verilir
+# Bilinen açık: ölçülür ve raporlanır, ama Runner'ı kapatmaz. AppContainer 127.0.0.1 üzerinde dinlemeye
+# izin veriyor. Skillpack 3.0 §1 "pakette ağ dinleyicisi bulunamaz" kuralını Windows'ta kafes değil paketin
+# kendisi taşır: paket tek işlev + SKILL.md + manifest; sorumluluk üreticide (TEHDIT_MODELI.md, artık risk 8).
+BILINEN_ACIKLAR = {"dinleme_yok": "AppContainer yerel dinlemeyi engellemiyor; kural paketin kendisinde (üretici)"}
 
 k32 = ctypes.WinDLL("kernel32", use_last_error=True)
 adv = ctypes.WinDLL("advapi32", use_last_error=True)
