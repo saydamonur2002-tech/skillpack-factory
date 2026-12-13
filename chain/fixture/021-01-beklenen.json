@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; tonajlar, birim değerler, kapasiteler, C/N değerleri ve eşikler gerçek değer değildir. İzinli kod listesi uydurma örnektir. csv-table-read (ayraç virgül): 10 satır, hücreler metin, boşluklar korunur. ewc-code-validate (code_column kod, allowed_codes [17 01 01, 170106*, 17 05 04, 15 01 01, 17 02 01] → normalleştirilmiş izinli küme {17 01 01, 17 01 06*, 17 05 04, 15 01 01, 17 02 01}): 1 '17 01 01' → 17 01 01, no, ok; 2 '170101' bitişik → 17 01 01, no, ok (1. satırla aynı kod); 3 '17 05 04' → no, ok; 4 '170106*' → 17 01 06*, yes, ok; 5 '17 01 06*' → 17 01 06*, yes, ok; 6 '17-02-01' tire ayraç → biçim hatası → invalid (17 02 01 izinli olsa da biçim önce denetlenir); 7 '15 01 01' → no, ok; 8 '17 06 05*' biçim ve bölüm doğru, izinli kümede yok → invalid; 9 '17 05 04' → ok; 10 '17 01 06' yıldızsız, kümede yalnız 17 01 06* var → invalid (sınır durumu: yıldız üyeliğe dahil). Geçersiz satırlarda ewc_code, ewc_chapter, ewc_hazardous boş metin, ewc_status invalid; satır düşmez. table-group-sum keys [ewc_code, ewc_hazardous], sum_columns [ton]; anahtarlar metin olarak karşılaştırılır, ilk görülme sırası; sonuç sütunları ewc_code, ewc_hazardous, ton (tarih, kod, ewc_chapter, ewc_status düşer). (17 01 01, no): 12.40 + 8.6 = 21.00 (en çok 2 kesir basamağı); (17 05 04, no): 20.125 + 14.875 = 35.000; (17 01 06*, yes): 1.75 + 0.250 = 2.000; ('', ''): üç geçersiz satır (6, 8, 10) boş anahtarla TEK grupta birleşir: 3.00 + 0.8 + 0.5 = 4.30, ilk görülmesi 6. satır olduğundan 4. sırada; (15 01 01, no): 2.35. Toplam kontrol: 21.00 + 35.000 + 2.000 + 4.30 + 2.35 = 64.650 = girdi ton toplamı. table-xlsx-write: sayfa 'Tonaj beyanı', başlık ve 5 satır; ton sayı hücresi, ewc_code ve ewc_hazardous metin hücresi (geçersiz grup satırında iki boş metin hücresi).",
+  "sayfa": "Tonaj beyanı",
+  "columns": [
+    "ewc_code",
+    "ewc_hazardous",
+    "ton"
+  ],
+  "rows": [
+    [
+      "17 01 01",
+      "no",
+      "21.00"
+    ],
+    [
+      "17 05 04",
+      "no",
+      "35.000"
+    ],
+    [
+      "17 01 06*",
+      "yes",
+      "2.000"
+    ],
+    [
+      "",
+      "",
+      "4.30"
+    ],
+    [
+      "15 01 01",
+      "no",
+      "2.35"
+    ]
+  ]
+}

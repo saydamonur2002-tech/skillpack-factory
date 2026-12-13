@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Atık verileri (tonajlar, birim maliyetler, C/N ve nem değerleri, koordinatlar) uydurma örnektir, gerçek değer değildir. csv-table-read (ayraç virgül): sevkiyat 9 satır, tarife 6 satır, hücreler metin. table-join keys [atik_kodu], iç birleşim: sütunlar sevk_no, tesis, atik_kodu, miktar_ton, yontem, birim_maliyet_tl; satırlar sevkiyat sırasıyla. Sınır durumu: S-108 (13 02 05*) tarifede yok, iç birleşimde DÜŞER; maliyete ve 0.600 ton tonaja girmez. Kalan 8 satır. table-column-multiply maliyet_tl = miktar_ton × birim_maliyet_tl, kesin çarpım, sonra 2 basamak half_up: S-101 2.400 × 180.00 = 432 → 432.00; S-102 0.850 × 240.50 = 204.425 → tam yarı → half_up 204.43 (half_even 204.42 verirdi; sınır durumu); S-103 0.125 × 1250.00 = 156.25; S-104 1.750 × 180.00 = 315 → 315.00; S-105 0.315 × 4200.80 = 1323.252 → 1323.25; S-106 0.040 × 980.00 = 39.2 → 39.20; S-107 3.100 × 180.00 = 558 → 558.00; S-109 1.205 × 310.00 = 373.55. table-group-sum keys [yontem], sum [miktar_ton, maliyet_tl]; sütunlar yontem, miktar_ton, maliyet_tl; gruplar ilk görülme sırası geri-kazanim (S-101), yakma (S-105), duzenli-depolama (S-109); toplamlar yuvarlanmış maliyetlerin kesin toplamı. geri-kazanim: ton 2.400 + 0.850 + 0.125 + 1.750 + 0.040 + 3.100 = 8.265; maliyet 432.00 + 204.43 + 156.25 + 315.00 + 39.20 + 558.00 = 1704.88. yakma: 0.315; 1323.25. duzenli-depolama: 1.205; 373.55. table-xlsx-write: sayfa 'Bertaraf maliyeti', başlık ve 3 satır; miktar_ton ve maliyet_tl sayı hücresi.",
+  "sayfa": "Bertaraf maliyeti",
+  "columns": [
+    "yontem",
+    "miktar_ton",
+    "maliyet_tl"
+  ],
+  "rows": [
+    [
+      "geri-kazanim",
+      "8.265",
+      "1704.88"
+    ],
+    [
+      "yakma",
+      "0.315",
+      "1323.25"
+    ],
+    [
+      "duzenli-depolama",
+      "1.205",
+      "373.55"
+    ]
+  ]
+}

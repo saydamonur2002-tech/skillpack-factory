@@ -1,0 +1,16 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir). Atık verileri (tonajlar, birim maliyetler, C/N ve nem değerleri, koordinatlar) uydurma örnektir, gerçek değer değildir. csv-table-read: 6 satır, hücreler metin. cn-ratio-mix (mix_column yok → bütün tablo tek karışım; decimals 2; d = m·(1 − w/100)): mutfak-atigi d = 420.125 × 0.20 = 84.025, d·C = 3865.15, d·N = 268.88, m·w = 33610; cim-bicintisi d = 300 × 0.25 = 75, d·C = 3300, d·N = 270, m·w = 22500; kuru-yaprak d = 250 × 0.65 = 162.5, d·C = 7800, d·N = 146.25, m·w = 8750; talas d = 120 × 0.85 = 102, d·C = 5100, d·N = 20.4, m·w = 1800; karton d = 120 × 0.90 = 108, d·C = 4752, d·N = 32.4, m·w = 1200; aktivator m = 0 (sınır durumu: sözleşmeye göre geçerli, toplamlara hiçbir şey katmaz; N = 1.5 > 0). Σm = 1210.125 → kesin değer 2 basamakta tam yarı → half_up 1210.13 (sınır durumu; half_even 1210.12 verirdi). nem = Σ(m·w)/Σm = 67860 / 1210.125 = 56.07685… → 56.08. C/N = Σ(d·C)/Σ(d·N) = 24817.15 / 737.93 = 33.63076… → 33.63. Çıkış yeni tablodur, bilesen sütunu taşınmaz; sütunlar wet_mass_kg, moisture_pct, cn_ratio; tek satır. table-xlsx-write: sayfa 'Kompost', başlık ve 1 satır, üç sütun sayı hücresi.",
+  "sayfa": "Kompost",
+  "columns": [
+    "wet_mass_kg",
+    "moisture_pct",
+    "cn_ratio"
+  ],
+  "rows": [
+    [
+      "1210.13",
+      "56.08",
+      "33.63"
+    ]
+  ]
+}

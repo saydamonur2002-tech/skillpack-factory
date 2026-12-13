@@ -1,0 +1,123 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kodlar yalnız biçim örneğidir, atık tanımı yazılmadı. csv-table-read (ayraç virgül): 12 satır; K06 kodu tırnaklı ve sonunda boşluk var, hücre '150110* ' olarak kalır (kırpma yok). ewc-code-validate (code_column kod, allowed_codes verilmedi → yalnız biçim ve bölüm): K01 '17 04 05' boşluklu → 17 04 05, 17, no, ok; K02 '160506*' bitişik → 16 05 06*, 16, yes, ok; K03 '20 01 08' bölüm 20 üst sınır → 20, no, ok; K04 '200201' → 20 02 01, 20, no, ok; K05 '01 04 08' bölüm 01 alt sınır, baştaki sıfır korunur → 01, no, ok; K06 '150110* ' sondaki boşluk → invalid; K07 '21 01 01' bölüm 21 → invalid; K08 '00 01 02' bölüm 00 → invalid; K09 '13 02 05 *' yıldızdan önce boşluk → invalid; K10 '1605061' yedi hane → invalid; K11 '20 01 08' K03 ile aynı kod, ayrı satır → ok (tekilleştirme yok); K12 '20.01.01' nokta ayraç → invalid. Geçersiz satırlarda ewc_code, ewc_chapter, ewc_hazardous boş metin; satır sayısı ve sırası değişmez; kayit, birim, kod aynen. Tehlikeli işareti yalnız yıldızdan okunur (katalog gömülü değil). table-xlsx-write: sayfa 'Sınıflandırma', başlık ve 12 satır, number_columns verilmedi → bütün hücreler metin (ewc_chapter '01' baştaki sıfırla metin kalır).",
+  "sayfa": "Sınıflandırma",
+  "columns": [
+    "kayit",
+    "birim",
+    "kod",
+    "ewc_code",
+    "ewc_chapter",
+    "ewc_hazardous",
+    "ewc_status"
+  ],
+  "rows": [
+    [
+      "K01",
+      "Atölye",
+      "17 04 05",
+      "17 04 05",
+      "17",
+      "no",
+      "ok"
+    ],
+    [
+      "K02",
+      "Laboratuvar",
+      "160506*",
+      "16 05 06*",
+      "16",
+      "yes",
+      "ok"
+    ],
+    [
+      "K03",
+      "Kantin",
+      "20 01 08",
+      "20 01 08",
+      "20",
+      "no",
+      "ok"
+    ],
+    [
+      "K04",
+      "Bahçe",
+      "200201",
+      "20 02 01",
+      "20",
+      "no",
+      "ok"
+    ],
+    [
+      "K05",
+      "Ocak",
+      "01 04 08",
+      "01 04 08",
+      "01",
+      "no",
+      "ok"
+    ],
+    [
+      "K06",
+      "Atölye",
+      "150110* ",
+      "",
+      "",
+      "",
+      "invalid"
+    ],
+    [
+      "K07",
+      "Depo",
+      "21 01 01",
+      "",
+      "",
+      "",
+      "invalid"
+    ],
+    [
+      "K08",
+      "Depo",
+      "00 01 02",
+      "",
+      "",
+      "",
+      "invalid"
+    ],
+    [
+      "K09",
+      "Atölye",
+      "13 02 05 *",
+      "",
+      "",
+      "",
+      "invalid"
+    ],
+    [
+      "K10",
+      "Laboratuvar",
+      "1605061",
+      "",
+      "",
+      "",
+      "invalid"
+    ],
+    [
+      "K11",
+      "Kantin",
+      "20 01 08",
+      "20 01 08",
+      "20",
+      "no",
+      "ok"
+    ],
+    [
+      "K12",
+      "Ofis",
+      "20.01.01",
+      "",
+      "",
+      "",
+      "invalid"
+    ]
+  ]
+}
