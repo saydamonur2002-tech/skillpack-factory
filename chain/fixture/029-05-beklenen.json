@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (gerçek değer değildir); kişi adı yerine kod kullanılmıştır. csv-table-read: 10 satır. date-diff-days (start acilis_tarihi, end kapanis_tarihi, output_column gun), takvim günü: T-001 2026-02-27 → 2026-03-02 = 3 (2026 artık yıl değil, şubat 28 gün: 28 Şub 1, 1 Mar 2, 2 Mar 3 — sınır durumu); T-002 aynı gün = 0 (sınır durumu); T-003 1; T-004 3; T-005 1; T-006 1; T-007 aynı gün 0; T-008 2025-12-29 → 2026-01-12 = 2 + 12 = 14 (yıl sınırı); T-009 1; T-010 1. table-group-count (keys [kategori, gun], output_column adet): sütunlar kategori, gun, adet (diğerleri düşer); gruplar ilk görülme sırasıyla: (Asansör, 3) T-001, T-004 → 2; (Tesisat, 0) T-002, T-007 → 2; (Elektrik, 1) T-003, T-006, T-010 → 3; (Tesisat, 1) T-005 → 1; (Çatı, 14) T-008 → 1; (Asansör, 1) T-009 → 1. Toplam 2+2+3+1+1+1 = 10. table-xlsx-write: sayfa Ariza, başlık + 6 satır; gun ve adet sayı hücresi, kategori metin.",
+  "sayfa": "Ariza",
+  "columns": [
+    "kategori",
+    "gun",
+    "adet"
+  ],
+  "rows": [
+    [
+      "Asansör",
+      "3",
+      "2"
+    ],
+    [
+      "Tesisat",
+      "0",
+      "2"
+    ],
+    [
+      "Elektrik",
+      "1",
+      "3"
+    ],
+    [
+      "Tesisat",
+      "1",
+      "1"
+    ],
+    [
+      "Çatı",
+      "14",
+      "1"
+    ],
+    [
+      "Asansör",
+      "1",
+      "1"
+    ]
+  ]
+}

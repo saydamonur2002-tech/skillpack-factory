@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (gerçek değer değildir); kişi adı yerine kod kullanılmıştır. csv-table-read (ayraç virgül): 8 satır, sütunlar daire, kat, arsa_payi; hücreler metin. table-allocate-by-weight (weight_column arsa_payi, amount 15000.00, decimals 2): W = 40+40+56+56+80+80+96+160 = 608; U = 15000.00 × 100 = 1500000. Kotalar q = 1500000 × w / 608: D01, D02 (40) = 98684 4/19; D03, D04 (56) = 138157 17/19; D05, D06 (80) = 197368 8/19; D07 (96) = 236842 2/19; DK1 (160) = 394736 16/19. Σtaban = 2×98684 + 2×138157 + 2×197368 + 236842 + 394736 = 1499996; L = 4. Kalan sırası: D03 17/19, D04 17/19 (D03 ile eşit, ikisi de alır), DK1 16/19, D05 8/19, D06 8/19 (D05 ile eşit; eşit kalanda tablo sırası: D05 önce gelir ve dördüncü birimi alır, D06 alamaz — sınır durumu), D01/D02 4/19, D07 2/19. Paylar: D01 986.84, D02 986.84, D03 1381.58, D04 1381.58, D05 1973.69, D06 1973.68, D07 2368.42, DK1 3947.37. Denetim: 986.84×2 + 1381.58×2 + 1973.69 + 1973.68 + 2368.42 + 3947.37 = 15000.00 (tam tutar). Girdi sütunları aynen kalır (kat 'Z' metni taşınır), aidat_payi en sona eklenir, satır sırası değişmez. table-xlsx-write: sayfa Aidat, başlık + 8 satır; arsa_payi ve aidat_payi sayı hücresi, daire ve kat metin.",
+  "sayfa": "Aidat",
+  "columns": [
+    "daire",
+    "kat",
+    "arsa_payi",
+    "aidat_payi"
+  ],
+  "rows": [
+    [
+      "D01",
+      "1",
+      "40",
+      "986.84"
+    ],
+    [
+      "D02",
+      "1",
+      "40",
+      "986.84"
+    ],
+    [
+      "D03",
+      "2",
+      "56",
+      "1381.58"
+    ],
+    [
+      "D04",
+      "2",
+      "56",
+      "1381.58"
+    ],
+    [
+      "D05",
+      "3",
+      "80",
+      "1973.69"
+    ],
+    [
+      "D06",
+      "3",
+      "80",
+      "1973.68"
+    ],
+    [
+      "D07",
+      "4",
+      "96",
+      "2368.42"
+    ],
+    [
+      "DK1",
+      "Z",
+      "160",
+      "3947.37"
+    ]
+  ]
+}

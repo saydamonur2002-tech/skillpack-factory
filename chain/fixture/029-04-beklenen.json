@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (gerçek değer değildir); kişi adı yerine kod kullanılmıştır. csv-table-read: bütçe 8 satır, gerçekleşen 8 satır (farklı sırada), hücreler metin. table-join (keys [kalem_kodu], iç birleşim): sütunlar kalem_kodu, kalem, butce, gerceklesen; satırlar sol (bütçe) sırasıyla K01–K07. K08 (Yedek akçe) gerçekleşende yok, K09 bütçede yok: ikisi de DÜŞER (sınır durumu: iç birleşim, raporda görünmez). table-column-subtract fark = gerceklesen − butce, kesir basamağı iki işlenenin büyüğü: K01 51600.00 − 48000 = 3600.00; K02 94250 − 96000 = -1750; K03 17995.50 − 18000 = -4.50; K04 33120.50 − 36000 = -2879.50; K05 26340.75 − 24000 = 2340.75; K06 8018 − 8000 = 18; K07 12512.50 − 12500 = 12.50. table-column-divide sapma_orani = fark / butce, 4 basamak half_up: K01 3600/48000 = 0.075 → 0.0750; K02 -1750/96000 = -0.0182291… → -0.0182; K03 -4.5/18000 = -0.00025 tam yarı → sıfırdan uzağa -0.0003 (sınır durumu; half_even olsaydı -0.0002); K04 -2879.5/36000 = -0.0799861… → -0.0800; K05 2340.75/24000 = 0.09753125 → 0.0975; K06 18/8000 = 0.00225 tam yarı → 0.0023 (sınır durumu; half_even olsaydı 0.0022); K07 12.5/12500 = 0.001 → 0.0010 (4 basamağa sıfırla doldurulur). table-xlsx-write: sayfa Butce, başlık + 7 satır; butce, gerceklesen, fark, sapma_orani sayı hücresi.",
+  "sayfa": "Butce",
+  "columns": [
+    "kalem_kodu",
+    "kalem",
+    "butce",
+    "gerceklesen",
+    "fark",
+    "sapma_orani"
+  ],
+  "rows": [
+    [
+      "K01",
+      "Temizlik",
+      "48000",
+      "51600.00",
+      "3600.00",
+      "0.0750"
+    ],
+    [
+      "K02",
+      "Güvenlik",
+      "96000",
+      "94250",
+      "-1750",
+      "-0.0182"
+    ],
+    [
+      "K03",
+      "Asansör bakımı",
+      "18000",
+      "17995.50",
+      "-4.50",
+      "-0.0003"
+    ],
+    [
+      "K04",
+      "Ortak alan elektriği",
+      "36000",
+      "33120.50",
+      "-2879.50",
+      "-0.0800"
+    ],
+    [
+      "K05",
+      "Su",
+      "24000",
+      "26340.75",
+      "2340.75",
+      "0.0975"
+    ],
+    [
+      "K06",
+      "Bahçe bakımı",
+      "8000",
+      "8018",
+      "18",
+      "0.0023"
+    ],
+    [
+      "K07",
+      "Bina sigortası",
+      "12500",
+      "12512.50",
+      "12.50",
+      "0.0010"
+    ]
+  ]
+}

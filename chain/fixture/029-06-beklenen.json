@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kodlar kişi adı yerine kullanılır, değerler gerçek ya da yönetmelikten alınmış değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. date-add-days (son_bakim + aralik_gun → sonraki_bakim, en sona): ASN-D1 2026-11-14 + 36 = 2026-12-20 (Kasım'da 16 gün kalır → 2026-11-30 = +16, +20 → 2026-12-20); ASN-A1 2026-11-20 + 30 = 2026-12-20; ASN-A2 2026-10-05 + 90 = 2027-01-03 (Ekim sonu +26, Kasım sonu +56, Aralık sonu +87, +3); ASN-B1 2026-12-02 + 60 = 2027-01-31 (Aralık sonu +29, +31); ASN-B2 2026-12-03 + 60 = 2027-02-01; ASN-C1 2026-06-15 + 150 = 2026-11-12 (Haziran sonu +15, Temmuz +46, Ağustos +77, Eylül +107, Ekim +138, +12; gecikmiş bakım); ASN-C2 2026-12-21 + 30 = 2027-01-20; ASN-D2 2026-12-28 + 45 = 2027-02-11 (Aralık sonu +3, Ocak sonu +34, +11). table-filter-rows (sonraki_bakim lt 2027-02-01, tür date): ASN-B2 tam 2027-02-01 olduğu için düşer (sınır durumu: eşik dahil değil), ASN-D2 2027-02-11 düşer; 6 satır kalır, girdi sırasıyla. table-sort-rows (sonraki_bakim asc text, sonra asansor asc text; ISO tarih metni sabit genişlikte olduğundan kod noktası sırası tarih sırasıdır): 2026-11-12 ASN-C1; 2026-12-20 iki satır eşit, ikinci anahtarla ASN-A1 < ASN-D1 (girdide ASN-D1 önce gelir; ikinci anahtar sırayı değiştirir); 2027-01-03 ASN-A2; 2027-01-20 ASN-C2; 2027-01-31 ASN-B1 (sınırın hemen altı, kalır). table-xlsx-write: sayfa Bakim takvimi, başlık ve 6 satır; aralik_gun sayı hücresi, diğerleri metin.",
+  "sayfa": "Bakim takvimi",
+  "columns": [
+    "asansor",
+    "blok",
+    "son_bakim",
+    "aralik_gun",
+    "sonraki_bakim"
+  ],
+  "rows": [
+    [
+      "ASN-C1",
+      "C",
+      "2026-06-15",
+      "150",
+      "2026-11-12"
+    ],
+    [
+      "ASN-A1",
+      "A",
+      "2026-11-20",
+      "30",
+      "2026-12-20"
+    ],
+    [
+      "ASN-D1",
+      "D",
+      "2026-11-14",
+      "36",
+      "2026-12-20"
+    ],
+    [
+      "ASN-A2",
+      "A",
+      "2026-10-05",
+      "90",
+      "2027-01-03"
+    ],
+    [
+      "ASN-C2",
+      "C",
+      "2026-12-21",
+      "30",
+      "2027-01-20"
+    ],
+    [
+      "ASN-B1",
+      "B",
+      "2026-12-02",
+      "60",
+      "2027-01-31"
+    ]
+  ]
+}
