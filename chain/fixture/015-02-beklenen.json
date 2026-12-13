@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı (sözleşmedeki adımlar: a = 1 − pf², r = √a, tan φ = r/pf, d = tan φ1 − tan φ2, x = P·d; ara işlemler 50 anlamlı basamak, yarımda çift; son adım 2 basamağa half_up). csv-table-read: 6 satır. Hedef pf2 = 0.95 (sabit): a = 1 − 0.9025 = 0.0975, tan φ2 = √0.0975 / 0.95 = 0.3286841051788630…. ANA-1: a = 1 − 0.6084 = 0.3916, tan φ1 = 0.6257795…/0.78 = 0.8022814280595905…; d = 0.4735973228807274…; 250 · d = 118.3993307… → 118.40. KOMP-2: a = 0.3276, tan φ1 = 0.6980042937197163…; d = 0.3693201885408532…; 110 · d = 40.6252207… → 40.63. FIRIN-3: pf1 = pf2 = 0.95 → d = 0 → 0.00 (sınır durumu: zaten hedefte). AYD-4: a = 0.1719, tan φ1 = 0.4556134602555578…; d = 0.1269293550766947…; 18.4 · d = 2.3355001… → 2.34. YEDEK-5: P = 0 → 0.00 (sınır durumu; pf1 0.70 geçerli, tan φ1 = 1.0202040612…). POMPA-6: a = 0.64, tan φ1 = 0.8/0.6 = 1.3333…; d = 1.0046492281544702…; 45 · d = 45.2092152… → 45.21. Hiçbir satırda pf1 > 0.95 yok (olsaydı bütün girdi INVALID_INPUT olurdu). table-xlsx-write: sayfa Kompanzasyon, başlık ve 6 satır; P_kW, pf_mevcut, Qc_kVAr sayı hücresi, pano metin.",
+  "sayfa": "Kompanzasyon",
+  "columns": [
+    "pano",
+    "P_kW",
+    "pf_mevcut",
+    "Qc_kVAr"
+  ],
+  "rows": [
+    [
+      "ANA-1",
+      "250",
+      "0.78",
+      "118.40"
+    ],
+    [
+      "KOMP-2",
+      "110",
+      "0.82",
+      "40.63"
+    ],
+    [
+      "FIRIN-3",
+      "75.5",
+      "0.95",
+      "0.00"
+    ],
+    [
+      "AYD-4",
+      "18.4",
+      "0.91",
+      "2.34"
+    ],
+    [
+      "YEDEK-5",
+      "0",
+      "0.70",
+      "0.00"
+    ],
+    [
+      "POMPA-6",
+      "45",
+      "0.6",
+      "45.21"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 8 satır, hücreler metin; tarih sütunu sonraki adımda kullanılmaz. table-group-sum keys [cimento_tipi], sum_columns [klinker_t, cimento_t]; sütunlar cimento_tipi, klinker_t, cimento_t (tarih düşer); gruplar ilk görülme sırasıyla CEM I 42.5 R, CEM II/A-LL 42.5 R, CEM III/A 42.5 N, CEM IV/B (P) 32.5 R; toplam yuvarlanmaz, kesir basamağı gruptaki en uzun olan (veride her grubun iki sütununda en uzun kesir basamağı aynı tutuldu; sözleşme bunun sütun başına mı grup başına mı olduğunu açık söylemiyor): CEM I klinker 950.5 + 905.25 + 912.0 = 2767.75; çimento 1000.0 + 960 + 970.00 = 2930 → '2930.00' (sınır durumu: karışık ölçek). CEM II/A-LL klinker 680.5 + 673.5 = 1354 → '1354.0'; çimento 800.0 + 800 = '1600.0'. CEM III/A klinker 300.00 + 310 = '610.00'; çimento 750 + 760.00 = '1510.00'. CEM IV/B (tek satırlı grup) klinker '412.8', çimento '720.0'. table-column-divide klinker_faktoru = klinker_t / cimento_t, 4 basamak half_up: CEM I 2767.75 / 2930 = 11071/11720 = 0.944624… → 0.9446; CEM II/A-LL 1354.0 / 1600.0 = 0.84625 tam yarı → half_up 0.8463 (sınır durumu: half_even 0.8462 verirdi); CEM III/A 610.00 / 1510.00 = 61/151 = 0.403973… → 0.4040; CEM IV/B 412.8 / 720.0 = 43/75 = 0.573333… → 0.5733. table-xlsx-write sayfa 'Klinker faktoru', başlık + 4 satır; klinker_t, cimento_t, klinker_faktoru sayı hücresi, cimento_tipi metin.",
+  "sayfa": "Klinker faktoru",
+  "columns": [
+    "cimento_tipi",
+    "klinker_t",
+    "cimento_t",
+    "klinker_faktoru"
+  ],
+  "rows": [
+    [
+      "CEM I 42.5 R",
+      "2767.75",
+      "2930.00",
+      "0.9446"
+    ],
+    [
+      "CEM II/A-LL 42.5 R",
+      "1354.0",
+      "1600.0",
+      "0.8463"
+    ],
+    [
+      "CEM III/A 42.5 N",
+      "610.00",
+      "1510.00",
+      "0.4040"
+    ],
+    [
+      "CEM IV/B (P) 32.5 R",
+      "412.8",
+      "720.0",
+      "0.5733"
+    ]
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 7 satır, hücreler metin. date-to-period (period month, etiket YYYY-MM): 2025-12-29 ve 2025-12-31 → 2025-12; 2026-01-01, 2026-01-02, 2026-01-31 → 2026-01; 2026-02-01, 2026-02-28 → 2026-02 (sınır durumları: yıl değişimi 2025-12-31/2026-01-01, ay sonu/ay başı 2026-01-31/2026-02-01). table-group-sum (keys [ay], sum_columns [enerji_kwh, uretim_ton]; sonuç sütunları ay, enerji_kwh, uretim_ton; tarih sütunu düşer; sıra ilk görülme; her sütunda bütün değerler aynı kesir basamağında verildi, toplam o basamakla yazılır): 2025-12: 41250 + 39800 = 81050; 102.50 + 98.00 = 200.50. 2026-01: 12000 + 40500 + 40100 = 92600; 0.00 + 100.25 + 101.50 = 201.75 (sınır durumu: 2026-01-01 üretimsiz tatil günü, uretim_ton 0.00 ama enerji 12000 temel yük; ay toplamında payda sıfır değil). 2026-02: 38900 + 41101 = 80001; 96.75 + 103.25 = 200.00. table-column-divide (enerji_kwh / uretim_ton, 2 basamak, half_up): 2025-12: 81050 / 200.50 = 162100/401 = 404.2394… → 404.24. 2026-01: 92600 / 201.75 = 370400/807 = 458.9838… → 458.98. 2026-02: 80001 / 200.00 = 400.005 kesin, tam yarı → half_up 400.01 (sınır durumu; half_even 400.00 verirdi). table-xlsx-write: sayfa Özgül enerji, başlık ve 3 satır; enerji_kwh, uretim_ton, kwh_ton sayı hücresi, ay metin.",
+  "sayfa": "Özgül enerji",
+  "columns": [
+    "ay",
+    "enerji_kwh",
+    "uretim_ton",
+    "kwh_ton"
+  ],
+  "rows": [
+    [
+      "2025-12",
+      "81050",
+      "200.50",
+      "404.24"
+    ],
+    [
+      "2026-01",
+      "92600",
+      "201.75",
+      "458.98"
+    ],
+    [
+      "2026-02",
+      "80001",
+      "200.00",
+      "400.01"
+    ]
+  ]
+}
