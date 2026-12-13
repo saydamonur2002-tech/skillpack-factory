@@ -1,0 +1,94 @@
+{
+  "aciklama": "Elle hesaplandı (Decimal 130 basamak; π Machin formülüyle, sin/cos Taylor serisiyle; float yok; sözleşmedeki Örnek 2 bu hesapla 2.877/2.704/4.768 olarak yeniden üretildi). csv-table-read 7 satır, hücreler metin. row-spacing-shading (L = boy_m, β = egim_der, h = gunes_yuk_der, γ = azimut_sapma_der, decimals 3): Δh = L·sin β; gölge = Δh / tan h; boşluk = Δh·cos γ / tan h; adım = L·cos β + boşluk (yuvarlanmamış toplanır), half_up. A1 (2.278, 30°, 27.56°, 0°): Δh = 2.278·0.5 = 1.139 kesin; tan 27.56° = 0.5218987546…; gölge = boşluk = 2.1824156310… → 2.182; L·cos 30° = 1.9728058698…; adım = 4.1552215008… → 4.155. A2 (2.278, 30°, 14.2°, 44.5°): tan 14.2° = 0.2530389009…; gölge = 1.139/0.2530389009… = 4.5012841728… → 4.501; cos 44.5° = 0.7132504491…; boşluk = 3.2105429580… → 3.211; adım = 1.9728058698… + 3.2105429580… = 5.1833488278… → 5.183. A3: A2 ile aynı, γ = −44.5° (cos çift işlev; eksi sapma aynı sonucu verir) → 4.501, 3.211, 5.183. B1 (4.556, 25°, 20°, 30°): Δh = 4.556·sin 25° = 1.9254488004…; tan 20° = 0.3639702342…; gölge = 5.2901271016… → 5.290; boşluk = gölge·cos 30° = 4.5813844592… → 4.581; L·cos 25° = 4.1291382777…; adım = 8.7105227370… → 8.711. C1 (1.134, 15°, 27.56°, 0°): Δh = 1.134·sin 15° = 0.2935007971…; gölge = boşluk = 0.5623711390… → 0.562; L·cos 15° = 1.0953598870…; adım = 1.6577310260… → 1.658. D1 sınır durumu β = 0 (yatay panel): Δh = 0 → gölge 0.000, boşluk 0.000, adım = L = 2.278. T1 (2, 30°, 45°, 0°): Δh = 1 kesin, tan 45° = 1 kesin → gölge = boşluk = 1.000 (30 basamaklı ara yuvarlamayla tam değer); adım = √3 + 1 = 2.7320508075… → 2.732. Hiçbir değer 3. basamakta yarım noktaya yakın değil (en yakın: B1 adımı, yarım noktadan 0.0000227 uzak). Sütunlar: girdi sütunları aynı sırayla, sonra shadow_length, row_gap, row_pitch. table-xlsx-write: sayfa 'Sıra aralığı'; boy_m, egim_der, gunes_yuk_der, azimut_sapma_der ve üç çıkış sütunu sayı hücresi, sira ve an metin.",
+  "sayfa": "Sıra aralığı",
+  "columns": [
+    "sira",
+    "an",
+    "boy_m",
+    "egim_der",
+    "gunes_yuk_der",
+    "azimut_sapma_der",
+    "shadow_length",
+    "row_gap",
+    "row_pitch"
+  ],
+  "rows": [
+    [
+      "A1",
+      "21 Aralık öğle",
+      "2.278",
+      "30",
+      "27.56",
+      "0",
+      "2.182",
+      "2.182",
+      "4.155"
+    ],
+    [
+      "A2",
+      "21 Aralık 09:30",
+      "2.278",
+      "30",
+      "14.2",
+      "44.5",
+      "4.501",
+      "3.211",
+      "5.183"
+    ],
+    [
+      "A3",
+      "21 Aralık 14:30",
+      "2.278",
+      "30",
+      "14.2",
+      "-44.5",
+      "4.501",
+      "3.211",
+      "5.183"
+    ],
+    [
+      "B1",
+      "21 Aralık 10:00",
+      "4.556",
+      "25",
+      "20",
+      "30",
+      "5.290",
+      "4.581",
+      "8.711"
+    ],
+    [
+      "C1",
+      "21 Aralık öğle",
+      "1.134",
+      "15",
+      "27.56",
+      "0",
+      "0.562",
+      "0.562",
+      "1.658"
+    ],
+    [
+      "D1",
+      "21 Aralık öğle",
+      "2.278",
+      "0",
+      "27.56",
+      "0",
+      "0.000",
+      "0.000",
+      "2.278"
+    ],
+    [
+      "T1",
+      "21 Mart öğle",
+      "2",
+      "30",
+      "45",
+      "0",
+      "1.000",
+      "1.000",
+      "2.732"
+    ]
+  ]
+}

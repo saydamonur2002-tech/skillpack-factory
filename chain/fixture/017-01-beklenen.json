@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. Veri notu: aylık ışınım (h_kwh_m2) ve PR değerleri örnektir; ölçülmüş ya da PVGIS'ten alınmış veri değildir, beceri de ışınım hesaplamaz. csv-table-read: 12 satır (GES-Cati-1, 2026-01 … 2026-12), hücreler metin. pv-yield-estimate (E = kWp · H · PR, kesin, sonra 2 basamak half_up; e_kwh en sona eklenir): 2026-01: 9.75 · 78.4 · 0.86 = 657.384 → 657.38; 2026-02: 9.75 · 96.2 · 0.85 = 797.2575 → 797.26; 2026-03: 9.75 · 141.7 · 0.84 = 1160.523 → 1160.52; 2026-04: 9.75 · 163.5 · 0.82 = 1307.1825 → 1307.18; 2026-05: 9.75 · 192.3 · 0.80 = 1499.94 → 1499.94; 2026-06: 9.75 · 205.8 · 0.78 = 1565.109 → 1565.11; 2026-07: 9.75 · 218.6 · 0.77 = 1641.1395 → 1641.14; 2026-08: 9.75 · 207.9 · 0.775 = 1570.944375 → 1570.94; 2026-09: 9.75 · 176.4 · 0.79 = 1358.721 → 1358.72; 2026-10: 9.75 · 137.2 · 0.82 = 1096.914 → 1096.91; 2026-11: 9.75 · 94.5 · 0.845 = 778.561875 → 778.56; 2026-12: 9.75 · 71.6 · 0.85 = 593.385 → 593.39. Sınır durumu: 2026-12 kesin değeri 593.385 tam yarıdır, half_up → 593.39 (half_even olsaydı 593.38). table-group-sum keys [sistem, kwp], sum_columns [h_kwh_m2, e_kwh]: tek grup (GES-Cati-1, 9.75); sonuç sütunları sistem, kwp, h_kwh_m2, e_kwh (ay ve pr düşer). h_kwh_m2 toplamı 78.4 + 96.2 + 141.7 + 163.5 + 192.3 + 205.8 + 218.6 + 207.9 + 176.4 + 137.2 + 94.5 + 71.6 = 1784.1 (en çok 1 kesir basamağı). e_kwh toplamı yuvarlanmış aylık hücrelerin kesin toplamıdır: 657.38 + 797.26 + 1160.52 + 1307.18 + 1499.94 + 1565.11 + 1641.14 + 1570.94 + 1358.72 + 1096.91 + 778.56 + 593.39 = 14027.05 (2 kesir basamağı; yuvarlanmamış aylık değerlerin toplamı 14027.06175 olurdu, zincir yuvarlanmış hücreleri toplar). table-xlsx-write: sayfa 'Yillik uretim', başlık ve 1 satır; kwp, h_kwh_m2, e_kwh sayı hücresi, sistem metin.",
+  "sayfa": "Yillik uretim",
+  "columns": [
+    "sistem",
+    "kwp",
+    "h_kwh_m2",
+    "e_kwh"
+  ],
+  "rows": [
+    [
+      "GES-Cati-1",
+      "9.75",
+      "1784.1",
+      "14027.05"
+    ]
+  ]
+}
