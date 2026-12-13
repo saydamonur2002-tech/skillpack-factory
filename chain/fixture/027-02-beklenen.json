@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 7 satır, hücreler metin. table-column-divide brut_getiri_orani = yillik_kira_tl / fiyat_tl, 4 basamak half_up: D-1 108000/2400000 = 0.045 → 0.0450; D-2 66000/1600000 = 0.04125 → tam yarı → half_up 0.0413 (half_even 0.0412 verirdi; sınır durumu); D-3 126000/3150000 = 0.04 → 0.0400; D-4 0/1980000 = 0 → 0.0000 (boş daire, pay sıfır geçerli; payda sıfır değil; sınır durumu); D-5 99000/2700000 = 0.036666… → 0.0367; D-6 72000/1250000 = 0.0576 → 0.0576; D-7 151800/4400000 = 0.0345 → 0.0345. table-column-multiply brut_getiri_yuzde = brut_getiri_orani × sabit 100, 2 basamak half_up (4 basamaklı oran × 100 tam 2 basamak verir, bu adımda ikinci yuvarlama olmaz): 4.50, 4.13, 4.00, 0.00, 3.67, 5.76, 3.45. Not: D-2'nin kesin yüzdesi 4.125; yüzde, önceki adımın 4 basamağa yuvarlanmış oranından türetilir. Sütunlar daire, fiyat_tl, yillik_kira_tl, brut_getiri_orani, brut_getiri_yuzde; satır sırası değişmez. table-xlsx-write: sayfa 'Kira getirisi', başlık ve 7 satır; fiyat_tl, yillik_kira_tl, brut_getiri_orani, brut_getiri_yuzde sayı hücresi, daire metin. Veriler uydurma örnektir: fiyat, metrekare, kira, faiz oranı, vade, harç ve komisyon oranları gerçek değer değildir; banka, resmi harç ya da tapu tablosundan kopyalanmamıştır.",
+  "sayfa": "Kira getirisi",
+  "columns": [
+    "daire",
+    "fiyat_tl",
+    "yillik_kira_tl",
+    "brut_getiri_orani",
+    "brut_getiri_yuzde"
+  ],
+  "rows": [
+    [
+      "D-1",
+      "2400000",
+      "108000",
+      "0.0450",
+      "4.50"
+    ],
+    [
+      "D-2",
+      "1600000",
+      "66000",
+      "0.0413",
+      "4.13"
+    ],
+    [
+      "D-3",
+      "3150000",
+      "126000",
+      "0.0400",
+      "4.00"
+    ],
+    [
+      "D-4",
+      "1980000",
+      "0",
+      "0.0000",
+      "0.00"
+    ],
+    [
+      "D-5",
+      "2700000",
+      "99000",
+      "0.0367",
+      "3.67"
+    ],
+    [
+      "D-6",
+      "1250000",
+      "72000",
+      "0.0576",
+      "5.76"
+    ],
+    [
+      "D-7",
+      "4400000",
+      "151800",
+      "0.0345",
+      "3.45"
+    ]
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir; satış fiyatları, tarihler ve komisyon kademeleri/oranları (0–2 000 000 TL %3, 2 000 000–5 000 000 TL %2, üstü %1) gerçek değer değildir; hiçbir aracılık sözleşmesinden, yönetmelikten ya da resmi tarifeden alınmamıştır. csv-table-read (ayraç virgül): 8 satır, hücreler metin. tiered-rate-apply (up_to birikimli üst sınır; kademe (alt, üst], alt hariç üst dahil; mi = max(0, min(q, bi) − b(i−1)); tutar kesin, sonda bir kez 2 basamak half_up; girdi sütunları aynen kalır, komisyon_tl en sona eklenir): 1. kademenin tamamı 2 000 000 × 0.03 = 60 000; 2. kademenin tamamı 3 000 000 × 0.02 = 60 000. S-01: 1 250 000.50 × 0.03 = 37 500.015 → tam yarı, half_up → 37500.02 (sınır durumu). S-02: q = 2 000 000 sınırda, tamamı 1. kademe → 60 000 → 60000.00, 2. kademeye 0 (sınıra tam denk). S-03: 60 000 + 0.50 × 0.02 = 60 000.01 → 60000.01 (sınırı aşan). S-04: 60 000 + 1 475 000 × 0.02 = 60 000 + 29 500 = 89 500 → 89500.00. S-05: q = 5 000 000 sınırda → 60 000 + 60 000 = 120 000 → 120000.00, 3. kademeye 0 (sınıra tam denk). S-06: 120 000 + 0.25 × 0.01 = 120 000.0025 → 120000.00 (sınırı aşan; aşan kısım yuvarlamada kaybolur). S-07: 120 000 + 2 850 000 × 0.01 = 120 000 + 28 500 = 148 500 → 148500.00. S-08: 850 000.75 × 0.03 = 25 500.0225 → 25500.02. Satış sırası korunur, aynı danışmanın satışları ayrı ayrı ücretlendirilir (toplanmaz). table-xlsx-write: sayfa Komisyon, başlık ve 8 satır; satis_fiyati_tl ve komisyon_tl sayı hücresi (değerler bu metinlerin sayısal karşılığı), ilan_no, danisman, satis_tarihi metin.",
+  "sayfa": "Komisyon",
+  "columns": [
+    "ilan_no",
+    "danisman",
+    "satis_tarihi",
+    "satis_fiyati_tl",
+    "komisyon_tl"
+  ],
+  "rows": [
+    [
+      "S-01",
+      "D-1",
+      "2026-09-04",
+      "1250000.50",
+      "37500.02"
+    ],
+    [
+      "S-02",
+      "D-2",
+      "2026-09-11",
+      "2000000",
+      "60000.00"
+    ],
+    [
+      "S-03",
+      "D-1",
+      "2026-09-18",
+      "2000000.50",
+      "60000.01"
+    ],
+    [
+      "S-04",
+      "D-3",
+      "2026-10-02",
+      "3475000",
+      "89500.00"
+    ],
+    [
+      "S-05",
+      "D-2",
+      "2026-10-09",
+      "5000000",
+      "120000.00"
+    ],
+    [
+      "S-06",
+      "D-3",
+      "2026-10-23",
+      "5000000.25",
+      "120000.00"
+    ],
+    [
+      "S-07",
+      "D-1",
+      "2026-11-06",
+      "7850000",
+      "148500.00"
+    ],
+    [
+      "S-08",
+      "D-2",
+      "2026-11-20",
+      "850000.75",
+      "25500.02"
+    ]
+  ]
+}

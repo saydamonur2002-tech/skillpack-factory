@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı (Fraction ile kesin; İVO sözleşmedeki kesin ikiye bölme adımlarıyla). Veriler uydurma örnektir; alım bedelleri, kiralar, tadilat gideri, 0.12 iskonto oranı ve vadeler gerçek değer değildir; hiçbir banka, resmi harç ya da tapu tablosundan alınmamıştır. Plan iki çalışma kitabı üretir: üst düzey sayfa/columns/rows calisma_kitabi_a (Yatirim A) içindir, ek_kitaplar calisma_kitabi_b (Yatirim B) içindir. csv-table-read (ayraç virgül): A 6 satır, B 7 satır (B'nin 3. yıl açıklaması tırnaklı ve virgül içerir; aciklama sütunu npv-irr-calc'a aktarılmaz). npv-irr-calc (yil 0…n−1 sırayla, rate 0.12, decimals 4, half_up). YATIRIM A, akışlar −3000000, 600000, 650000, 700000, 1050000, 750000: NBD = −3000000 + 600000/1.12 + 650000/1.12² + 700000/1.12³ + 1050000/1.12⁴ + 750000/1.12⁵ = −3000000 + 3750000/7 + 25390625/49 + 48828125/98 + 3 662 109 375/5488 + 457 763 671 875/1075648 = −381 854 390 625/1075648 = −354999.39629… → -354999.3963. İşaret değişimi 1 (−, +, +, +, +, +) → İVO hesaplanır, σ = +. K(0): f(0) = 750000 > 0 → ρ ≥ 0. İkiye bölme sonucu m = 741: f((741 − ½)·10⁻⁴) = f(0.07405) ≈ +823.20 > 0 (q < ρ) ve f(0.07415) ≈ −29.48 < 0 (q > ρ) → 0.07405 ≤ ρ < 0.07415 (ρ ≈ 0.0741465) → 0.0741 (kök yarım noktaya çok yakın; sınır durumu). Kümülatif: −3000000, −2400000, −1750000, −1050000, 0, 750000 → C₄ = 0 tam (≥ 0 koşulu eşitlikle sağlanır; sınır durumu), k = 4: 3 + 1050000/1050000 = 4 → 4.0000. Satır: npv -354999.3963, irr 0.0741, payback_period 4.0000. YATIRIM B, akışlar −2000000, 400000, 600000, −300000, 700000, 900000, 1000000: NBD = −2000000 + 2500000/7 + 23437500/49 − 146484375/686 + 1 220 703 125/2744 + 274 658 203 125/537824 + 3 814 697 265 625/7529536 = 633 256 984 375/7529536 = 84103.05553… → 84103.0555. İşaret değişimi: −, +, +, −, +, +, + → 3 değişim (≥ 2) → sözleşme gereği irr boş metin \"\" (İVO tanımsız; sınır durumu). Kümülatif: −2000000, −1600000, −1000000, −1300000, −600000, 300000, 1300000 → ilk geçiş k = 5 (C₄ < 0, C₅ ≥ 0): 4 + 600000/900000 = 14/3 = 4.66666… → 4.6667. Satır: npv 84103.0555, irr \"\", payback_period 4.6667. table-xlsx-write: A sayfası Yatirim A, başlık ve 1 satır; npv, irr, payback_period sayı hücresi. B sayfası Yatirim B, başlık ve 1 satır; npv ve payback_period sayı hücresi, irr boş olduğu için (boş metin ondalık metin değildir) number_columns dışında bırakıldı ve boş metin hücresi olarak yazılır.",
+  "sayfa": "Yatirim A",
+  "columns": [
+    "npv",
+    "irr",
+    "payback_period"
+  ],
+  "rows": [
+    [
+      "-354999.3963",
+      "0.0741",
+      "4.0000"
+    ]
+  ],
+  "ek_kitaplar": [
+    {
+      "cikti": "calisma_kitabi_b",
+      "sayfa": "Yatirim B",
+      "columns": [
+        "npv",
+        "irr",
+        "payback_period"
+      ],
+      "rows": [
+        [
+          "84103.0555",
+          "",
+          "4.6667"
+        ]
+      ]
+    }
+  ]
+}

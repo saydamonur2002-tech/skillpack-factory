@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 11 satır, hücreler metin. table-column-multiply masraf_tl = matrah_tl × oran, 4 basamak half_up (bütün çarpımlar en çok 4 kesir basamaklı kesin değerdir, bu adımda yuvarlama devreye girmez): IS-1 tapu_harci_alici 2845250 × 0.0185 = 52637.1250; IS-2 tapu_harci_alici 1960000 × 0.0185 = 36260.0000; IS-1 tapu_harci_satici 52637.1250; IS-3 ipotek_harci 1487350 × 0.00455 = 6767.4425; IS-2 tapu_harci_satici 36260.0000; IS-1 doner_sermaye 1873.45 × 1 = 1873.4500; IS-2 doner_sermaye 1873.4500; IS-3 doner_sermaye 936.73 × 1 = 936.7300; IS-1 emlak_komisyonu 2845250 × 0.0125 = 35565.6250; IS-2 emlak_komisyonu 1960000 × 0.0125 = 24500.0000; IS-2 komisyon_indirimi 24500 × −0.1 = −2450.0000 (negatif kalem). table-group-sum keys [islem], sum_columns [masraf_tl]: gruplar ilk görülme sırasıyla IS-1, IS-2, IS-3; toplam kesin, 4 kesir basamağı (gruptaki en çok): IS-1 52637.125 + 52637.125 + 1873.45 + 35565.625 = 142713.3250; IS-2 36260 + 36260 + 1873.45 + 24500 − 2450 = 96443.4500; IS-3 6767.4425 + 936.73 = 7704.1725. Çıkış sütunları islem, masraf_tl; kalem, matrah_tl, oran düşer. table-column-round masraf_tl, 2 basamak half_up: 142713.3250 → tam yarı → 142713.33 (half_even 142713.32 verirdi; sınır durumu); 96443.4500 → 96443.45; 7704.1725 → yarının altı → 7704.17. table-xlsx-write: sayfa 'Tapu masrafları', başlık ve 3 satır; masraf_tl sayı hücresi, islem metin. Veriler uydurma örnektir: fiyat, metrekare, kira, faiz oranı, vade, harç ve komisyon oranları gerçek değer değildir; banka, resmi harç ya da tapu tablosundan kopyalanmamıştır.",
+  "sayfa": "Tapu masrafları",
+  "columns": [
+    "islem",
+    "masraf_tl"
+  ],
+  "rows": [
+    [
+      "IS-1",
+      "142713.33"
+    ],
+    [
+      "IS-2",
+      "96443.45"
+    ],
+    [
+      "IS-3",
+      "7704.17"
+    ]
+  ]
+}
