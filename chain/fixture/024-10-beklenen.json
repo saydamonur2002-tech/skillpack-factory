@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; ölçüler, oranlar ve tarihler gerçek değer değildir, resmi birim fiyat tablosundan alınmamıştır. csv-table-read (ayraç virgül): 12 satır; 2., 10. ve 12. satırın aciklama alanı tırnaklı ve virgül içerir (sınır durumu), hücreler metin. table-group-count keys [gun_turu] → gun_sayisi; öteki sütunlar düşer; gruplar ilk görülme sırasıyla calisma, yagmur, ruzgar, kar: calisma 11-16, 11-19, 11-20, 11-24, 11-25, 11-30, 12-01 = 7 (11-19 ve 12-01 yağışlı ama calisma kayıtlı, gün türüne göre sayılır); yagmur 11-17, 11-18, 11-26 = 3; ruzgar 11-23 = 1; kar 11-27 = 1; toplam 12. table-column-divide oran = gun_sayisi / 12 (sabit bölen), 4 kesir half_up: 7/12 = 0.58333… → 0.5833; 3/12 = 0.25 → 0.2500; 1/12 = 0.08333… → 0.0833 (ruzgar ve kar). Bölen 12 = 4 × 3 olduğundan k/12 4 kesirde hiç tam yarıya düşmez; oranların toplamı 0.9999'dur, satır başı yuvarlama yüzünden 1 değildir (sınır durumu). Hava kaybı oranı (yagmur + ruzgar + kar) 5/12; tabloda ayrı satır olarak yoktur. table-xlsx-write: sayfa 'Hava kaybı', başlık ve 4 satır; gun_sayisi ve oran sayı hücresi, gun_turu metin.",
+  "sayfa": "Hava kaybı",
+  "columns": [
+    "gun_turu",
+    "gun_sayisi",
+    "oran"
+  ],
+  "rows": [
+    [
+      "calisma",
+      "7",
+      "0.5833"
+    ],
+    [
+      "yagmur",
+      "3",
+      "0.2500"
+    ],
+    [
+      "ruzgar",
+      "1",
+      "0.0833"
+    ],
+    [
+      "kar",
+      "1",
+      "0.0833"
+    ]
+  ]
+}

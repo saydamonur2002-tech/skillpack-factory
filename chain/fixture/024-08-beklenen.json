@@ -1,0 +1,87 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; ölçüler, oranlar ve tarihler gerçek değer değildir, resmi birim fiyat tablosundan alınmamıştır. csv-table-read (ayraç virgül): 8 satır, hücreler metin. date-diff-days start siparis_tarihi, end teslim_tarihi (bitiş − başlangıç, takvim günü): SP-101 10-05→10-07 = 2; SP-102 10-06→10-20 = 14; SP-103 10-10→10-31 = 21; SP-104 10-12→10-12 = 0 (aynı gün, sınır durumu); SP-105 09-15→10-30 = 15 (eylül kalan) + 30 = 45; SP-106 2025-12-22→2026-01-12 = 9 (aralık kalan) + 12 = 21 (yıl geçişi); SP-107 11-02→11-17 = 15; SP-108 11-20→12-01 = 10 (kasım kalan) + 1 = 11. table-threshold-flag column teslim_suresi_gun, yalnız upper 14 (dahil): > 14 → high: SP-103 21, SP-105 45, SP-106 21, SP-107 15 (eşiği bir gün aşan); SP-102 14 = eşik → ok (sınır durumu); 11, 2, 0 → ok (lower yok, low yazılmaz). table-sort-rows keys [teslim_suresi_gun desc decimal], kararlı: 45 SP-105; 21 SP-103 ve SP-106 eşit, girdideki sırayla SP-103 önce (kararlılık sınır durumu); 15 SP-107; 14 SP-102; 11 SP-108; 2 SP-101; 0 SP-104. table-xlsx-write: sayfa 'Sipariş takip', başlık ve 8 satır; teslim_suresi_gun sayı hücresi, öteki sütunlar (tarihler dahil) metin.",
+  "sayfa": "Sipariş takip",
+  "columns": [
+    "siparis_no",
+    "malzeme",
+    "tedarikci",
+    "siparis_tarihi",
+    "teslim_tarihi",
+    "teslim_suresi_gun",
+    "durum"
+  ],
+  "rows": [
+    [
+      "SP-105",
+      "Seramik karo",
+      "Seramik San.",
+      "2026-09-15",
+      "2026-10-30",
+      "45",
+      "high"
+    ],
+    [
+      "SP-103",
+      "Kalıp plywood 18 mm",
+      "Kereste Ticaret",
+      "2026-10-10",
+      "2026-10-31",
+      "21",
+      "high"
+    ],
+    [
+      "SP-106",
+      "Su yalıtım membranı",
+      "Yalıtım Ltd.",
+      "2025-12-22",
+      "2026-01-12",
+      "21",
+      "high"
+    ],
+    [
+      "SP-107",
+      "Elektrik kablosu",
+      "Kablo Dağıtım",
+      "2026-11-02",
+      "2026-11-17",
+      "15",
+      "high"
+    ],
+    [
+      "SP-102",
+      "Ø12 nervürlü donatı",
+      "Demir Ltd.",
+      "2026-10-06",
+      "2026-10-20",
+      "14",
+      "ok"
+    ],
+    [
+      "SP-108",
+      "PVC boru",
+      "Tesisat Market",
+      "2026-11-20",
+      "2026-12-01",
+      "11",
+      "ok"
+    ],
+    [
+      "SP-101",
+      "C30 hazır beton",
+      "Beton A.Ş.",
+      "2026-10-05",
+      "2026-10-07",
+      "2",
+      "ok"
+    ],
+    [
+      "SP-104",
+      "Çimento 50 kg torba",
+      "Yapı Market",
+      "2026-10-12",
+      "2026-10-12",
+      "0",
+      "ok"
+    ]
+  ]
+}

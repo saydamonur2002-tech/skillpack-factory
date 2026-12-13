@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: metrajlar, birim fiyatlar, iş süreleri, PV/EV/AC değerleri, donatı çap ve boyları, çelik yoğunluğu ve tarihler gerçek değer değildir; resmi birim fiyat tablosundan değer kopyalanmamıştır. csv-table-read (ayraç virgül): metraj 10 satır, birim fiyat 9 satır, hücreler metin. table-join keys [poz], iç birleşim: sütunlar kisim, poz, birim, miktar, ardından sağın anahtar olmayanları tanim, birim_fiyat; satırlar metraj sırasıyla. Sınır durumları: CT-09 (İnce yapı, 410 m2) birim fiyat tablosunda yok, iç birleşimde DÜŞER (İnce yapı toplamına girmez); IZ-10 fiyatı hiçbir metraj satırıyla eşleşmez, sonuca girmez; KZ-01 iki kısımda (Kaba yapı ve Dış işler) geçer, her biri aynı fiyatla eşleşir. Birleşik tablo 9 satır. table-column-multiply tutar = miktar × birim_fiyat, 2 basamak half_up: KZ-01 1240.5 × 38.60 = 47883.3 → 47883.30; BT-02 385.25 × 1420.75 = 547343.9375 → 547343.94; KL-03 2140 × 265.40 = 567956 → 567956.00; DN-04 46.375 × 18640 = 864430 → 864430.00; SV-05 3260.4 × 94.35 = 307618.74; BY-06 3260.4 × 41.15 = 134165.46; PK-07 48 × 3875 = 186000 → 186000.00; KZ-01 (Dış işler) 310 × 38.60 = 11966 → 11966.00; PE-08 145.5 × 186.25 = 27099.375 → tam yarı, half_up 27099.38 (sınır). table-group-sum keys [kisim], sum_columns [tutar], ilk görülme sırası: Kaba yapı 47883.30 + 547343.94 + 567956.00 + 864430.00 = 2027613.24; İnce yapı 307618.74 + 134165.46 + 186000.00 = 627784.20; Dış işler 11966.00 + 27099.38 = 39065.38. table-xlsx-write: sayfa Maliyet, başlık ve 3 satır; tutar sayı hücresi, kisim metin.",
+  "sayfa": "Maliyet",
+  "columns": [
+    "kisim",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "Kaba yapı",
+      "2027613.24"
+    ],
+    [
+      "İnce yapı",
+      "627784.20"
+    ],
+    [
+      "Dış işler",
+      "39065.38"
+    ]
+  ]
+}
