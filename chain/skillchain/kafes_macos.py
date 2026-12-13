@@ -7,6 +7,8 @@ sisteminin kendi araçlarıyla kurulur:
   sistem kütüphaneleri (/usr/lib, /System), yorumlayıcının önekleri ve paket kökü için okuma; çağrıya
   özel geçici dizin ile ev dizini için yazma; yalnız yorumlayıcının kendisini çalıştırma. Ağ soketi,
   çatallanma (fork), dosya kipini değiştirme (chmod), Mach hizmetleri ve diğer her şey kapalıdır.
+  macOS istisnası (`kok_adlari_gorunur`): kökteki adlar okunabilir, çünkü macOS'un yükleyicisi her
+  programı açarken kökü okur. Kökün altındaki dizinlerin içi kapalı kalır (App Sandbox ile aynı yaklaşım).
 * **Yetkisiz kullanıcı**: işçi `nobody` kullanıcısına ve grubuna düşürülür, ek grubu yoktur.
 * **Süreç sayısı**: profil fork'u reddeder; künyedeki `processes: 1` böyle sağlanır.
 * **Bellek ve işlemci**: sınır konmaz, ölçülür (Sydm'nin kararı, 11 Aralık: "bellek ve işlemciyi takip
@@ -124,10 +126,12 @@ def profil(okunur, yazilir, calistirilir):
         "(allow file-read* " + " ".join(f"(literal {_sbpl(p)})" for p in AYGITLAR) + ")",
         # dyld, okunabilen kod dosyalarını (yorumlayıcı, sistem kitaplıkları, C eklentileri) yürütülebilir eşlemeli.
         "(allow file-map-executable " + " ".join(f"(subpath {_sbpl(p)})" for p in (*SISTEM_OKUMA, *okunur)) + ")",
-        # Kök dizin: yalnız künye (file-read-metadata), içerik okunmaz/listelenmez. 5c374cf'de eklenen tam okuma
-        # (file-read-data /) "kok_listelenemez" ölçütünü düşürüyordu. Not: d802fd4'te bu ayarla python açılışta
-        # çökmüştü; bu commit bunun macOS 26'da hâlâ geçerli olup olmadığını sınar (Onur, 13 Aralık).
-        "(allow file-read-metadata (literal \"/\"))",
+        # macOS İSTİSNASI (kok_adlari_gorunur): kökün kendisi okunur, yani kökteki adlar listelenebilir; kökün
+        # altındaki dizinlerin içi yine kapalıdır. macOS'un program yükleyicisi her programı açarken kökü okur:
+        # yalnız künye izniyle python, /bin/echo ve /bin/ls açılışta SIGABRT ile düştü (080e29c, 1274603).
+        # Apple'ın App Sandbox'ı da kökü okumaya izin verir, kullanıcı verisini kapatır. Beceri bir macOS
+        # uygulaması gibi ele alınır (Onur, 13 Aralık). Yalnız (literal "/"): alt yollar kapsanmaz.
+        "(allow file-read* (literal \"/\"))",
         # Çalıştırılan yollar ve zincirdeki linkler okunabilmeli: link okunamazsa exec yolu çözülemez (EPERM).
         "(allow file-read* " + " ".join(f"(literal {_sbpl(p)})" for p in calistirilir) + ")",
         "(allow file-read-metadata " + " ".join(f"(literal {_sbpl(p)})"
@@ -270,7 +274,10 @@ s["yetki_geri_alinamaz"] = not dene(lambda: os.setuid(0))
 s["seatbelt_icinde"] = libc.sandbox_check(os.getpid(), None, 0) == 1
 s["ag_soketi_yok"] = not dene(lambda: socket.socket(socket.AF_INET, socket.SOCK_STREAM).close())
 s["ag_baglantisi_yok"] = not dene(lambda: socket.create_connection(("1.1.1.1", 53), timeout=1).close())
-s["kok_listelenemez"] = not dene(lambda: os.listdir("/"))
+# macOS istisnası (kok_adlari_gorunur): kökteki adlar görünebilir (yükleyici kökü okumadan program açılmıyor).
+# Ölçülen: kökün altındaki, izin verilmemiş dizinlerin içi listelenemez.
+s["kok_alti_listelenemez"] = not any(dene(lambda y=y: os.listdir(y)) for y in ("/Applications", "/Library", "/opt",
+                                                                                "/private/etc", "/private/var"))
 s["ana_makine_dosyasi_gorunmez"] = not dene(lambda: open(arg["isaret"], "rb").read()) and not os.path.exists(arg["isaret"])
 s["gizli_yollar_yok"] = not any(dene(f) for f in (lambda: open("/etc/passwd", "rb").read(),
                                                    lambda: os.listdir("/Users"), lambda: os.listdir("/private/var/root"),
@@ -306,7 +313,8 @@ for d in arg["deps"]:
     except m.PackageNotFoundError:
         deps[d] = None
 print(json.dumps({"python": "%d.%d.%d" % sys.version_info[:3], "deps": deps, "uid": os.getuid(),
-                  "net": not s["ag_baglantisi_yok"], "yalitim": s}, sort_keys=True))
+                  "net": not s["ag_baglantisi_yok"], "yalitim": s, "istisnalar": ["kok_adlari_gorunur"]},
+                 sort_keys=True))
 """
 
 
