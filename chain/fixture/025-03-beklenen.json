@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; karışım oranları, özgül ağırlıklar, hava içerikleri, dayanımlar, mesafeler, hızlar ve tarihler gerçek değer değildir, standart tablolarından (TS EN 206, ACI 211, ASTM) değer alınmadı. csv-table-read (ayraç virgül): 7 satır. table-group-sum (keys [pompa], sum_columns [hacim_m3, pompa_saat]; sonuç sütunları pompa, hacim_m3, pompa_saat; dokum_no ve santiye düşer; sıra ilk görülme; toplam yuvarlanmaz, kesir basamağı gruptaki en çok basamak): P-36 (D01, D03, D06): hacim 48 + 30 + 55.5 = 133.5; saat 3.5 + 2.25 + 4.25 = 10.00 (sınır: karışık ölçek, iki basamakla yazılır). P-42 (D02, D05): hacim 72.5 + 65 = 137.5; saat 4 + 4.5 = 8.5. P-28 (D04, D07): hacim 18 + 24.5 = 42.5; saat 2 + 2 = 4. Sıra P-36, P-42, P-28. table-column-divide (hacim_m3 / pompa_saat sütunu, verim_m3_saat, 2 basamak, half_up): P-36: 133.5 / 10.00 = 13.35 → 13.35; P-42: 137.5 / 8.5 = 275/17 = 16.176470… → 16.18; P-28: 42.5 / 4 = 10.625 → tam yarı, half_up ile 10.63 (sınır durumu; half_even olsaydı 10.62). table-xlsx-write: sayfa Pompa, başlık ve 3 satır; pompa metin, diğerleri sayı hücresi.",
+  "sayfa": "Pompa",
+  "columns": [
+    "pompa",
+    "hacim_m3",
+    "pompa_saat",
+    "verim_m3_saat"
+  ],
+  "rows": [
+    [
+      "P-36",
+      "133.5",
+      "10.00",
+      "13.35"
+    ],
+    [
+      "P-42",
+      "137.5",
+      "8.5",
+      "16.18"
+    ],
+    [
+      "P-28",
+      "42.5",
+      "4",
+      "10.63"
+    ]
+  ]
+}

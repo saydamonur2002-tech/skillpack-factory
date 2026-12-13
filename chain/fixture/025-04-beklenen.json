@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; karışım oranları, özgül ağırlıklar, hava içerikleri, dayanımlar, mesafeler, hızlar ve tarihler gerçek değer değildir, standart tablolarından (TS EN 206, ACI 211, ASTM) değer alınmadı. 0.50 eşiği de örnek değerdir. csv-table-read (ayraç virgül): 7 satır. table-column-divide (su_kg / cimento_kg sütunu, su_cimento, 3 basamak, half_up): B1 180/400 = 0.45 → 0.450; B2 175/350 = 0.5 → 0.500; B3 190/360 = 19/36 = 0.52777… → 0.528; B4 165/375 = 0.44 → 0.440; B5 185/340 = 37/68 = 0.544117… → 0.544; B6 172.5/330 = 23/44 = 0.522727… → 0.523; B7 160/355 = 32/71 = 0.450704… → 0.451. table-threshold-flag (column su_cimento, yalnız upper 0.50, output durum; değer > 0.50 → high, aksi ok; eşik dahil): B1 ok; B2 0.500 = 0.50 (sınır: eşiğe eşit, sayısal karşılaştırma) → ok; B3 high; B4 ok; B5 high; B6 high; B7 ok. lower verilmediği için low çıkmaz. table-xlsx-write: sayfa Su-cimento, başlık ve 7 satır; numune ve durum metin, diğerleri sayı hücresi.",
+  "sayfa": "Su-cimento",
+  "columns": [
+    "numune",
+    "su_kg",
+    "cimento_kg",
+    "su_cimento",
+    "durum"
+  ],
+  "rows": [
+    [
+      "B1",
+      "180",
+      "400",
+      "0.450",
+      "ok"
+    ],
+    [
+      "B2",
+      "175",
+      "350",
+      "0.500",
+      "ok"
+    ],
+    [
+      "B3",
+      "190",
+      "360",
+      "0.528",
+      "high"
+    ],
+    [
+      "B4",
+      "165",
+      "375",
+      "0.440",
+      "ok"
+    ],
+    [
+      "B5",
+      "185",
+      "340",
+      "0.544",
+      "high"
+    ],
+    [
+      "B6",
+      "172.5",
+      "330",
+      "0.523",
+      "high"
+    ],
+    [
+      "B7",
+      "160",
+      "355",
+      "0.451",
+      "ok"
+    ]
+  ]
+}
