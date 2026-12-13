@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: parseller, ürünler ve ekim alanları gerçek değildir; çiftçi adı yerine üretici kodu kullanıldı. csv-table-read: 10 satır, hücreler metin. table-group-sum (keys [urun], sum_columns [alan_da]; kesin toplam, yuvarlama yok, kesir basamağı gruptaki en uzun kesir kadar; gruplar ilk görülme sırasıyla; parsel ve uretici düşer): bugday 32.5 + 25 + 12.75 = 70.25 (en uzun 2 basamak) → 70.25; misir 40.25 + 8 = 48.25 → 48.25; arpa 18 + 22 = 40 (kesir yok) → 40; aycicegi 27.75 + 12.25 = 40.00 (2 basamak korunur) → 40.00; nohut 9.5 → 9.5. Sıra: bugday, misir, arpa, aycicegi, nohut. table-sort-rows (alan_da desc, decimal; kararlı): 70.25 > 48.25 > 40 = 40.00 > 9.5. Sınır durumu: arpa 40 ile aycicegi 40.00 sayısal olarak eşit; kararlı sıralama ilk görülme sırasını korur → arpa, sonra aycicegi; hücre metinleri değişmez (40 ve 40.00). Metin sıralaması olsaydı 9.5 en başa gelirdi; decimal türü sayısal sıralar. table-xlsx-write: sayfa 'Ekim alani', başlık ve 5 satır; alan_da sayı hücresi.",
+  "sayfa": "Ekim alani",
+  "columns": [
+    "urun",
+    "alan_da"
+  ],
+  "rows": [
+    [
+      "bugday",
+      "70.25"
+    ],
+    [
+      "misir",
+      "48.25"
+    ],
+    [
+      "arpa",
+      "40"
+    ],
+    [
+      "aycicegi",
+      "40.00"
+    ],
+    [
+      "nohut",
+      "9.5"
+    ]
+  ]
+}

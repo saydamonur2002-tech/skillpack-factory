@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: koordinatlar yerel düzlemde metre, gerçek parsel değildir; üretici/çiftçi bilgisi yok. csv-table-read: 11 satır, sütunlar parsel, x, y, hücreler metin. polygon-area (polygon_column parsel, x_column x, y_column y, decimals 2; A = |Σ(xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ)| / 2, son köşeden ilk köşeye dönülür). Satırlar karışık sıralı; her parselin köşeleri kendi satırlarının tablo sırasıyla alınır. P-01 (satır 1, 2, 4, 7; saat yönü tersi): (0,0), (120.5,0), (130,80.25), (5,75). Terimler: 0·0 − 120.5·0 = 0; 120.5·80.25 − 130·0 = 9670.125; 130·75 − 5·80.25 = 9750 − 401.25 = 9348.75; 5·0 − 0·75 = 0. Toplam 19018.875 → /2 = 9509.4375 → 9509.44. P-02 (satır 3, 5, 8, 10): (200,0), (260,10), (230,55.5), (200,0); son satır ilk köşenin yinelemesi (sınır durumu: silinmez, sıfır katkı, köşe sayısı 4). Terimler: 200·10 − 260·0 = 2000; 260·55.5 − 230·10 = 14430 − 2300 = 12130; 230·0 − 200·55.5 = −11100; 200·0 − 200·0 = 0; kapanış (200,0)→(200,0) = 0. Toplam 3030 → 1515 → 1515.00. P-03 (satır 6, 9, 11; saat yönü, toplam negatif): (300,0), (300,25), (340.01,0). Terimler: 300·25 − 300·0 = 7500; 300·0 − 340.01·25 = −8500.25; 340.01·0 − 300·0 = 0. Toplam −1000.25 → |−1000.25| / 2 = 500.125 → tam yarı, half_up → 500.13 (sınır durumu; half_even olsaydı 500.12). Çıkış sütunları parsel, area; sıra ilk görülme: P-01, P-02, P-03; x ve y düşer. Alan birimi m² (birim dönüşümü yok). table-xlsx-write: sayfa 'Parsel alani', başlık ve 3 satır; area sayı hücresi, parsel metin.",
+  "sayfa": "Parsel alani",
+  "columns": [
+    "parsel",
+    "area"
+  ],
+  "rows": [
+    [
+      "P-01",
+      "9509.44"
+    ],
+    [
+      "P-02",
+      "1515.00"
+    ],
+    [
+      "P-03",
+      "500.13"
+    ]
+  ]
+}

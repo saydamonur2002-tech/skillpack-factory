@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: parseller, organik madde ve fosfor değerleri ile 1 / 2 / 3 sınıf sınırları gerçek değildir, laboratuvar yorum tablosundan alınmadı; çiftçi adı yerine üretici kodu (U-11…) kullanıldı. csv-table-read: parsel 7 satır (parsel, uretici, urun, alan_da), analiz 7 satır (parsel, organik_madde, fosfor), hücreler metin. table-join (left parsel, right analiz, keys [parsel], iç birleşim): sütunlar parsel, uretici, urun, alan_da, ardından analizin anahtar olmayan sütunları organik_madde, fosfor; satırlar parsel tablosu sırasıyla: PR-03, PR-01, PR-02, PR-04, PR-05, PR-06. Sınır durumu: PR-08'in analizi yok, PR-07'nin parsel kaydı yok; ikisi de düşer. Hücreler aynen taşınır (2.00, 18.0, 1 yazıldığı gibi). table-bucketize (column organik_madde, breaks [1, 2, 3], labels [çok düşük, düşük, orta, yüksek]; x < 1 çok düşük, 1 ≤ x < 2 düşük, 2 ≤ x < 3 orta, x ≥ 3 yüksek; sayısal karşılaştırma): PR-03 0.95 < 1 → çok düşük; PR-01 1.85 → düşük; PR-02 2.00 = 2 sınıra tam eşit, alt sınır dahil → orta (sınır durumu); PR-04 3.4 → yüksek; PR-05 1 = 1 sınıra tam eşit → düşük (sınır durumu); PR-06 2.95 < 3 → orta. Yeni sütun om_sinifi en sona eklenir. table-xlsx-write: sayfa 'Toprak sinif', başlık ve 6 satır; alan_da, organik_madde, fosfor sayı hücresi, diğerleri metin.",
+  "sayfa": "Toprak sinif",
+  "columns": [
+    "parsel",
+    "uretici",
+    "urun",
+    "alan_da",
+    "organik_madde",
+    "fosfor",
+    "om_sinifi"
+  ],
+  "rows": [
+    [
+      "PR-03",
+      "U-11",
+      "bugday",
+      "32.5",
+      "0.95",
+      "3.1",
+      "çok düşük"
+    ],
+    [
+      "PR-01",
+      "U-11",
+      "arpa",
+      "18",
+      "1.85",
+      "6.2",
+      "düşük"
+    ],
+    [
+      "PR-02",
+      "U-12",
+      "misir",
+      "40.25",
+      "2.00",
+      "11.5",
+      "orta"
+    ],
+    [
+      "PR-04",
+      "U-13",
+      "aycicegi",
+      "25",
+      "3.4",
+      "18.0",
+      "yüksek"
+    ],
+    [
+      "PR-05",
+      "U-12",
+      "bugday",
+      "12.75",
+      "1",
+      "8.0",
+      "düşük"
+    ],
+    [
+      "PR-06",
+      "U-14",
+      "nohut",
+      "9.5",
+      "2.95",
+      "14.2",
+      "orta"
+    ]
+  ]
+}

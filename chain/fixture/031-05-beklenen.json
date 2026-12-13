@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: parsel ve gübre/ilaç kodları, verimler, içerik oranları, hedef besin miktarları, dozlar, tank hacmi ve tarihler gerçek değer değildir; resmî gübre tavsiye tablosu, ilaç etiketi ya da laboratuvar yorum tablosundan alınmamıştır; çiftçi adı yerine parsel kodu kullanılmıştır. csv-table-read (virgül): 8 satır. date-add-days (ekim_tarihi + yetisme_gun → hasat_tarihi, en sona): H-01 2027-04-20 + 110 = 2027-08-08 (Nis 10 + May 31 + Haz 30 + Tem 31 = 102, +8); H-02 2027-04-10 + 130 = 2027-08-18 (Nis 20 + 31 + 30 + 31 = 112, +18); H-03 2027-05-05 + 95 = 2027-08-08 (May 26 + Haz 30 + Tem 31 = 87, +8); H-04 2027-04-25 + 115 = 2027-08-18 (Nis 5 + 31 + 30 + 31 = 97, +18); H-05 2027-10-25 + 245 = 2028-06-26 (Eki 6 + Kas 30 + Ara 31 + Oca 31 + Şub 29 (2028 artık yıl; sınır durumu) + Mar 31 + Nis 30 + May 31 = 219, +26); H-06 2027-05-15 + 80 = 2027-08-03 (May 16 + Haz 30 + Tem 31 = 77, +3); H-07 2027-06-01 + 70 = 2027-08-10 (Haz 29 + Tem 31 = 60, +10); H-08 2027-03-30 + 120 = 2027-07-28 (Mar 1 + Nis 30 + May 31 + Haz 30 = 92, +28). table-sort-rows hasat_tarihi asc text (YYYY-MM-DD sabit genişlik, kod noktası sırası tarih sırasıyla aynı): H-08 07-28, H-06 08-03, H-01 08-08, H-03 08-08 (eşit; kararlı, girdi sırası H-01 önce), H-07 08-10, H-02 08-18, H-04 08-18 (eşit; H-02 önce), H-05 2028-06-26. table-xlsx-write: sayfa 'Hasat takvimi', başlık ve 8 satır; yetisme_gun sayı hücresi, diğerleri metin.",
+  "sayfa": "Hasat takvimi",
+  "columns": [
+    "parsel",
+    "urun",
+    "ekim_tarihi",
+    "yetisme_gun",
+    "hasat_tarihi"
+  ],
+  "rows": [
+    [
+      "H-08",
+      "Patates",
+      "2027-03-30",
+      "120",
+      "2027-07-28"
+    ],
+    [
+      "H-06",
+      "Kavun",
+      "2027-05-15",
+      "80",
+      "2027-08-03"
+    ],
+    [
+      "H-01",
+      "Domates",
+      "2027-04-20",
+      "110",
+      "2027-08-08"
+    ],
+    [
+      "H-03",
+      "Biber",
+      "2027-05-05",
+      "95",
+      "2027-08-08"
+    ],
+    [
+      "H-07",
+      "Fasulye",
+      "2027-06-01",
+      "70",
+      "2027-08-10"
+    ],
+    [
+      "H-02",
+      "Mısır",
+      "2027-04-10",
+      "130",
+      "2027-08-18"
+    ],
+    [
+      "H-04",
+      "Ayçiçeği",
+      "2027-04-25",
+      "115",
+      "2027-08-18"
+    ],
+    [
+      "H-05",
+      "Buğday",
+      "2027-10-25",
+      "245",
+      "2028-06-26"
+    ]
+  ]
+}
