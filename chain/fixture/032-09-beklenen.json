@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: parsel ve üretici kodları, su miktarları ve kademe tarifesi (0–1000 m³ 0.40, 1000–3000 m³ 0.65, 3000 m³ üstü 0.90 TL/m³) gerçek değer değildir; FAO-56 Kc tablosu, toprak tablosu ya da birlik tarifesinden değer kopyalanmadı; çiftçi adı yerine kod kullanıldı. csv-table-read: 8 satır, hücreler metin. tiered-rate-apply (her satıra ayrı; kademe (alt, üst]; tutar = Σ kademeye düşen m³ × fiyat, kesin, sonda bir kez 2 basamak half_up): P-101 U-01 1000 → tam sınır, tamamı 1. kademe: 1000·0.40 = 400 → 400.00 (sınır durumu). P-102 U-02 2450 → 400 + 1450·0.65 = 400 + 942.5 = 1342.5 → 1342.50. P-103 U-01 3000 → tam sınır: 400 + 2000·0.65 = 1700, 3. kademeye 0 → 1700.00 (sınır durumu). P-104 U-03 1000.5 → 400 + 0.5·0.65 = 400.325 → tam yarı, half_up → 400.33 (sınır durumu). P-105 U-02 3820.4 → 1700 + 820.4·0.90 = 1700 + 738.36 = 2438.36. P-106 U-01 620.25 → 620.25·0.40 = 248.1 → 248.10. P-107 U-03 0 → 0.00 (sınır durumu). P-108 U-04 4100 → 1700 + 1100·0.90 = 2690 → 2690.00. table-group-sum (keys [uretici], sum_columns [su_m3, ucret_tl]; kesin toplam, kesir basamağı gruptaki en uzun kesir kadar; gruplar ilk görülme sırasıyla U-01, U-02, U-03, U-04; parsel sütunu düşer; toplanan ücret hücreleri tiered-rate-apply'ın yazdığı 2 basamaklı metinlerdir): U-01: su 1000 + 3000 + 620.25 = 4620.25; ücret 400.00 + 1700.00 + 248.10 = 2348.10. U-02: su 2450 + 3820.4 = 6270.4; ücret 1342.50 + 2438.36 = 3780.86. U-03: su 1000.5 + 0 = 1000.5; ücret 400.33 + 0.00 = 400.33. U-04: su 4100; ücret 2690.00. Not: kademe üretici toplamına uygulansaydı U-01 (4620.25 m³) 1700 + 1620.25·0.90 = 3158.225 → 3158.23 olurdu; plan satır (parsel) başına tarifeyi uygular. table-xlsx-write: sayfa 'Su ucreti', başlık ve 4 satır; su_m3 ve ucret_tl sayı hücresi, uretici metin.",
+  "sayfa": "Su ucreti",
+  "columns": [
+    "uretici",
+    "su_m3",
+    "ucret_tl"
+  ],
+  "rows": [
+    [
+      "U-01",
+      "4620.25",
+      "2348.10"
+    ],
+    [
+      "U-02",
+      "6270.4",
+      "3780.86"
+    ],
+    [
+      "U-03",
+      "1000.5",
+      "400.33"
+    ],
+    [
+      "U-04",
+      "4100",
+      "2690.00"
+    ]
+  ]
+}

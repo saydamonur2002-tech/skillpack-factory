@@ -1,0 +1,76 @@
+{
+  "aciklama": "Elle hesaplandı: sözleşmedeki adım sırası Python decimal Context(prec=50, ROUND_HALF_EVEN) ile tek tek izlendi (K.add/subtract/multiply/divide/ln/exp), son adımda E50 2 basamağa half_up; ara değerler 50 basamaklı adım sonuçlarıdır (burada kısaltılarak yazıldı). Veriler uydurma örnektir: iklim değerleri, ET0, Kc, yağış, TAW, tükenme oranı, nem ölçümleri, parsel, istasyon ve üretici kodları ile tarihler gerçek değer değildir; FAO-56 Kc tablosu, toprak tablosu ya da birlik tarifesinden alınmadı; çiftçi adı yerine üretici kodu (U-..) kullanıldı. csv-table-read: 6 satır. Rakım sabit {\"constant\":\"420\"} (bütün satırlar aynı istasyon IS-07): a1 = 0.0065 × 420 = 2.73; a3 = 290.27 / 293; P = 101.3 × exp(5.26 × ln(a3)) = 96.4329… kPa; γ = 0.000665 × P = 0.0641279… kPa/°C. 2026-06-10 (29.4/15.8, RH 52, u2 2.3, Rn 16.2): Tmean 22.6; e°(29.4) = 4.09920815…, e°(15.8) = 1.79518828…, es = 2.94719821…, ea = 0.52 × es = 1.53254307…; Δ = 0.16636250…; N = 1.73486673…; Dn = 0.28063834…; E50 = 6.18185922… → 6.18. 2026-06-11 (31.0/17.2, RH 47.5, u2 2.8, Rn 17.05): Tmean 24.1; es = 3.22750895…, ea = 1.53306675…; Δ = 0.18003350…; N = 2.17404640…; Dn = 0.30521107…; E50 = 7.12309137… → 7.12. 2026-06-12 (26.5/16.0, RH 68, u2 1.6, Rn 12.4): Tmean 21.25; es = 2.64018451…, ea = 1.79532547…; Δ = 0.15481827…; N = 1.04839769…; Dn = 0.25383168…; E50 = 4.13028689… → 4.13. 2026-06-13 (Tmax = Tmin = 22.0, RH 100, u2 0; sınır durumu): e°(22) = es = ea = 2.64393119…, buhar açığı 0 ve u2 = 0 olduğundan n8 = 0, N = 0.408 × Δ × Rn = 0.55885116…; Δ = 0.16114508…; Dn = Δ + γ = 0.22527294…; E50 = 2.48077354… → 2.48. 2026-06-14 (33.8/19.1, RH 38, u2 3.4, Rn 18.9): Tmean 26.45; es = 3.73572556…, ea = 1.41957571…; Δ = 0.20335056…; N = 3.08586274…; Dn = 0.34161023…; E50 = 9.03328550… → 9.03. 2026-12-20 (kış günü, 4.2/−3.6, RH 88, u2 1.2, Rn −2.4; tam negatif Rn): Tmean 0.3; es = 0.64645299…, ea = 0.56887863…; Δ = 0.04531564…; n2 = 0.408 × Δ × (−2.4) = −0.04437…, n8 = +0.01966…; N = −0.02471463… < 0; Dn = 0.13560766…; E50 = −0.18225103… < 0 → sıfıra kırpma → 0.00 (sınır durumu). Kaba denetim: P(420 m) ≈ 96.4 kPa, e°(22) ≈ 2.644, Δ(22.6) ≈ 0.166 FAO-56 bağıntılarıyla uyumlu. Girdi sütunları ve hücreleri değişmez, et0_mm en sona eklenir. table-xlsx-write: sayfa 'Referans ET0', başlık ve 6 satır; tmax_c, tmin_c, rh_yuzde, u2_ms, rn_mj, et0_mm sayı hücresi (negatif −3.6 ve −2.4 dahil), tarih ve istasyon metin.",
+  "sayfa": "Referans ET0",
+  "columns": [
+    "tarih",
+    "istasyon",
+    "tmax_c",
+    "tmin_c",
+    "rh_yuzde",
+    "u2_ms",
+    "rn_mj",
+    "et0_mm"
+  ],
+  "rows": [
+    [
+      "2026-06-10",
+      "IS-07",
+      "29.4",
+      "15.8",
+      "52",
+      "2.3",
+      "16.2",
+      "6.18"
+    ],
+    [
+      "2026-06-11",
+      "IS-07",
+      "31.0",
+      "17.2",
+      "47.5",
+      "2.8",
+      "17.05",
+      "7.12"
+    ],
+    [
+      "2026-06-12",
+      "IS-07",
+      "26.5",
+      "16.0",
+      "68",
+      "1.6",
+      "12.4",
+      "4.13"
+    ],
+    [
+      "2026-06-13",
+      "IS-07",
+      "22.0",
+      "22.0",
+      "100",
+      "0",
+      "8.5",
+      "2.48"
+    ],
+    [
+      "2026-06-14",
+      "IS-07",
+      "33.8",
+      "19.1",
+      "38",
+      "3.4",
+      "18.9",
+      "9.03"
+    ],
+    [
+      "2026-12-20",
+      "IS-07",
+      "4.2",
+      "-3.6",
+      "88",
+      "1.2",
+      "-2.4",
+      "0.00"
+    ]
+  ]
+}

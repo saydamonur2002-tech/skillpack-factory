@@ -1,0 +1,71 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir, sonda bir kez 1 basamak half_up). Veriler uydurma örnektir: aylık yağış değerleri ve aylar gerçek değer değildir; FAO-56 Kc tablosu, toprak tablosu ya da birlik tarifesinden değer kopyalanmadı; çiftçi adı yerine kod kullanıldı. csv-table-read: 12 satır, hücreler metin. effective-rainfall: P ≤ 250 → Pe = P·(125 − 0.2·P)/125; P > 250 → Pe = 125 + 0.1·P. 2025-01: 312.4 > 250 → 125 + 31.24 = 156.24 → 156.2. 2025-02: P = 250 tam sınır, birinci dal → 250·75/125 = 150 → 150.0 (ikinci dal da 125 + 25 = 150 verir). 2025-03: 148.6·95.28/125 = 14158.608/125 = 113.268864 → 113.3. 2025-04: 92.3·106.54/125 = 9833.642/125 = 78.669136 → 78.7. 2025-05: 37.5·117.5/125 = 4406.25/125 = 35.25 → tam yarı, half_up → 35.3 (sınır durumu). 2025-06: 18.2·121.36/125 = 2208.752/125 = 17.670016 → 17.7. 2025-07: P = 0 → 0.0 (sınır durumu). 2025-08: 3.1·124.38/125 = 385.578/125 = 3.084624 → 3.1. 2025-09: 22.75·120.45/125 = 2740.2375/125 = 21.9219 → 21.9. 2025-10: 64·112.2/125 = 7180.8/125 = 57.4464 → 57.4. 2025-11: 180.5·88.9/125 = 16046.45/125 = 128.3716 → 128.4. 2025-12: 271 > 250 → 125 + 27.1 = 152.1 → 152.1. Girdi hücreleri aynen kalır (250, 0, 64 noktasız). table-xlsx-write: sayfa 'Etkili yagis', başlık ve 12 satır; yagis_mm ve etkili_yagis_mm sayı hücresi, ay metin.",
+  "sayfa": "Etkili yagis",
+  "columns": [
+    "ay",
+    "yagis_mm",
+    "etkili_yagis_mm"
+  ],
+  "rows": [
+    [
+      "2025-01",
+      "312.4",
+      "156.2"
+    ],
+    [
+      "2025-02",
+      "250",
+      "150.0"
+    ],
+    [
+      "2025-03",
+      "148.6",
+      "113.3"
+    ],
+    [
+      "2025-04",
+      "92.3",
+      "78.7"
+    ],
+    [
+      "2025-05",
+      "37.5",
+      "35.3"
+    ],
+    [
+      "2025-06",
+      "18.2",
+      "17.7"
+    ],
+    [
+      "2025-07",
+      "0",
+      "0.0"
+    ],
+    [
+      "2025-08",
+      "3.1",
+      "3.1"
+    ],
+    [
+      "2025-09",
+      "22.75",
+      "21.9"
+    ],
+    [
+      "2025-10",
+      "64",
+      "57.4"
+    ],
+    [
+      "2025-11",
+      "180.5",
+      "128.4"
+    ],
+    [
+      "2025-12",
+      "271",
+      "152.1"
+    ]
+  ]
+}
