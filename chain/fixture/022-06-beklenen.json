@@ -1,0 +1,81 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün emisyon, SEE ve üretim değerleri uydurma örnektir; gerçek tesis verisi ya da AB varsayılan değeri değildir, IPCC/DEFRA/EPA/AB tablolarından kopyalanmamıştır. csv-table-read (ayraç virgül): 4 satır, 10 sütun, hücreler metin. cbam-embedded-emissions (öncüller: [pik_kutle_t, pik_see_d, pik_see_i], [femn_kutle_t, femn_see_d, femn_see_i]; decimals 3, half_up; see_direct = (D + Σ M·SEEd)/AL, see_indirect = (I + Σ M·SEEi)/AL, see_total kesin toplamın yuvarlanmışı). Pik demir (basit mal: iki öncül kütlesi 0): see_direct 1850/1000 = 1.85 → 1.850; see_indirect 95/1000 = 0.095 → 0.095; see_total 1945/1000 = 1.945 → 1.945. Çelik slab (karmaşık mal, iki öncül): doğrudan pay 420 + 950×1.85 (1757.5) + 12×1.4 (16.8) = 2194.3; 2194.3/1200 = 1.828583… → 1.829; dolaylı pay 310.5 + 950×0.095 (90.25) + 12×2.6 (31.2) = 431.95; 431.95/1200 = 0.359958… → 0.360; toplam 2626.25/1200 = 2.188541… → 2.189. Çelik kütük (yalnız ferromangan öncülü, pik kütlesi 0): doğrudan 180.3 + 4.5×1.4 (6.3) = 186.6; 186.6/400 = 0.4665 → tam yarı, yukarı → 0.467 (sınır durumu); dolaylı 95.3 + 4.5×2.6 (11.7) = 107; 107/400 = 0.2675 → tam yarı → 0.268; toplam 293.6/400 = 0.734 → 0.734 (yuvarlanmışların toplamı 0.467 + 0.268 = 0.735 olurdu; sözleşme kesin toplamı ister, sınır durumu). Hurda bazlı çelik (basit mal, dolaylı 0): 88/320 = 0.275 → 0.275; 0/320 → 0.000; toplam 0.275. Girdi sütunları değişmeden aktarılır, üç sütun sona eklenir, satır sırası korunur. table-xlsx-write: sayfa CBAM SEE, başlık ve 4 satır; urun metin, diğer 12 sütun sayı hücresi.",
+  "sayfa": "CBAM SEE",
+  "columns": [
+    "urun",
+    "dogrudan_tco2e",
+    "dolayli_tco2e",
+    "uretim_t",
+    "pik_kutle_t",
+    "pik_see_d",
+    "pik_see_i",
+    "femn_kutle_t",
+    "femn_see_d",
+    "femn_see_i",
+    "see_direct",
+    "see_indirect",
+    "see_total"
+  ],
+  "rows": [
+    [
+      "Pik demir",
+      "1850",
+      "95",
+      "1000",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1.850",
+      "0.095",
+      "1.945"
+    ],
+    [
+      "Çelik slab",
+      "420",
+      "310.5",
+      "1200",
+      "950",
+      "1.85",
+      "0.095",
+      "12",
+      "1.4",
+      "2.6",
+      "1.829",
+      "0.360",
+      "2.189"
+    ],
+    [
+      "Çelik kütük",
+      "180.3",
+      "95.3",
+      "400",
+      "0",
+      "1.85",
+      "0.095",
+      "4.5",
+      "1.4",
+      "2.6",
+      "0.467",
+      "0.268",
+      "0.734"
+    ],
+    [
+      "Hurda bazlı çelik",
+      "88",
+      "0",
+      "320",
+      "0",
+      "1.85",
+      "0.095",
+      "0",
+      "1.4",
+      "2.6",
+      "0.275",
+      "0.000",
+      "0.275"
+    ]
+  ]
+}

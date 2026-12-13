@@ -1,0 +1,51 @@
+{
+  "aciklama": "Elle hesaplandı (Decimal ile denetlendi). Faaliyet miktarları, emisyon faktörleri, GWP değerleri, şebeke faktörü, karbon fiyatları, birim çarpanları ve koordinatlar uydurma örnek değerlerdir; IPCC/DEFRA/EPA/AB tablolarından alınmamıştır, gerçek değer değildir. csv-table-read: 7 satır. emission-factor-apply (anahtar kategori, faaliyet miktar, gazlar CO2, CH4, N2O, HFC-134a; faktörler kg/birim: sabit_yanma 1.95 / 0.00004 / 0.000004 / 0, mobil_yanma 2.61 / 0.00011 / 0.00013 / 0, kacak_sogutucu 0 / 0 / 0 / 1, satin_alinan_elektrik 0.43 / 0.00002 / 0.000005 / 0, atiksu_aritma 0 / 0.21 / 0.005 / 0 — atiksu_aritma hiçbir satırda yok ama sözleşme gereği doğrulanır; GWP 1 / 26 / 280 / 1350; 3 basamak half_up; CO2e yuvarlanmamış gazlardan): Kazan-1 15400: CO2 30030.000, CH4 0.616, N2O 0.0616 → 0.062, HFC 0.000, CO2e 30030 + 16.016 + 17.248 = 30063.264. Forklift 1260: CO2 3288.600, CH4 0.1386 → 0.139, N2O 0.1638 → 0.164, CO2e 3288.6 + 3.6036 + 45.864 = 3338.0676 → 3338.068. Chiller-A 12.5: HFC-134a 12.500, CO2e 12.5 × 1350 = 16875.000. Kazan-2 9800.5: CO2 19110.975, CH4 0.39202 → 0.392, N2O 0.039202 → 0.039, CO2e 19110.975 + 10.19252 + 10.97656 = 19132.14408 → 19132.144. Ana sayac 182000: CO2 78260.000, CH4 3.640, N2O 0.910, CO2e 78260 + 94.64 + 254.8 = 78609.440. Servis araci 2310.75: CO2 6031.0575 tam yarı → 6031.058, CH4 0.2541825 → 0.254, N2O 0.3003975 → 0.300, CO2e 6031.0575 + 6.608745 + 84.1113 = 6121.777545 → 6121.778 (yuvarlanmış sütunlardan 6121.662 çıkardı; yanlış). Klima-B 0 (sınır durumu: sıfır kaçak): hepsi 0.000. table-group-sum (keys [kapsam, kategori], sıra ilk görülme): (1, sabit_yanma) CO2 30030.000 + 19110.975 = 49140.975, CH4 0.616 + 0.392 = 1.008, N2O 0.062 + 0.039 = 0.101, HFC 0.000, CO2e 30063.264 + 19132.144 = 49195.408; (1, mobil_yanma) CO2 3288.600 + 6031.058 = 9319.658, CH4 0.139 + 0.254 = 0.393, N2O 0.164 + 0.300 = 0.464, HFC 0.000, CO2e 3338.068 + 6121.778 = 9459.846; (1, kacak_sogutucu) HFC 12.500 + 0.000 = 12.500, CO2e 16875.000, diğer gazlar 0.000; (2, satin_alinan_elektrik) CO2 78260.000, CH4 3.640, N2O 0.910, HFC 0.000, CO2e 78609.440. table-xlsx-write: sayfa Envanter, başlık ve 4 satır; gaz ve co2e sütunları sayı hücresi, kapsam ve kategori metin.",
+  "sayfa": "Envanter",
+  "columns": [
+    "kapsam",
+    "kategori",
+    "CO2_kg",
+    "CH4_kg",
+    "N2O_kg",
+    "HFC-134a_kg",
+    "co2e_kg"
+  ],
+  "rows": [
+    [
+      "1",
+      "sabit_yanma",
+      "49140.975",
+      "1.008",
+      "0.101",
+      "0.000",
+      "49195.408"
+    ],
+    [
+      "1",
+      "mobil_yanma",
+      "9319.658",
+      "0.393",
+      "0.464",
+      "0.000",
+      "9459.846"
+    ],
+    [
+      "1",
+      "kacak_sogutucu",
+      "0.000",
+      "0.000",
+      "0.000",
+      "12.500",
+      "16875.000"
+    ],
+    [
+      "2",
+      "satin_alinan_elektrik",
+      "78260.000",
+      "3.640",
+      "0.910",
+      "0.000",
+      "78609.440"
+    ]
+  ]
+}

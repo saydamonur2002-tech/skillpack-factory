@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı. Birim çarpanları bu örnek için seçilmiştir (taban MJ: MJ 1, GJ 1000, kWh 3.6, therm 105) ve resmi tablolardan kopyalanmamıştır; therm çarpanı 105 uydurma yuvarlak değerdir, gerçek değer değildir. Miktarlar uydurma örnektir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. unit-convert (value miktar, source_unit sütun birim, target GJ, decimals 3 half_up; sonuç = değer × çarpan(kaynak) / çarpan(GJ=1000)): Doğalgaz kazanı 185000 kWh × 3.6 / 1000 = 666 → 666.000; Buhar jeneratörü 642.5 GJ → GJ aynı birim, 642.5 → 642.500 (aynı birim satırı, yine yuvarlanır); LPG forklift 23800 MJ × 1 / 1000 = 23.8 → 23.800; Isıl yağ kazanı 1250 therm × 105 / 1000 = 131.25 → 131.250; Dizel jeneratör 9870.4 kWh × 3.6 / 1000 = 35.53344 → 35.533; Pilot ocak 1.5 MJ / 1000 = 0.0015 → tam yarı, half_up → 0.002 (sınır durumu); Sayaç düzeltmesi −1500 kWh × 3.6 / 1000 = −5.4 → -5.400 (negatif değer korunur); Yuvarlama düzeltmesi −0.4 MJ / 1000 = −0.0004 → sıfıra yuvarlanır, -0.000 değil 0.000 yazılır (sınır durumu). Dört farklı kaynak birim (kWh, GJ, MJ, therm). Girdi sütunları değişmeden, enerji_gj en sona. table-xlsx-write: sayfa Yakit enerji, başlık ve 8 satır; miktar ve enerji_gj sayı hücresi, kalem ve birim metin.",
+  "sayfa": "Yakit enerji",
+  "columns": [
+    "kalem",
+    "miktar",
+    "birim",
+    "enerji_gj"
+  ],
+  "rows": [
+    [
+      "Doğalgaz kazanı",
+      "185000",
+      "kWh",
+      "666.000"
+    ],
+    [
+      "Buhar jeneratörü",
+      "642.5",
+      "GJ",
+      "642.500"
+    ],
+    [
+      "LPG forklift",
+      "23800",
+      "MJ",
+      "23.800"
+    ],
+    [
+      "Isıl yağ kazanı",
+      "1250",
+      "therm",
+      "131.250"
+    ],
+    [
+      "Dizel jeneratör",
+      "9870.4",
+      "kWh",
+      "35.533"
+    ],
+    [
+      "Pilot ocak",
+      "1.5",
+      "MJ",
+      "0.002"
+    ],
+    [
+      "Sayaç düzeltmesi",
+      "-1500",
+      "kWh",
+      "-5.400"
+    ],
+    [
+      "Yuvarlama düzeltmesi",
+      "-0.4",
+      "MJ",
+      "0.000"
+    ]
+  ]
+}
