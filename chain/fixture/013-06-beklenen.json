@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır, hücreler metin. table-group-sum (keys [ekipman], sum_columns [planlanan_dk, calisma_dk]; tarih sütunu sonuca geçmez; gruplar ilk görülme sırasıyla PRS-01, CNC-02, KMP-03, KNV-04): PRS-01 planlanan 480+480+480 = 1440 (hepsi tam sayı → 1440), calisma 452+437.5+465 = 1354.5 (en çok 1 kesir basamağı → 1354.5); CNC-02 480+450 = 930, 480+450 = 930; KMP-03 480+480 = 960, 450+444 = 894; KNV-04 tek satır 480 ve 0. table-column-divide (calisma_dk / planlanan_dk, 4 kesir, half_up, kullanilabilirlik): PRS-01 1354.5/1440 = 0.940625 → 0.9406 (5. basamak 2); CNC-02 930/930 = 1 → 1.0000 (sınır: duruşsuz ekipman); KMP-03 894/960 = 0.93125 → tam yarı, half_up sıfırdan uzağa → 0.9313 (half_even olsaydı 0.9312; sınır durumu); KNV-04 0/480 = 0 → 0.0000 (sınır: hiç çalışmamış ekipman, pay sıfır geçerli, payda sıfır değil). table-xlsx-write: sayfa Kullanilabilirlik, başlık + 4 satır; planlanan_dk, calisma_dk, kullanilabilirlik sayı hücresi, ekipman metin.",
+  "sayfa": "Kullanilabilirlik",
+  "columns": [
+    "ekipman",
+    "planlanan_dk",
+    "calisma_dk",
+    "kullanilabilirlik"
+  ],
+  "rows": [
+    [
+      "PRS-01",
+      "1440",
+      "1354.5",
+      "0.9406"
+    ],
+    [
+      "CNC-02",
+      "930",
+      "930",
+      "1.0000"
+    ],
+    [
+      "KMP-03",
+      "960",
+      "894",
+      "0.9313"
+    ],
+    [
+      "KNV-04",
+      "480",
+      "0",
+      "0.0000"
+    ]
+  ]
+}

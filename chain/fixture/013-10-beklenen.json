@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 10 satır. table-column-multiply (adet × standart_saat, 2 kesir, half_up, is_yuku_saat): IE-3101 3×2.5 = 7.5 → 7.50; IE-3102 2×4 = 8 → 8.00; IE-3103 4×1.25 = 5 → 5.00; IE-3104 6×1.5 = 9 → 9.00; IE-3105 8×0.75 = 6 → 6.00; IE-3106 5×0.125 = 0.625 → tam yarı, half_up → 0.63 (half_even olsaydı 0.62; sınır durumu); IE-3107 1×16 = 16 → 16.00; IE-3108 5×3.3 = 16.5 → 16.50; IE-3109 10×0.7 = 7 → 7.00; IE-3110 2×9 = 18 → 18.00. table-group-sum (keys [ekip, kapasite_saat], sum_columns [is_yuku_saat]; kapasite_saat metin anahtar olarak taşınır, diğer sütunlar sonuca geçmez; ilk görülme sırası Mekanik-1, Elektrik-1, Hidrolik-1; hepsi 2 kesir): Mekanik-1/40: 7.50+5.00+0.63+18.00 = 31.13; Elektrik-1/24: 8.00+6.00+16.50 = 30.50; Hidrolik-1/32: 9.00+16.00+7.00 = 32.00. table-column-divide (is_yuku_saat / kapasite_saat, 4 kesir, half_up, doluluk_orani): Mekanik-1 31.13/40 = 0.77825 → tam yarı → 0.7783 (half_even 0.7782; sınır durumu); Elektrik-1 30.50/24 = 1.2708333… → 1.2708 (kapasite aşımı, oran > 1); Hidrolik-1 32.00/32 = 1 → 1.0000 (tam dolu sınırı). table-xlsx-write: sayfa Ekip is yuku; kapasite_saat, is_yuku_saat, doluluk_orani sayı hücresi, ekip metin.",
+  "sayfa": "Ekip is yuku",
+  "columns": [
+    "ekip",
+    "kapasite_saat",
+    "is_yuku_saat",
+    "doluluk_orani"
+  ],
+  "rows": [
+    [
+      "Mekanik-1",
+      "40",
+      "31.13",
+      "0.7783"
+    ],
+    [
+      "Elektrik-1",
+      "24",
+      "30.50",
+      "1.2708"
+    ],
+    [
+      "Hidrolik-1",
+      "32",
+      "32.00",
+      "1.0000"
+    ]
+  ]
+}

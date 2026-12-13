@@ -1,0 +1,114 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır (parça adındaki '5/2' metin, denetlenmez). reorder-point (decimals 0, on_hand_column eldeki_stok; ROP kesin = d × L + SS, half_up; stock_gap = S − yazılan rop, en kısa biçim; reorder = S ≤ rop): YP-1001 1.5 × 14 + 10 = 31 → 31; 40 − 31 = 9; no. YP-1002 0.25 × 10 + 2 = 4.5 → tam yarı, sıfırdan uzağa 5; 5 − 5 = 0; yes (kesin ROP 4.5 < 5 olsa da karar yazılan rop ile, eşitlik dahil; sınır durumu). YP-1003 0.4 × 30 + 3 = 15; 12 − 15 = -3; yes. YP-1004 0 × 21 + 4 = 4 (tüketim 0, ROP = SS); 6 − 4 = 2; no. YP-1005 0.2 × 45 + 5 = 14; −2 − 14 = -16 (eksi stok geçerli); yes. YP-1006 2 × 7 + 6 = 20; 25 − 20 = 5; no. YP-1007 0.35 × 25 + 1 = 9.75 → 10; 9 − 10 = -1; yes. YP-1008 0.1 × 60 + 2 = 8; 9 − 8 = 1; no. table-threshold-flag stock_gap, yalnız lower 0 (dahil) → stok_durumu: < 0 low, aksi ok: YP-1003, YP-1005, YP-1007 low; YP-1002 stock_gap 0 = eşik → ok (reorder yes ama kritik değil: stok ROP'ta, altında değil). table-xlsx-write: sayfa 'Kritik stok'; altı sayı sütunu sayı hücresi, parca_kodu, parca_adi, reorder, stok_durumu metin.",
+  "sayfa": "Kritik stok",
+  "columns": [
+    "parca_kodu",
+    "parca_adi",
+    "gunluk_tuketim",
+    "tedarik_gun",
+    "emniyet_stogu",
+    "eldeki_stok",
+    "rop",
+    "stock_gap",
+    "reorder",
+    "stok_durumu"
+  ],
+  "rows": [
+    [
+      "YP-1001",
+      "Rulman 6205",
+      "1.5",
+      "14",
+      "10",
+      "40",
+      "31",
+      "9",
+      "no",
+      "ok"
+    ],
+    [
+      "YP-1002",
+      "V kayışı A42",
+      "0.25",
+      "10",
+      "2",
+      "5",
+      "5",
+      "0",
+      "yes",
+      "ok"
+    ],
+    [
+      "YP-1003",
+      "Hidrolik conta seti",
+      "0.4",
+      "30",
+      "3",
+      "12",
+      "15",
+      "-3",
+      "yes",
+      "low"
+    ],
+    [
+      "YP-1004",
+      "Kontaktör 24V",
+      "0",
+      "21",
+      "4",
+      "6",
+      "4",
+      "2",
+      "no",
+      "ok"
+    ],
+    [
+      "YP-1005",
+      "Termokupl K tipi",
+      "0.2",
+      "45",
+      "5",
+      "-2",
+      "14",
+      "-16",
+      "yes",
+      "low"
+    ],
+    [
+      "YP-1006",
+      "Hava filtresi elemanı",
+      "2",
+      "7",
+      "6",
+      "25",
+      "20",
+      "5",
+      "no",
+      "ok"
+    ],
+    [
+      "YP-1007",
+      "Enkoder kablosu",
+      "0.35",
+      "25",
+      "1",
+      "9",
+      "10",
+      "-1",
+      "yes",
+      "low"
+    ],
+    [
+      "YP-1008",
+      "Pnömatik valf 5/2",
+      "0.1",
+      "60",
+      "2",
+      "9",
+      "8",
+      "1",
+      "no",
+      "ok"
+    ]
+  ]
+}

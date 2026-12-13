@@ -1,0 +1,51 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 11 satır, hücreler metin. table-group-sum keys [makine], sum_columns [calisma_saat, onarim_saat], ilk görülme sırası CNC-01, PRS-02, ENJ-04, KMP-03; toplam kesin, kesir basamağı gruptaki en uzun: CNC-01 calisma 412 + 388.0 + 300 = 1100.0 (karışık ölçek, 1 basamak), onarim 3.5 + 2.5 + 4.0 = 10.0; PRS-02 260.0 + 315.5 + 224.5 = 800.0, 6.0 + 5.0 + 7.5 = 18.5; ENJ-04 250.5 + 249.0 + 251.0 + 250.0 = 1000.5, 2.0 + 3.0 + 1.5 + 2.0 = 8.5; KMP-03 1440.0, 0.0. (Her grupta iki sütunun en uzun kesir basamağı aynıdır, 1; sütun başına mı grup başına mı sorusu sonucu değiştirmez.) ariza_tarihi düşer. table-group-count keys [makine] → ariza_adet: CNC-01 3, PRS-02 3, ENJ-04 4, KMP-03 1. table-join (iç birleşim, keys [makine]): sütunlar makine, calisma_saat, onarim_saat, ariza_adet; satırlar sol sırasıyla, hepsi eşleşir. mtbf-mttr (decimals 2, availability_decimals 4, half_up, kesin kesir): CNC-01 MTBF 1100/3 = 366.666… → 366.67; MTTR 10/3 = 3.333… → 3.33; Ai 1100/1110 = 0.990990… → 0.9910. PRS-02 MTBF 800/3 = 266.666… → 266.67; MTTR 18.5/3 = 6.1666… → 6.17; Ai 800/818.5 = 0.977397… → 0.9774. ENJ-04 MTBF 1000.5/4 = 250.125 → tam yarı, sıfırdan uzağa 250.13; MTTR 8.5/4 = 2.125 → tam yarı 2.13 (sınır durumu); Ai kesin değerlerden 1000.5/1009 = 0.991575… → 0.9916. KMP-03 tek arıza, onarım 0.0 (anında giderilen, sınır durumu): MTBF 1440 → 1440.00; MTTR 0 → 0.00; Ai 1440/1440 = 1 → 1.0000. table-xlsx-write: sayfa 'MTBF MTTR', başlık ve 4 satır; makine metin, diğer altı sütun sayı hücresi.",
+  "sayfa": "MTBF MTTR",
+  "columns": [
+    "makine",
+    "calisma_saat",
+    "onarim_saat",
+    "ariza_adet",
+    "mtbf",
+    "mttr",
+    "availability"
+  ],
+  "rows": [
+    [
+      "CNC-01",
+      "1100.0",
+      "10.0",
+      "3",
+      "366.67",
+      "3.33",
+      "0.9910"
+    ],
+    [
+      "PRS-02",
+      "800.0",
+      "18.5",
+      "3",
+      "266.67",
+      "6.17",
+      "0.9774"
+    ],
+    [
+      "ENJ-04",
+      "1000.5",
+      "8.5",
+      "4",
+      "250.13",
+      "2.13",
+      "0.9916"
+    ],
+    [
+      "KMP-03",
+      "1440.0",
+      "0.0",
+      "1",
+      "1440.00",
+      "0.00",
+      "1.0000"
+    ]
+  ]
+}

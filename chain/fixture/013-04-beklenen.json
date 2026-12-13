@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 7 satır. date-diff-days (start hedef_tarih sütunu, end sabit 2026-12-13; fark = bitiş − başlangıç): IE-2611-014 2026-11-28 → 2 (Kasım 30'a) + 13 = 15; IE-2612-003 2026-12-13 → 0 (aynı gün, sınır); IE-2612-007 2026-12-20 → -7; IE-2610-022 2026-10-30 → 1 + 30 + 13 = 44; IE-2612-001 2026-12-12 → 1; IE-2611-030 2026-11-28 → 15; IE-2701-002 2027-01-05 → hedef sonra: −(18 + 5) = -23 (yıl geçişi). table-threshold-flag gecikme_gun, yalnız upper 0 (dahil) → gecikme_durumu: > 0 high, aksi ok (lower yok, low yazılmaz): 44, 15, 15, 1 high; 0 eşik → ok (sınır: hedefi bugün olan iş emri gecikmiş sayılmaz); -7, -23 ok. table-sort-rows gecikme_gun desc decimal (sayısal: -7 > -23; metin sırası farklı olurdu), kararlı: 44 IE-2610-022; 15 IE-2611-014 ve 15 IE-2611-030 eşit, girdi sırası korunur; 1 IE-2612-001; 0 IE-2612-003; -7 IE-2612-007; -23 IE-2701-002. table-xlsx-write: sayfa 'Geciken is emirleri', gecikme_gun sayı hücresi.",
+  "sayfa": "Geciken is emirleri",
+  "columns": [
+    "is_emri",
+    "ekipman",
+    "aciklama",
+    "hedef_tarih",
+    "gecikme_gun",
+    "gecikme_durumu"
+  ],
+  "rows": [
+    [
+      "IE-2610-022",
+      "KMP-03",
+      "Kompresör valf revizyonu",
+      "2026-10-30",
+      "44",
+      "high"
+    ],
+    [
+      "IE-2611-014",
+      "CNC-01",
+      "Kızak yağlama pompası değişimi",
+      "2026-11-28",
+      "15",
+      "high"
+    ],
+    [
+      "IE-2611-030",
+      "CNC-01",
+      "Soğutma sıvısı değişimi",
+      "2026-11-28",
+      "15",
+      "high"
+    ],
+    [
+      "IE-2612-001",
+      "FRN-05",
+      "Brülör nozulu temizliği",
+      "2026-12-12",
+      "1",
+      "high"
+    ],
+    [
+      "IE-2612-003",
+      "PRS-02",
+      "Hidrolik kaçak onarımı",
+      "2026-12-13",
+      "0",
+      "ok"
+    ],
+    [
+      "IE-2612-007",
+      "ENJ-04",
+      "Termokupl değişimi",
+      "2026-12-20",
+      "-7",
+      "ok"
+    ],
+    [
+      "IE-2701-002",
+      "PRS-02",
+      "Emniyet perdesi kalibrasyonu",
+      "2027-01-05",
+      "-23",
+      "ok"
+    ]
+  ]
+}
