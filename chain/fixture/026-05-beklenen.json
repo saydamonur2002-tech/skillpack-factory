@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün sayılar (parsel ve kat alanları, TAKS/KAKS sınırları, otopark ölçütleri, kat yükseklikleri, Blondel aralığı, koordinatlar) uydurma örnektir; imar ya da yangın yönetmeliğinden kopyalanmış gerçek değer değildir. csv-table-read: 12 satır. polygon-area (decimals 2, half_up; köşeler kimliğe göre satır sırasıyla, satırlar karışık; A = |Σ(xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ)| / 2): ZEMIN köşeleri (0,0), (16.4,0), (16.4,11.2), (0,9.6) (saat yönü tersi yamuk): terimler 0·0 − 16.4·0 = 0; 16.4·11.2 − 16.4·0 = 183.68; 16.4·9.6 − 0·11.2 = 157.44; 0·0 − 0·9.6 = 0; toplam 341.12 → 170.56 → 170.56. KAT1 köşeleri (0,0), (0,10.5), (15.25,10.5), (15.25,0), (0,0) (saat yönü, ilk köşe sonda yinelenmiş, 5 satır): terimler 0·10.5 − 0·0 = 0; 0·10.5 − 15.25·10.5 = −160.125; 15.25·0 − 15.25·10.5 = −160.125; 15.25·0 − 0·0 = 0; 0·0 − 0·0 = 0 (kapanış); toplam −320.25 → |−320.25|/2 = 160.125 tam yarı → half_up 160.13 (sınır durumu: yinelenen köşe ve tam yarı). BALKON köşeleri (−2.4,0), (0,0), (0,1.5) (negatif koordinat): terimler −2.4·0 − 0·0 = 0; 0·1.5 − 0·0 = 0; 0·0 − (−2.4)·1.5 = 3.6; toplam 3.6 → 1.8 → 1.80. Sıra ilk görülme: ZEMIN, KAT1, BALKON. Çıkış yalnız [cizim, area]; x_m, y_m düşer. table-group-sum taramada vardı ama çıkarıldı (gruplanacak sütun yok; cizim'e göre gruplama her grubu tek satır yapar). table-xlsx-write: sayfa Bina alani, başlık ve 3 satır; area sayı hücresi, cizim metin.",
+  "sayfa": "Bina alani",
+  "columns": [
+    "cizim",
+    "area"
+  ],
+  "rows": [
+    [
+      "ZEMIN",
+      "170.56"
+    ],
+    [
+      "KAT1",
+      "160.13"
+    ],
+    [
+      "BALKON",
+      "1.80"
+    ]
+  ]
+}

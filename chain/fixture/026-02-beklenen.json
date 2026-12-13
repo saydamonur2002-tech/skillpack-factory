@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün sayılar (parsel ve kat alanları, TAKS/KAKS sınırları, otopark ölçütleri, kat yükseklikleri, Blondel aralığı, koordinatlar) uydurma örnektir; imar ya da yangın yönetmeliğinden kopyalanmış gerçek değer değildir. csv-table-read: 10 satır. table-group-sum (keys [kat, bagimsiz_bolum], sum_columns [net_m2, brut_m2]; kesin toplam, kesir basamağı gruptaki en çok basamak; gruplar ilk görülme sırasıyla; mahal sütunu düşer): (Z, D1): net 24.50 + 9.75 + 4.80 = 39.05, brüt 28.10 + 11.20 + 5.90 = 45.20. (1, D1): net 26.0 + 14.25 + 5.1 = 45.35, brüt 29.6 + 16.40 + 6.25 = 52.25 (karışık basamak). (Z, D2): net 48.30 + 2.40 = 50.70, brüt 54.00 + 3.10 = 57.10. (1, D2): net 120.01 + 40.00 = 160.01, brüt 150.00 + 50 = 200.00. Sınır durumu: D1 kimliği iki katta geçer; anahtar iki sütunun birlikte eşitliği olduğundan (Z, D1) ve (1, D1) ayrı gruptur; satırlar bitişik değildir. Sıra: (Z, D1), (1, D1), (Z, D2), (1, D2). table-column-divide (net_m2 / brut_m2, 4 basamak, half_up): 39.05/45.20 = 781/904 = 0.863938… → 0.8639; 45.35/52.25 = 907/1045 = 0.867942… → 0.8679; 50.70/57.10 = 507/571 = 0.887915… → 0.8879; 160.01/200.00 = 0.80005 tam yarı → half_up 0.8001 (half_even olsaydı 0.8000; sınır durumu). table-xlsx-write: sayfa Alan cizelgesi, başlık ve 4 satır; net_m2, brut_m2, net_brut_orani sayı hücresi; kat ve bagimsiz_bolum metin.",
+  "sayfa": "Alan cizelgesi",
+  "columns": [
+    "kat",
+    "bagimsiz_bolum",
+    "net_m2",
+    "brut_m2",
+    "net_brut_orani"
+  ],
+  "rows": [
+    [
+      "Z",
+      "D1",
+      "39.05",
+      "45.20",
+      "0.8639"
+    ],
+    [
+      "1",
+      "D1",
+      "45.35",
+      "52.25",
+      "0.8679"
+    ],
+    [
+      "Z",
+      "D2",
+      "50.70",
+      "57.10",
+      "0.8879"
+    ],
+    [
+      "1",
+      "D2",
+      "160.01",
+      "200.00",
+      "0.8001"
+    ]
+  ]
+}

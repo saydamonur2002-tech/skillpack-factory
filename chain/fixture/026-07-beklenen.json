@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kullanıcı yükleri, kişi başı genişlik katsayısı (6.25 mm/kişi) ve en küçük genişlik (1000 mm) gerçek değer değildir ve imar yönetmeliği, yangın yönetmeliği, IBC/NFPA ya da resmi ücret tablosundan alınmamıştır. csv-table-read (virgül): 7 satır, hücreler metin. egress-width-calc (width_per_person_mm 6.25, min_width_mm 1000; computed = yük × 6.25, egress = max(computed, 1000); yuvarlama yok, en kısa ondalık yazım; girdi sütunları aynen kalır): ZK-1 240 × 6.25 = 1500 → 1500; ZK-2 160 × 6.25 = 1000 → max(1000, 1000) = 1000 (eşitlik, sınır durumu); 1K-1 75 × 6.25 = 468.75 → en küçük genişlik büyük → 1000; 1K-2 213 × 6.25 = 1331.25 → 1331.25; BK-1 0 × 6.25 = 0 → 1000 (yük 0 geçerli); 2K-1 '190.0' tam sayı değerli, 190 × 6.25 = 1187.5 → 1187.5 (hücre '190.0' olarak aynen taşınır); 2K-2 12 × 6.25 = 75 → 1000. table-xlsx-write: sayfa 'Kaçış genişliği'; kat, cikis, mekan metin; kullanici_yuku, computed_width_mm, egress_width_mm sayı hücresi ('190.0' sayı olarak 190).",
+  "sayfa": "Kaçış genişliği",
+  "columns": [
+    "kat",
+    "cikis",
+    "mekan",
+    "kullanici_yuku",
+    "computed_width_mm",
+    "egress_width_mm"
+  ],
+  "rows": [
+    [
+      "Z",
+      "ZK-1",
+      "Lobi",
+      "240",
+      "1500",
+      "1500"
+    ],
+    [
+      "Z",
+      "ZK-2",
+      "Açık ofis",
+      "160",
+      "1000",
+      "1000"
+    ],
+    [
+      "1",
+      "1K-1",
+      "Toplantı salonu",
+      "75",
+      "468.75",
+      "1000"
+    ],
+    [
+      "1",
+      "1K-2",
+      "Açık ofis",
+      "213",
+      "1331.25",
+      "1331.25"
+    ],
+    [
+      "B1",
+      "BK-1",
+      "Depo",
+      "0",
+      "0",
+      "1000"
+    ],
+    [
+      "2",
+      "2K-1",
+      "Kafeterya",
+      "190.0",
+      "1187.5",
+      "1187.5"
+    ],
+    [
+      "2",
+      "2K-2",
+      "Arşiv",
+      "12",
+      "75",
+      "1000"
+    ]
+  ]
+}

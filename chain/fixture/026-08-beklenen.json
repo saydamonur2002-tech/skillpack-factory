@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir; proje maliyetleri ve ücret kademeleri (0–1 000 000 TL %7, 1 000 000–4 000 000 TL %5, üstü %3.5) gerçek değer değildir ve imar yönetmeliği, yangın yönetmeliği, IBC/NFPA ya da resmi ücret tablosundan alınmamıştır. csv-table-read (virgül): 7 satır. tiered-rate-apply (kademeler birikimli üst sınır: (0, 1 000 000] × 0.07, (1 000 000, 4 000 000] × 0.05, 4 000 000 üstü × 0.035; mi = max(0, min(q, bi) − b(i−1)); tek yuvarlama, decimals 2, half_up; girdi sütunları aynen kalır): P-01 650000 × 0.07 = 45500 → 45500.00. P-02 q = 1000000 tam sınırda, tamamı 1. kademe: 70000 → 70000.00 (sınır durumu). P-03 1000000.50 sınırı 0.50 TL aşar: 70000 + 0.5 × 0.05 = 70000.025 → tam yarı, half_up → 70000.03 (half_even 70000.02 verirdi; sınır durumu). P-04 2750000: 70000 + 1750000 × 0.05 = 70000 + 87500 = 157500 → 157500.00. P-05 q = 4000000 tam 2. sınırda: 70000 + 3000000 × 0.05 = 220000, 3. kademeye 0 → 220000.00 (sınır durumu). P-06 6235000: 220000 + 2235000 × 0.035 = 220000 + 78225 = 298225 → 298225.00 (sınırı aşan). P-07 333333.33 × 0.07 = 23333.3331 → 23333.33. table-xlsx-write: sayfa 'Hizmet bedeli'; proje, yapi_turu metin; maliyet_tl ve hizmet_bedeli_tl sayı hücresi.",
+  "sayfa": "Hizmet bedeli",
+  "columns": [
+    "proje",
+    "yapi_turu",
+    "maliyet_tl",
+    "hizmet_bedeli_tl"
+  ],
+  "rows": [
+    [
+      "P-01",
+      "Müstakil konut",
+      "650000",
+      "45500.00"
+    ],
+    [
+      "P-02",
+      "Ticari bina",
+      "1000000",
+      "70000.00"
+    ],
+    [
+      "P-03",
+      "Ticari bina",
+      "1000000.50",
+      "70000.03"
+    ],
+    [
+      "P-04",
+      "Konut sitesi",
+      "2750000",
+      "157500.00"
+    ],
+    [
+      "P-05",
+      "Okul",
+      "4000000",
+      "220000.00"
+    ],
+    [
+      "P-06",
+      "Otel",
+      "6235000",
+      "298225.00"
+    ],
+    [
+      "P-07",
+      "Tadilat",
+      "333333.33",
+      "23333.33"
+    ]
+  ]
+}
