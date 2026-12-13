@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı (takvimle, datetime ile denetlendi). csv-table-read: 10 satır. date-add-days (son_bakim + periyot_gun): T01 dişli 2026-07-15 + 180 = 2027-01-11 (Tem 16 + Ağu 31 + Eyl 30 + Eki 31 + Kas 30 + Ara 31 = 169, +11); T02 pitch 2026-10-20 + 90 = 2027-01-18; T03 kanat 2026-02-03 + 365 = 2027-02-03 (2026 artık yıl değil); T04 fren 2026-11-02 + 90 = 2027-01-31; T01 pitch 2026-11-01 + 90 = 2027-01-30; T05 jeneratör 2026-12-10 + 30 = 2027-01-09; T02 yaw 2026-08-04 + 180 = 2027-01-31; T06 kule 2026-03-01 + 365 = 2027-03-01; T03 soğutma 2026-12-20 + 14 = 2027-01-03 (yıl dönümü); T05 dişli 2026-08-20 + 180 = 2027-02-16. table-filter-rows (sonraki_bakim le 2027-01-31, date): 2027-02-03, 2027-03-01, 2027-02-16 elenir; 2027-01-31'e eşit iki satır kalır (sınır durumu: le eşitliği dahil eder); 7 satır. table-sort-rows (sonraki_bakim asc text, sonra turbin asc text; ISO tarih metin sırası tarih sırasıyla aynı): 2027-01-03 T03, 2027-01-09 T05, 2027-01-11 T01, 2027-01-18 T02, 2027-01-30 T01, 2027-01-31 T02, 2027-01-31 T04 (eşit tarihte ikinci anahtar T02 < T04; girdide T04 önce geliyordu). table-xlsx-write: sayfa 'Bakım takvimi', başlık + 7 satır; periyot_gun sayı hücresi, tarihler ve öteki sütunlar metin.",
+  "sayfa": "Bakım takvimi",
+  "columns": [
+    "turbin",
+    "bilesen",
+    "son_bakim",
+    "periyot_gun",
+    "sonraki_bakim"
+  ],
+  "rows": [
+    [
+      "T03",
+      "Soğutma suyu kontrolü",
+      "2026-12-20",
+      "14",
+      "2027-01-03"
+    ],
+    [
+      "T05",
+      "Jeneratör fırça kontrolü",
+      "2026-12-10",
+      "30",
+      "2027-01-09"
+    ],
+    [
+      "T01",
+      "Dişli yağı değişimi",
+      "2026-07-15",
+      "180",
+      "2027-01-11"
+    ],
+    [
+      "T02",
+      "Pitch yatağı yağlama",
+      "2026-10-20",
+      "90",
+      "2027-01-18"
+    ],
+    [
+      "T01",
+      "Pitch yatağı yağlama",
+      "2026-11-01",
+      "90",
+      "2027-01-30"
+    ],
+    [
+      "T02",
+      "Yaw dişli yağlama",
+      "2026-08-04",
+      "180",
+      "2027-01-31"
+    ],
+    [
+      "T04",
+      "Fren balatası kontrolü",
+      "2026-11-02",
+      "90",
+      "2027-01-31"
+    ]
+  ]
+}
