@@ -1,0 +1,21 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: sürü ve hayvan kodları ile 3 hayvan eşiği gerçek değer değildir. csv-table-read (ayraç virgül): 12 satır. table-group-count keys [suru, durum], output_column hayvan_sayisi (inek düşer), sıra ilk görülme: (S-A, sagmal) satır 1, 2, 6, 7 → 4; (S-A, kuru) satır 3 → 1; (S-B, sagmal) satır 4, 12 → 2; (S-A, duve) satır 5, 10 → 2; (S-B, duve) satır 8, 9, 11 → 3. S-B kuru grubu yok (hiç satır yok, sıfır yazılmaz). table-filter-rows hayvan_sayisi ge '3', type decimal (sayısal karşılaştırma): 4 ≥ 3 kalır; 1, 2, 2 elenir; S-B duve 3 = 3 sınır durumu, ge eşitliği kapsar → kalır. Kalanlar girdi sırasıyla: (S-A, sagmal, 4), (S-B, duve, 3). table-xlsx-write sayfa 'Suru grup', başlık ve 2 satır; hayvan_sayisi sayı hücresi.",
+  "sayfa": "Suru grup",
+  "columns": [
+    "suru",
+    "durum",
+    "hayvan_sayisi"
+  ],
+  "rows": [
+    [
+      "S-A",
+      "sagmal",
+      "4"
+    ],
+    [
+      "S-B",
+      "duve",
+      "3"
+    ]
+  ]
+}

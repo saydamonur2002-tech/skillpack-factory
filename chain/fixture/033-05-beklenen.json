@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: inek kodları, somatik hücre sayıları ve 150/350/700 sınırları gerçek ya da yasal değer değildir (resmi süt kalite tablosundan alınmadı). csv-table-read (ayraç virgül): 10 satır. table-bucketize column shs_bin_ml, breaks [150, 350, 700], labels ['<150', '150-<350', '350-<700', '>=700'], output_column shs_sinif; alt sınır dahil, üst sınır hariç: IN-012 85 → <150; IN-015 150 → 150-<350 (sınıra tam eşit, sınır durumu); IN-021 612 → 350-<700; IN-027 349.9 → 150-<350; IN-030 350 → 350-<700 (sınıra tam eşit); IN-033 1240 → >=700; IN-036 149.5 → <150; IN-041 230 → 150-<350; IN-044 700 → >=700 (sınıra tam eşit); IN-047 98 → <150. table-group-count keys [shs_sinif], output_column test_sayisi (inek, tarih, shs_bin_ml düşer), sıra ilk görülme (satır 1, 2, 3, 6): <150: IN-012, IN-036, IN-047 → 3; 150-<350: IN-015, IN-027, IN-041 → 3; 350-<700: IN-021, IN-030 → 2; >=700: IN-033, IN-044 → 2. Toplam 10. table-xlsx-write sayfa 'SHS sinif', başlık ve 4 satır; shs_sinif metin (< ve > XML'de kaçışlanır, hücre metni aynı kalır), test_sayisi sayı hücresi.",
+  "sayfa": "SHS sinif",
+  "columns": [
+    "shs_sinif",
+    "test_sayisi"
+  ],
+  "rows": [
+    [
+      "<150",
+      "3"
+    ],
+    [
+      "150-<350",
+      "3"
+    ],
+    [
+      "350-<700",
+      "2"
+    ],
+    [
+      ">=700",
+      "2"
+    ]
+  ]
+}

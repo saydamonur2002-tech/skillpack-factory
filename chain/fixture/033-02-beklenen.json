@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: yem kodları, rasyon miktarları ve yem besin değerleri gerçek değer değildir (tablo kaynağından kopyalanmadı). csv-table-read (ayraç virgül): rasyon 10 satır, besin 6 satır. table-join keys [yem_kodu], iç birleşim: sütunlar rasyon, yem_kodu, miktar_kg, nel_mj_kg, hp_g_kg; satırlar rasyon sırasıyla. Sınır durumu: R-SAGMAL/MN-09 (0.2 kg mineral) besin tablosunda yok, iç birleşimde düşer; ME-06 hiçbir rasyonda yok, düşer. Birleşik tablo 9 satır. table-column-multiply nel_mj = miktar_kg × nel_mj_kg, 2 basamak half_up: R-SAGMAL MS-01 8.5×6.6 = 56.10; KO-02 4.0×5.2 = 20.80; AR-03 5.5×7.9 = 43.45; SK-04 2.25×7.45 = 16.7625 → 16.76; R-KURU MS-01 5.0×6.6 = 33.00; KO-02 6.5×5.2 = 33.80; PK-05 2.5×6.1 = 15.25; R-DUVE KO-02 4.5×5.2 = 23.40; AR-03 1.5×7.9 = 11.85. table-column-multiply hp_g = miktar_kg × hp_g_kg, 0 basamak half_up: 8.5×80 = 680; 4.0×150 = 600; 5.5×115 = 632.5 → tam yarı → 633; 2.25×460 = 1035; 5.0×80 = 400; 6.5×150 = 975; 2.5×105 = 262.5 → tam yarı → 263; 4.5×150 = 675; 1.5×115 = 172.5 → tam yarı → 173 (üç tam yarı sınır durumu; half_even olsaydı 632, 262, 172). table-group-sum keys [rasyon], sum_columns [miktar_kg, nel_mj, hp_g]; çıkış sütunları rasyon, miktar_kg, nel_mj, hp_g; sıra ilk görülme R-SAGMAL, R-KURU, R-DUVE. R-SAGMAL: miktar 8.5+4.0+5.5+2.25 = 20.25 (MN-09'un 0.2 kg'ı yok; 20.45 değil); nel 56.10+20.80+43.45+16.76 = 137.11; hp 680+600+633+1035 = 2948. R-KURU: miktar 5.0+6.5+2.5 = 14.0; nel 33.00+33.80+15.25 = 82.05; hp 400+975+263 = 1638. R-DUVE: miktar 4.5+1.5 = 6.0; nel 23.40+11.85 = 35.25; hp 675+173 = 848. table-xlsx-write sayfa 'Rasyon', başlık ve 3 satır; miktar_kg, nel_mj, hp_g sayı hücresi.",
+  "sayfa": "Rasyon",
+  "columns": [
+    "rasyon",
+    "miktar_kg",
+    "nel_mj",
+    "hp_g"
+  ],
+  "rows": [
+    [
+      "R-SAGMAL",
+      "20.25",
+      "137.11",
+      "2948"
+    ],
+    [
+      "R-KURU",
+      "14.0",
+      "82.05",
+      "1638"
+    ],
+    [
+      "R-DUVE",
+      "6.0",
+      "35.25",
+      "848"
+    ]
+  ]
+}

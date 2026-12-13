@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: sürü ve inek kodları, süt miktarları gerçek değer değildir. csv-table-read (ayraç virgül): 10 satır. table-group-sum keys [suru, inek, durum], sum_columns [sut_kg] (inek düzeyine indirme; tarih düşer), sıra ilk görülme: (S-A, IN-012, sagmal) 31.5 + 30.9 = 62.4; (S-A, IN-015, sagmal) 27.0 + 26.4 = 53.4; (S-A, IN-021, kuru) 0 + 0 = 0; (S-B, IN-012, sagmal) 24.8 (sınır durumu: aynı kısa kod IN-012 başka sürüde ayrı hayvandır; çok anahtarlı grupta suru farklı olduğundan ayrı grup); (S-B, IN-030, sagmal) 29.3 + 28.75 = 58.05; (S-B, IN-034, kuru) 0. Ara tablo 6 satır, sütunlar suru, inek, durum, sut_kg. table-group-count keys [suru, durum], output_column inek_sayisi (sut_kg ve inek düşer), sıra ara tablodaki ilk görülme: (S-A, sagmal) IN-012, IN-015 → 2; (S-A, kuru) IN-021 → 1; (S-B, sagmal) IN-012, IN-030 → 2; (S-B, kuru) IN-034 → 1. Ham kayıtlar doğrudan sayılsaydı S-A sagmal 4, S-A kuru 2, S-B sagmal 3 çıkardı; inek düzeyine toplama her ineği bir kez saydırır. Her ineğin durumu kayıtları boyunca sabittir. Ara adımdaki süt toplamları son tabloda yer almaz. table-xlsx-write sayfa 'Suru', başlık ve 4 satır; inek_sayisi sayı hücresi.",
+  "sayfa": "Suru",
+  "columns": [
+    "suru",
+    "durum",
+    "inek_sayisi"
+  ],
+  "rows": [
+    [
+      "S-A",
+      "sagmal",
+      "2"
+    ],
+    [
+      "S-A",
+      "kuru",
+      "1"
+    ],
+    [
+      "S-B",
+      "sagmal",
+      "2"
+    ],
+    [
+      "S-B",
+      "kuru",
+      "1"
+    ]
+  ]
+}

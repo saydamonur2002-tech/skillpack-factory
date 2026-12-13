@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: inek kodları, verimler, ölçümler, skorlar, stoklar, eşikler ve tarihler gerçek değer değildir; ICAR, ırk standardı ya da resmi süt kalite yönetmeliği tablosundan alınmamıştır. csv-table-read: 8 satır. table-column-divide stok_gunu = stok_kg / gunluk_tuketim_kg, kesin bölüm, 1 basamak half_up: Misir silaji 42000/1500 = 28 → 28.0; Yonca kuru otu 3150/450 = 7 → 7.0; Arpa ezme 1390/200 = 6.95 → tam yarı, half_up → 7.0 (yarımda çift 7.0 da verir; asıl sınır eşikte); Soya kuspesi 800/160 = 5 → 5.0; Bugday samani 2600/350 = 52/7 = 7.428… → 7.4; Sut yemi 1925/550 = 3.5 → 3.5; Mineral karisimi 45/1.2 = 37.5 → 37.5; Pancar posasi 6200/900 = 6.888… → 6.9. table-threshold-flag column stok_gunu, yalnız lower 7 (dahil, yazılı hücre değeriyle karşılaştırılır): 28.0 ok; 7.0 = eşik → ok (sınır); Arpa ezme yazılı 7.0 = eşik → ok (kesin bölüm 6.95 eşiğin altında olsa da işaret yuvarlanmış hücreye göre konur; sınır durumu); 5.0 low; 7.4 ok; 3.5 low; 37.5 ok; 6.9 low. upper verilmediği için high yazılmaz. table-xlsx-write: sayfa 'Yem stok', başlık ve 8 satır; stok_kg, gunluk_tuketim_kg, stok_gunu sayı hücresi.",
+  "sayfa": "Yem stok",
+  "columns": [
+    "yem",
+    "stok_kg",
+    "gunluk_tuketim_kg",
+    "stok_gunu",
+    "stok_durumu"
+  ],
+  "rows": [
+    [
+      "Misir silaji",
+      "42000",
+      "1500",
+      "28.0",
+      "ok"
+    ],
+    [
+      "Yonca kuru otu",
+      "3150",
+      "450",
+      "7.0",
+      "ok"
+    ],
+    [
+      "Arpa ezme",
+      "1390",
+      "200",
+      "7.0",
+      "ok"
+    ],
+    [
+      "Soya kuspesi",
+      "800",
+      "160",
+      "5.0",
+      "low"
+    ],
+    [
+      "Bugday samani",
+      "2600",
+      "350",
+      "7.4",
+      "ok"
+    ],
+    [
+      "Sut yemi",
+      "1925",
+      "550",
+      "3.5",
+      "low"
+    ],
+    [
+      "Mineral karisimi",
+      "45",
+      "1.2",
+      "37.5",
+      "ok"
+    ],
+    [
+      "Pancar posasi",
+      "6200",
+      "900",
+      "6.9",
+      "low"
+    ]
+  ]
+}
