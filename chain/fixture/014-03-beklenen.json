@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 11 satır. table-group-sum keys [hata_turu], sum_columns [adet]: sütunlar hata_turu, adet (tarih düşer); gruplar ilk görülme sırasıyla: Çizik 7+5+9 = 21; Ezik 3+6 = 9; Çapak 12+9 = 21; Boya akıntısı 4+5 = 9; Ölçü dışı 2+0 = 2 (sıfır adetli kayıt geçerli). table-sort-rows adet desc decimal, kararlı: iki eşitlik var (sınır durumu): Çizik ile Çapak 21, Ezik ile Boya akıntısı 9; eşitler girdideki (ilk görülme) sıralarını korur → Çizik, Çapak, Ezik, Boya akıntısı, Ölçü dışı. table-running-total value adet, output kumulatif, grup yok: 21; 21+21 = 42; 42+9 = 51; 51+9 = 60; 60+2 = 62; hepsi tam sayı, kesir basamağı yok. Yüzde sütunu üretilmez (zincirde bölme becerisi yok). table-xlsx-write: sayfa Pareto, başlık ve 5 satır; adet ve kumulatif sayı hücresi, hata_turu metin.",
+  "sayfa": "Pareto",
+  "columns": [
+    "hata_turu",
+    "adet",
+    "kumulatif"
+  ],
+  "rows": [
+    [
+      "Çizik",
+      "21",
+      "21"
+    ],
+    [
+      "Çapak",
+      "21",
+      "42"
+    ],
+    [
+      "Ezik",
+      "9",
+      "51"
+    ],
+    [
+      "Boya akıntısı",
+      "9",
+      "60"
+    ],
+    [
+      "Ölçü dışı",
+      "2",
+      "62"
+    ]
+  ]
+}

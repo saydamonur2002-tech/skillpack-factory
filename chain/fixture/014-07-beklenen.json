@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read 12 satır, hücreler metin (hata_turu UTF-8: Çizik, Çapak, Ölçü dışı). table-group-count keys [hata_turu] → adet; tarih ve hat düşer; ilk görülme sırası Çizik (1. satır), Çapak, Ölçü dışı, Renk farkı, Eksik delik: Çizik 3 (satır 1, 5, 10), Çapak 4 (2, 4, 8, 12), Ölçü dışı 3 (3, 7, 11), Renk farkı 1, Eksik delik 1; toplam 12 (plandaki payda sabiti 0.12 = 12/100 bununla uyumlu). table-sort-rows adet desc decimal: Çapak 4, Çizik 3, Ölçü dışı 3, Renk farkı 1, Eksik delik 1. Sınır: Çizik ile Ölçü dışı (3) ve Renk farkı ile Eksik delik (1) eşit; sıralama kararlı olduğundan desc'te de girdi sırası korunur. table-running-total adet → kumulatif_adet, grup yok, kesir basamağı yok: 4; 4 + 3 = 7; 7 + 3 = 10; 10 + 1 = 11; 11 + 1 = 12. table-column-divide kumulatif_yuzde = kumulatif_adet / 0.12 (= birikimli adet / toplam × 100), 2 basamak half_up: 4/0.12 = 100/3 = 33.333… → 33.33; 7/0.12 = 175/3 = 58.333… → 58.33; 10/0.12 = 250/3 = 83.333… → 83.33; 11/0.12 = 275/3 = 91.666… → 91.67; 12/0.12 = 100 → 100.00 (son satır tam 100). Paydası 3 olan kesirlerde tam yarı oluşmaz. table-xlsx-write sayfa 'Hata Pareto', başlık + 5 satır; adet, kumulatif_adet, kumulatif_yuzde sayı hücresi, hata_turu metin.",
+  "sayfa": "Hata Pareto",
+  "columns": [
+    "hata_turu",
+    "adet",
+    "kumulatif_adet",
+    "kumulatif_yuzde"
+  ],
+  "rows": [
+    [
+      "Çapak",
+      "4",
+      "4",
+      "33.33"
+    ],
+    [
+      "Çizik",
+      "3",
+      "7",
+      "58.33"
+    ],
+    [
+      "Ölçü dışı",
+      "3",
+      "10",
+      "83.33"
+    ],
+    [
+      "Renk farkı",
+      "1",
+      "11",
+      "91.67"
+    ],
+    [
+      "Eksik delik",
+      "1",
+      "12",
+      "100.00"
+    ]
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 12 satır. process-capability-cpk (LSL 9.95, USL 10.05 sabit; s örneklem, n − 1; 50 basamaklı decimal, 4 kesir half_up): gruplar ilk görülme sırasıyla H2, H1, H3, H4. H2: 9.962, 9.975, 9.968 → μ = 29.905/3 = 9.968333… → 9.9683; sapmalar² toplamı = 127/1500000 → V = 127/3000000 → s = 0.0065064070986… → 0.0065; Cp = 0.10/(6s) = 2.5615775978… → 2.5616; Cpk = min(10.05 − μ = 0.081666…, μ − 9.95 = 0.018333…)/(3s) = 0.018333…/0.0195192… = 0.9392451192… → 0.9392. H1: 9.996, 10.004, 10.002 → μ = 30.002/3 = 10.000666… → 10.0007; V = 13/750000 → s = 0.0041633319989… → 0.0042; Cp = 4.0032038451… → 4.0032; Cpk = min(0.049333…, 0.050666…)/(3s) = 3.9498277938… → 3.9498. H3: 10.001, 10.009, 10.018, 10.022 → μ = 40.05/4 = 10.0125; V = 53/600000 → s = 0.0093985814532… → 0.0094; Cp = 1.7733172553… → 1.7733; Cpk = min(0.0375, 0.0625)/(3s) = 1.3299879414… → yazılı 1.3300. H4 (n = 2, en küçük grup; sınır): 10.052, 10.058 → μ = 10.055 → 10.0550 (USL'nin üstünde); V = 9/500000 → s = 0.0042426406871… → 0.0042; Cp = 3.9283710065… → 3.9284; Cpk = min(−0.005, 0.105)/(3s) = −0.3928371006… → −0.3928 (negatif Cpk geçerli). table-threshold-flag column cpk, yalnız lower 1.33 (dahil), yazılı hücre değeriyle: H2 0.9392 < 1.33 → low; H1 3.9498 → ok; H3 1.3300 = 1.33 → ok (SINIR: eşik dahil; dikkat: kesin Cpk 1.32998… eşiğin biraz altındadır, ama işaret 4 basamağa yuvarlanmış yazılı değerden verilir); H4 −0.3928 → low. upper verilmediği için high yazılmaz. table-xlsx-write: sayfa Cpk, başlık ve 4 satır; n, mean, stdev, cp, cpk sayı hücresi; hat ve durum metin.",
+  "sayfa": "Cpk",
+  "columns": [
+    "hat",
+    "n",
+    "mean",
+    "stdev",
+    "cp",
+    "cpk",
+    "durum"
+  ],
+  "rows": [
+    [
+      "H2",
+      "3",
+      "9.9683",
+      "0.0065",
+      "2.5616",
+      "0.9392",
+      "low"
+    ],
+    [
+      "H1",
+      "3",
+      "10.0007",
+      "0.0042",
+      "4.0032",
+      "3.9498",
+      "ok"
+    ],
+    [
+      "H3",
+      "4",
+      "10.0125",
+      "0.0094",
+      "1.7733",
+      "1.3300",
+      "ok"
+    ],
+    [
+      "H4",
+      "2",
+      "10.0550",
+      "0.0042",
+      "3.9284",
+      "-0.3928",
+      "low"
+    ]
+  ]
+}

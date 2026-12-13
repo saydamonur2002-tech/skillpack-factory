@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read 12 satır, hücreler metin. date-to-period date_column tarih, period month, output_column ay: her tarihin ilk 7 karakteri YYYY-MM (tarihler geçerli Gregoryen günler): 2026-08-20, 2026-08-31 → 2026-08; 2026-09-01, 2026-09-15, 2026-09-30 → 2026-09; 2026-10-01, 2026-10-14 (iki kez), 2026-10-31 → 2026-10; 2026-12-01, 2026-12-07, 2026-12-12 → 2026-12. Sınırlar: ay sonu/ay başı çiftleri (08-31/09-01, 09-30/10-01) ayrı aylara düşer; 31 günlük ayların 31'i geçerli; aynı gün iki şikâyet ayrı satırdır. table-group-count keys [ay] → sikayet_sayisi; diğer sütunlar düşer; ilk görülme sırası (CSV tarih sıralı) 2026-08, 2026-09, 2026-10, 2026-12: 2, 3, 4, 3; toplam 12. Sınır: 2026-11'de kayıt yok; group-count yalnız satırlardan grup kurar, 0 sayılı 2026-11 satırı yazılmaz. table-xlsx-write sayfa 'Şikâyet trendi', başlık + 4 satır; sikayet_sayisi sayı hücresi, ay metin.",
+  "sayfa": "Şikâyet trendi",
+  "columns": [
+    "ay",
+    "sikayet_sayisi"
+  ],
+  "rows": [
+    [
+      "2026-08",
+      "2"
+    ],
+    [
+      "2026-09",
+      "3"
+    ],
+    [
+      "2026-10",
+      "4"
+    ],
+    [
+      "2026-12",
+      "3"
+    ]
+  ]
+}
