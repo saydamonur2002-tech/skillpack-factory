@@ -20,6 +20,7 @@ except ImportError:  # Windows: kaynak sınırları iş nesnesiyle (kafes_window
 import selectors
 import shutil
 import signal
+import socket
 import stat
 import subprocess
 import sys
@@ -250,6 +251,30 @@ class Environment:
     last_isolation: dict = field(default_factory=dict)
     son_olcum: dict = field(default_factory=dict)  # macOS/Windows ölçüm koşusunun durum bildirimi (teşhis)
 
+    @staticmethod
+    def _yerel_kapilar(paket):
+        """Ölçüm için gözetmenin açtığı iki yerel kapı: geri döngüde dinleyen bir TCP soketi ve (Windows dışında)
+        ölçüm paketinin içinde herkesin bağlanabileceği bir Unix soketi. Kafesten birine bağlanılabiliyorsa
+        işçi aynı makinedeki servislere uzanabiliyor demektir (yerel_ag_yok, yerel_unix_soketi_yok)."""
+        tcp = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        kapilar, bilgi = [tcp], {}
+        try:
+            tcp.bind(("127.0.0.1", 0))
+            tcp.listen(1)
+            bilgi["yerel_port"] = tcp.getsockname()[1]
+            if os.name != "nt":
+                yol = Path(paket) / "kapi"
+                unix = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                kapilar.append(unix)
+                unix.bind(str(yol))
+                unix.listen(1)
+                os.chmod(yol, 0o666)
+        except OSError:
+            for k in kapilar:
+                k.close()
+            raise
+        return bilgi, kapilar
+
     def _probe(self, deps, python=True):
         """Zararsız kontrol programını işçiyle aynı kafeste çalıştırır; bir denetim bile tutmazsa
         RUNNER_UNAVAILABLE (§6: yalıtım sağlanamazsa güvenilmeyen kod çalıştırılmaz)."""
@@ -271,7 +296,14 @@ class Environment:
             raise RunnerError("RUNNER_UNAVAILABLE") from None
         izinli = sorted(kafes.IZINLI_KOK_GIRDILERI | {PurePosixPath(p).parts[1] for p in onekler}
                         | {PurePosixPath(a).parts[1] for a, _ in linkler})
-        arg = json.dumps({"deps": sorted(deps), "isaret": str(isaret), "izinli_kok": izinli})
+        kapilar = []
+        try:
+            kapi, kapilar = self._yerel_kapilar(bos_paket)
+        except OSError:
+            shutil.rmtree(isaret_dizini, ignore_errors=True)
+            raise RunnerError("RUNNER_UNAVAILABLE") from None
+        arg = json.dumps({"deps": sorted(deps), "isaret": str(isaret), "izinli_kok": izinli,
+                          "yerel_port": kapi["yerel_port"], "unix_kapi": f"{kafes.ICERDEKI_KOK}/kapi"})
         kafes_ = kafes.Kafes({"processes": 1, "memory_bytes": 268435456}, python_yolu=self.python,
                              paket_koku=bos_paket)
         try:
@@ -291,6 +323,8 @@ class Environment:
             raise RunnerError("RUNNER_UNAVAILABLE")
         finally:
             kafes_.temizle()
+            for k in kapilar:
+                k.close()
             shutil.rmtree(isaret_dizini, ignore_errors=True)
         yalitim = info.get("yalitim") or {}
         self.last_isolation = dict(yalitim)
@@ -311,6 +345,7 @@ class Environment:
         # Yalnız geçiş izni (0711): içerik listelenmez; işaret dosyasını Seatbelt profili ayrıca gizler.
         os.chmod(isaret_dizini, 0o711)
         cage = None
+        kapilar = []
         self.son_olcum = {}
         try:
             isaret = Path(isaret_dizini) / "isaret"
@@ -320,6 +355,10 @@ class Environment:
             (bos_paket / "ornek").write_bytes(b"x")
             modul.paket_hazirla(bos_paket)
             arg = modul.olcum_argumani(self.python, bos_paket, isaret, deps, limits)
+            kapi, kapilar = self._yerel_kapilar(bos_paket)  # paket_hazirla'dan sonra: Unix soketi 0666 kalsın
+            arg["yerel_port"] = kapi["yerel_port"]
+            if os.name != "nt":
+                arg["unix_kapi"] = str((bos_paket / "kapi").resolve())
             cage = modul.yeni(limits, python_yolu=self.python, paket_koku=bos_paket)
             command = cage.hazirla([self.python, "-I", "-c", modul.OLCUM_PROGRAMI, json.dumps(arg)],
                                    _clean_env(kafes.EV))
@@ -341,6 +380,8 @@ class Environment:
             if cage is not None:
                 cage.oldur()
                 cage.temizle()
+            for k in kapilar:
+                k.close()
             shutil.rmtree(isaret_dizini, ignore_errors=True)
         yalitim = info.get("yalitim") or {}
         self.last_isolation = dict(yalitim)

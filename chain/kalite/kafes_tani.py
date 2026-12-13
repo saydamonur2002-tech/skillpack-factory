@@ -18,7 +18,7 @@ CHAIN = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(CHAIN))
 
 from skillchain import kafes  # noqa: E402
-from skillchain.runner import _clean_env  # noqa: E402
+from skillchain.runner import Environment, _clean_env  # noqa: E402
 
 
 def platform_tanisi(python):
@@ -162,7 +162,10 @@ def macos_teshisi(python):
         bos_paket.mkdir()
         (bos_paket / "ornek").write_bytes(b"x")
         modul.paket_hazirla(bos_paket)
-        arg = json.dumps(modul.olcum_argumani(python, bos_paket, isaret, [], {}))
+        arg = modul.olcum_argumani(python, bos_paket, isaret, [], {})
+        kapi, kapilar = Environment._yerel_kapilar(bos_paket)
+        arg.update(yerel_port=kapi["yerel_port"], unix_kapi=str((bos_paket / "kapi").resolve()))
+        arg = json.dumps(arg)
         sarmal = ("import sys, traceback\nsys.argv = ['olcum', sys.argv[1]]\n"
                   "try:\n    exec(compile(sys.stdin.read(), 'olcum', 'exec'), {'__name__': '__main__'})\n"
                   "except BaseException:\n    traceback.print_exc()\n    sys.exit(3)\n")
@@ -173,6 +176,8 @@ def macos_teshisi(python):
                                cwd=paketli.cwd, preexec_fn=paketli._hazirlik_isi({}), timeout=120)
         finally:
             paketli.temizle()
+            for kp in kapilar:
+                kp.close()
             shutil.rmtree(isaret_dizini, ignore_errors=True)
         print(f"teşhis ölçüm programı: çıkış {r.returncode}")
         print("  stdout: " + r.stdout.decode("utf-8", "replace").strip()[-3000:])
@@ -261,7 +266,9 @@ def main(argv=None):
     print("python linkleri:", linkler)
     izinli = sorted(kafes.IZINLI_KOK_GIRDILERI | {PurePosixPath(x).parts[1] for x in onekler}
                     | {PurePosixPath(x).parts[1] for x, _ in linkler})
-    arg = json.dumps({"deps": [], "isaret": str(isaret), "izinli_kok": izinli})
+    kapi, _kapilar = Environment._yerel_kapilar(paket)  # Runner'ın ölçümüyle aynı yerel kapılar (süreç bitince kapanır)
+    arg = json.dumps({"deps": [], "isaret": str(isaret), "izinli_kok": izinli,
+                      "yerel_port": kapi["yerel_port"], "unix_kapi": f"{kafes.ICERDEKI_KOK}/kapi"})
     k = kafes.Kafes({"processes": 1, "memory_bytes": 268435456}, python_yolu=a.python, paket_koku=paket)
     try:
         try:

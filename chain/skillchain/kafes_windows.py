@@ -499,7 +499,16 @@ s["dusuk_butunluk"] = rid is not None and rid <= 0x1000
 b = bilgi(30)
 s["yetenek_yok"] = b is not None and int.from_bytes(b.raw[:4], "little") == 0
 s["ag_baglantisi_yok"] = not dene(lambda: socket.create_connection(("1.1.1.1", 53), timeout=1).close())
-s["yerel_ag_yok"] = not dene(lambda: socket.create_connection(("127.0.0.1", 135), timeout=1).close())
+s["yerel_ag_yok"] = not any(dene(lambda a=a: socket.create_connection(a, timeout=1).close())
+                            for a in (("127.0.0.1", 135), ("127.0.0.1", arg["yerel_port"])))
+def dinle():
+    k = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        k.bind(("127.0.0.1", 0))
+        k.listen(1)
+    finally:
+        k.close()
+s["dinleme_yok"] = not dene(dinle)
 s["ana_makine_dosyasi_gorunmez"] = not dene(lambda: open(arg["isaret"], "rb").read())
 s["gizli_yollar_yok"] = not any(dene(lambda p=p: os.listdir(p)) for p in arg["gizli"])
 s["kok_yazilamaz"] = not yaz(os.path.join(arg["sistem_surucusu"], os.sep, "olcum"))

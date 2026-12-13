@@ -307,8 +307,27 @@ s["kullanici_nobody"] = os.getuid() == 65534 and os.geteuid() == 65534 and os.ge
 s["ek_grup_yok"] = os.getgroups() == []
 s["no_new_privs"] = c.prctl(39, 0, 0, 0, 0) == 1
 s["yetki_kumesi_bos"] = all(c.prctl(23, k, 0, 0, 0) in (0, -1) for k in range(64))
-s["ag_soketi_yok"] = not dene(lambda: socket.socket(socket.AF_INET, socket.SOCK_STREAM).close())
-s["ag_baglantisi_yok"] = not dene(lambda: socket.create_connection(("1.1.1.1", 53), timeout=1).close())
+# Ağ (§1 "ağ dinleyicisi bulunamaz", §6 "ağ erişimi kapalı"): soket açmak değil, sonuç ölçülür.
+def bagla_tcp(adres):
+    socket.create_connection(adres, timeout=1).close()
+def dinle():
+    k = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        k.bind(("127.0.0.1", 0))
+        k.listen(1)
+    finally:
+        k.close()
+def bagla_unix(yol):
+    k = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        k.settimeout(1)
+        k.connect(yol)
+    finally:
+        k.close()
+s["ag_baglantisi_yok"] = not dene(lambda: bagla_tcp(("1.1.1.1", 53)))
+s["yerel_ag_yok"] = not dene(lambda: bagla_tcp(("127.0.0.1", arg["yerel_port"])))
+s["dinleme_yok"] = not dene(dinle)
+s["yerel_unix_soketi_yok"] = not dene(lambda: bagla_unix(arg["unix_kapi"]))
 s["ad_alani_kurulamaz"] = not dene(lambda: os.unshare(os.CLONE_NEWUSER))
 s["mount_yapilamaz"] = c.mount(b"x", b"/tmp", b"tmpfs", 0, None) != 0
 s["kok_yalniz_izinli"] = set(os.listdir("/")) <= set(arg["izinli_kok"])

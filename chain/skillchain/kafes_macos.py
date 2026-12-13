@@ -142,8 +142,8 @@ def profil(okunur, yazilir, calistirilir):
         "(allow sysctl-read)",
         "(allow process-info* (target self))",
         "(allow signal (target self))",
-        # Ağ: yalnız bağlantı değil soket açmak da yasak (ag_soketi_yok). "deny default" altında soket yine de
-        # açılabiliyordu (88b2329 ölçümü); açık kural etkisini bu commit sınar.
+        # Ağ kapalı: bağlantı ve dinleme yok (yerel_ag_yok, dinleme_yok, yerel_unix_soketi_yok ölçer). Soket açmak
+        # tek başına ağ erişimi değildir; standart onu yasaklamaz (Onur, 13 Aralık).
         "(deny system-socket)",
         "(deny network*)",
     ]
@@ -272,8 +272,27 @@ def gruplar():
 s["ek_grup_yok"] = gruplar() <= {arg["gid"]}
 s["yetki_geri_alinamaz"] = not dene(lambda: os.setuid(0))
 s["seatbelt_icinde"] = libc.sandbox_check(os.getpid(), None, 0) == 1
-s["ag_soketi_yok"] = not dene(lambda: socket.socket(socket.AF_INET, socket.SOCK_STREAM).close())
-s["ag_baglantisi_yok"] = not dene(lambda: socket.create_connection(("1.1.1.1", 53), timeout=1).close())
+# Ağ (§1 "ağ dinleyicisi bulunamaz", §6 "ağ erişimi kapalı"): soket açmak değil, sonuç ölçülür.
+def bagla_tcp(adres):
+    socket.create_connection(adres, timeout=1).close()
+def dinle():
+    k = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        k.bind(("127.0.0.1", 0))
+        k.listen(1)
+    finally:
+        k.close()
+def bagla_unix(yol):
+    k = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        k.settimeout(1)
+        k.connect(yol)
+    finally:
+        k.close()
+s["ag_baglantisi_yok"] = not dene(lambda: bagla_tcp(("1.1.1.1", 53)))
+s["yerel_ag_yok"] = not dene(lambda: bagla_tcp(("127.0.0.1", arg["yerel_port"])))
+s["dinleme_yok"] = not dene(dinle)
+s["yerel_unix_soketi_yok"] = not dene(lambda: bagla_unix(arg["unix_kapi"]))
 # macOS istisnası (kok_adlari_gorunur): kökteki adlar görünebilir (yükleyici kökü okumadan program açılmıyor).
 # Ölçülen: kökün altındaki, izin verilmemiş dizinlerin içi listelenemez.
 s["kok_alti_listelenemez"] = not any(dene(lambda y=y: os.listdir(y)) for y in ("/Applications", "/Library", "/opt",
