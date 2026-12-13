@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: envanter 7 satır, ölçüm 7 satır, hücreler metin. table-join left envanter, right ölçüm, keys [trafo_id], iç birleşim: sütunlar trafo_id, fider, guc_kva, ardından ölçümün anahtar olmayan sütunları olcum_ayi, tepe_kva; satırlar envanter (sol) sırasıyla TR-1001 … TR-1006. Sınır durumu: TR-1007 (ölçümü yok) ve TR-1008 (envanterde yok) iç birleşimde düşer. table-column-divide yuklenme_orani = tepe_kva / guc_kva, 4 basamak half_up: TR-1001 400/400 = 1 → 1.0000; TR-1002 412.5/630 = 0.6547619… → 0.6548; TR-1003 281.3/250 = 1.1252 → 1.1252; TR-1004 185/1000 = 0.185 → 0.1850; TR-1005 32/160 = 0.2 → 0.2000; TR-1006 250.02/400 = 0.62505, tam yarı → 0.6251 (yarımda çift 0.6250 verirdi). table-threshold-flag lower 0.2, upper 1.0 (eşikler dahil, sayısal karşılaştırma): TR-1001 1.0000 = üst eşik → ok (sınır); TR-1002 → ok; TR-1003 1.1252 > 1.0 → high; TR-1004 0.1850 < 0.2 → low; TR-1005 0.2000 = alt eşik → ok (sınır); TR-1006 → ok. table-xlsx-write: sayfa 'Trafo yuklenme', guc_kva, tepe_kva, yuklenme_orani sayı hücresi.",
+  "sayfa": "Trafo yuklenme",
+  "columns": [
+    "trafo_id",
+    "fider",
+    "guc_kva",
+    "olcum_ayi",
+    "tepe_kva",
+    "yuklenme_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "TR-1001",
+      "F-01",
+      "400",
+      "2026-11",
+      "400",
+      "1.0000",
+      "ok"
+    ],
+    [
+      "TR-1002",
+      "F-01",
+      "630",
+      "2026-11",
+      "412.5",
+      "0.6548",
+      "ok"
+    ],
+    [
+      "TR-1003",
+      "F-02",
+      "250",
+      "2026-11",
+      "281.3",
+      "1.1252",
+      "high"
+    ],
+    [
+      "TR-1004",
+      "F-02",
+      "1000",
+      "2026-11",
+      "185",
+      "0.1850",
+      "low"
+    ],
+    [
+      "TR-1005",
+      "F-03",
+      "160",
+      "2026-11",
+      "32",
+      "0.2000",
+      "ok"
+    ],
+    [
+      "TR-1006",
+      "F-03",
+      "400",
+      "2026-11",
+      "250.02",
+      "0.6251",
+      "ok"
+    ]
+  ]
+}

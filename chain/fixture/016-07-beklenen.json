@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 12 satır (sayac, tarih, tuketim_kwh). date-to-period period month → ay sütunu: 2026-01-30/31 → 2026-01, 2026-02-01 ve 2026-02-28 → 2026-02, 2026-03-01/15/31 → 2026-03, 2026-04-01 → 2026-04 (ay sınırları sınır durumu). table-group-sum keys [sayac, ay], sum [tuketim_kwh], kesin toplam, kesir basamağı gruptaki en çok basamak, sütunlar sayac, ay, tuketim_kwh (tarih düşer), gruplar ilk görülme sırasıyla: (AS-01, 2026-01) 12.5 + 13.25 = 25.75; (AS-02, 2026-01) 30; (AS-01, 2026-02) 11.75 + 10 = 21.75; (AS-02, 2026-02) 28.4 + 31.6 = 60.0; (AS-02, 2026-03) 29 + 27.0 = 56.0; (AS-01, 2026-03) 9.5; (AS-03, 2026-03) 5.0; (AS-03, 2026-04) 5.00. table-column-stats value_columns [tuketim_kwh], group_column sayac, decimals 2; çıkış uzun biçimli yeni tablo (sayac, column, count, min, max, mean, stdev), gruplar ilk görülme sırası AS-01, AS-02, AS-03; min/max en kısa yazım, mean ve stdev half_up 2 basamak: AS-01 aylıklar 25.75, 21.75, 9.5: n 3, min 9.5, max 25.75, μ = 57/3 = 19 → 19.00; sapmalar 6.75, 2.75, −9.5, kareler 45.5625 + 7.5625 + 90.25 = 143.375, V = 143.375/2 = 71.6875, s = 8.46684711… → 8.47. AS-02 aylıklar 30, 60.0, 56.0: n 3, min 30, max 60 (60.0 en kısa yazımla 60), μ = 146/3 = 48.666… → 48.67; sapmalar −18.666…, 11.333…, 7.333…, kareler toplamı 1592/3, V = 796/3 = 265.333…, s = 16.28905563… → 16.29. AS-03 aylıklar 5.0, 5.00 (iki ay, eşit değer; sınır durumu): n 2, min 5, max 5, μ 5 → 5.00, V 0 → s 0 → 0.00. Her grupta n ≥ 2 olduğu için stdev boş değildir. table-xlsx-write: sayfa 'Aylik tuketim ozeti', başlık + 3 satır; count, min, max, mean, stdev sayı hücresi, sayac ve column metin.",
+  "sayfa": "Aylik tuketim ozeti",
+  "columns": [
+    "sayac",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev"
+  ],
+  "rows": [
+    [
+      "AS-01",
+      "tuketim_kwh",
+      "3",
+      "9.5",
+      "25.75",
+      "19.00",
+      "8.47"
+    ],
+    [
+      "AS-02",
+      "tuketim_kwh",
+      "3",
+      "30",
+      "60",
+      "48.67",
+      "16.29"
+    ],
+    [
+      "AS-03",
+      "tuketim_kwh",
+      "2",
+      "5",
+      "5",
+      "5.00",
+      "0.00"
+    ]
+  ]
+}

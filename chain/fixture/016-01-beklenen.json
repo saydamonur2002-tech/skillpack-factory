@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı. Kademe tablosu örnek değerdir, gerçek bir tarife değildir: 1. kademe (0, 150] × 1.80, 2. kademe (150, 400] × 2.40, 3. kademe 400 üstü × 3.10 (TL/kWh); alt sınır hariç, üst sınır dahil; her satır ayrı ücretlendirilir. csv-table-read: 8 satır, hücreler metin. tiered-rate-apply (decimals 2, kesin hesap, sonda tek half_up): A-101 0 → 0.00 (sınır, q = 0). A-102/2026-11 150 → tamamı 1. kademe (sınır) 150 × 1.80 = 270 → 270.00. A-103 150.5 → 270 + 0.5 × 2.40 = 271.2 → 271.20. A-104 400 → 270 + 250 × 2.40 = 870, 3. kademeye 0 (sınır) → 870.00. A-105 612.75 → 870 + 212.75 × 3.10 = 870 + 659.525 = 1529.525, tam yarı → 1529.53 (yarımda çift 1529.52 verirdi). A-106 10.125 → 10.125 × 1.80 = 18.225, tam yarı → 18.23 (yarımda çift 18.22). A-102/2026-12 98.4 → 177.12 (aynı abone ikinci satır, toplanmaz, ayrı ücretlenir). A-107 275.3 → 270 + 125.3 × 2.40 = 270 + 300.72 = 570.72. table-column-round tutar_tl, 2 basamak: değerler zaten tam 2 kesir basamaklı olduğundan değişmez (aynı basamakla ikinci yuvarlama zararsızdır). table-xlsx-write: sayfa Fatura, başlık ve 8 satır; kwh ve tutar_tl sayı hücresi, abone ve donem metin.",
+  "sayfa": "Fatura",
+  "columns": [
+    "abone",
+    "donem",
+    "kwh",
+    "tutar_tl"
+  ],
+  "rows": [
+    [
+      "A-101",
+      "2026-11",
+      "0",
+      "0.00"
+    ],
+    [
+      "A-102",
+      "2026-11",
+      "150",
+      "270.00"
+    ],
+    [
+      "A-103",
+      "2026-11",
+      "150.5",
+      "271.20"
+    ],
+    [
+      "A-104",
+      "2026-11",
+      "400",
+      "870.00"
+    ],
+    [
+      "A-105",
+      "2026-11",
+      "612.75",
+      "1529.53"
+    ],
+    [
+      "A-106",
+      "2026-11",
+      "10.125",
+      "18.23"
+    ],
+    [
+      "A-102",
+      "2026-12",
+      "98.4",
+      "177.12"
+    ],
+    [
+      "A-107",
+      "2026-11",
+      "275.3",
+      "570.72"
+    ]
+  ]
+}
