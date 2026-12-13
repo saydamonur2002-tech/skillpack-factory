@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Isıl değerler UYDURMA örnektir, gerçek şebeke değeri değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. gas-sm3-to-kwh (calorific_value sütundan ust_isil_kcal, birim kcal/Sm3, çarpan 4.1868/3600 = 0.001163 kesin, decimals 2, half_up, tek yuvarlama): A-101/2026-01: 182.4 × 9155 × 0.001163 = 1942.061136 → 1942.06; A-101/2026-02: 165.75 × 9180 × 0.001163 = 1769.603355 → 1769.60; B-205/2026-01: 0 → 0.00 (sınır: sıfır tüketim); B-205/2026-02: 250 × 9140 × 0.001163 = 2657.455 → tam yarı, half_up → 2657.46; A-101/2026-03: 120.5 × 9120 × 0.001163 = 1278.09048 → 1278.09; C-310/2026-01: 1250.80 × 9155 × 0.001163 = 13317.599062 → 13317.60; C-310/2026-02: 125 × 9160 × 0.001163 = 1331.635 → tam yarı, half_up → 1331.64; B-205/2026-03: 47.3 × 9120 × 0.001163 = 501.690288 → 501.69. energy_kwh sona eklenir, girdi hücreleri aynen kalır (1250.80 yine 1250.80). table-group-sum keys [abone], sum_columns [hacim_sm3, energy_kwh], ilk görülme sırası A-101, B-205, C-310; toplam kesin, kesir basamağı gruptaki en çok basamak: A-101 hacim 182.4 + 165.75 + 120.5 = 468.65, enerji 1942.06 + 1769.60 + 1278.09 = 4989.75; B-205 hacim 0 + 250 + 47.3 = 297.3 (en çok 1 basamak), enerji 0.00 + 2657.46 + 501.69 = 3159.15; C-310 hacim 1250.80 + 125 = 1375.80 (2 basamak korunur), enerji 13317.60 + 1331.64 = 14649.24. Sınır durumu: toplam yuvarlanmış satır değerlerinin toplamıdır; C-310'un kesin enerjisi 14649.234062 (→ 14649.23) iken zincir 14649.24 verir (sözleşmedeki 019-01 notu). donem ve ust_isil_kcal sütunları gruplamada düşer. table-xlsx-write: sayfa Enerji, başlık ve 3 satır; hacim_sm3 ve energy_kwh sayı hücresi, abone metin.",
+  "sayfa": "Enerji",
+  "columns": [
+    "abone",
+    "hacim_sm3",
+    "energy_kwh"
+  ],
+  "rows": [
+    [
+      "A-101",
+      "468.65",
+      "4989.75"
+    ],
+    [
+      "B-205",
+      "297.3",
+      "3159.15"
+    ],
+    [
+      "C-310",
+      "1375.80",
+      "14649.24"
+    ]
+  ]
+}

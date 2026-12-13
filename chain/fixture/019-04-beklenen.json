@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı. Tarife kademeleri ve fiyatlar UYDURMA örnektir, gerçek tarife değildir. csv-table-read: 8 satır. tiered-rate-apply (up_to birikimli: 1500 → 1.25; 4000 → 1.48; null → 1.875; kademe (alt, üst], tutar kesin, sonda bir kez 2 basamak half_up): 1. kademenin tamamı 1500 × 1.25 = 1875; 2. kademenin tamamı 2500 × 1.48 = 3700. AB-01: 0 → 0.00. AB-02: 1500 sınırda, tamamı 1. kademe → 1875 → 1875.00. AB-03: 1875 + 0.01 × 1.48 = 1875.0148 → 1875.01 (sınırın hemen üstü). AB-04: 1875 + 1250.5 × 1.48 = 1875 + 1850.74 = 3725.74. AB-05: 4000 sınırda → 1875 + 3700 = 5575 → 5575.00, 3. kademeye 0. AB-06: 5575 + 1321.2 × 1.875 = 5575 + 2477.25 = 8052.25. AB-07: 101.3 × 1.25 = 126.625 → tam yarı → 126.63 (half_even olsaydı 126.62). AB-08: 12.6 × 1.25 = 15.75. Çıkış: girdi sütunları aynen, sonra enerji_bedeli_tl. table-xlsx-write: sayfa Fatura, başlık ve 8 satır; tuketim_kwh ve enerji_bedeli_tl sayı hücresi.",
+  "sayfa": "Fatura",
+  "columns": [
+    "abone",
+    "donem",
+    "tuketim_kwh",
+    "enerji_bedeli_tl"
+  ],
+  "rows": [
+    [
+      "AB-01",
+      "2026-01",
+      "0",
+      "0.00"
+    ],
+    [
+      "AB-02",
+      "2026-01",
+      "1500",
+      "1875.00"
+    ],
+    [
+      "AB-03",
+      "2026-01",
+      "1500.01",
+      "1875.01"
+    ],
+    [
+      "AB-04",
+      "2026-01",
+      "2750.5",
+      "3725.74"
+    ],
+    [
+      "AB-05",
+      "2026-01",
+      "4000",
+      "5575.00"
+    ],
+    [
+      "AB-06",
+      "2026-01",
+      "5321.2",
+      "8052.25"
+    ],
+    [
+      "AB-07",
+      "2026-01",
+      "101.3",
+      "126.63"
+    ],
+    [
+      "AB-08",
+      "2026-01",
+      "12.6",
+      "15.75"
+    ]
+  ]
+}

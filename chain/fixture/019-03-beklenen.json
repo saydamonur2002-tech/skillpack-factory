@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. k = 2400000, a = 2, b = 5 ve izin değerleri UYDURMA örnektir; gerçek gaz, boru ya da standart katsayısı değildir. csv-table-read: 6 satır. gas-pipe-sizing: tam sayı üsler; ΔP (Pa) = 2400000·L·Q²/D⁵; adaylar 2 ve 5 çarpanlı (16 = 2⁴, 20, 25 = 5², 32 = 2⁵, 40, 50) olduğundan her ΔP en çok 30 kesir basamaklı kesin ondalıktır, I = ΔP (30 basamak ızgarası sorunu yok). formula_unit Pa, allowed_loss_unit mbar → c = 1/100, izin_f = izin × 100 Pa; pressure_loss = I/100 mbar, 3 basamak half_up. H-01 (Q 2.5, L 12, izin 100 Pa): D16 703125/4096 ≈ 171.66 Pa > 100; D20 = 56.25 ≤ 100 → 20; 0.5625 mbar → tam yarı → 0.563 (half_even olsaydı 0.562). H-02 (0.8, 6, 50 Pa): D16 = 1125/128 = 8.7890625 ≤ 50 → ilk aday 16; 0.087890625 → 0.088. H-03 (12, 30, 200 Pa): D16 ≈ 9887.70, D20 3240, D25 1061.6832, D32 1265625/4096 ≈ 308.99 hepsi > 200; D40 = 101.25 ≤ 200 → 40; 1.0125 → tam yarı → 1.013 (half_even olsaydı 1.012). H-04 (2, 10, 30 Pa): D16 46875/512 ≈ 91.55 > 30; D20 = 2400000·10·4/3200000 = 30 = izin_f (eşitlik yeterli, sınır) → 20; 0.3 → 0.300. H-05 (40, 50, 100 Pa): en büyük çap D50 = 3072/5 = 614.4 > 100 → hiçbir aday yetmez → diameter_mm ve pressure_loss boş metin. H-06 (6, 25, 150 Pa): D25 = 221.184 > 150; D32 = 2109375/32768 ≈ 64.373 ≤ 150 → aday metni '32.0' kanonik biçimde '32' yazılır; 2109375/3276800 mbar ≈ 0.64373 → 0.644. Çıkış: girdi sütunları aynen, sonra diameter_mm, pressure_loss. table-xlsx-write: sayfa 'Boru cap'; Q_m3h, L_m, izin_mbar sayı hücresi; diameter_mm ve pressure_loss H-05'te boş olduğu için number_columns'a konmadı, metin hücresi olarak yazılır.",
+  "sayfa": "Boru cap",
+  "columns": [
+    "hat",
+    "Q_m3h",
+    "L_m",
+    "izin_mbar",
+    "diameter_mm",
+    "pressure_loss"
+  ],
+  "rows": [
+    [
+      "H-01",
+      "2.5",
+      "12",
+      "1",
+      "20",
+      "0.563"
+    ],
+    [
+      "H-02",
+      "0.8",
+      "6",
+      "0.5",
+      "16",
+      "0.088"
+    ],
+    [
+      "H-03",
+      "12",
+      "30",
+      "2",
+      "40",
+      "1.013"
+    ],
+    [
+      "H-04",
+      "2",
+      "10",
+      "0.3",
+      "20",
+      "0.300"
+    ],
+    [
+      "H-05",
+      "40",
+      "50",
+      "1",
+      "",
+      ""
+    ],
+    [
+      "H-06",
+      "6",
+      "25",
+      "1.5",
+      "32",
+      "0.644"
+    ]
+  ]
+}
