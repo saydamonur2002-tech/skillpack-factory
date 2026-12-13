@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Kademe sınırları ve fiyatlar uydurma örnektir, gerçek tarife değildir. csv-table-read (ayraç virgül): 7 satır, hücreler metin. tiered-rate-apply: 1. kademe (0, 10] × 8.4; 2. kademe (10, 20] × 12.6; 3. kademe 20 üstü × 19.35; tam tutar kesin, tek kez decimals 2 half_up; ek yuvarlama adımı yok. 1. kademenin tamamı 10 × 8.4 = 84; 2. kademenin tamamı 10 × 12.6 = 126. A-101: 0 → 0.00 (sınır durumu). A-102: 10 sınırda, tamamı 1. kademe → 84 → 84.00 (sınır durumu). A-103: 84 + 0.5 × 12.6 = 84 + 6.3 = 90.3 → 90.30. A-104: 20 sınırda → 84 + 126 = 210, 3. kademeye 0 → 210.00 (sınır durumu). A-105: 210 + 7.1 × 19.35 = 210 + 137.385 = 347.385 → tam yarı, half_up 347.39 (half_even 347.38 verirdi). A-106: 84 + 5.25 × 12.6 = 84 + 66.15 = 150.15 → 150.15. A-107: 3.7 × 8.4 = 31.08 → 31.08. Sütunlar abone, donem, tuketim_m3, tutar; satır sırası aynı. table-xlsx-write: sayfa Su faturası, başlık ve 7 satır; tuketim_m3 ve tutar sayı hücresi, abone ve donem metin.",
+  "sayfa": "Su faturası",
+  "columns": [
+    "abone",
+    "donem",
+    "tuketim_m3",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "A-101",
+      "2026-11",
+      "0",
+      "0.00"
+    ],
+    [
+      "A-102",
+      "2026-11",
+      "10",
+      "84.00"
+    ],
+    [
+      "A-103",
+      "2026-11",
+      "10.5",
+      "90.30"
+    ],
+    [
+      "A-104",
+      "2026-11",
+      "20",
+      "210.00"
+    ],
+    [
+      "A-105",
+      "2026-11",
+      "27.1",
+      "347.39"
+    ],
+    [
+      "A-106",
+      "2026-11",
+      "15.25",
+      "150.15"
+    ],
+    [
+      "A-107",
+      "2026-11",
+      "3.7",
+      "31.08"
+    ]
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. Su verileri uydurma örnektir; limit, eşik ve ölçüm değerleri gerçek mevzuat ya da standart değeri değildir. (0.9 verim eşiği uydurmadır.) Zincirde 100 ile çarpma becerisi olmadığından verim yüzde değil 0–1 oranıdır ve eşik de oran olarak 0.9 verilir. csv-table-read: 7 satır. table-column-subtract giderilen_ntu = giris_ntu − cikis_ntu, kesir basamağı işlenenlerin büyüğü: 20 − 2 = 18; 32 − 3 = 29; 12.5 − 1.8 = 10.7; 8.4 − 0.42 = 7.98; 6 − 6 = 0; 4.0 − 4.4 = -0.4 (çıkış girişten kötü); 15 − 0.00 = 15.00. table-column-divide verim = giderilen_ntu / giris_ntu, 4 basamak half_up: 18 / 20 = 0.9 → 0.9000; 29 / 32 = 0.90625 → 0.9063 (tam yarı, yukarı); 10.7 / 12.5 = 0.856 → 0.8560; 7.98 / 8.4 = 0.95 → 0.9500; 0 / 6 = 0 → 0.0000 (eksi işaretsiz sıfır, 4 kesir basamağı); -0.4 / 4.0 = -0.1 → -0.1000; 15.00 / 15 = 1 → 1.0000. table-threshold-flag verim, yalnız lower 0.9 (dahil): 0.9000 ok (eşiğe eşit, sınır); 0.9063 ok; 0.8560 low; 0.9500 ok; 0.0000 low; -0.1000 low; 1.0000 ok (upper yok). table-xlsx-write sayfa 'Giderim verimi'; giris_ntu, cikis_ntu, giderilen_ntu, verim sayı hücresi, tarih ve durum metin.",
+  "sayfa": "Giderim verimi",
+  "columns": [
+    "tarih",
+    "giris_ntu",
+    "cikis_ntu",
+    "giderilen_ntu",
+    "verim",
+    "durum"
+  ],
+  "rows": [
+    [
+      "2026-11-02",
+      "20",
+      "2",
+      "18",
+      "0.9000",
+      "ok"
+    ],
+    [
+      "2026-11-03",
+      "32",
+      "3",
+      "29",
+      "0.9063",
+      "ok"
+    ],
+    [
+      "2026-11-04",
+      "12.5",
+      "1.8",
+      "10.7",
+      "0.8560",
+      "low"
+    ],
+    [
+      "2026-11-05",
+      "8.4",
+      "0.42",
+      "7.98",
+      "0.9500",
+      "ok"
+    ],
+    [
+      "2026-11-06",
+      "6",
+      "6",
+      "0",
+      "0.0000",
+      "low"
+    ],
+    [
+      "2026-11-07",
+      "4.0",
+      "4.4",
+      "-0.4",
+      "-0.1000",
+      "low"
+    ],
+    [
+      "2026-11-08",
+      "15",
+      "0.00",
+      "15.00",
+      "1.0000",
+      "ok"
+    ]
+  ]
+}

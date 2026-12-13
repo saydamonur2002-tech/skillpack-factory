@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Su verileri uydurma örnektir; limit, eşik ve ölçüm değerleri gerçek mevzuat ya da standart değeri değildir. (4 ve 48 saat eşikleri uydurmadır.) csv-table-read: 7 satır. table-column-divide bekleme_saat = hacim_m3 / cekis_m3_saat, kesin bölüm sonra 2 basamak half_up: Tepe 2000 / 150 = 13.333… → 13.33; Merkez 4800 / 100 = 48 → 48.00; Sanayi 1200 / 300 = 4 → 4.00; Koy 500 / 250 = 2 → 2.00; Yayla 1001 / 8 = 125.125 → 125.13 (tam yarı, sıfırdan uzağa); Liman 50.5 / 4 = 12.625 → 12.63 (tam yarı); Bahce 750 / 15.5 = 48.387… → 48.39. table-threshold-flag bekleme_saat, lower 4, upper 48 (ikisi de dahil): 13.33 ok; 48.00 ok (üst eşiğe eşit, sınır); 4.00 ok (alt eşiğe eşit, sınır); 2.00 < 4 → low; 125.13 > 48 → high; 12.63 ok; 48.39 > 48 → high. table-xlsx-write sayfa 'Depo bekleme'; hacim_m3, cekis_m3_saat, bekleme_saat sayı hücresi.",
+  "sayfa": "Depo bekleme",
+  "columns": [
+    "depo",
+    "hacim_m3",
+    "cekis_m3_saat",
+    "bekleme_saat",
+    "durum"
+  ],
+  "rows": [
+    [
+      "Tepe",
+      "2000",
+      "150",
+      "13.33",
+      "ok"
+    ],
+    [
+      "Merkez",
+      "4800",
+      "100",
+      "48.00",
+      "ok"
+    ],
+    [
+      "Sanayi",
+      "1200",
+      "300",
+      "4.00",
+      "ok"
+    ],
+    [
+      "Koy",
+      "500",
+      "250",
+      "2.00",
+      "low"
+    ],
+    [
+      "Yayla",
+      "1001",
+      "8",
+      "125.13",
+      "high"
+    ],
+    [
+      "Liman",
+      "50.5",
+      "4",
+      "12.63",
+      "ok"
+    ],
+    [
+      "Bahce",
+      "750",
+      "15.5",
+      "48.39",
+      "high"
+    ]
+  ]
+}
