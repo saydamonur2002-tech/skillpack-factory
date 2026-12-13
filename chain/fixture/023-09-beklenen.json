@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; gerçek değer değildir. Olay sayıları, tarihler ve 0.32 milyon adam-saat (320 000 saat) gerçek değer değildir. csv-table-read: 10 satır. table-group-count keys [olay_turu], output_column olay_sayisi; gruplar ilk görülme sırasıyla: Düşen kaya (OL-01, OL-05, OL-09) 3, Kayma-düşme (OL-02, OL-04, OL-07, OL-10) 4, Ekipman çarpması (OL-03, OL-08) 2, Elektrik (OL-06) 1 (tek olaylı tür, sınır durumu); olay_no, tarih, bolge düşer; toplam 10. table-column-divide olay_sikligi = olay_sayisi / 0.32 (sabit payda), kesin bölüm, 2 basamak half_up: Düşen kaya 3/0.32 = 9.375 → tam yarı → 9.38; Kayma-düşme 4/0.32 = 12.5 → 12.50; Ekipman çarpması 2/0.32 = 6.25 → 6.25; Elektrik 1/0.32 = 3.125 → tam yarı → 3.13 (sınır durumu; half_even 3.12 verirdi). table-xlsx-write: sayfa 'Olay sıklığı', başlık + 4 satır; olay_sayisi ve olay_sikligi sayı hücresi, olay_turu metin.",
+  "sayfa": "Olay sıklığı",
+  "columns": [
+    "olay_turu",
+    "olay_sayisi",
+    "olay_sikligi"
+  ],
+  "rows": [
+    [
+      "Düşen kaya",
+      "3",
+      "9.38"
+    ],
+    [
+      "Kayma-düşme",
+      "4",
+      "12.50"
+    ],
+    [
+      "Ekipman çarpması",
+      "2",
+      "6.25"
+    ],
+    [
+      "Elektrik",
+      "1",
+      "3.13"
+    ]
+  ]
+}

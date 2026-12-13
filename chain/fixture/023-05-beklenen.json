@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı (fractions ile denetlendi). Madencilik verileri uydurma örnektir; blok hacimleri ve yoğunluklar gerçek değer değildir. csv-table-read: 7 satır. table-column-multiply tonaj_t = hacim_m3 × yogunluk_t_m3, 1 kesir, half_up: R01 15625×2.45 = 38281.25 → 38281.3 (sınır: tam yarı, half_up yukarı; half_even olsaydı 38281.2); R02 15625×2.38 = 37187.5 → 37187.5; R03 15625×2.85 = 44531.25 → 44531.3 (tam yarı); R04 7812.5×2.91 = 22734.375 → 22734.4 (yarım blok); R05 15625×2.62 = 40937.5; R06 15625×2.78 = 43437.5; R07 3906.25×2.41 = 9414.0625 → 9414.1 (çeyrek blok). table-group-sum keys [zon], sum [hacim_m3, tonaj_t], ilk görülme sırası Oksit, Sulfur, Gecis; blok ve yogunluk_t_m3 sütunları düşer. Oksit hacim 15625 + 15625 + 3906.25 = 35156.25 (en çok 2 kesir), tonaj 38281.3 + 37187.5 + 9414.1 = 84882.9; Sulfur hacim 15625 + 7812.5 + 15625 = 39062.5, tonaj 44531.3 + 22734.4 + 43437.5 = 110703.2; Gecis tek blok (sınır: tek satırlı grup): hacim 15625, tonaj 40937.5. Toplamlar yuvarlanmış blok tonajlarının kesin toplamıdır (Oksit kesin değeri 84882.8125, Sulfur 110703.125; yuvarlama farkı 0.1'in altında). table-xlsx-write sayfa 'Rezerv', başlık + 3 satır; hacim_m3 ve tonaj_t sayı hücresi, zon metin.",
+  "sayfa": "Rezerv",
+  "columns": [
+    "zon",
+    "hacim_m3",
+    "tonaj_t"
+  ],
+  "rows": [
+    [
+      "Oksit",
+      "35156.25",
+      "84882.9"
+    ],
+    [
+      "Sulfur",
+      "39062.5",
+      "110703.2"
+    ],
+    [
+      "Gecis",
+      "15625",
+      "40937.5"
+    ]
+  ]
+}

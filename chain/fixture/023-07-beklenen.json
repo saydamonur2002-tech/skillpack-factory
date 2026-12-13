@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı (ortalama kesin kesir, tek yuvarlama 2 basamak half_up; stdev V = Σ(x − μ)²/(n − 1), 50 basamak bölme ve karekök, sonra 2 basamak half_up). Veriler uydurma örnektir; gerçek değer değildir. Tenörler ve derinlikler gerçek sondaj verisi değildir. csv-table-read: 9 satır. table-column-stats group_column kuyu, value_columns [au_gt, cu_pct]; gruplar ilk görülme sırasıyla DH-01, DH-02, DH-03; her grupta önce au_gt sonra cu_pct; derinlik_m düşer. DH-01 au_gt: 2.50, 3.10, 1.85, 4.0; n 4; min 1.85; max 4.0 → en kısa biçim 4; μ = 11.45/4 = 2.8625 → 2.86; sapmalar −0.3625, 0.2375, −1.0125, 1.1375, kareler toplamı 2.506875, V = 0.835625, s = 0.91412… → 0.91. DH-01 cu_pct: 0.42, 0.55, 0.38, 0.61; μ = 1.96/4 = 0.49 → 0.49; kareler 0.0049 + 0.0036 + 0.0121 + 0.0144 = 0.035, V = 0.011666…, s = 0.10801… → 0.11; min 0.38, max 0.61. DH-02 au_gt: 1.20, 1.25; min 1.20 → 1.2; max 1.25; μ = 2.45/2 = 1.225 → tam yarı → 1.23 (sınır durumu; half_even 1.22 verirdi); V = 2 × 0.025² / 1 = 0.00125, s = 0.035355… → 0.04. DH-02 cu_pct: 0.31, 0.29; min 0.29, max 0.31; μ 0.30; V = 0.0002, s = 0.014142… → 0.01. DH-03 au_gt: 0.90, 0.90, 0.90 (bütün değerler eşit; sınır durumu): min ve max 0.90 → 0.9; μ 0.90; V = 0 → stdev 0.00. DH-03 cu_pct: 0.12, 0.15, 0.20; min 0.12, max 0.20 → 0.2; μ = 0.47/3 = 0.15666… → 0.16; V = (0.0013444… + 0.0000444… + 0.0018777…)/2 = 0.0016333… (49/30000), s = 0.040414… → 0.04. n = 1 grubu bilerek konmadı: boş stdev hücresi table-xlsx-write number_columns'ta ondalık metin olmadığı için geçersiz olurdu. table-xlsx-write: sayfa 'Sondaj tenör', başlık + 6 satır; count, min, max, mean, stdev sayı hücresi, kuyu ve column metin.",
+  "sayfa": "Sondaj tenör",
+  "columns": [
+    "kuyu",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev"
+  ],
+  "rows": [
+    [
+      "DH-01",
+      "au_gt",
+      "4",
+      "1.85",
+      "4",
+      "2.86",
+      "0.91"
+    ],
+    [
+      "DH-01",
+      "cu_pct",
+      "4",
+      "0.38",
+      "0.61",
+      "0.49",
+      "0.11"
+    ],
+    [
+      "DH-02",
+      "au_gt",
+      "2",
+      "1.2",
+      "1.25",
+      "1.23",
+      "0.04"
+    ],
+    [
+      "DH-02",
+      "cu_pct",
+      "2",
+      "0.29",
+      "0.31",
+      "0.30",
+      "0.01"
+    ],
+    [
+      "DH-03",
+      "au_gt",
+      "3",
+      "0.9",
+      "0.9",
+      "0.90",
+      "0.00"
+    ],
+    [
+      "DH-03",
+      "cu_pct",
+      "3",
+      "0.12",
+      "0.2",
+      "0.16",
+      "0.04"
+    ]
+  ]
+}

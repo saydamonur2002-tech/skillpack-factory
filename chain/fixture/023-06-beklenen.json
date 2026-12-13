@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir, tek yuvarlama, 2 basamak half_up). Veriler uydurma örnektir; gerçek değer değildir. Tenörler (Cu %) gerçek tesis verisi değildir. csv-table-read (ayraç virgül): 5 satır, hücreler metin. metallurgical-recovery (f besleme, c konsantre, t artık; verim = (f − t)/(c − t) × 100; kazanım = c(f − t)/(f(c − t)) × 100): 1) 2026-11-02 Gece f 1.20, c 24.0, t 0.15: verim 1.05/23.85 × 100 = 4.40251… → 4.40; kazanım 24 × 1.05 / (1.2 × 23.85) × 100 = 25.2/28.62 × 100 = 88.05031… → 88.05. 2) 2026-11-02 Gündüz f 1.10, c 29.0, t 0.20: verim 0.9/28.8 × 100 = 3.125 → tam yarı → 3.13 (sınır durumu; half_even 3.12 verirdi); kazanım 29 × 0.9 / (1.1 × 28.8) × 100 = 26.1/31.68 × 100 = 82.38636… → 82.39. 3) 2026-11-02 Akşam f 0.80, c 22.5, t 0.18: verim 0.62/22.32 × 100 = 2.77777… → 2.78; kazanım 22.5 × 0.62 / (0.8 × 22.32) × 100 = 13.95/17.856 × 100 = 78.125 → tam yarı → 78.13 (sınır durumu). 4) 2026-11-03 Gece f 1.00, c 25.0, t 0 (artık tenörü sıfır; sözleşmede 0 ≤ t açıkça geçerli): verim 1/25 × 100 = 4 → 4.00; kazanım 25 × 1 / (1 × 25) × 100 = 100 → 100.00 (sınır durumu, t = 0 iken kazanım tam 100). 5) 2026-11-03 Gündüz f 1.35, c 26.5, t 0.14: verim 1.21/26.36 × 100 = 4.59028… → 4.59; kazanım 26.5 × 1.21 / (1.35 × 26.36) × 100 = 32.065/35.586 × 100 = 90.10565… → 90.11. Girdi sütunları ve hücreleri değişmeden kopyalanır (24.0, 0 olduğu gibi), sonuna concentrate_yield_pct ve recovery_pct eklenir; satır sırası korunur. table-xlsx-write: sayfa 'Metalurjik kazanım', başlık + 5 satır; tenör ve iki çıkış sütunu sayı hücresi, tarih ve vardiya metin.",
+  "sayfa": "Metalurjik kazanım",
+  "columns": [
+    "tarih",
+    "vardiya",
+    "besleme_cu_pct",
+    "konsantre_cu_pct",
+    "artik_cu_pct",
+    "concentrate_yield_pct",
+    "recovery_pct"
+  ],
+  "rows": [
+    [
+      "2026-11-02",
+      "Gece",
+      "1.20",
+      "24.0",
+      "0.15",
+      "4.40",
+      "88.05"
+    ],
+    [
+      "2026-11-02",
+      "Gündüz",
+      "1.10",
+      "29.0",
+      "0.20",
+      "3.13",
+      "82.39"
+    ],
+    [
+      "2026-11-02",
+      "Akşam",
+      "0.80",
+      "22.5",
+      "0.18",
+      "2.78",
+      "78.13"
+    ],
+    [
+      "2026-11-03",
+      "Gece",
+      "1.00",
+      "25.0",
+      "0",
+      "4.00",
+      "100.00"
+    ],
+    [
+      "2026-11-03",
+      "Gündüz",
+      "1.35",
+      "26.5",
+      "0.14",
+      "4.59",
+      "90.11"
+    ]
+  ]
+}

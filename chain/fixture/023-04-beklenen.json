@@ -1,0 +1,66 @@
+{
+  "aciklama": "Elle hesaplandı (fractions ile denetlendi), ara yuvarlama yok. Madencilik verileri uydurma örnektir; kova hacimleri, doluluk faktörleri, yoğunluklar, kamyon kapasiteleri ve çevrim süreleri gerçek değer değildir. csv-table-read: 3 satır. truck-shovel-match bütün alanlar sütundan, decimals 3. S1: mb = 12×0.90×1.80 = 19.44 t; P/mb = 91/19.44 = 4.6810… → passes 4 (AŞAĞI yuvarlama); yük 4×19.44 = 77.76 → 77.760; tL = 4×32 = 128 s; Tc = 128 + 610 = 738 → 738.000; Ns×Tc/tL = 738/128 = 5.765625 → truck_count 6 (YUKARI yuvarlama); MF = 6×128/(1×738) = 768/738 = 1.040650… → 1.041. S2 (sınır: tam bölünmeler): mb = 10×1.00×2.00 = 20; 100/20 = 5 tam → passes 5 (değişmez); yük 100 → 100.000; tL = 150; Tc = 900 → 900.000; 900/150 = 6 tam → truck_count 6 (değişmez); MF = 6×150/900 = 1 → 1.000 (tam eşleşme). S3 (iki ekskavatör, doluluk 1.05 > 1 tepeleme; sözleşme k üst sınırını denetlemez): mb = 15×1.05×1.65 = 25.9875; 136/25.9875 = 5.2332… → passes 5; yük 5×25.9875 = 129.9375 → 129.938 (sınır: tam yarı, half_up yukarı); tL = 5×35 = 175; Tc = 175 + 980 = 1155 → 1155.000; 2×1155/175 = 13.2 → truck_count 14; MF = 14×175/(2×1155) = 2450/2310 = 1.060606… → 1.061. Sütun sırası girdi sütunları + passes, truck_load, truck_cycle_time, truck_count, match_factor; passes ve truck_count ondalıksız. table-xlsx-write sayfa 'Kamyon-ekskavatör', başlık + 3 satır; duzen metin, diğer bütün sütunlar sayı hücresi.",
+  "sayfa": "Kamyon-ekskavatör",
+  "columns": [
+    "duzen",
+    "kova_m3",
+    "doluluk",
+    "gevsek_yogunluk_t_m3",
+    "kamyon_kapasite_t",
+    "kova_cevrim_s",
+    "kamyon_yol_s",
+    "ekskavator_sayisi",
+    "passes",
+    "truck_load",
+    "truck_cycle_time",
+    "truck_count",
+    "match_factor"
+  ],
+  "rows": [
+    [
+      "S1",
+      "12",
+      "0.90",
+      "1.80",
+      "91",
+      "32",
+      "610",
+      "1",
+      "4",
+      "77.760",
+      "738.000",
+      "6",
+      "1.041"
+    ],
+    [
+      "S2",
+      "10",
+      "1.00",
+      "2.00",
+      "100",
+      "30",
+      "750",
+      "1",
+      "5",
+      "100.000",
+      "900.000",
+      "6",
+      "1.000"
+    ],
+    [
+      "S3",
+      "15",
+      "1.05",
+      "1.65",
+      "136",
+      "35",
+      "980",
+      "2",
+      "5",
+      "129.938",
+      "1155.000",
+      "14",
+      "1.061"
+    ]
+  ]
+}
