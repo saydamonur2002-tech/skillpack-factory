@@ -307,6 +307,9 @@ class Environment:
             raise RunnerError("RUNNER_UNAVAILABLE")
         limits = {"processes": 1, "memory_bytes": 268435456, "cpu_ms": 10000}
         isaret_dizini = tempfile.mkdtemp(prefix=f"kafes-{os.getpid()}-isaret-", dir=kafes.gecici_taban())
+        # mkdtemp 0700 açar; nobody'ye düşen işçi cwd'nin (paket) üstünden geçemez ve os.getcwd() EPERM verir.
+        # Yalnız geçiş izni (0711): içerik listelenmez; işaret dosyasını Seatbelt profili ayrıca gizler.
+        os.chmod(isaret_dizini, 0o711)
         cage = None
         self.son_olcum = {}
         try:

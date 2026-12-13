@@ -124,9 +124,10 @@ def profil(okunur, yazilir, calistirilir):
         "(allow file-read* " + " ".join(f"(literal {_sbpl(p)})" for p in AYGITLAR) + ")",
         # dyld, okunabilen kod dosyalarını (yorumlayıcı, sistem kitaplıkları, C eklentileri) yürütülebilir eşlemeli.
         "(allow file-map-executable " + " ".join(f"(subpath {_sbpl(p)})" for p in (*SISTEM_OKUMA, *okunur)) + ")",
-        # macOS 26'da süreç açılışı kök dizini açıyor (Seatbelt günlüğü: deny file-read-data /). Yalnız kökün
-        # kendisi; altındaki hiçbir dosya okunamaz.
-        "(allow file-read-data (literal \"/\"))",
+        # Kök dizin: yalnız künye (file-read-metadata), içerik okunmaz/listelenmez. 5c374cf'de eklenen tam okuma
+        # (file-read-data /) "kok_listelenemez" ölçütünü düşürüyordu. Not: d802fd4'te bu ayarla python açılışta
+        # çökmüştü; bu commit bunun macOS 26'da hâlâ geçerli olup olmadığını sınar (Onur, 13 Aralık).
+        "(allow file-read-metadata (literal \"/\"))",
         # Çalıştırılan yollar ve zincirdeki linkler okunabilmeli: link okunamazsa exec yolu çözülemez (EPERM).
         "(allow file-read* " + " ".join(f"(literal {_sbpl(p)})" for p in calistirilir) + ")",
         "(allow file-read-metadata " + " ".join(f"(literal {_sbpl(p)})"
@@ -137,6 +138,10 @@ def profil(okunur, yazilir, calistirilir):
         "(allow sysctl-read)",
         "(allow process-info* (target self))",
         "(allow signal (target self))",
+        # Ağ: yalnız bağlantı değil soket açmak da yasak (ag_soketi_yok). "deny default" altında soket yine de
+        # açılabiliyordu (88b2329 ölçümü); açık kural etkisini bu commit sınar.
+        "(deny system-socket)",
+        "(deny network*)",
     ]
     return "\n".join(satirlar) + "\n"
 

@@ -121,6 +121,7 @@ def macos_teshisi(python):
         # Ölçüm programının kendisi kafeste: koşu kaydı stderr'i attığı için hatayı burada izle.
         # Runner'ın ölçümüyle aynı hazırlık: işaret dosyası, okunur boş paket, gerçek argüman.
         isaret_dizini = tempfile.mkdtemp(prefix=f"kafes-{os.getpid()}-isaret-", dir=kafes.gecici_taban())
+        os.chmod(isaret_dizini, 0o711)  # runner._probe_platform ile aynı
         isaret = Path(isaret_dizini) / "isaret"
         isaret.write_bytes(os.urandom(16))
         bos_paket = Path(isaret_dizini) / "paket"

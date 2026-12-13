@@ -10,6 +10,7 @@
 name: f0-kurulum
 
 on:
+  workflow_dispatch:
   push:
     branches: [platform-macos-windows]
     paths:
@@ -26,6 +27,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: f0-kurulum-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   kurulum:
@@ -282,6 +287,13 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "venv=${{ steps.venv.outcome }} tani=${{ steps.tani.outcome }} bagimlilik=${{ steps.bagimlilik.outcome }} doktor=${{ steps.doktor.outcome }} calistir=${{ steps.calistir.outcome }} calistir2=${{ steps.calistir2.outcome }} zincir=${{ steps.zincir.outcome }} regresyon=${{ steps.regresyon.outcome }} topla=${{ steps.topla.outcome }}"
 
+      - name: "platform sonucu (continue-on-error adimlari gizlemesin)"
+        if: always()
+        run: |
+          for o in "${{ steps.doktor.outcome }}" "${{ steps.calistir.outcome }}" "${{ steps.zincir.outcome }}"; do
+            [ "$o" = success ] || { echo "::error::${{ matrix.os }}: doktor/calistir/zincir basarisiz"; exit 1; }
+          done
+
       - name: "kanitlari yukle"
         if: always()
         uses: actions/upload-artifact@v4
@@ -314,11 +326,12 @@ jobs:
       - name: "uc sistemi karsilastir (bayt bayt ayni cikti)"
         run: |
           ls -R kanit | head -50
-          python3 chain/kalite/f0_platform.py karsilastir \
-            kanit/f0-kurulum-ubuntu-latest/platform/ubuntu-latest.json \
-            kanit/f0-kurulum-macos-latest/platform/macos-latest.json \
-            kanit/f0-kurulum-windows-latest/platform/windows-latest.json \
-            --cikti karsilastirma.json || rc=$?
+          V=()
+          for o in ubuntu-latest macos-latest windows-latest; do
+            f=kanit/f0-kurulum-$o/platform/$o.json
+            if [ -f "$f" ]; then V+=("$f"); else echo "::warning::$o icin platform ozeti yok (makine alinamadi ya da is iptal)"; rc=1; fi
+          done
+          python3 chain/kalite/f0_platform.py karsilastir "${V[@]}" --cikti karsilastirma.json || rc=$?
           cat karsilastirma.json || true
           K=kanit/f0-kurulum
           echo "--- ikili: Linux ve Windows"
