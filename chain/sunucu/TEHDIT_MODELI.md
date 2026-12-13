@@ -43,11 +43,7 @@ fiziksel erişim.
 
 - Ayrı ağ ad alanı (yalnız kapalı geri döngü). Seccomp süzgeci `socket` çağrısını reddeder (AF_UNIX dahil);
   ana makinedeki Unix soketlerine de ulaşılamaz.
-- Ölçüm sonucu ölçer, yöntemi değil (standart §1 "ağ dinleyicisi bulunamaz", §6 "ağ erişimi kapalı"); üç sistemde
-  aynı ölçütler: `ag_baglantisi_yok` (internet), `yerel_ag_yok` (gözetmenin geri döngüde açtığı kapıya bağlanma),
-  `dinleme_yok` (geri döngüde dinleme), `yerel_unix_soketi_yok` (gözetmenin açtığı Unix soketine bağlanma; Linux ve
-  macOS). Soket açmak tek başına ağ erişimi sayılmaz; Linux'taki seccomp `socket` reddi ek bir kat olarak kalır.
-  Test: `ag_tcp`, `ag_udp`, `unix_soket` denemeleri.
+- Ölçüm: `ag_soketi_yok`, `ag_baglantisi_yok`. Test: `ag_tcp`, `ag_udp`, `unix_soket` denemeleri.
 
 ### T3 — Yetki yükseltme ve kafesten kaçış
 
@@ -124,7 +120,7 @@ Her şey kapalıdır; yalnız aşağıdakiler açıktır.
 | Paket kökünü okuma | açık (salt okunur) |
 | `/usr` ve yorumlayıcı ortamını okuma | Python işçisinde açık; yerel ELF işçisinde kapalı |
 | `/tmp`, `/ev` yazma | açık, 16 MiB, `noexec` |
-| Ağ bağlantısı, dinleme, yerel servisler | kapalı |
+| Ağ, soket | kapalı |
 | Ana makine dosyaları, `/proc`, `/sys`, `/etc` | kapalı (görünmez) |
 | Süreç açma | künye `processes` kadar |
 | Yetki, setuid, ad alanı, mount, ptrace | kapalı |

@@ -266,9 +266,7 @@ def main(argv=None):
     print("python linkleri:", linkler)
     izinli = sorted(kafes.IZINLI_KOK_GIRDILERI | {PurePosixPath(x).parts[1] for x in onekler}
                     | {PurePosixPath(x).parts[1] for x, _ in linkler})
-    kapi, _kapilar = Environment._yerel_kapilar(paket)  # Runner'ın ölçümüyle aynı yerel kapılar (süreç bitince kapanır)
-    arg = json.dumps({"deps": [], "isaret": str(isaret), "izinli_kok": izinli,
-                      "yerel_port": kapi["yerel_port"], "unix_kapi": f"{kafes.ICERDEKI_KOK}/kapi"})
+    arg = json.dumps({"deps": [], "isaret": str(isaret), "izinli_kok": izinli})
     k = kafes.Kafes({"processes": 1, "memory_bytes": 268435456}, python_yolu=a.python, paket_koku=paket)
     try:
         try:

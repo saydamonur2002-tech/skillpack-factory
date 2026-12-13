@@ -253,8 +253,9 @@ class Environment:
 
     @staticmethod
     def _yerel_kapilar(paket):
-        """Ölçüm için gözetmenin açtığı iki yerel kapı: geri döngüde dinleyen bir TCP soketi ve (Windows dışında)
-        ölçüm paketinin içinde herkesin bağlanabileceği bir Unix soketi. Kafesten birine bağlanılabiliyorsa
+        """macOS ve Windows ölçümü için gözetmenin açtığı iki yerel kapı (Linux ölçümü kendi kuralıyla kalır, Onur
+        13 Aralık): geri döngüde dinleyen bir TCP soketi ve (Windows dışında) ölçüm paketinin içinde herkesin
+        bağlanabileceği bir Unix soketi. Kafesten birine bağlanılabiliyorsa
         işçi aynı makinedeki servislere uzanabiliyor demektir (yerel_ag_yok, yerel_unix_soketi_yok)."""
         tcp = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         kapilar, bilgi = [tcp], {}
@@ -296,14 +297,7 @@ class Environment:
             raise RunnerError("RUNNER_UNAVAILABLE") from None
         izinli = sorted(kafes.IZINLI_KOK_GIRDILERI | {PurePosixPath(p).parts[1] for p in onekler}
                         | {PurePosixPath(a).parts[1] for a, _ in linkler})
-        kapilar = []
-        try:
-            kapi, kapilar = self._yerel_kapilar(bos_paket)
-        except OSError:
-            shutil.rmtree(isaret_dizini, ignore_errors=True)
-            raise RunnerError("RUNNER_UNAVAILABLE") from None
-        arg = json.dumps({"deps": sorted(deps), "isaret": str(isaret), "izinli_kok": izinli,
-                          "yerel_port": kapi["yerel_port"], "unix_kapi": f"{kafes.ICERDEKI_KOK}/kapi"})
+        arg = json.dumps({"deps": sorted(deps), "isaret": str(isaret), "izinli_kok": izinli})
         kafes_ = kafes.Kafes({"processes": 1, "memory_bytes": 268435456}, python_yolu=self.python,
                              paket_koku=bos_paket)
         try:
@@ -323,8 +317,6 @@ class Environment:
             raise RunnerError("RUNNER_UNAVAILABLE")
         finally:
             kafes_.temizle()
-            for k in kapilar:
-                k.close()
             shutil.rmtree(isaret_dizini, ignore_errors=True)
         yalitim = info.get("yalitim") or {}
         self.last_isolation = dict(yalitim)

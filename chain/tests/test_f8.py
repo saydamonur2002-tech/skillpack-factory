@@ -31,8 +31,8 @@ from skillchain.xlsx_check import check as compare  # noqa: E402
 WORKER_PYTHON = os.environ.get("SKILLCHAIN_WORKER_PYTHON", sys.executable)
 FIXTURE = CHAIN / "fixture" / "sales.csv"
 EXPECTED = CHAIN / "fixture" / "expected_monthly_totals.json"
-OLCUMLER = {"kullanici_nobody", "ek_grup_yok", "no_new_privs", "yetki_kumesi_bos", "ag_baglantisi_yok",
-            "yerel_ag_yok", "dinleme_yok", "yerel_unix_soketi_yok", "ad_alani_kurulamaz", "mount_yapilamaz", "kok_yalniz_izinli",
+OLCUMLER = {"kullanici_nobody", "ek_grup_yok", "no_new_privs", "yetki_kumesi_bos", "ag_soketi_yok",
+            "ag_baglantisi_yok", "ad_alani_kurulamaz", "mount_yapilamaz", "kok_yalniz_izinli",
             "ana_makine_dosyasi_gorunmez", "gizli_yollar_yok", "kok_yazilamaz", "usr_yazilamaz",
             "paket_okunur", "paket_yazilamaz", "gecici_yazilir", "ev_yazilir", "gecicide_calistirma_yok",
             "surec_siniri"}
