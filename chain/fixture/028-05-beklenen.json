@@ -1,0 +1,24 @@
+{
+  "aciklama": "Elle hesaplandı. Kiralama verileri uydurma örnektir; kiralar, endeks ve tavan oranları, depozitolar, kesintiler, doluluk, kiracı kodları ve tarihler gerçek değer değildir, resmi TÜFE/ÜFE tablosundan ya da kanun metninden kopyalanmamıştır; kişi adı yerine kod kullanılır. csv-table-read (ayraç virgül): 12 satır, hücreler metin. table-group-count keys [mulk] → toplam_birim, ilk görülme sırası M-A, M-B, M-C: M-A 8 (A-01…A-08), M-B 3, M-C 1. table-filter-rows durum eq 'dolu' (text, birebir; 'bos' ve 'tadilat' elenir): 7 satır, ilk dolu satır B-01 olduğundan sıra M-B, M-A: B-01, A-02, A-03, A-05, B-03, A-06, A-08. table-group-count keys [mulk] → dolu_birim: M-B 2, M-A 5 (M-C'nin dolu birimi yok, grubu oluşmaz). table-join left say_tum, right say_dolu, keys [mulk], iç birleşim: sütunlar mulk, toplam_birim, dolu_birim; satırlar sol sırasıyla M-A (8, 5), M-B (3, 2); M-C sağda eşleşmediği için DÜŞER (doluluk 0 olarak raporlanmaz, tabloda hiç görünmez; sınır). table-column-divide doluluk_orani = dolu_birim / toplam_birim, 2 basamak half_up: M-A 5/8 = 0.625 → tam yarı, half_up → 0.63 (half_even olsaydı 0.62; sınır); M-B 2/3 = 0.6666… → 0.67. A-04 'tadilat' toplamda sayılır, dolu sayılmaz. table-xlsx-write: sayfa Doluluk, başlık ve 2 satır; toplam_birim, dolu_birim, doluluk_orani sayı hücresi.",
+  "sayfa": "Doluluk",
+  "columns": [
+    "mulk",
+    "toplam_birim",
+    "dolu_birim",
+    "doluluk_orani"
+  ],
+  "rows": [
+    [
+      "M-A",
+      "8",
+      "5",
+      "0.63"
+    ],
+    [
+      "M-B",
+      "3",
+      "2",
+      "0.67"
+    ]
+  ]
+}

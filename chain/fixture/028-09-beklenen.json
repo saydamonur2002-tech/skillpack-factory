@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (gerçek kira, depozito, gider, mülk değeri, tarih değildir); kiracı ve bölüm adları yerine kod kullanıldı. csv-table-read (ayraç virgül): 9 satır, hücreler metin. table-group-sum keys [mulk, birim], sum_columns [kira] (ay sütunu düşer); grup anahtarı iki değerin birlikte eşitliğidir, bu yüzden M1/B1, M2/B1 ve M3/B1 ayrı birimlerdir (sınır durumu: aynı birim kodu farklı mülkte). Sıra ilk görülme: M1/B1 12000 + 12000 = 24000; M2/B1 9500 + 9500 = 19000; M1/B2 11000 + 11000 = 22000; M1/B3 0 (boş birim, kira 0, yine birimdir); M3/B1 15000.50; M2/B2 8750.25. Bu 6 satırlık birim tablosu birim_kira JSON çıktısıdır. table-group-count keys [mulk], output_column birim_sayisi, birim tablosunda: M1 3 (B1, B2, B3), M2 2 (B1, B2), M3 1 (B1); sıra ilk görülme M1, M2, M3. Ham CSV'de sayılsaydı M1 5 satır verirdi; group-sum adımı her birimi tek satıra indirdiği için sayım ayrık birim sayısıdır. table-xlsx-write: sayfa Mulk yonetimi, başlık ve 3 satır; birim_sayisi sayı hücresi.",
+  "sayfa": "Mulk yonetimi",
+  "columns": [
+    "mulk",
+    "birim_sayisi"
+  ],
+  "rows": [
+    [
+      "M1",
+      "3"
+    ],
+    [
+      "M2",
+      "2"
+    ],
+    [
+      "M3",
+      "1"
+    ]
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (gerçek kira, depozito, gider, mülk değeri, tarih değildir); kiracı ve bölüm adları yerine kod kullanıldı. csv-table-read (ayraç virgül): 9 satır, hücreler metin. table-group-sum keys [mulk, mulk_degeri], sum_columns [tutar] (işaretli tutarların toplamı = net gelir); sütunlar mulk, mulk_degeri, tutar; sıra ilk görülme M1, M2, M3. M1: 180000 − 6000 − 4500 − 4500 = 165000. M2: 168000 − 2400 − 14850.00 = 150750.00 (kesir basamağı 2). M3: 36000 − 48000 = −12000 (eksi net gelir). table-column-divide net_getiri = tutar / mulk_degeri, 4 basamak half_up: M1 165000 / 4000000 = 0.04125 tam yarı → sıfırdan uzağa 0.0413 (sınır durumu; half_even 0.0412 verirdi); M2 150750.00 / 3200000 = 0.047109375 → 0.0471; M3 −12000 / 2500000 = −0.0048 → −0.0048. Oran yüzde değildir. kalem sütunu gruplamada düşer. table-xlsx-write: sayfa Net getiri, başlık ve 3 satır; mulk_degeri, tutar, net_getiri sayı hücresi.",
+  "sayfa": "Net getiri",
+  "columns": [
+    "mulk",
+    "mulk_degeri",
+    "tutar",
+    "net_getiri"
+  ],
+  "rows": [
+    [
+      "M1",
+      "4000000",
+      "165000",
+      "0.0413"
+    ],
+    [
+      "M2",
+      "3200000",
+      "150750.00",
+      "0.0471"
+    ],
+    [
+      "M3",
+      "2500000",
+      "-12000",
+      "-0.0048"
+    ]
+  ]
+}
