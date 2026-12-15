@@ -1,4 +1,4 @@
-"""Koordinatör testleri. Önce: .dogrulayici/bin/python fabrika/uret.py
+"""Koordinatör testleri. Önce (kök olarak, kafes için): .dogrulayici/bin/python fabrika/uret.py
 Çalıştırma (koordinator/ içinden): .dogrulayici/bin/python -m pytest -q testler
 """
 import json
@@ -11,8 +11,10 @@ import pytest
 
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
-sys.path.insert(0, str(KOK / "runner"))
-from ecma import derle, desteklenmeyen_oge  # noqa: E402
+sys.path.insert(0, str(KOK / "fabrika"))
+sys.path.insert(0, str(KOK.parent / "chain"))
+from skillchain.sozlesme import ecma_derle as derle  # noqa: E402
+from uret import desteklenmeyen_oge  # noqa: E402
 from yurutucu import Bilmiyorum, Yurutucu  # noqa: E402
 
 KATALOG = json.loads((KOK / "katalog/katalog.json").read_text("utf-8"))
@@ -33,7 +35,9 @@ def runner(arg, ham, mod="aday"):
 def test_katalog_kararlari():
     assert set(SHA) == {"metin-ayir", "liste-permutasyon", "liste-altdizi", "liste-say", "liste-sirala",
                         "liste-birlestir", "tarih-bul", "skillpack-eslestirici"}
-    assert set(KARAR.values()) == {"BLOCKED"}, "SP04/SP09 kanıtı yokken hiçbir paket daha ileri gidemez"
+    # SP04–SP07 kafeste ölçüldü; SP09 (usta onayı, imza) yok -> en fazla TECHNICALLY_ACCEPTED
+    assert KARAR.pop("tarih-bul") == "REJECTED", "saplama SP05'te yakalanmalı"
+    assert set(KARAR.values()) == {"TECHNICALLY_ACCEPTED"}
 
 
 def test_on_test_saplamayi_yakalar():
@@ -51,7 +55,9 @@ def test_arsiv_benzersizlik_ve_ozet_paylasimi():
     sirala = [s for s in satir if s["kimlik"] == "liste-sirala@1.0.0"]
     assert len(sirala) == 2 and len({s["ozet"] for s in sirala}) == 1 and len({s["kume"] for s in sirala}) == 2
     red = json.loads((KOK / "raporlar/arsiv-reddedilen.json").read_text("utf-8"))
-    assert [r["kimlik"] for r in red] == ["liste-permutasyon@1.0.0"]
+    # tarih-bul SP05'te REJECTED olduğu için arşive hiç girmez; ikinci permütasyon eş anlamlı olduğu için
+    assert [(r["kimlik"], r["neden"].split(":")[0]) for r in red] == [
+        ("tarih-bul@1.0.0", "katalogda yok veya REJECTED"), ("liste-permutasyon@1.0.0", "es anlamli islev")]
 
 
 def test_dogrulama_raporlari_sema_alanlari():
@@ -62,8 +68,30 @@ def test_dogrulama_raporlari_sema_alanlari():
             assert c["status"] in ("PASS", "FAIL", "BLOCKED") and c["reason"]
             if c["status"] == "PASS":
                 assert c["evidence"], k
-        assert r["checks"]["SP04"]["status"] == r["checks"]["SP09"]["status"] == "BLOCKED"
-        assert r["checks"]["SP08"]["status"] == "PASS"
+        assert r["checks"]["SP09"]["status"] == "BLOCKED"
+        assert r["checks"]["SP04"]["status"] == r["checks"]["SP08"]["status"] == "PASS"
+        beklenen = "FAIL" if ad == "tarih-bul" else "PASS"
+        assert r["checks"]["SP05"]["status"] == beklenen, (ad, r["checks"]["SP05"]["reason"])
+        assert r["checks"]["SP06"]["status"] == r["checks"]["SP07"]["status"] == "PASS", ad
+        assert r["truth_level"] == (None if ad == "tarih-bul" else json.loads(
+            (KOK / "katalog/kopya" / SHA[ad] / ad / "manifest.json").read_text("utf-8"))["truth_level"])
+
+
+def test_sp04_kanitinda_her_denetim_dogru():
+    kanit = json.loads((KOK / "raporlar/kanit/liste-say-1.0.0/SP04.txt").read_text("utf-8"))
+    assert len(kanit["yalitim_olcumu"]) == 19 and all(kanit["yalitim_olcumu"].values())
+    assert set(kanit["kaynak_kontrolleri"]) == {"duvar_saati_sonlandirma", "islemci_siniri",
+                                                "bellek_siniri_gozetmen_dogruladi", "surec_siniri_gozetmen_dogruladi"}
+    assert all(kanit["kaynak_kontrolleri"].values())
+    assert kanit["cevrimdisi_kurulum"]["sonuc"] == "PASS"
+
+
+def test_sp07_runner_uyumluluk_kaniti():
+    kanit = (KOK / "raporlar/kanit/liste-say-1.0.0/SP07.txt").read_text("utf-8")
+    for durum in ("uyuyan", "bellek-yiyen", "catallanan", "bozuk-cikti", "fazla-stdout", "cikis-uyusmazligi",
+                  "sahte-kaynak-hatasi", "eksik-paket", "yanlis-ozet", "yetkisiz-paket", "yanlis-python"):
+        satir = next(s for s in kanit.splitlines() if s.startswith(durum))
+        assert satir.endswith("TAMAM"), satir
 
 
 # ------------------------------------------------------------------ ECMA-262 desenleri
@@ -105,20 +133,25 @@ def test_runner_sondaki_lf_reddi():
     assert (kod, govde["error"]["code"], "baslatilmadi" in tani) == (2, "INVALID_INPUT", True)
 
 
-def test_runner_kurcalanmis_dosyayi_reddeder(tmp_path):
+def test_runner_kurcalanmis_arsivi_reddeder(tmp_path):
+    """Runner kodu ZIP'ten açar ve arşivi özetiyle bulur: ZIP'te tek bayt değişince o özetli paket yoktur."""
     import shutil
     kopya = tmp_path / "katalog"
-    shutil.copytree(KOK / "katalog", kopya)
+    kopya.mkdir()
+    shutil.copytree(KOK / "katalog/zip", kopya / "zip")
+    shutil.copyfile(KOK / "katalog/katalog.json", kopya / "katalog.json")
     p = next(p for p in KATALOG["paketler"] if p["name"] == "liste-say")
-    hedef = kopya / p["kok"] / "TEACHING.md"
-    hedef.chmod(0o644)
-    hedef.write_text(hedef.read_text("utf-8") + "x", "utf-8")
+    hedef = kopya / p["zip"]
+    veri = bytearray(hedef.read_bytes())
+    veri[len(veri) // 2] ^= 0x01
+    hedef.write_bytes(bytes(veri))
     ortam = {"SKILL_RUNNER_MOD": "aday", "SKILL_RUNNER_KATALOG": str(kopya)}
     if "SKILL_RUNNER_PYTHON" in os.environ:
         ortam["SKILL_RUNNER_PYTHON"] = os.environ["SKILL_RUNNER_PYTHON"]
     r = subprocess.run(RUNNER + ["liste-say", "1.0.0", p["archive_sha256"]], input=b'{"liste":[1]}',
                        capture_output=True, env=ortam)
-    assert (r.returncode, json.loads(r.stdout)["error"]["code"]) == (4, "PACKAGE_REJECTED")
+    assert (r.returncode, json.loads(r.stdout)["error"]["code"]) == (4, "PACKAGE_NOT_FOUND")
+    assert "isci: baslatilmadi" in r.stderr.decode()
 
 
 # ------------------------------------------------------------------ yürütücü ve BİLMİYORUM kapısı

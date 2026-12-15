@@ -1,7 +1,8 @@
 # Skillpack eşleştirici (koordinatör): fabrika, paket sözleşme testleri, koordinatör testleri ve demo.
 # Yalnız claude/koordinator-* dallarına itişte ve elle tetiklemede çalışır; main'de tetiklenmez.
-# Ortamlar --require-hashes ile kurulur. Yalıtım (SP04) ve usta/imza (SP09) bu iş akışında
-# kanıtlanmaz; raporlar bunları BLOCKED yazar.
+# Ortamlar --require-hashes ile kurulur. SP04–SP07 deponun kafesinde (chain/skillchain/kafes.py)
+# ölçülür: ad alanları ve cgroup kök ister, bu yüzden fabrika, testler ve demo sudo ile koşar.
+# Usta onayı ve imza (SP09) burada üretilmez; raporlar onu BLOCKED yazar.
 name: koordinator
 
 on:
@@ -40,26 +41,35 @@ jobs:
           "$PY" -m venv .dogrulayici
           .dogrulayici/bin/pip install --disable-pip-version-check -q --no-deps --require-hashes -r gereksinimler/dogrulayici.txt
           echo "SKILL_RUNNER_PYTHON=$("$PY" -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
-          "$PY" -V; uname -m
+          # SP04'ün çevrimdışı kurulum denetimi için wheel deposu (indirme ağlı, kurulum ağsız ad alanında)
+          .ortam/bin/pip download --disable-pip-version-check -q --no-deps --require-hashes -r gereksinimler/test-ortami.txt -d "$RUNNER_TEMP/wheels"
+          echo "SKILLPACK_WHEELS=$RUNNER_TEMP/wheels" >> "$GITHUB_ENV"
+          echo "K=sudo env PATH=$PATH SKILL_RUNNER_PYTHON=$("$PY" -c 'import sys; print(sys.executable)') SKILLPACK_WHEELS=$RUNNER_TEMP/wheels" >> "$GITHUB_ENV"
+          "$PY" -V; uname -m; ls /usr/bin/python3.*; stat -fc %T /sys/fs/cgroup
 
       - name: "fabrika (iki kez: özetler aynı olmalı)"
         run: |
-          .dogrulayici/bin/python fabrika/uret.py | tee /tmp/uret-1.txt
+          $K .dogrulayici/bin/python fabrika/uret.py | tee /tmp/uret-1.txt
           cp katalog/katalog.json /tmp/katalog-1.json
-          .dogrulayici/bin/python fabrika/uret.py | tee /tmp/uret-2.txt
+          $K .dogrulayici/bin/python fabrika/uret.py | tee /tmp/uret-2.txt
           diff <(python3 -c "import json;[print(p['name'],p['archive_sha256']) for p in json.load(open('/tmp/katalog-1.json'))['paketler']]") \
                <(python3 -c "import json;[print(p['name'],p['archive_sha256']) for p in json.load(open('katalog/katalog.json'))['paketler']]")
           echo "iki koşuda ZIP özetleri aynı"
 
-      - name: "paket ön testleri"
+      - name: "kapı sonuçları ve kafes kanıtı"
         run: |
+          python3 -c "import json,glob
+          for f in sorted(glob.glob('raporlar/*.validation.json')):
+              r = json.load(open(f)); print(r['name'], r['decision'], r['truth_level'], ' '.join(k + '=' + c['status'] for k, c in sorted(r['checks'].items())))"
+          echo "== SP04 kanıtı (liste-say)"; cat raporlar/kanit/liste-say-1.0.0/SP04.txt
+          echo "== SP05 (tarih-bul)"; cat raporlar/kanit/tarih-bul-1.0.0/SP05.txt
           for f in raporlar/*.on-test.txt; do echo "== $f"; cat "$f"; done
 
       - name: "koordinatör testleri"
-        run: .dogrulayici/bin/python -m pytest -q -p no:cacheprovider testler
+        run: $K .dogrulayici/bin/python -m pytest -q -p no:cacheprovider testler
 
       - name: "demo"
-        run: python3 demo.py
+        run: $K python3 demo.py
 
       - name: "artefaktlar"
         if: always()

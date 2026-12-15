@@ -1,9 +1,10 @@
 """Fabrika: tanımlardan Skillpack 3.0.0 function paketleri üretir, denetler, kataloğa koyar,
 arşivi (arsiv.jsonl) kurar ve en son eşleştirici paketini arşiv anlık görüntüsüyle üretir.
 
-Kanıtlayamadığı kapıyı PASS yazmaz: yalıtım ölçümü (SP04) ve ona bağlı koşu kapıları,
-usta onayı ve imza (SP09) bu ortamda BLOCKED kalır.
-Çalıştırma: .dogrulayici/bin/python fabrika/uret.py
+Kanıtlayamadığı kapıyı PASS yazmaz. SP04–SP07 deponun kafesinde (chain/skillchain/kafes.py)
+ölçülür; kök yetkisi, cgroup veya çevrimdışı wheel deposu yoksa BLOCKED kalır. Usta onayı ve
+imza (SP09) her zaman BLOCKED: bunları kimse adına üretmeyiz.
+Çalıştırma (kök): SKILLPACK_WHEELS=<wheel dizini> .dogrulayici/bin/python fabrika/uret.py
 """
 import ast
 import copy
@@ -30,15 +31,38 @@ FAB = KOK / "fabrika"
 sys.path.insert(0, str(FAB))
 import eslestirici  # noqa: E402
 import tanimlar  # noqa: E402
+import yalitim  # noqa: E402
 
-sys.path.insert(0, str(KOK / "runner"))
-from ecma import EcmaDogrulayici, desteklenmeyen_oge  # noqa: E402
+sys.path.insert(0, str(KOK.parent / "chain"))
+from skillchain.sozlesme import Dogrulayici, desenleri_denetle  # noqa: E402
+
+
+def desteklenmeyen_oge(desen):
+    """Paket şablonunun girdi katmanı (sablon/main.py `ecma`) ECMA-262'nin bir alt kümesini çevirir:
+    `.`, `\\s`, `\\S`, `\\b`, `\\B` kapsam dışıdır. Varsa ilkini döner (karakter sınıfı içi `.` serbest)."""
+    i, sinif = 0, False
+    while i < len(desen):
+        c = desen[i]
+        if c == "\\":
+            if not sinif and desen[i + 1:i + 2] in ("s", "S", "b", "B"):
+                return desen[i:i + 2]
+            i += 2
+            continue
+        if c == "[":
+            sinif = True
+        elif c == "]":
+            sinif = False
+        elif c == "." and not sinif:
+            return "."
+        i += 1
+    return None
 
 STANDART, URETICI, DOGRULAYICI = "3.0.0", "0.1.0", "0.1.0"
 ORTAM_PY = KOK / ".ortam" / "bin" / "python"
 DOG_PY = KOK / ".dogrulayici" / "bin" / "python"
 RUNNER = KOK / "runner" / "skill_runner.py"
 KATALOG, RAPOR = KOK / "katalog", KOK / "raporlar"
+OLCUM = UYUM = None  # main() bir kez ölçer
 BUTCE = {"azami_dosya": 256, "azami_toplam_bayt": 8 * 1024 * 1024}
 NORM = {ad: json.loads((FAB / "normatif" / f"{ad}.schema.json").read_text("utf-8"))
         for ad in ("ek_a_manifest", "ek_b_cikti_sablonu", "ek_c_runner_hata")}
@@ -449,7 +473,12 @@ def sp01(kok, zip_yolu, ad):
         sablon["$defs"] = cs["$defs"]
     if cs != sablon or cs["oneOf"][0]["properties"]["result"] in ({}, True):
         h.append("çıktı şeması Ek B şablonuna uymuyor")
-    dogrulayici = EcmaDogrulayici(cs)
+    dogrulayici = Dogrulayici(cs)
+    for sema in (gs, cs):
+        try:
+            desenleri_denetle(sema)
+        except ValueError as e:
+            h.append(f"ECMA-262 deseni çevrilemiyor: {e}")
     for sema_adi, sema in (("girdi", gs), ("cikti", cs)):
         for desen in desenler(sema):
             oge = desteklenmeyen_oge(desen)
@@ -598,15 +627,16 @@ def paketi_isle(t, py_surum, ek_dosyalar=None):
         h3 = sp03(kok)
         kap.yaz("SP03", "FAIL" if h3 else "PASS", "; ".join(h3) or "Lisans, özet envanteri ve kişisel veri taraması geçti.",
                 "\n".join(h3) + "\n")
-        kap.yaz("SP04", "BLOCKED", "Ağ/dosya sistemi yalıtımı ve kaynak gözetimi bağımsız kontrol programlarıyla ölçülmedi.")
-        for k in ("SP05", "SP06", "SP07"):
-            kap.yaz(k, "BLOCKED", "Önkoşul SP04 sağlanmadı.")
         kap.yaz("SP08", "PASS" if s1 == s2 else "FAIL", f"İki bağımsız üretimin ZIP özeti {'eşleşti' if s1 == s2 else 'farklı'}.",
                 f"uretim-1 {s1}\nuretim-2 {s2}\n")
         kap.yaz("SP09", "BLOCKED", "Usta onayı, Ed25519 yayın imzası ve yayın kaydı yok.")
-        karar = kap.karar()
-        on = ("FAIL", "Statik kapılardan biri FAIL; kod çalıştırılmadı.\n")
-        if karar != "REJECTED":       # SP01–SP03 geçmeden aday kod çalıştırılmaz (§8)
+        statik_fail = any(kap.sonuc[k]["status"] == "FAIL" for k in ("SP01", "SP02", "SP03", "SP08"))
+        on, dogruluk = ("FAIL", "Statik kapılardan biri FAIL; kod çalıştırılmadı.\n"), None
+        if statik_fail:
+            kap.yaz("SP04", "BLOCKED", "Statik kapılardan biri FAIL; aday kod kafese alınmadı.")
+            for k in ("SP05", "SP06", "SP07"):
+                kap.yaz(k, "BLOCKED", "Statik kapılardan biri FAIL.")
+        else:                         # SP01–SP03 geçmeden aday kod çalıştırılmaz (§8)
             KATALOG.mkdir(exist_ok=True)
             (KATALOG / "zip").mkdir(exist_ok=True)
             hedef_zip = KATALOG / "zip" / f"{ad}-{tanimlar.SURUM}.zip"
@@ -618,15 +648,35 @@ def paketi_isle(t, py_surum, ek_dosyalar=None):
             k = katalog_yukle()
             k["paketler"] = [p for p in k["paketler"] if p["name"] != ad]
             k["paketler"].append({"name": ad, "version": tanimlar.SURUM, "archive_sha256": s1,
-                                  "zip": f"zip/{ad}-{tanimlar.SURUM}.zip", "kok": f"kopya/{s1}/{ad}", "karar": karar})
+                                  "zip": f"zip/{ad}-{tanimlar.SURUM}.zip", "kok": f"kopya/{s1}/{ad}", "karar": "ADAY"})
             katalog_yaz(k)
+            olcum = OLCUM
+            kap.yaz("SP04", olcum.durum, olcum.neden, jcs(olcum.kayit) + "\n" if olcum.kayit else None)
+            if olcum.durum == "PASS":
+                d5, n5, k5, dogruluk = yalitim.sp05(olcum, hedef_zip, ad, tanimlar.SURUM, s1, KATALOG / "zip")
+                kap.yaz("SP05", d5, n5, k5)
+                d6, n6, k6 = yalitim.sp06(olcum, hedef_zip, ad, tanimlar.SURUM, s1, KATALOG / "zip")
+                kap.yaz("SP06", d6, n6, k6)
+                d7, n7, k7 = yalitim.sp07(olcum, hedef_zip, ad, tanimlar.SURUM, s1, UYUM)
+                kap.yaz("SP07", d7, n7, k7 + "\n".join(UYUM["satirlar"]) + "\n")
+            else:
+                for k_ in ("SP05", "SP06", "SP07"):
+                    kap.yaz(k_, "BLOCKED", "Önkoşul SP04 sağlanmadı.")
             on = on_test(kopya / ad, ad, s1, py_surum)
+        karar = kap.karar()
+        if not statik_fail:           # katalog son kararı taşır; REJECTED kayıt Runner'da reddedilir
+            k = katalog_yukle()
+            for p in k["paketler"]:
+                if p["name"] == ad:
+                    p["karar"] = karar
+            katalog_yaz(k)
     rapor = {
         "standard_version": STANDART, "name": ad, "version": tanimlar.SURUM, "archive_sha256": s1,
-        "decision": karar, "truth_level": None, "started_at": baslangic, "completed_at": simdi(),
+        "decision": karar, "truth_level": dogruluk, "started_at": baslangic, "completed_at": simdi(),
         "environment": {"platform": f"{platform.system().lower()}-{platform.machine()}", "python": py_surum,
                         "producer": f"skillpack-fabrika {URETICI}", "validator": f"skillpack-fabrika-dogrulayici {DOGRULAYICI}",
-                        "agentskills_validator": "skills-ref 0.1.1", "runner": None},
+                        "agentskills_validator": "skills-ref 0.1.1",
+                        "runner": "skillchain Runner (chain/skillchain/runner.py, kafes.py) + koordinator/runner/skill_runner.py yetki sarmalayıcısı"},
         "checks": kap.sonuc,
     }
     RAPOR.mkdir(exist_ok=True)
@@ -684,6 +734,16 @@ def main():
     KATALOG.mkdir()
     RAPOR.mkdir()
     py_surum = ortam_python_surumu()
+    global OLCUM, UYUM
+    OLCUM = yalitim.Olcum(os.environ.get("SKILL_RUNNER_PYTHON") or sys._base_executable)
+    print(f"SP04 ölçümü: {OLCUM.durum} — {OLCUM.neden}")
+    UYUM = {"durum": "BLOCKED", "yol": "-", "satirlar": [], "hatali": []}
+    if OLCUM.durum == "PASS":
+        temiz = [t for t in tanimlar.PAKETLER if t["ad"] in ("liste-say", "metin-ayir")]
+        UYUM = yalitim.uyumluluk(OLCUM, temiz, paket_dosyalari, zip_yaz, tanimlar.SURUM, py_surum)
+        print(f"§7.4 Runner uyumluluğu: {UYUM['durum']}")
+        for satir in UYUM["satirlar"]:
+            print("  " + satir)
     sonuclar = {}
     for t in tanimlar.PAKETLER:
         sonuclar[t["ad"]] = paketi_isle(t, py_surum)

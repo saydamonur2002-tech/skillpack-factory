@@ -16,7 +16,7 @@ SENARYOLAR = [
      [{"girdi": {"metin": "a b"}, "beklenen": 2}]),
     ("3) Eşit uzunlukta iki zincir aynı örneği geçiyor", "aday", {"liste": "kelime_listesi"}, "liste_listesi",
      [{"girdi": {"liste": []}, "beklenen": [[]]}]),
-    ("4) Zincir yok (tarih-bul ön testte kaldı)", "aday", {"metin": "metin"}, "tarih",
+    ("4) Zincir yok (tarih-bul SP05'te REJECTED, arşivde değil)", "aday", {"metin": "metin"}, "tarih",
      [{"girdi": {"metin": "15 Aralık 2026"}, "beklenen": "2026-12-15"}]),
     ("5) Zincir var, doğrulama geçmiyor", "aday", {"metin": "metin"}, "tamsayi",
      [{"girdi": {"metin": "a b c"}, "beklenen": 42}]),
