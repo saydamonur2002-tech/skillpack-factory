@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 6 satır (fertilizer, besin, target_ppm, nutrient_pct, tank), hücreler metin; besin ek sütundur, denetlenmez ve aynen kopyalanır. fertigation-mix stock_ratio R = 100, tank_volume_l V = 500, decimals 2; stock_kg = target_ppm × R × V / (nutrient_pct × 10000) = target_ppm × 5 / nutrient_pct, kesin kesir, yalnız sonda half_up: G1 (A, Ca) 180 × 5 / 17.5 = 900/17.5 = 51.428571… → 51.43; G2 (A, N) 120 × 5 / 14 = 600/14 = 42.857142… → 42.86; G3 (B, P) 50 × 5 / 21.4 = 250/21.4 = 11.682242… → 11.68; G4 (B, K) 200 × 5 / 36 = 1000/36 = 27.777… → 27.78; G5 (B, Mg) hedef 0 → 0.00 (sınır); G6 (A, S) 49.38 × 5 / 20 = 246.9/20 = 12.345 tam yarı → half_up 12.35 (sınır; half_even 12.34 verirdi). Satırlar girdi sırasıyla, A ve B karışık; tank toplamı üretilmez. table-xlsx-write: sayfa 'Fertigasyon', başlık + 6 satır; target_ppm, nutrient_pct, stock_kg sayı hücresi; fertilizer, besin, tank metin. Sera, çeşit, parti, bitki, gübre ve tank kodları ile bütün değerler (nem, boy, stok, fide süresi, hedef derişim, besin yüzdesi, eşikler) uydurma örnektir; gerçek ölçüm, tohum kataloğu, gübre etiketi ya da resmî tablo değeri değildir.",
+  "sayfa": "Fertigasyon",
+  "columns": [
+    "fertilizer",
+    "besin",
+    "target_ppm",
+    "nutrient_pct",
+    "tank",
+    "stock_kg"
+  ],
+  "rows": [
+    [
+      "G1",
+      "Ca",
+      "180",
+      "17.5",
+      "A",
+      "51.43"
+    ],
+    [
+      "G2",
+      "N",
+      "120",
+      "14",
+      "A",
+      "42.86"
+    ],
+    [
+      "G3",
+      "P",
+      "50",
+      "21.4",
+      "B",
+      "11.68"
+    ],
+    [
+      "G4",
+      "K",
+      "200",
+      "36",
+      "B",
+      "27.78"
+    ],
+    [
+      "G5",
+      "Mg",
+      "0",
+      "9.2",
+      "B",
+      "0.00"
+    ],
+    [
+      "G6",
+      "S",
+      "49.38",
+      "20",
+      "A",
+      "12.35"
+    ]
+  ]
+}

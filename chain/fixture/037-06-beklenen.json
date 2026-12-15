@@ -1,0 +1,66 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 12 satır (sera, olcum_zamani, nem_pct), hücreler metin; olcum_zamani adı geçmeyen sütundur, denetlenmez ve düşer. table-column-stats value_columns [nem_pct], group_column sera, decimals 1; gruplar ilk görülme sırası S-01, S-02, S-03, S-04, S-05; min/max yuvarlamasız en kısa yazım, mean ve stdev half_up 1 basamak, stdev = √(Σ(x−μ)²/(n−1)). S-01: 72, 75.5, 70; μ = 217.5/3 = 72.5; sapmalar −0.5, 3, −2.5; kareler 0.25 + 9 + 6.25 = 15.5; V = 7.75; s = 2.78388… → 2.8; min 70, max 75.5. S-02: 84, 86, 85; μ = 255/3 = 85 → 85.0; V = (1 + 1 + 0)/2 = 1; s = 1 → 1.0. S-03: 58, 61.5 (n = 2); μ = 119.5/2 = 59.75 → half_up 59.8; V = (1.75² + 1.75²)/1 = 6.125; s = 2.47487… → 2.5. S-04: 88, 90; μ = 89 → 89.0; V = 2; s = 1.41421… → 1.4. S-05: 60.0, 60 (eşit değerli farklı yazım); min ve max en kısa biçimde 60; μ = 60 → 60.0; bütün değerler eşit → stdev 0.0. Her grupta n ≥ 2, stdev boş değil. table-threshold-flag column mean (yazılı, yuvarlanmış değer), lower 60, upper 85, eşikler dahil: S-01 72.5 → ok; S-02 85.0 = üst eşik → ok (sınır); S-03 59.8 < 60 → low (kesin μ 59.75 de < 60, yuvarlama sonucu değiştirmez); S-04 89.0 > 85 → high; S-05 60.0 = alt eşik → ok (sınır). table-xlsx-write: sayfa 'Sera nem', başlık + 5 satır; count, min, max, mean, stdev sayı hücresi; sera, column, durum metin. Sera, çeşit, parti, bitki, gübre ve tank kodları ile bütün değerler (nem, boy, stok, fide süresi, hedef derişim, besin yüzdesi, eşikler) uydurma örnektir; gerçek ölçüm, tohum kataloğu, gübre etiketi ya da resmî tablo değeri değildir.",
+  "sayfa": "Sera nem",
+  "columns": [
+    "sera",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev",
+    "durum"
+  ],
+  "rows": [
+    [
+      "S-01",
+      "nem_pct",
+      "3",
+      "70",
+      "75.5",
+      "72.5",
+      "2.8",
+      "ok"
+    ],
+    [
+      "S-02",
+      "nem_pct",
+      "3",
+      "84",
+      "86",
+      "85.0",
+      "1.0",
+      "ok"
+    ],
+    [
+      "S-03",
+      "nem_pct",
+      "2",
+      "58",
+      "61.5",
+      "59.8",
+      "2.5",
+      "low"
+    ],
+    [
+      "S-04",
+      "nem_pct",
+      "2",
+      "88",
+      "90",
+      "89.0",
+      "1.4",
+      "high"
+    ],
+    [
+      "S-05",
+      "nem_pct",
+      "2",
+      "60",
+      "60",
+      "60.0",
+      "0.0",
+      "ok"
+    ]
+  ]
+}

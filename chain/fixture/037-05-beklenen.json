@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (sera S-1, S-2 kısa kod; sıcaklık ölçümleri gerçek değildir). csv-table-read: 12 satır. date-to-period month → ay (YYYY-MM): 2025-12-31 → 2025-12 (yıl sınırı); 2026-01-05, -15, -20, -30, -31 → 2026-01 (31 ocak ay sınırı); 2026-02-01 (ay sınırı), -14, -20, -28 → 2026-02. table-group-sum keys [ay, sera], sum_columns [sicaklik_c, olcum]; sonuç sütunları ay, sera, sicaklik_c, olcum (tarih düşer); gruplar ilk görülme sırasıyla: (2025-12, S-1) 16.8, 1; (2026-01, S-1) 18.5 + 19.0 + 18.4 + 18.6 = 74.5, 4; (2026-01, S-2) 21.2 + 20.4 = 41.6, 2; (2026-02, S-1) 17.5 + 18 = 35.5, 2 (karışık ölçek: kesir basamağı gruptaki en çok kesir basamağı, 1); (2026-02, S-2) 22.5 + 21.0 + 20.9 = 64.4, 3. table-column-divide ortalama_c = sicaklik_c / olcum, 2 basamak half_up: 16.8 / 1 = 16.80; 74.5 / 4 = 18.625 → tam yarı → 18.63 (sınır durumu); 41.6 / 2 = 20.8 → 20.80; 35.5 / 2 = 17.75; 64.4 / 3 = 21.4666… → 21.47. table-xlsx-write: sayfa Sera iklimi; sicaklik_c, olcum, ortalama_c sayı hücresi, ay ve sera metin.",
+  "sayfa": "Sera iklimi",
+  "columns": [
+    "ay",
+    "sera",
+    "sicaklik_c",
+    "olcum",
+    "ortalama_c"
+  ],
+  "rows": [
+    [
+      "2025-12",
+      "S-1",
+      "16.8",
+      "1",
+      "16.80"
+    ],
+    [
+      "2026-01",
+      "S-1",
+      "74.5",
+      "4",
+      "18.63"
+    ],
+    [
+      "2026-01",
+      "S-2",
+      "41.6",
+      "2",
+      "20.80"
+    ],
+    [
+      "2026-02",
+      "S-1",
+      "35.5",
+      "2",
+      "17.75"
+    ],
+    [
+      "2026-02",
+      "S-2",
+      "64.4",
+      "3",
+      "21.47"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 9 satır (cesit, parti, depo, stok_kg), hücreler metin. table-group-sum keys [cesit], sum_columns [stok_kg]; çıkış sütunları cesit, stok_kg (parti ve depo düşer); gruplar ilk görülme sırası K-01, K-02, K-03, K-04, K-05; toplam kesin, yuvarlamasız, kesir basamağı gruptaki en çok kesir basamağı kadar. K-01: 32.5 + 18.25 = 50.75 (2 basamak). K-02: 12 + 30.0 + 8 = 50.0 (1 basamak; 30.0 yüzünden 50 değil 50.0). K-03: 40 + 4.5 = 44.5. K-04: 75 (tek parti) → 75. K-05: 49.99 (tek parti). table-threshold-flag column stok_kg, yalnız lower 50 (dahil, sayısal karşılaştırma): K-01 50.75 → ok; K-02 50.0 = alt eşik → ok (sınır); K-03 44.5 < 50 → low; K-04 75 → ok (upper yok, high yazılmaz); K-05 49.99 < 50 → low (sınıra en yakın alt değer). table-xlsx-write: sayfa 'Tohum envanteri', başlık + 5 satır; stok_kg sayı hücresi; cesit ve durum metin. Sera, çeşit, parti, bitki, gübre ve tank kodları ile bütün değerler (nem, boy, stok, fide süresi, hedef derişim, besin yüzdesi, eşikler) uydurma örnektir; gerçek ölçüm, tohum kataloğu, gübre etiketi ya da resmî tablo değeri değildir.",
+  "sayfa": "Tohum envanteri",
+  "columns": [
+    "cesit",
+    "stok_kg",
+    "durum"
+  ],
+  "rows": [
+    [
+      "K-01",
+      "50.75",
+      "ok"
+    ],
+    [
+      "K-02",
+      "50.0",
+      "ok"
+    ],
+    [
+      "K-03",
+      "44.5",
+      "low"
+    ],
+    [
+      "K-04",
+      "75",
+      "ok"
+    ],
+    [
+      "K-05",
+      "49.99",
+      "low"
+    ]
+  ]
+}
