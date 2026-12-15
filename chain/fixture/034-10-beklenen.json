@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kümes ve dönem kodları, yem tüketimleri ve ölüm sayıları gerçek değer değildir. csv-table-read: 9 satır, hücreler metin. table-group-sum keys [kumes, donem], sum_columns [yem_kg, olum_adet]; sütunlar kumes, donem, yem_kg, olum_adet; gruplar ilk görülme sırası: (K-01, D1) yem 1200 + 1350.5 = 2550.5, ölüm 3 + 2 = 5; (K-02, D1) yem 980 + 1010 = 1990, ölüm 5 + 1 = 6; (K-01, D2) yem 1100 + 1180 = 2280, ölüm 4 + 0 = 4; (K-03, D1) tek kayıt 1500, 0; (K-02, D2) tek kayıt 995, 2; (K-01, D3) tek kayıt 1250, 1. Ara tablo 6 satır; her kümes-dönem çifti bir kez geçer. table-group-count keys [kumes], output donem_sayisi, bu ara tablo üzerinde: yalnız kumes ve donem_sayisi sütunları kalır (yem_kg, olum_adet ve donem düşer); sıra ilk görülme K-01, K-02, K-03: K-01 3 (D1, D2, D3), K-02 2 (D1, D2), K-03 1 (D1; tek kayıtlı, tek dönemli sınır durumu). Ham kayıtlar üzerinde sayılsaydı K-01 5, K-02 3, K-03 1 çıkardı; toplama adımı sayımı kayıt sayısından dönem sayısına çevirir. table-xlsx-write: sayfa Kumes yonetimi, başlık ve 3 satır; donem_sayisi sayı hücresi, kumes metin.",
+  "sayfa": "Kumes yonetimi",
+  "columns": [
+    "kumes",
+    "donem_sayisi"
+  ],
+  "rows": [
+    [
+      "K-01",
+      "3"
+    ],
+    [
+      "K-02",
+      "2"
+    ],
+    [
+      "K-03",
+      "1"
+    ]
+  ]
+}

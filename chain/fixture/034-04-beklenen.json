@@ -1,0 +1,78 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir; üç değer kendi kesin değerinden tek adımda 1 basamak half_up). Veriler uydurma örnektir; kümes ve parti kodları, civciv sayıları, canlı ağırlıklar, yem tüketimleri, ölüm sayıları, aşı adları ve tarihleri, katsayılar gerçek değer değildir ve hiçbir ırk performans kataloğundan, hedef eğriden ya da üretici kılavuzundan alınmamıştır. csv-table-read (ayraç virgül): 5 satır, sütunlar kumes, konulan_adet, cikan_adet, ort_canli_kg, kesim_yasi, toplam_yem_kg, not; boş not hücreleri boş metin. epef-calc decimals 1: K-01 (sınır durumu: 20000.0 ve 42.0 tam sayı değerli, 20000 ve 42 sayılır, hücreler aynen taşınır): L = 19100/20000 × 100 = 95.5 → 95.5; FCR = 82800/(19100 × 2.55) = 82800/48705 = 1.70003… → 1.7; EPEF = 95.5 × 2.55 × 100/(42 × 1.70003…) = 10543009/30912 = 341.0652… → 341.1. K-02: L = 15400/16000 × 100 = 96.25 kesin → tam yarı, half_up → 96.3 (half_even olsaydı 96.2); FCR = 61985/(15400 × 2.3) = 61985/35420 = 1.75 kesin → tam yarı → 1.8 (half_even olsaydı 1.8); EPEF = 96.25 × 2.3 × 100/(39 × 1.75) = 22137.5/68.25 = 12650/39 = 324.3589… → 324.4. K-03: L = 17280/18000 × 100 = 96 → 96.0; FCR = 84000/(17280 × 2.7) = 84000/46656 = 1.80041… → 1.8; EPEF = 96 × 2.7 × 100/(44 × 1.80041…) = 629856/1925 = 327.1979… → 327.2. K-04: L = 8700/9000 × 100 = 96.666… → 96.7; FCR = 26500/(8700 × 1.95) = 26500/16965 = 1.56203… → 1.6; EPEF = 426387/1166 = 365.6835… → 365.7. K-05: L = 13650/14000 × 100 = 97.5 → 97.5; FCR = 55800/(13650 × 2.42) = 55800/33033 = 1.68921… → 1.7; EPEF = 17320303/49600 = 349.1996… → 349.2. not sütunu adı geçmediği için denetlenmez ve aynen taşınır. table-xlsx-write sayfa 'Kumes performans', başlık ve 5 satır; konulan_adet, cikan_adet, ort_canli_kg, kesim_yasi, toplam_yem_kg, livability, fcr, epef sayı hücresi (20000.0 ve 42.0 sayı hücresine metindeki gibi yazılır), kumes ve not metin.",
+  "sayfa": "Kumes performans",
+  "columns": [
+    "kumes",
+    "konulan_adet",
+    "cikan_adet",
+    "ort_canli_kg",
+    "kesim_yasi",
+    "toplam_yem_kg",
+    "not",
+    "livability",
+    "fcr",
+    "epef"
+  ],
+  "rows": [
+    [
+      "K-01",
+      "20000.0",
+      "19100",
+      "2.55",
+      "42.0",
+      "82800",
+      "",
+      "95.5",
+      "1.7",
+      "341.1"
+    ],
+    [
+      "K-02",
+      "16000",
+      "15400",
+      "2.3",
+      "39",
+      "61985",
+      "yem degisimi",
+      "96.3",
+      "1.8",
+      "324.4"
+    ],
+    [
+      "K-03",
+      "18000",
+      "17280",
+      "2.7",
+      "44",
+      "84000",
+      "",
+      "96.0",
+      "1.8",
+      "327.2"
+    ],
+    [
+      "K-04",
+      "9000",
+      "8700",
+      "1.95",
+      "33",
+      "26500",
+      "erken kesim",
+      "96.7",
+      "1.6",
+      "365.7"
+    ],
+    [
+      "K-05",
+      "14000",
+      "13650",
+      "2.42",
+      "40",
+      "55800",
+      "",
+      "97.5",
+      "1.7",
+      "349.2"
+    ]
+  ]
+}

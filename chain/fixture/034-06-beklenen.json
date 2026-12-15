@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı (sözleşmedeki 10 adımlık Decimal yolu, prec 50 ROUND_HALF_EVEN; son adım 2 basamak half_up; 50 basamaklı ara değerler burada 6 kesir basamağında kesilip … ile yazıldı). Veriler uydurma örnektir; kümes kodları, hayvan sayıları, ağırlıklar, sıcaklıklar ve katsayılar (k_min 0.5, k_temp 0.04, t_base 22) gerçek değer değildir, kılavuz ya da katalogdan alınmamıştır. csv-table-read: 5 satır, hücreler metin. poultry-ventilation-rate: K-01 (N 8000, W 1, T 18): W = 1 → L = 0, M = 1 kesin; d = 18 − 22 = −4 < 0 → d+ = 0 (T_base'in altında); c = 0.50; q1 = 8000; Q50 = 4000.00 → 4000.00. K-02 (N 12000, W 2, T 22): M = 1.681792… (2^0.75, sözleşme örneği B1 ile aynı); d = 0 → d+ = 0 (T_base'e eşit, ek debi yok); c = 0.50; q1 = 20181.513966…; Q50 = 10090.756983… → 10090.76. K-03 (N 10000, W 2.5, T 30.5): M = 1.988176… (2.5^0.75, sözleşme örneği 2 K1 ile aynı); d = 8.5 (T_base'in üstünde); c1 = 0.04 × 8.5 = 0.340; c = 0.840; q1 = 19881.768219…; Q50 = 16700.685304… → 16700.69 (kaba denetim 10000 × 1.988 × 0.84 ≈ 16700). K-04 (N 0, W 0.8, T 35): sınır durumu boş kümes; M = 0.845897…; d = 13; c = 1.02; q1 = 0; Q50 = 0 → 0.00 (-0 yazılmaz). K-05 (N 6000, W 0.12, T 26): M = 0.203885… (kaba 0.12^0.75 ≈ 0.2039); d = 4; c1 = 0.16; c = 0.66; q1 = 1223.311856…; Q50 = 807.385825… → 807.39. Hiçbir Q50 2. basamakta tam yarıya düşmez. Girdi hücreleri değişmeden taşınır (W 1, 2, 2.5 yazıldığı gibi), sıra değişmez. table-xlsx-write: sayfa Havalandirma, başlık ve 5 satır; hayvan_sayisi, ort_agirlik_kg, ic_sicaklik_c, ventilation_m3h sayı hücresi, kumes metin.",
+  "sayfa": "Havalandirma",
+  "columns": [
+    "kumes",
+    "hayvan_sayisi",
+    "ort_agirlik_kg",
+    "ic_sicaklik_c",
+    "ventilation_m3h"
+  ],
+  "rows": [
+    [
+      "K-01",
+      "8000",
+      "1",
+      "18",
+      "4000.00"
+    ],
+    [
+      "K-02",
+      "12000",
+      "2",
+      "22",
+      "10090.76"
+    ],
+    [
+      "K-03",
+      "10000",
+      "2.5",
+      "30.5",
+      "16700.69"
+    ],
+    [
+      "K-04",
+      "0",
+      "0.8",
+      "35",
+      "0.00"
+    ],
+    [
+      "K-05",
+      "6000",
+      "0.12",
+      "26",
+      "807.39"
+    ]
+  ]
+}
