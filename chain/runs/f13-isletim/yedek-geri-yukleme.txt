@@ -1,0 +1,22 @@
+F13 (PAT-64) yedek ve geri yükleme denemesi, 15 Aralık 2026 05:54 UTC, bu makine (Linux x86_64, 4 vCPU, 16 GB, cgroup v1), main a82948f.
+Yedeklenen: sunucunun kimlik dosyası (yalnız anahtar özetleri) ve 30 dakikalık yük koşusunun veri dizini (3738 koşu, 11 214 dosya, 54 125 231 bayt).
+
+$ tar -czf yedek/f13-yedek.tar.gz f13-guvenli/kimlikler.json f13-veri/uzun
+$ sha256sum yedek/f13-yedek.tar.gz
+0030f83a03537d1cf93a1e0797027b0308554735c075e0a246ec2278662b4ccf  yedek/f13-yedek.tar.gz
+boyut: 1 964 982 bayt (bu veride çıktılar birbirinin aynı olduğu için çok sıkıştı; gerçek veride oran farklı olur)
+
+$ tar -xzf yedek/f13-yedek.tar.gz   (boş dizine)
+diff -r veri: fark yok ("veri ayni"); cmp kimlikler.json: aynı ("kimlikler ayni")
+geri yüklenen 3738 aylik-satis.xlsx dosyasının hepsi: bc9bdcf2e178ad8f209e1c64287b199fbca1cc954cf0f5eed725d273ad60c4d5
+
+Sunucu geri yüklenen kimlik dosyası ve veri dizininden başlatıldı:
+{"dinliyor": "127.0.0.1:8765", "yalitim": {"gecti": true, "denetimler": 19}}
+saglik (200, {'durum': 'hazir', 'surum': 'skillpack-sunucu/0.1', 'yalitim_gecti': True})
+kimlik (200, {'kapsamlar': ['kosu:baslat', 'kosu:oku'], 'kimlik': 'f13yuk'})     <- eski anahtar geri yüklenen dosyayla çalıştı
+eski kosu k-0000756901… (404, {'hata': {'kod': 'BULUNAMADI', 'mesaj': 'Kaynak bulunamadı.'}})   <- dosyası diskte, API görmüyor
+yeni 202 kuyrukta
+yeni sonuc 200 {'aylik_toplamlar': '66e924a7566eb0bb', 'calisma_kitabi': 'bc9bdcf2e178ad8f'}
+
+Sonuç: dosyalar ve anahtar bayt bayt geri döndü, yeni koşu aynı çıktıyı verdi. Sunucu koşu listesini yalnız bellekte tuttuğu için
+yeniden başlatmadan önceki koşular API'den sorulamıyor (dosyaları diskte duruyor).

@@ -1,0 +1,270 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261215T052131Z-7a44db3b",
+  "plan": {
+    "name": "erp-aylik-xlsx",
+    "version": "0.1.1",
+    "sha256": "11d0a403050dabd14378c30a8ec723d2e9ed8bd5c668dea14ab764b153ba9b6e"
+  },
+  "inputs": {
+    "csv_text": {
+      "sha256": "ea8a689c6d420891dd538c7f89a90a3672634f20fd742e72f5401256eccc571e"
+    }
+  },
+  "validation": [],
+  "steps": [
+    {
+      "id": "sec",
+      "skill": {
+        "name": "csv-select-columns",
+        "version": "0.1.1",
+        "archive_sha256": "bedc5b29df876a6e28225ccd9702c6d59ec07a28dd0a5a7bf2d4825a1b53f925"
+      },
+      "request_bytes": 1910,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 512,
+          "wall_ms": 290,
+          "response_sha256": "512af053c0df457075403295d215a4304f379c964b1b375364ab405f449bc70b",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 140,
+          "max_rss_kb": 20416
+        }
+      ],
+      "request_sha256": "2f50bd9b8799c0a7a2cc8d6b3fb7a8ad8e5284b494daa6123c36e1d63bfced04",
+      "started_at": "2026-12-15T05:21:31.725Z",
+      "wall_ms": 290,
+      "cpu_ms": 140,
+      "max_rss_kb": 20416,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "512af053c0df457075403295d215a4304f379c964b1b375364ab405f449bc70b",
+      "finished_at": "2026-12-15T05:21:32.015Z"
+    },
+    {
+      "id": "oku",
+      "skill": {
+        "name": "sales-csv-read",
+        "version": "0.1.1",
+        "archive_sha256": "51db7266d444544c04264ab9b4dd6d9d08fbe6f1908c3f6d2bb5ece3f3f48a4b"
+      },
+      "request_bytes": 565,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 2,
+          "response_bytes": 93,
+          "wall_ms": 295,
+          "response_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+          "cause": "skill_error",
+          "worker_exit": 2,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 139,
+          "max_rss_kb": 20580,
+          "error_code": "INVALID_INPUT"
+        }
+      ],
+      "request_sha256": "c506725d1268b36ed3efa76db49ed3bb7d92000d45f87e20b004b815a5521857",
+      "started_at": "2026-12-15T05:21:32.015Z",
+      "wall_ms": 296,
+      "cpu_ms": 139,
+      "max_rss_kb": 20580,
+      "ok": false,
+      "status": "basarisiz",
+      "exit_code": 2,
+      "runtime": "python-3.12.14",
+      "response_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+      "error_code": "INVALID_INPUT",
+      "error_class": "girdi",
+      "cause": "skill_error",
+      "finished_at": "2026-12-15T05:21:32.311Z"
+    }
+  ],
+  "outputs": [],
+  "not_run": [
+    "topla",
+    "yaz"
+  ],
+  "status": "stopped",
+  "stopped_at": "oku",
+  "failure": {
+    "error_class": "girdi",
+    "error_code": "INVALID_INPUT",
+    "cause": "skill_error",
+    "cause_text": "Beceri sözleşmeye uygun bir hata yanıtı verdi.",
+    "where": "steps.oku",
+    "guidance": "Adımın girdisi beceri şemasına uymuyor. Başlangıç verisini ve plandaki bağlantıları denetleyin; aynı girdiyle yeniden denemek aynı sonucu verir.",
+    "step": "oku",
+    "run_id": "run-20261215T052131Z-7a44db3b"
+  },
+  "report": {
+    "total_wall_ms": 610,
+    "counts": {
+      "basarili": 1,
+      "basarisiz": 1,
+      "atlandi": 2,
+      "iptal": 0
+    },
+    "steps": [
+      {
+        "step": "sec",
+        "skill": "csv-select-columns 0.1.1",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 290
+      },
+      {
+        "step": "oku",
+        "skill": "sales-csv-read 0.1.1",
+        "status": "basarisiz",
+        "attempts": 1,
+        "wall_ms": 296,
+        "error_code": "INVALID_INPUT",
+        "error_class": "girdi",
+        "cause": "skill_error"
+      },
+      {
+        "step": "topla",
+        "skill": "sales-monthly-total 0.1.1",
+        "status": "atlandi",
+        "attempts": 0
+      },
+      {
+        "step": "yaz",
+        "skill": "sales-xlsx-write 0.1.2",
+        "status": "atlandi",
+        "attempts": 0
+      }
+    ],
+    "failed_step": "oku"
+  },
+  "events": [
+    {
+      "run_id": "run-20261215T052131Z-7a44db3b",
+      "seq": 1,
+      "at": "2026-12-15T05:21:31.701Z",
+      "event": "run_started",
+      "plan": "erp-aylik-xlsx",
+      "plan_version": "0.1.1"
+    },
+    {
+      "run_id": "run-20261215T052131Z-7a44db3b",
+      "seq": 2,
+      "at": "2026-12-15T05:21:31.725Z",
+      "event": "step_started",
+      "step": "sec",
+      "skill": "csv-select-columns",
+      "skill_version": "0.1.1",
+      "archive_sha256": "bedc5b29df876a6e28225ccd9702c6d59ec07a28dd0a5a7bf2d4825a1b53f925",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261215T052131Z-7a44db3b",
+      "seq": 3,
+      "at": "2026-12-15T05:21:31.726Z",
+      "event": "attempt_started",
+      "step": "sec",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261215T052131Z-7a44db3b",
+      "seq": 4,
+      "at": "2026-12-15T05:21:32.015Z",
+      "event": "attempt_finished",
+      "step": "sec",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261215T052131Z-7a44db3b",
+      "seq": 5,
+      "at": "2026-12-15T05:21:32.015Z",
+      "event": "step_finished",
+      "step": "sec",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 290
+    },
+    {
+      "run_id": "run-20261215T052131Z-7a44db3b",
+      "seq": 6,
+      "at": "2026-12-15T05:21:32.015Z",
+      "event": "step_started",
+      "step": "oku",
+      "skill": "sales-csv-read",
+      "skill_version": "0.1.1",
+      "archive_sha256": "51db7266d444544c04264ab9b4dd6d9d08fbe6f1908c3f6d2bb5ece3f3f48a4b",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261215T052131Z-7a44db3b",
+      "seq": 7,
+      "at": "2026-12-15T05:21:32.015Z",
+      "event": "attempt_started",
+      "step": "oku",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261215T052131Z-7a44db3b",
+      "seq": 8,
+      "at": "2026-12-15T05:21:32.311Z",
+      "event": "attempt_finished",
+      "step": "oku",
+      "attempt": 1,
+      "status": "basarisiz",
+      "exit_code": 2,
+      "error_code": "INVALID_INPUT",
+      "cause": "skill_error"
+    },
+    {
+      "run_id": "run-20261215T052131Z-7a44db3b",
+      "seq": 9,
+      "at": "2026-12-15T05:21:32.311Z",
+      "event": "step_finished",
+      "step": "oku",
+      "status": "basarisiz",
+      "attempts": 1,
+      "error_code": "INVALID_INPUT",
+      "error_class": "girdi",
+      "wall_ms": 296
+    },
+    {
+      "run_id": "run-20261215T052131Z-7a44db3b",
+      "seq": 10,
+      "at": "2026-12-15T05:21:32.311Z",
+      "event": "step_skipped",
+      "step": "topla"
+    },
+    {
+      "run_id": "run-20261215T052131Z-7a44db3b",
+      "seq": 11,
+      "at": "2026-12-15T05:21:32.311Z",
+      "event": "step_skipped",
+      "step": "yaz"
+    },
+    {
+      "run_id": "run-20261215T052131Z-7a44db3b",
+      "seq": 12,
+      "at": "2026-12-15T05:21:32.311Z",
+      "event": "run_finished",
+      "status": "stopped",
+      "stopped_at": "oku"
+    }
+  ],
+  "worker_starts": 2,
+  "resources": {
+    "workers_cpu_ms": 279,
+    "workers_max_rss_kb": 20580,
+    "executor_cpu_ms": 157,
+    "executor_max_rss_kb": 27612,
+    "output_bytes": 0,
+    "external_calls": 0
+  }
+}
