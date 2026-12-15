@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; havuz kodları, maliyet kalemleri, tutarlar ve hasat miktarları gerçek değer değildir. csv-table-read: 9 satır, hücreler metin. table-group-sum keys [havuz, hasat_kg], sum_columns [tutar_tl]; sütunlar havuz, hasat_kg, tutar_tl (kalem düşer); gruplar ilk görülme sırası H-01, H-02, H-03; toplam kesin, yuvarlamasız, kesir basamağı gruptaki en çok kesir basamağı kadar: H-01 184500.50 + 42000 + 36750.25 + 9800 = 273050.75; H-02 96000 + 12800.75 + 24000 = 132800.75; H-03 51200 + 1872.00 = 53072.00 (karışık ölçek, 2 kesir basamağı korunur; sınır). table-column-divide kg_maliyet_tl = tutar_tl / hasat_kg, 2 basamak half_up: H-01 273050.75 / 12500 = 21.84406 → 21.84; H-02 132800.75 / 6400 = 20.7501171875 → 20.75; H-03 53072.00 / 3200 = 16.585 tam yarı → half_up 16.59 (half_even 16.58 verirdi; sınır). table-xlsx-write: sayfa Kg maliyeti, başlık + 3 satır; hasat_kg, tutar_tl, kg_maliyet_tl sayı hücresi, havuz metin.",
+  "sayfa": "Kg maliyeti",
+  "columns": [
+    "havuz",
+    "hasat_kg",
+    "tutar_tl",
+    "kg_maliyet_tl"
+  ],
+  "rows": [
+    [
+      "H-01",
+      "12500",
+      "273050.75",
+      "21.84"
+    ],
+    [
+      "H-02",
+      "6400",
+      "132800.75",
+      "20.75"
+    ],
+    [
+      "H-03",
+      "3200",
+      "53072.00",
+      "16.59"
+    ]
+  ]
+}

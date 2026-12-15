@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; havuz kodları, stok ve ölüm sayıları gerçek değer değildir. csv-table-read: 8 satır, hücreler metin. date-to-period date_column tarih, period month, output_column ay (YYYY-MM): 2026-10-03, 2026-10-17, 2026-10-24 → 2026-10; 2026-10-31 (ayın son günü, sınır) → 2026-10; 2026-11-01 iki satır (ayın ilk günü, sınır) → 2026-11; 2026-11-20, 2026-11-28 → 2026-11; ay sütunu en sona eklenir. table-group-sum keys [ay, havuz, baslangic_adet], sum_columns [olum_adet]; sütunlar ay, havuz, baslangic_adet, olum_adet (tarih düşer); gruplar ilk görülme sırası: (2026-10, H-01, 6000) 12 + 7 = 19; (2026-10, H-02, 4000) 8 + 10 = 18; (2026-11, H-01, 6000) 15 + 3 = 18; (2026-11, H-02, 4000) 0 + 5 = 5 (sıfır ölümlü satır toplanır). Tam sayılar, kesir basamağı yok. table-column-divide olum_orani = olum_adet / baslangic_adet, 4 basamak half_up: 19/6000 = 0.0031666… → 0.0032; 18/4000 = 0.0045 → 0.0045; 18/6000 = 0.003 → 0.0030; 5/4000 = 0.00125 tam yarı → half_up 0.0013 (half_even 0.0012 verirdi; sınır). table-xlsx-write: sayfa Olum analizi, başlık + 4 satır; baslangic_adet, olum_adet, olum_orani sayı hücresi, ay ve havuz metin.",
+  "sayfa": "Olum analizi",
+  "columns": [
+    "ay",
+    "havuz",
+    "baslangic_adet",
+    "olum_adet",
+    "olum_orani"
+  ],
+  "rows": [
+    [
+      "2026-10",
+      "H-01",
+      "6000",
+      "19",
+      "0.0032"
+    ],
+    [
+      "2026-10",
+      "H-02",
+      "4000",
+      "18",
+      "0.0045"
+    ],
+    [
+      "2026-11",
+      "H-01",
+      "6000",
+      "18",
+      "0.0030"
+    ],
+    [
+      "2026-11",
+      "H-02",
+      "4000",
+      "5",
+      "0.0013"
+    ]
+  ]
+}

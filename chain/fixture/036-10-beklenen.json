@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı (kendi decimal hesabımla, sözleşmedeki işlem sırası: K = Context(prec=50, ROUND_HALF_EVEN); L1 = K.ln(Wf); L2 = K.ln(Wi); d = K.subtract(L1, L2); n = K.multiply(100, d); S50 = K.divide(n, t); S50 3 basamağa half_up). Ara değerler 50 basamakla hesaplandı, burada ilk 10 basamakla kısaltılmış yazıldı (…); hiçbir S50 yuvarlama yarısına yakın değildir. Veriler uydurma örnektir; grup kodları, ağırlıklar ve gün sayıları gerçek değer değildir. csv-table-read: 6 satır, hücreler metin. specific-growth-rate (wi_g, wf_g, gun, decimals 3), sgr sütunu en sona eklenir, girdi hücreleri değişmez (48.0 ve 60.0 olduğu gibi kalır): H-01 Wi 12.5, Wf 48.0, t 90: L1 = 3.871201010…; L2 = 2.525728644…; d = 1.345472366…; S50 = 1.494969296… → 1.495. H-02 Wi 35, Wf 120.4, t 120: L1 = 4.790819532…; L2 = 3.555348061…; d = 1.235471471…; S50 = 1.029559559… → 1.030 (sondaki sıfır yazılır). H-03 Wi 250, Wf 241.5, t 21 (ağırlık kaybı): L1 = 5.486869473…; L2 = 5.521460917…; d = -0.034591444…; S50 = -0.164721165… → -0.165 (eksi SGR, half_up sıfırdan uzağa). H-04 Wi = Wf = 80, t 30: L1 = L2, d = 0, S50 = 0 → 0.000 (sınır). K-12 Wi 5.2, Wf 18.75, t 60.0 (tam sayı değerli gün, sınır): L1 = 2.931193752…; L2 = 1.648658625…; d = 1.282535126…; S50 = 2.137558544… → 2.138. K-13 Wi 1 (ln 1 = 0 kesin), Wf 3.6, t 45: L1 = 1.280933845…; L2 = 0; d = L1; S50 = 2.846519656… → 2.847. table-xlsx-write: sayfa Buyume, başlık + 6 satır; wi_g, wf_g, gun, sgr sayı hücresi, grup metin.",
+  "sayfa": "Buyume",
+  "columns": [
+    "grup",
+    "wi_g",
+    "wf_g",
+    "gun",
+    "sgr"
+  ],
+  "rows": [
+    [
+      "H-01",
+      "12.5",
+      "48.0",
+      "90",
+      "1.495"
+    ],
+    [
+      "H-02",
+      "35",
+      "120.4",
+      "120",
+      "1.030"
+    ],
+    [
+      "H-03",
+      "250",
+      "241.5",
+      "21",
+      "-0.165"
+    ],
+    [
+      "H-04",
+      "80",
+      "80",
+      "30",
+      "0.000"
+    ],
+    [
+      "K-12",
+      "5.2",
+      "18.75",
+      "60.0",
+      "2.138"
+    ],
+    [
+      "K-13",
+      "1",
+      "3.6",
+      "45",
+      "2.847"
+    ]
+  ]
+}

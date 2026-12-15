@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; akvaryum kodları, hacimler, balık sayıları ve boylar gerçek değer değildir; 1 cm/L örnek eşiktir, tür kılavuzu değeri değildir. csv-table-read (ayraç virgül): 6 satır, hücreler metin. table-column-divide yogunluk_cm_l = toplam_boy_cm / hacim_l, kesin bölüm, 2 basamak half_up, tam 2 kesir basamağıyla: A-01 84/120 = 0.7 → 0.70; A-02 45/200 = 0.225 tam yarı → half_up 0.23 (half_even 0.22 verirdi; sınır); A-03 72/60 = 1.2 → 1.20; A-04 150/150 = 1 → 1.00 (eşiğe tam eşit); A-05 100.5/80 = 1.25625 → 1.26; A-06 240.5/240 = 1.0020833… → 1.00 (kesin değer eşiğin üstünde, yuvarlanmış değer eşiğe eşit). table-threshold-flag column yogunluk_cm_l, yalnız upper 1 (dahil), sayısal karşılaştırma yuvarlanmış sütun değeriyle: A-01 0.70 → ok; A-02 0.23 → ok; A-03 1.20 > 1 → high; A-04 1.00 = 1 → ok (sınır, eşik dahil); A-05 1.26 → high; A-06 1.00 = 1 → ok (sınır: işaret bölmenin yuvarlanmış çıktısına bakar, kesin 1.0021'e değil); lower verilmediği için low yazılmaz. Diğer sütunlar ve satır sırası değişmez. table-xlsx-write: sayfa Stoklama, başlık + 6 satır; hacim_l, balik_adet, toplam_boy_cm, yogunluk_cm_l sayı hücresi, akvaryum ve durum metin.",
+  "sayfa": "Stoklama",
+  "columns": [
+    "akvaryum",
+    "hacim_l",
+    "balik_adet",
+    "toplam_boy_cm",
+    "yogunluk_cm_l",
+    "durum"
+  ],
+  "rows": [
+    [
+      "A-01",
+      "120",
+      "14",
+      "84",
+      "0.70",
+      "ok"
+    ],
+    [
+      "A-02",
+      "200",
+      "9",
+      "45",
+      "0.23",
+      "ok"
+    ],
+    [
+      "A-03",
+      "60",
+      "12",
+      "72",
+      "1.20",
+      "high"
+    ],
+    [
+      "A-04",
+      "150",
+      "25",
+      "150",
+      "1.00",
+      "ok"
+    ],
+    [
+      "A-05",
+      "80",
+      "20",
+      "100.5",
+      "1.26",
+      "high"
+    ],
+    [
+      "A-06",
+      "240",
+      "30",
+      "240.5",
+      "1.00",
+      "ok"
+    ]
+  ]
+}
