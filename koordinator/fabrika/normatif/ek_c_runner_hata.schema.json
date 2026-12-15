@@ -1,0 +1,34 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "ok",
+  "error"
+ ],
+ "properties": {
+  "ok": {
+   "const": false
+  },
+  "error": {
+   "enum": [
+    {
+     "code": "RUNNER_USAGE",
+     "message": "Çalıştırıcı komutu geçersiz."
+    },
+    {
+     "code": "PACKAGE_NOT_FOUND",
+     "message": "Beceri paketi bulunamadı."
+    },
+    {
+     "code": "PACKAGE_REJECTED",
+     "message": "Beceri paketi doğrulanamadı."
+    },
+    {
+     "code": "RUNNER_UNAVAILABLE",
+     "message": "Çalıştırma ortamı kullanılamıyor."
+    }
+   ]
+  }
+ }
+}

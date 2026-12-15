@@ -1,0 +1,74 @@
+# Skillpack eşleştirici (koordinatör): fabrika, paket sözleşme testleri, koordinatör testleri ve demo.
+# Yalnız claude/koordinator-* dallarına itişte ve elle tetiklemede çalışır; main'de tetiklenmez.
+# Ortamlar --require-hashes ile kurulur. Yalıtım (SP04) ve usta/imza (SP09) bu iş akışında
+# kanıtlanmaz; raporlar bunları BLOCKED yazar.
+name: koordinator
+
+on:
+  push:
+    branches: ["claude/koordinator-*"]
+    paths:
+      - "koordinator/**"
+      - ".github/workflows/koordinator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  koordinator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: koordinator
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "python 3.13"
+        id: py
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: "ortamlar (hash sabitli)"
+        run: |
+          PY="${{ steps.py.outputs.python-path }}"
+          "$PY" -m venv .ortam
+          .ortam/bin/pip install --disable-pip-version-check -q --no-deps --require-hashes -r gereksinimler/test-ortami.txt
+          "$PY" -m venv .dogrulayici
+          .dogrulayici/bin/pip install --disable-pip-version-check -q --no-deps --require-hashes -r gereksinimler/dogrulayici.txt
+          echo "SKILL_RUNNER_PYTHON=$("$PY" -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
+          "$PY" -V; uname -m
+
+      - name: "fabrika (iki kez: özetler aynı olmalı)"
+        run: |
+          .dogrulayici/bin/python fabrika/uret.py | tee /tmp/uret-1.txt
+          cp katalog/katalog.json /tmp/katalog-1.json
+          .dogrulayici/bin/python fabrika/uret.py | tee /tmp/uret-2.txt
+          diff <(python3 -c "import json;[print(p['name'],p['archive_sha256']) for p in json.load(open('/tmp/katalog-1.json'))['paketler']]") \
+               <(python3 -c "import json;[print(p['name'],p['archive_sha256']) for p in json.load(open('katalog/katalog.json'))['paketler']]")
+          echo "iki koşuda ZIP özetleri aynı"
+
+      - name: "paket ön testleri"
+        run: |
+          for f in raporlar/*.on-test.txt; do echo "== $f"; cat "$f"; done
+
+      - name: "koordinatör testleri"
+        run: .dogrulayici/bin/python -m pytest -q -p no:cacheprovider testler
+
+      - name: "demo"
+        run: python3 demo.py
+
+      - name: "artefaktlar"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: koordinator-ciktilari
+          path: |
+            koordinator/raporlar
+            koordinator/katalog/katalog.json
+            koordinator/arsiv.jsonl
+            koordinator/zincirler
+          if-no-files-found: warn
