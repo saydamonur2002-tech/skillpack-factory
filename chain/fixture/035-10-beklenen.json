@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: kule kodları, zamanlar, yüzey sıcaklıkları ve 60 °C eşiği gerçek değer değildir. csv-table-read: 9 satır. table-threshold-flag yuzey_sicaklik_c, yalnız upper 60 (eşik dahil; lower yok, low hiç çıkmaz): K-01 13:00 41.5 → ok; K-01 13:10 60 → ok (eşiğe tam eşit, sınır durumu); K-02 13:00 72.4 → high; K-01 13:20 60.01 → high (60.01 > 60); K-02 13:10 58.9 → ok; K-03 13:00 35.2 → ok; K-02 13:20 95.0 → high; K-03 13:10 38.0 → ok; K-03 13:20 61 → high. table-group-count keys [kule, alarm], output kayit_sayisi, ilk görülme sırası: (K-01, ok) 2; (K-02, high) 2 (72.4, 95.0); (K-01, high) 1; (K-02, ok) 1; (K-03, ok) 2; (K-03, high) 1; toplam 9. zaman ve yuzey_sicaklik_c düşer. table-xlsx-write: sayfa Yangin tespiti, başlık ve 6 satır; kayit_sayisi sayı hücresi, kule ve alarm metin.",
+  "sayfa": "Yangin tespiti",
+  "columns": [
+    "kule",
+    "alarm",
+    "kayit_sayisi"
+  ],
+  "rows": [
+    [
+      "K-01",
+      "ok",
+      "2"
+    ],
+    [
+      "K-02",
+      "high",
+      "2"
+    ],
+    [
+      "K-01",
+      "high",
+      "1"
+    ],
+    [
+      "K-02",
+      "ok",
+      "1"
+    ],
+    [
+      "K-03",
+      "ok",
+      "2"
+    ],
+    [
+      "K-03",
+      "high",
+      "1"
+    ]
+  ]
+}

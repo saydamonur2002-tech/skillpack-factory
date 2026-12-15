@@ -1,0 +1,66 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (parti kodları ve hacimler gerçek ölçüm değildir); birim çarpanları SI tanımlarıdır ve istekte verilir: taban dm3, m3 = 1000, dm3 = 1, L = 1, cm3 = 0.001; hedef m3; sonuç = değer × çarpan(kaynak) / 1000, kesin kesir, 4 basamağa half_up. csv-table-read: 9 satır, bütün hücreler metin. unit-convert: P-01 12.5 m3 → 12.5 × 1000 / 1000 = 12.5 → 12.5000 (aynı birim, yine 4 basamağa yazılır); P-02 850 L → 0.85 → 0.8500; P-03 2400 dm3 → 2.4 → 2.4000; P-04 1234.25 L → 1.23425 → tam yarı, sıfırdan uzağa → 1.2343 (half_even olsaydı 1.2342; sınır durumu); P-05 0.36125 m3 → 0.36125 → tam yarı → 0.3613 (aynı birimde de yuvarlanır; half_even 0.3612); P-06 98765 cm3 → 98765 × 0.001 / 1000 = 0.098765 → 0.0988; P-07 0 L → 0 → 0.0000; P-08 1500.049 dm3 → 1.500049 → 1.5000; P-09 50 cm3 → 0.00005 → tam yarı → 0.0001 (sıfıra inmez; sınır durumu). Çıkış: girdi sütunları parti, hacim, birim aynen, en sona hacim_m3; satır sırası girdi sırası. table-xlsx-write: sayfa Odun hacmi, başlık ve 9 satır; hacim ve hacim_m3 sayı hücresi, parti ve birim metin.",
+  "sayfa": "Odun hacmi",
+  "columns": [
+    "parti",
+    "hacim",
+    "birim",
+    "hacim_m3"
+  ],
+  "rows": [
+    [
+      "P-01",
+      "12.5",
+      "m3",
+      "12.5000"
+    ],
+    [
+      "P-02",
+      "850",
+      "L",
+      "0.8500"
+    ],
+    [
+      "P-03",
+      "2400",
+      "dm3",
+      "2.4000"
+    ],
+    [
+      "P-04",
+      "1234.25",
+      "L",
+      "1.2343"
+    ],
+    [
+      "P-05",
+      "0.36125",
+      "m3",
+      "0.3613"
+    ],
+    [
+      "P-06",
+      "98765",
+      "cm3",
+      "0.0988"
+    ],
+    [
+      "P-07",
+      "0",
+      "L",
+      "0.0000"
+    ],
+    [
+      "P-08",
+      "1500.049",
+      "dm3",
+      "1.5000"
+    ],
+    [
+      "P-09",
+      "50",
+      "cm3",
+      "0.0001"
+    ]
+  ]
+}
