@@ -1,0 +1,69 @@
+{
+  "plan_format": "skillchain-plan/0.1",
+  "name": "038-01-aylik-satis",
+  "version": "0.1.0",
+  "description": "Sektör 38, perakende: satış CSV'sini (tarih, tutar) sales-csv-read ile okur, sales-monthly-total ile takvim ayı başına kesin ondalık toplar (para birimi TRY), sales-xlsx-write ile Ay, Toplam, Para birimi sütunlu XLSX'e yazar. Veriler uydurma örnektir; mağaza, fiş, ürün kodları, tarihler, tutarlar gerçek değer değildir.",
+  "inputs": {
+    "satis_csv": {
+      "description": "UTF-8 CSV; başlıkta tarih (YYYY-MM-DD), tutar (nokta ayraçlı ondalık; iade eksi).",
+      "schema": {
+        "type": "string"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {
+        "name": "sales-csv-read",
+        "version": "0.1.1",
+        "archive_sha256": "51db7266d444544c04264ab9b4dd6d9d08fbe6f1908c3f6d2bb5ece3f3f48a4b"
+      },
+      "params": {
+        "delimiter": ",",
+        "date_column": "tarih",
+        "amount_column": "tutar"
+      },
+      "bind": {
+        "csv_text": "inputs.satis_csv"
+      }
+    },
+    {
+      "id": "topla",
+      "skill": {
+        "name": "sales-monthly-total",
+        "version": "0.1.1",
+        "archive_sha256": "96f5e28550cc5d666dde51c85a2667062d0eabaf38b9151a40f3cef1f0a1b2e4"
+      },
+      "params": {
+        "currency": "TRY"
+      },
+      "bind": {
+        "sales_rows": "steps.oku.result.sales_rows"
+      }
+    },
+    {
+      "id": "yaz",
+      "skill": {
+        "name": "sales-xlsx-write",
+        "version": "0.1.2",
+        "archive_sha256": "5ca23cbbd6c6e0eb7bb710e24afeb7b040af54ebe894d472f5f423c5c6608d91"
+      },
+      "params": {},
+      "bind": {
+        "rows": "steps.topla.result.monthly_totals"
+      }
+    }
+  ],
+  "outputs": {
+    "tablo": {
+      "from": "steps.topla.result.monthly_totals",
+      "encoding": "json"
+    },
+    "calisma_kitabi": {
+      "from": "steps.yaz.result.xlsx_base64",
+      "encoding": "base64",
+      "file_name": "aylik-satis.xlsx"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; mağaza kodları, tarihler ve tutarlar gerçek değer değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. date-to-period (tarih, month, ay): 2026-10-30, 2026-10-31, 2026-10-12 → 2026-10; 2026-11-01, 2026-11-03, 2026-11-03, 2026-11-14, 2026-11-20 → 2026-11 (31 ekim / 1 kasım ay sınırı). table-group-sum (keys [ay, magaza], sum_columns [tutar]; sütunlar önce keys sonra sum_columns, tarih sütunu sonuçta yok; gruplar ilk görülme sırasıyla): (2026-10, M-01) = 420.50 + 199.5 = 620.00 (karışık ölçek: grupta en çok 2 kesir basamağı, sınır durumu); (2026-10, M-02) = 315.25; (2026-11, M-01) = 388.75 + 211.25 = 600.00; (2026-11, M-02) = 45.00 + (−45.00) = 0.00 (satış ve aynı gün iade; −0.00 yazılmaz, sınır durumu); (2026-11, M-03) = 610.40. table-xlsx-write: sayfa 'Magaza satis', tutar sayı hücresi, ay ve magaza metin.",
+  "sayfa": "Magaza satis",
+  "columns": [
+    "ay",
+    "magaza",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "2026-10",
+      "M-01",
+      "620.00"
+    ],
+    [
+      "2026-10",
+      "M-02",
+      "315.25"
+    ],
+    [
+      "2026-11",
+      "M-01",
+      "600.00"
+    ],
+    [
+      "2026-11",
+      "M-02",
+      "0.00"
+    ],
+    [
+      "2026-11",
+      "M-03",
+      "610.40"
+    ]
+  ]
+}

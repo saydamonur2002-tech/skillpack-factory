@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; mağaza kodları, tarihler, tutarlar ve kampanya dönemi gerçek değer değildir. csv-table-read: önce 7, sonra 6 satır. date-to-period (month): önce bütün tarihler → 2026-10 (2026-10-31 ay sonu), sonra bütün tarihler → 2026-11 (2026-11-01 ay başı); çıkış sütunları ay_once / ay_sonra (join'de anahtar olmayan sağ sütun adı solda bulunamayacağından farklı adlar). table-group-sum önce (keys [magaza, ay_once], sum [tutar_once], ilk görülme): M-01 = 1200.00 + 980.00 + 820.00 = 3000.00; M-02 = 850.50 + 649.50 = 1500.00; M-03 = 320.00; M-04 = 410.75. table-group-sum sonra (keys [magaza, ay_sonra], sum [tutar_sonra]): M-01 = 1650.00 + 1440.00 = 3090.00; M-03 = 150.00 + 180.00 = 330.00; M-02 = 700.25 + 724.75 = 1425.00. table-join (keys [magaza], iç birleşim; sütunlar magaza, ay_once, tutar_once, ay_sonra, tutar_sonra; satırlar sol sırasıyla M-01, M-02, M-03): M-04 kampanya sonrası tabloda yok, DÜŞER (sınır durumu). table-column-subtract fark = tutar_sonra − tutar_once (yuvarlamasız, 2 kesir basamağı): M-01 3090.00 − 3000.00 = 90.00; M-02 1425.00 − 1500.00 = −75.00; M-03 330.00 − 320.00 = 10.00. table-column-divide degisim_orani = fark / tutar_once, 4 basamak half_up: M-01 90/3000 = 0.03 → 0.0300; M-02 −75/1500 = −0.05 → −0.0500; M-03 10/320 = 0.03125 → tam yarı, half_up → 0.0313 (sınır durumu). table-xlsx-write: sayfa 'Kampanya etkisi', tutar_once, tutar_sonra, fark, degisim_orani sayı hücresi.",
+  "sayfa": "Kampanya etkisi",
+  "columns": [
+    "magaza",
+    "ay_once",
+    "tutar_once",
+    "ay_sonra",
+    "tutar_sonra",
+    "fark",
+    "degisim_orani"
+  ],
+  "rows": [
+    [
+      "M-01",
+      "2026-10",
+      "3000.00",
+      "2026-11",
+      "3090.00",
+      "90.00",
+      "0.0300"
+    ],
+    [
+      "M-02",
+      "2026-10",
+      "1500.00",
+      "2026-11",
+      "1425.00",
+      "-75.00",
+      "-0.0500"
+    ],
+    [
+      "M-03",
+      "2026-10",
+      "320.00",
+      "2026-11",
+      "330.00",
+      "10.00",
+      "0.0313"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: mağaza, kasa, fiş, ürün, personel ve müşteri kodları, tarihler, tutarlar, prim ve puan dilimleri gerçek değer değildir; gerçek bir zincirin verisi ya da resmî oran tablosu değildir. csv-table-read: 8 satır, hücreler metin. tiered-rate-apply (fiş başına ayrı; kademe up_to 500 → 0.01, up_to 2000 → 0.02, sınırsız → 0.03; alt sınır hariç üst sınır dahil; decimals 0, half_up; puan sütunu sona eklenir): F-2001 350.00 × 0.01 = 3.5 → tam yarı → 4 (sınır); F-2002 500.00 dilim sınırına tam eşit, tamamı 1. dilim → 5 (sınır); F-2003 5 + 750 × 0.02 = 20 → 20; F-2004 2000.00 2. dilim sınırına tam eşit: 5 + 1500 × 0.02 = 35 → 35 (sınır); F-2005 35 + 600 × 0.03 = 53 → 53; F-2006 49.90 × 0.01 = 0.499 → 0; F-2007 5 + 25 × 0.02 = 5.5 → tam yarı → 6; F-2008 5 + 312.40 × 0.02 = 11.248 → 11. table-group-sum (keys [musteri], sum_columns [tutar_tl, puan]; fis düşer; ilk görülme sırası C-201, C-202, C-203, C-204; yuvarlama yok): C-201 tutar 350.00 + 1250.00 + 525.00 = 2125.00, puan 4 + 20 + 6 = 30; C-202 500.00 + 2600.00 = 3100.00, puan 5 + 53 = 58; C-203 2000.00 + 49.90 = 2049.90, puan 35 + 0 = 35; C-204 812.40, puan 11. Not: puan fiş başına yuvarlanıp toplanır; kademe müşteri toplamına uygulansaydı C-201 için 5 + 30 + 125 × 0.03 = 38.75 çıkardı, bu zincirin işi değildir. table-xlsx-write: sayfa 'Sadakat puanı', başlık ve 4 satır; tutar_tl, puan sayı hücresi.",
+  "sayfa": "Sadakat puanı",
+  "columns": [
+    "musteri",
+    "tutar_tl",
+    "puan"
+  ],
+  "rows": [
+    [
+      "C-201",
+      "2125.00",
+      "30"
+    ],
+    [
+      "C-202",
+      "3100.00",
+      "58"
+    ],
+    [
+      "C-203",
+      "2049.90",
+      "35"
+    ],
+    [
+      "C-204",
+      "812.40",
+      "11"
+    ]
+  ]
+}

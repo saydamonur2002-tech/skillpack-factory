@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; ürün kodları, fiyatlar ve KDV oranları (çarpan 1.02, 1.06, 1.12) gerçek değer ya da resmî oran tablosu değildir. csv-table-read: 7 satır. table-column-multiply etiket_fiyati = fiyat × kdv_carpani, 4 kesir basamağı half_up (iki işlenen en çok 2'şer kesir basamaklı olduğundan çarpım kesin, bu adımda yuvarlama olmaz): U-11 12.25 × 1.06 = 12.9850; U-12 48.90 × 1.12 = 54.7680; U-13 7.50 × 1.02 = 7.6500; U-14 129.99 × 1.12 = 145.5888; U-15 0.95 × 1.06 = 1.0070; U-16 250 × 1.12 = 280.0000; U-17 33.33 × 1.02 = 33.9966. table-column-round (columns [etiket_fiyati], decimals 2, half_up, aynı hücreye): 12.9850 → tam yarı → 12.99 (half_even olsaydı 12.98; sınır durumu); 54.7680 → 54.77; 7.6500 → 7.65; 145.5888 → 145.59; 1.0070 → 1.01; 280.0000 → 280.00; 33.9966 → 34.00 (elde tam kısma geçer). fiyat ve kdv_carpani hücreleri değişmez (250 olduğu gibi kalır). table-xlsx-write: sayfa 'Etiket', fiyat, kdv_carpani, etiket_fiyati sayı hücresi.",
+  "sayfa": "Etiket",
+  "columns": [
+    "urun",
+    "fiyat",
+    "kdv_carpani",
+    "etiket_fiyati"
+  ],
+  "rows": [
+    [
+      "U-11",
+      "12.25",
+      "1.06",
+      "12.99"
+    ],
+    [
+      "U-12",
+      "48.90",
+      "1.12",
+      "54.77"
+    ],
+    [
+      "U-13",
+      "7.50",
+      "1.02",
+      "7.65"
+    ],
+    [
+      "U-14",
+      "129.99",
+      "1.12",
+      "145.59"
+    ],
+    [
+      "U-15",
+      "0.95",
+      "1.06",
+      "1.01"
+    ],
+    [
+      "U-16",
+      "250",
+      "1.12",
+      "280.00"
+    ],
+    [
+      "U-17",
+      "33.33",
+      "1.02",
+      "34.00"
+    ]
+  ]
+}
