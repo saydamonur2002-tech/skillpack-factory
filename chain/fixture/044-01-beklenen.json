@@ -1,0 +1,102 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: ürün, parti, hasta ve eczane kodları, tarihler, miktarlar, fiyatlar gerçek değer değildir; ilaç adı yazılmamış, ürün kodu kullanılmıştır. csv-table-read (ayraç virgül): 11 satır, hücreler metin. date-diff-days start sabit 2026-12-15, end skt sütunu, kalan_gun = skt − 2026-12-15 (takvim günü): 2026-12-15'ten ay sonuna 16 gün, Ocak 31, Şubat 28 (2027 artık değil). P-1201 2027-03-15: 16+31+28+15 = 90; P-0703 2026-12-14: −1; P-3110 2026-12-15: 0 (aynı gün); P-1202 2027-03-14: 89; P-0501 2027-06-13: 90 + 16 (Mart kalan) + 30 (Nisan) + 31 (Mayıs) + 13 = 180; P-1807 2028-02-29 (artık gün): 2026-12-15→2027-12-15 = 365, +16+31+29 = 441; P-0704 2025-11-30: 2025-11-30→2026-11-30 = 365, +15 = 380 → −380; P-2205 2027-06-12: 179; P-3111 2027-01-31: 16+31 = 47; P-4002 2027-09-30: 180 + 17 (Haziran kalan) + 31 + 31 + 30 = 289; P-0502 2027-03-14: 89. table-bucketize breaks [0, 90, 180], labels [süresi geçmiş, 0-89 gün, 90-179 gün, 180+ gün]; alt sınır dahil, üst hariç: −380 ve −1 → süresi geçmiş; 0 (sınır 0'a eşit) → 0-89 gün; 47, 89, 89 → 0-89 gün; 90 (sınıra eşit) → 90-179 gün; 179 → 90-179 gün; 180 (sınıra eşit) → 180+ gün; 289, 441 → 180+ gün. table-sort-rows kalan_gun asc decimal, kararlı: −380, −1, 0, 47, 89 (P-1202, girdide önce), 89 (P-0502), 90, 179, 180, 289, 441. table-xlsx-write: sayfa Miad, başlık ve 11 satır; miktar ve kalan_gun sayı hücresi, öteki sütunlar metin.",
+  "sayfa": "Miad",
+  "columns": [
+    "urun",
+    "parti",
+    "skt",
+    "miktar",
+    "kalan_gun",
+    "miad_durumu"
+  ],
+  "rows": [
+    [
+      "U-07",
+      "P-0704",
+      "2025-11-30",
+      "3",
+      "-380",
+      "süresi geçmiş"
+    ],
+    [
+      "U-07",
+      "P-0703",
+      "2026-12-14",
+      "12",
+      "-1",
+      "süresi geçmiş"
+    ],
+    [
+      "U-31",
+      "P-3110",
+      "2026-12-15",
+      "5",
+      "0",
+      "0-89 gün"
+    ],
+    [
+      "U-31",
+      "P-3111",
+      "2027-01-31",
+      "10",
+      "47",
+      "0-89 gün"
+    ],
+    [
+      "U-12",
+      "P-1202",
+      "2027-03-14",
+      "60",
+      "89",
+      "0-89 gün"
+    ],
+    [
+      "U-05",
+      "P-0502",
+      "2027-03-14",
+      "8",
+      "89",
+      "0-89 gün"
+    ],
+    [
+      "U-12",
+      "P-1201",
+      "2027-03-15",
+      "40",
+      "90",
+      "90-179 gün"
+    ],
+    [
+      "U-22",
+      "P-2205",
+      "2027-06-12",
+      "18",
+      "179",
+      "90-179 gün"
+    ],
+    [
+      "U-05",
+      "P-0501",
+      "2027-06-13",
+      "24",
+      "180",
+      "180+ gün"
+    ],
+    [
+      "U-40",
+      "P-4002",
+      "2027-09-30",
+      "50",
+      "289",
+      "180+ gün"
+    ],
+    [
+      "U-18",
+      "P-1807",
+      "2028-02-29",
+      "30",
+      "441",
+      "180+ gün"
+    ]
+  ]
+}

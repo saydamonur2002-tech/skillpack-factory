@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: ürün, parti, hasta ve eczane kodları, tarihler, miktarlar, fiyatlar gerçek değer değildir; ilaç adı yazılmamış, ürün kodu kullanılmıştır. csv-table-read: 12 satır. table-group-sum keys [urun], sum_columns [giris, cikis] (tarih düşer), ilk görülme sırası U-12, U-07, U-31, U-05, U-18: U-12 giris 100, cikis 35+45 = 80; U-07 giris 50, cikis 30+8 = 38; U-31 giris 40, cikis 40; U-05 giris 24, cikis 3; U-18 giris 60, cikis 41. table-column-subtract kalan = giris − cikis (tam sayı, kesir basamağı 0): U-12 20; U-07 12; U-31 0 (−0 yazılmaz); U-05 21; U-18 19. table-threshold-flag kalan, yalnız lower 20 (dahil): U-12 20 = eşik → ok (sınır); U-07 12 → low; U-31 0 → low; U-05 21 → ok; U-18 19 → low (eşiğin hemen altı); upper yok, high yazılmaz. table-xlsx-write: sayfa Stok, başlık ve 5 satır; giris, cikis, kalan sayı hücresi.",
+  "sayfa": "Stok",
+  "columns": [
+    "urun",
+    "giris",
+    "cikis",
+    "kalan",
+    "stok_durumu"
+  ],
+  "rows": [
+    [
+      "U-12",
+      "100",
+      "80",
+      "20",
+      "ok"
+    ],
+    [
+      "U-07",
+      "50",
+      "38",
+      "12",
+      "low"
+    ],
+    [
+      "U-31",
+      "40",
+      "40",
+      "0",
+      "low"
+    ],
+    [
+      "U-05",
+      "24",
+      "3",
+      "21",
+      "ok"
+    ],
+    [
+      "U-18",
+      "60",
+      "41",
+      "19",
+      "low"
+    ]
+  ]
+}

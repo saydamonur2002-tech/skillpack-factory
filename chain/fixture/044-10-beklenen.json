@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Etkileşim listesi uydurmadır, gerçek bir ilaç etkileşimi kaynağı değildir; düzeyler uydurmadır ve sonuç klinik karar için kullanılamaz. Veriler uydurma örnektir: ürün, reçete, hasta, eczane ve depo kodları, tarihler, adetler, fiyatlar ve iskontolar gerçek değer değildir; ilaç adı yazılmaz, ürünler kodla (ör. U-12), hastalar kısa kodla (ör. H-3) gösterilir. csv-table-read: hasta 6 satır, etkilesim 10 satır, hücreler metin. table-join left hasta, right etkilesim, keys [urun], iç birleşim: sütunlar hasta, urun, ardından sağın anahtar olmayanları etkilesen_urun, duzey; satırlar sol sırasıyla, her sol satır için eşleşen sağ satırlar sağ sırasıyla (çoğa çok). H-3/U-12 → (U-21 yuksek), (U-33 orta), (U-07 Yuksek); H-3/U-21 → (U-12 yuksek); H-3/U-50 → eşleşme yok, düşer (sınır durumu: etkileşimi listede olmayan ürün sonuçta görünmez, 'etkileşim yok' satırı yazılmaz); H-7/U-33 → (U-12 orta), (U-40 yuksek); H-7/U-12 → (U-21 yuksek), (U-33 orta), (U-07 Yuksek); H-9/U-07 → (U-15 dusuk), (U-12 Yuksek). Birleşim 11 satır. U-40 ve U-15 hasta listesinde olmadığından sağdaki U-40 ve U-15 satırları düşer. table-filter-rows duzey eq 'yuksek' (text, birebir dizgi eşitliği, harf duyarlı): 4 satır kalır, sıra korunur: H-3/U-12/U-21, H-3/U-21/U-12, H-7/U-33/U-40, H-7/U-12/U-21. Sınır durumu: U-12–U-07 çiftinin düzeyi 'Yuksek' (büyük harf) yazıldığından 'yuksek' ile eşit değildir ve H-3, H-7, H-9 satırlarında elenir; veri girişindeki harf farkı uyarıyı düşürür. Not: H-3 hem U-12 hem U-21 kullanır (çift iki yönde görünür); H-7 için U-40 ve U-21 hastanın listesinde değildir, zincir eş ürünün listede olduğunu denetlemez. table-xlsx-write: sayfa Etkilesim, number_columns yok, bütün hücreler metin; başlık ve 4 satır.",
+  "sayfa": "Etkilesim",
+  "columns": [
+    "hasta",
+    "urun",
+    "etkilesen_urun",
+    "duzey"
+  ],
+  "rows": [
+    [
+      "H-3",
+      "U-12",
+      "U-21",
+      "yuksek"
+    ],
+    [
+      "H-3",
+      "U-21",
+      "U-12",
+      "yuksek"
+    ],
+    [
+      "H-7",
+      "U-33",
+      "U-40",
+      "yuksek"
+    ],
+    [
+      "H-7",
+      "U-12",
+      "U-21",
+      "yuksek"
+    ]
+  ]
+}

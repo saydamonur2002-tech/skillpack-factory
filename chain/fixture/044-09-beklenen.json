@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: ürün, reçete, hasta, eczane ve depo kodları, tarihler, adetler, fiyatlar ve iskontolar gerçek değer değildir; ilaç adı yazılmaz, ürünler kodla (ör. U-12), hastalar kısa kodla (ör. H-3) gösterilir. csv-table-read: 9 satır, hücreler metin. date-to-period month → ay: R-101 2026-10-05, R-102 2026-10-19, R-104 2026-10-31 → 2026-10; R-103 2026-12-01, R-106 2026-12-30, R-107 2026-12-31, R-109 2026-12-15 → 2026-12; R-105 2027-01-04, R-108 2027-01-01 → 2027-01 (2026-12-31 ile 2027-01-01 yıl geçişi). table-group-count keys [ay], output_column recete_sayisi: sütunlar ay, recete_sayisi (öteki sütunlar düşer); gruplar anahtar hücrelerinin birebir eşitliğiyle ve ilk görülme sırasıyla: 2026-10 (1. satır) 3, 2026-12 (3. satır) 4, 2027-01 (5. satır) 2. Boş ay (sınır durumu): 2026-11'de hiç reçete yoktur; sözleşmeye göre gruplar yalnız tablodaki anahtar hücrelerinden oluşur, bu yüzden 2026-11 için satır oluşmaz, 0 sayısı yazılmaz ve tabloda 2026-11 görünmez (003-10'daki Etiketleme grubunun oluşmaması gibi). Sıralama adımı yoktur; sıra ilk görülmedir. Her satır bir reçete olduğundan satır sayısı reçete sayısıdır. table-xlsx-write: sayfa Recete, başlık ve 3 satır; recete_sayisi sayı hücresi.",
+  "sayfa": "Recete",
+  "columns": [
+    "ay",
+    "recete_sayisi"
+  ],
+  "rows": [
+    [
+      "2026-10",
+      "3"
+    ],
+    [
+      "2026-12",
+      "4"
+    ],
+    [
+      "2027-01",
+      "2"
+    ]
+  ]
+}

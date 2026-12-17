@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: ürün, reçete, hasta, eczane ve depo kodları, tarihler, adetler, fiyatlar ve iskontolar gerçek değer değildir; ilaç adı yazılmaz, ürünler kodla (ör. U-12), hastalar kısa kodla (ör. H-3) gösterilir. csv-table-read: 10 satır, hücreler metin. date-to-period month → ay = YYYY-MM: 2026-12-02, 2026-12-09, 2026-12-17, 2026-12-31, 2026-12-22 → 2026-12; 2027-01-01, 2027-01-05, 2027-01-14, 2027-01-31, 2027-01-20 → 2027-01 (yıl geçişi: 2026-12-31 ile 2027-01-01 ayrı aylara ve ayrı yıllara düşer). table-group-sum keys [ay, urun_grubu], sum_columns [adet, tutar]; sütunlar ay, urun_grubu, adet, tutar (tarih, eczane, urun düşer); gruplar ilk görülme sırasıyla; toplam kesin, yuvarlanmaz, kesir basamağı gruptaki en uzun kadar; -0 yazılmaz. (2026-12, receteli): 3 + 1 = 4; 360.00 + 120.00 = 480.00. (2026-12, otc): 5 + (−1) = 4 (iade satırı); 212.50 + (−42.50) = 170.00. (2026-12, dermo): 2; 96.8 (tek satır, tek kesir basamağı korunur). (2027-01, otc): 4; 170.00. (2027-01, receteli): 2 + 1 = 3; 240.00 + 1999.99 = 2239.99. (2027-01, dermo): 3 + (−3) = 0; 145.20 + (−145.20) = 0.00 (sınır durumu: satış tamamen iade edildi, sıfır toplam -0 değil 0 ve 0.00 yazılır; grup yine görünür). Sıra: 1. satır (12, receteli), 2. (12, otc), 3. (12, dermo), 5. (01, otc), 7. (01, receteli), 9. (01, dermo); 4., 6., 8., 10. satırlar yeni grup açmaz. Sıralama adımı yoktur, 2027-01 içinde otc receteli'den önce gelir. table-xlsx-write: sayfa Satis, başlık ve 6 satır; adet ve tutar sayı hücresi.",
+  "sayfa": "Satis",
+  "columns": [
+    "ay",
+    "urun_grubu",
+    "adet",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "2026-12",
+      "receteli",
+      "4",
+      "480.00"
+    ],
+    [
+      "2026-12",
+      "otc",
+      "4",
+      "170.00"
+    ],
+    [
+      "2026-12",
+      "dermo",
+      "2",
+      "96.8"
+    ],
+    [
+      "2027-01",
+      "otc",
+      "4",
+      "170.00"
+    ],
+    [
+      "2027-01",
+      "receteli",
+      "3",
+      "2239.99"
+    ],
+    [
+      "2027-01",
+      "dermo",
+      "0",
+      "0.00"
+    ]
+  ]
+}
