@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: şube, ürün, kasa, raf ve personel kodları, tarihler, tutarlar, fiyatlar, adetler ve müşteri sayıları gerçek değer değildir; gerçek bir market zincirinin verisinden alınmamıştır. csv-table-read (ayraç virgül): kampanya 8 satır, stok 8 satır, hücreler metin. table-join left kampanya, right stok, keys [urun], iç birleşim: sütunlar kampanya, urun, beklenen_satis, ardından depo_stok; satırlar kampanya sırasıyla. Sınır durumu: U-25 depo stok tablosunda yok, iç birleşimde düşer (stoğu bilinmeyen kampanya ürünü low olarak raporlanmaz, tabloda hiç görünmez); U-29 yalnız stokta, düşer. Kalan 7 ürün: U-21, U-22, U-23, U-24, U-26, U-27, U-28. table-column-divide yeterlilik = depo_stok / beklenen_satis, 4 basamak half_up: U-21 520/400 = 1.3 → 1.3000; U-22 250/250 = 1 → 1.0000; U-23 95/180 = 19/36 = 0.52777… → 0.5278; U-24 0/60 = 0 → 0.0000 (stok sıfır); U-26 1000/150 = 20/3 = 6.6666… → 6.6667; U-27 80.25/75.5 = 321/302 = 1.062913… → 1.0629 (kesirli kg); U-28 199/200 = 0.995 → 0.9950. table-threshold-flag yeterlilik, yalnız lower 1 (dahil; sayısal karşılaştırma, 1.0000 = 1): U-21 1.3000 → ok; U-22 1.0000 = eşik → ok (sınır durumu); U-23 0.5278 < 1 → low; U-24 0.0000 → low; U-26 6.6667 → ok (upper yok, high yazılmaz); U-27 1.0629 → ok; U-28 0.9950 < 1 → low. table-xlsx-write: sayfa Kampanya stok, başlık ve 7 satır; beklenen_satis, depo_stok, yeterlilik sayı hücresi; kampanya, urun, durum metin.",
+  "sayfa": "Kampanya stok",
+  "columns": [
+    "kampanya",
+    "urun",
+    "beklenen_satis",
+    "depo_stok",
+    "yeterlilik",
+    "durum"
+  ],
+  "rows": [
+    [
+      "KM-4",
+      "U-21",
+      "400",
+      "520",
+      "1.3000",
+      "ok"
+    ],
+    [
+      "KM-4",
+      "U-22",
+      "250",
+      "250",
+      "1.0000",
+      "ok"
+    ],
+    [
+      "KM-4",
+      "U-23",
+      "180",
+      "95",
+      "0.5278",
+      "low"
+    ],
+    [
+      "KM-4",
+      "U-24",
+      "60",
+      "0",
+      "0.0000",
+      "low"
+    ],
+    [
+      "KM-4",
+      "U-26",
+      "150",
+      "1000",
+      "6.6667",
+      "ok"
+    ],
+    [
+      "KM-4",
+      "U-27",
+      "75.5",
+      "80.25",
+      "1.0629",
+      "ok"
+    ],
+    [
+      "KM-4",
+      "U-28",
+      "200",
+      "199",
+      "0.9950",
+      "low"
+    ]
+  ]
+}

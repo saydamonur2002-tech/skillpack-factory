@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: şube, ürün, kasa, raf ve personel kodları, tarihler, tutarlar, fiyatlar, adetler ve müşteri sayıları gerçek değer değildir; gerçek bir market zincirinin verisinden alınmamıştır. csv-table-read (ayraç virgül): sistem 7 satır, sayım 7 satır, hücreler metin. table-join left sistem, right sayım, keys [kasa, gun], iç birleşim (iki anahtar hücresi de birebir dizgi eşit): sütunlar kasa, gun, sistem_tutar, ardından sayilan_nakit; satırlar sistem sırasıyla. Sınır durumu: (K-4, 2026-12-15) sayımda yok, düşer (sayılmamış kasa raporlanmaz); (K-4, 2026-12-16) yalnız sayımda, düşer. Kalan 6 satır. table-column-subtract fark = sayilan_nakit − sistem_tutar (kesir basamağı iki işlenenin büyüğü): (K-1, 12-14) 4250.75 − 4250.75 = 0.00 (sıfır fark, -0 yazılmaz); (K-2, 12-14) 3160.40 − 3180.40 = -20.00; (K-3, 12-14) 3001.60 − 2975.10 = 26.50; (K-1, 12-15) 4389.95 − 4410.00 = -20.05; (K-2, 12-15) 3042.50 − 3022.5 = 20.00 (2 basamak); (K-3, 12-15) 2885.25 − 2890 = -4.75. table-threshold-flag fark, lower -20, upper 20 (eşikler dahil, sayısal: -20.00 = -20): 0.00 → ok; -20.00 = alt eşik → ok (sınır); 26.50 > 20 → high (nakit fazlası); -20.05 < -20 → low (nakit açığı); 20.00 = üst eşik → ok (sınır); -4.75 → ok. table-xlsx-write: sayfa Kasa farkı, başlık ve 6 satır; sistem_tutar, sayilan_nakit, fark sayı hücresi; kasa, gun, durum metin.",
+  "sayfa": "Kasa farkı",
+  "columns": [
+    "kasa",
+    "gun",
+    "sistem_tutar",
+    "sayilan_nakit",
+    "fark",
+    "durum"
+  ],
+  "rows": [
+    [
+      "K-1",
+      "2026-12-14",
+      "4250.75",
+      "4250.75",
+      "0.00",
+      "ok"
+    ],
+    [
+      "K-2",
+      "2026-12-14",
+      "3180.40",
+      "3160.40",
+      "-20.00",
+      "ok"
+    ],
+    [
+      "K-3",
+      "2026-12-14",
+      "2975.10",
+      "3001.60",
+      "26.50",
+      "high"
+    ],
+    [
+      "K-1",
+      "2026-12-15",
+      "4410.00",
+      "4389.95",
+      "-20.05",
+      "low"
+    ],
+    [
+      "K-2",
+      "2026-12-15",
+      "3022.5",
+      "3042.50",
+      "20.00",
+      "ok"
+    ],
+    [
+      "K-3",
+      "2026-12-15",
+      "2890",
+      "2885.25",
+      "-4.75",
+      "ok"
+    ]
+  ]
+}
