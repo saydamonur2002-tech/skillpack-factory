@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı (kesir hesabıyla denetlendi). Bütün veriler uydurma örnektir: tank, pompa, istasyon, ürün ve belge kodları, tarihler, litreler, sıcaklıklar, katsayılar, fiyatlar ve vergi tutarları gerçek değer değildir. ÖTV tutarları resmî tutar değildir. csv-table-read: satış 8 satır, ürün 4 satır. table-join (left satış, right ürün, keys [urun], iç birleşim): sütunlar belge, istasyon, urun, litre, birim_marj_tl_l, otv_tl_l; satırlar satış sırasıyla. Sınır durumları: S-06 (ADB, 300.00 L) ürün tablosunda yok, düşer; KRS ürün tablosunda var ama satışı yok, sonuçta görünmez. table-column-multiply (toplam_marj_tl = litre × birim_marj_tl_l, 2 basamak, half_up): S-01 1250.50 × 0.85 = 1062.925 → tam yarı → 1062.93 (sınır durumu). S-02 2400.00 × 0.92 = 2208 → 2208.00. S-03 980.25 × 0.85 = 833.2125 → 833.21. S-04 600.40 × 0.60 = 360.24. S-05 1735.60 × 0.92 = 1596.752 → 1596.75. S-07 1100.00 × 0.85 = 935 → 935.00. S-08 455.35 × 0.60 = 273.21. table-group-sum (keys [urun, birim_marj_tl_l, otv_tl_l], sum_columns [litre, toplam_marj_tl]; ürün tablosunda ürün başına tek satır olduğundan bu, ürün bazında gruplamaya eşittir), ilk görülme sırası BNZ, MTR, LPG: BNZ litre 1250.50 + 980.25 + 1100.00 = 3330.75, marj 1062.93 + 833.21 + 935.00 = 2831.14 (satır başına yuvarlanmış marjların toplamı). MTR litre 2400.00 + 1735.60 = 4135.60, marj 2208.00 + 1596.75 = 3804.75. LPG litre 600.40 + 455.35 = 1055.75, marj 360.24 + 273.21 = 633.45. belge ve istasyon sütunları düşer. ÖTV toplamı hesaplanmaz; otv_tl_l litre başına tutar olarak taşınır. table-xlsx-write: sayfa Marj; birim_marj_tl_l, otv_tl_l, litre, toplam_marj_tl sayı hücresi.",
+  "sayfa": "Marj",
+  "columns": [
+    "urun",
+    "birim_marj_tl_l",
+    "otv_tl_l",
+    "litre",
+    "toplam_marj_tl"
+  ],
+  "rows": [
+    [
+      "BNZ",
+      "0.85",
+      "7.50",
+      "3330.75",
+      "2831.14"
+    ],
+    [
+      "MTR",
+      "0.92",
+      "6.80",
+      "4135.60",
+      "3804.75"
+    ],
+    [
+      "LPG",
+      "0.60",
+      "3.10",
+      "1055.75",
+      "633.45"
+    ]
+  ]
+}

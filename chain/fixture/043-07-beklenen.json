@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: kodlar, tarihler, litreler ve fiyatlar gerçek değer değildir. csv-table-read: 10 satır, hücreler metin. date-to-period month → ay = YYYY-MM: 2026-12-03, 2026-12-15, 2026-12-20, 2026-12-31, 2026-12-28 → 2026-12; 2027-01-01, 2027-01-02, 2027-01-15, 2027-01-31, 2027-01-20 → 2027-01 (yıl geçişi: 2026-12-31 ile 2027-01-01 ayrı aylara düşer). table-group-sum keys [ay, urun], sum_columns [litre, tutar]; sütunlar ay, urun, litre, tutar (tarih ve istasyon düşer); gruplar ilk görülme sırasıyla; toplam kesin, kesir basamağı gruptaki en uzun kadar. (2026-12, MOT): 1200.5 + 800 = 2000.5; 54022.50 + 36000 = 90022.50. (2026-12, DZL): 2400 + (−100) = 2300 (iade satırı, ölçek 0); 103200.00 + (−4300.00) = 98900.00. (2026-12, LPG): 500; 10500.00. (2027-01, MOT): 950.25 + 400 = 1350.25; 43711.50 + 18400.00 = 62111.50. (2027-01, DZL): 1800.0 + 600.75 = 2400.75; 79200.00 + 26433.00 = 105633.00. (2027-01, LPG): 350.5; 7360.50. Sıra: 1. satır (12,MOT), 2. (12,DZL), 3. (12,LPG), 5. (01,MOT), 6. (01,DZL), 10. (01,LPG); 7. satır (12,DZL) yeni grup açmaz. table-xlsx-write: sayfa Satis, başlık ve 6 satır; litre ve tutar sayı hücresi.",
+  "sayfa": "Satis",
+  "columns": [
+    "ay",
+    "urun",
+    "litre",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "2026-12",
+      "MOT",
+      "2000.5",
+      "90022.50"
+    ],
+    [
+      "2026-12",
+      "DZL",
+      "2300",
+      "98900.00"
+    ],
+    [
+      "2026-12",
+      "LPG",
+      "500",
+      "10500.00"
+    ],
+    [
+      "2027-01",
+      "MOT",
+      "1350.25",
+      "62111.50"
+    ],
+    [
+      "2027-01",
+      "DZL",
+      "2400.75",
+      "105633.00"
+    ],
+    [
+      "2027-01",
+      "LPG",
+      "350.5",
+      "7360.50"
+    ]
+  ]
+}

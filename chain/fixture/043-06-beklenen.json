@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: kodlar, tarihler, litreler ve fiyatlar gerçek değer değildir. csv-table-read (ayraç virgül): 6 satır, hücreler metin. table-column-divide #1 yuz_km = km / sabit 100, 3 basamak half_up (km tam sayı ya da 1 kesir basamaklı olduğundan bölüm kesin, yalnız 3 basamağa sıfırla doldurulur): 500 → 5.000; 1240 → 12.400; 730 → 7.300; 615 → 6.150; 800 → 8.000; 412.5 → 4.125. table-column-divide #2 l_100km = litre / yuz_km, 2 basamak half_up (litre × 100 / km ile aynı): A-1 37.5 / 5 = 7.5 → 7.50; A-2 96.72 / 12.4 = 7.8 → 7.80; A-3 58.4 / 7.3 = 8 → 8.00; A-4 47.11 / 6.15 = 4711/615 = 7.66016… → 7.66 (tam bölünmeyen satır); A-5 60.04 / 8 = 7.505 → tam yarı, half_up sıfırdan uzağa → 7.51 (sınır durumu); A-6 30.9 / 4.125 = 412/55 = 7.4909… → 7.49 (kesirli km). Satır sırası değişmez. table-xlsx-write: sayfa Tuketim, başlık ve 6 satır; km, litre, yuz_km, l_100km sayı hücresi, arac metin.",
+  "sayfa": "Tuketim",
+  "columns": [
+    "arac",
+    "km",
+    "litre",
+    "yuz_km",
+    "l_100km"
+  ],
+  "rows": [
+    [
+      "A-1",
+      "500",
+      "37.5",
+      "5.000",
+      "7.50"
+    ],
+    [
+      "A-2",
+      "1240",
+      "96.72",
+      "12.400",
+      "7.80"
+    ],
+    [
+      "A-3",
+      "730",
+      "58.4",
+      "7.300",
+      "8.00"
+    ],
+    [
+      "A-4",
+      "615",
+      "47.11",
+      "6.150",
+      "7.66"
+    ],
+    [
+      "A-5",
+      "800",
+      "60.04",
+      "8.000",
+      "7.51"
+    ],
+    [
+      "A-6",
+      "412.5",
+      "30.9",
+      "4.125",
+      "7.49"
+    ]
+  ]
+}

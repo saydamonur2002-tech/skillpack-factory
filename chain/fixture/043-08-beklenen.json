@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: kodlar, tarihler, litreler ve fiyatlar gerçek değer değildir. csv-table-read: fiyat_a 6 satır, fiyat_b 6 satır, hücreler metin. table-join keys [urun_kod], iç birleşim: sütunlar urun_kod, urun_ad, fiyat_a, ardından sağın anahtar olmayan sütunu fiyat_b; satırlar sol sırasıyla: U-95 (45.05), U-97 (46.20), D-1 (42.95), D-2 (44.70), L-1 (21.80); A-1 (AdBlue) sağda yok, düşer; K-1 solda yok, düşer. table-sort-rows fiyat_a asc decimal, kararlı: L-1 21.75 < D-1 43.10 < U-95 44.90 = D-2 44.9 (sayısal eşit; sınır durumu: eşit satırlar birleşim çıktısındaki sıralarını korur, U-95 önce gelir, harf sırası D-2 önce olsa da) < U-97 46.20. Hücreler değişmez (44.9 olduğu gibi kalır). table-xlsx-write: sayfa Fiyat, başlık ve 5 satır; fiyat_a ve fiyat_b sayı hücresi.",
+  "sayfa": "Fiyat",
+  "columns": [
+    "urun_kod",
+    "urun_ad",
+    "fiyat_a",
+    "fiyat_b"
+  ],
+  "rows": [
+    [
+      "L-1",
+      "LPG",
+      "21.75",
+      "21.80"
+    ],
+    [
+      "D-1",
+      "Motorin",
+      "43.10",
+      "42.95"
+    ],
+    [
+      "U-95",
+      "Benzin 95",
+      "44.90",
+      "45.05"
+    ],
+    [
+      "D-2",
+      "Motorin Pro",
+      "44.9",
+      "44.70"
+    ],
+    [
+      "U-97",
+      "Benzin 97",
+      "46.20",
+      "46.20"
+    ]
+  ]
+}

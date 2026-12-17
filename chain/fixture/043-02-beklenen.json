@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı (kesir hesabıyla denetlendi). Bütün veriler uydurma örnektir: tank, pompa, istasyon, ürün ve belge kodları, tarihler, litreler, sıcaklıklar, katsayılar, fiyatlar ve vergi tutarları gerçek değer değildir. Model genel doğrusal ısıl genleşmedir, resmî hacim düzeltme tablosu (ASTM D1250 / API) değildir; katsayılar (benzin 0.0012, motorin 0.0008 1/°C) uydurmadır ve sonuçlar resmî tablodan farklıdır. csv-table-read: 7 satır. petroleum-volume-correction (T_ref 15, decimals 1, half_up; payda = 1 + α·(T − 15), V15 = V / payda): T-1 payda 1 + 0.0012 · 7.5 = 1.009, 12000 / 1.009 = 11892.963… → 11893.0. T-2 T = 15 (referansa eşit, sınır) payda 1 → 18500.0. T-3 (15'in altı) payda 1 + 0.0012 · (−7) = 0.9916, 9800 / 0.9916 = 9883.017… → 9883.0. T-4 (eksi sıcaklık) payda 1 + 0.0008 · (−18.5) = 0.9852, 21000 / 0.9852 = 21315.468… → 21315.5. T-5 boş tank: 0 / 1.012 = 0 → 0.0. T-6 payda 1 + 0.0008 · 16 = 1.0128, 16450 / 1.0128 = 16242.101… → 16242.1. T-7 (15'in altı) payda 1 + 0.0012 · (−3.5) = 0.9958, 7200 / 0.9958 = 7230.367… → 7230.4. Tam yarı yok. table-xlsx-write: sayfa Hacim 15 C; hacim_l, sicaklik_c, alfa, hacim_15_l sayı hücresi, tank ve urun metin.",
+  "sayfa": "Hacim 15 C",
+  "columns": [
+    "tank",
+    "urun",
+    "hacim_l",
+    "sicaklik_c",
+    "alfa",
+    "hacim_15_l"
+  ],
+  "rows": [
+    [
+      "T-1",
+      "benzin",
+      "12000",
+      "22.5",
+      "0.0012",
+      "11893.0"
+    ],
+    [
+      "T-2",
+      "motorin",
+      "18500",
+      "15",
+      "0.0008",
+      "18500.0"
+    ],
+    [
+      "T-3",
+      "benzin",
+      "9800",
+      "8",
+      "0.0012",
+      "9883.0"
+    ],
+    [
+      "T-4",
+      "motorin",
+      "21000",
+      "-3.5",
+      "0.0008",
+      "21315.5"
+    ],
+    [
+      "T-5",
+      "motorin",
+      "0",
+      "30",
+      "0.0008",
+      "0.0"
+    ],
+    [
+      "T-6",
+      "motorin",
+      "16450",
+      "31",
+      "0.0008",
+      "16242.1"
+    ],
+    [
+      "T-7",
+      "benzin",
+      "7200",
+      "11.5",
+      "0.0012",
+      "7230.4"
+    ]
+  ]
+}
