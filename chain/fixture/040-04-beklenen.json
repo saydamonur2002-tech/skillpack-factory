@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: depo, ürün ve lot kodları, tarihler, miktarlar, maliyetler, talep ve z değerleri gerçek değer değildir; gerçek bir firmanın verisinden ya da resmî bir tablodan alınmamıştır. csv-table-read (ayraç virgül): sayım 7 satır, sistem 7 satır, hücreler metin. table-join left sayım, right sistem, keys [depo, urun], iç birleşim (iki anahtar hücresi de birebir dizgi eşit): sütunlar depo, urun, sayilan, ardından sistemin anahtar olmayan sütunu kayitli; satırlar sayım sırasıyla. Eşleşenler: (D-1, U-41) 48/50; (D-1, U-42) 120/120.0; (D-2, U-41) 30/27 (aynı ürün farklı depoda ayrı eşleşir); (D-2, U-43) 17.5/21; (D-1, U-44) 9/5; (D-1, U-46) 194/197. Sınır durumu: (D-2, U-45) sistemde yok, iç birleşimde düşer (sayım fazlası raporlanmaz); (D-3, U-47) sayımda yok, düşer. table-column-subtract fark = sayilan − kayitli (kesir basamağı iki işlenenin büyüğü): 48 − 50 = -2; 120 − 120.0 = 0.0 (-0.0 yazılmaz); 30 − 27 = 3; 17.5 − 21 = -3.5; 9 − 5 = 4; 194 − 197 = -3. table-threshold-flag fark, lower -3, upper 3 (eşikler dahil): -2 → ok; 0.0 → ok; 3 = üst eşik → ok (sınır); -3.5 < -3 → low; 4 > 3 → high; -3 = alt eşik → ok (sınır). table-xlsx-write: sayfa Sayım farkı, başlık ve 6 satır; sayilan, kayitli, fark sayı hücresi; depo, urun, durum metin.",
+  "sayfa": "Sayım farkı",
+  "columns": [
+    "depo",
+    "urun",
+    "sayilan",
+    "kayitli",
+    "fark",
+    "durum"
+  ],
+  "rows": [
+    [
+      "D-1",
+      "U-41",
+      "48",
+      "50",
+      "-2",
+      "ok"
+    ],
+    [
+      "D-1",
+      "U-42",
+      "120",
+      "120.0",
+      "0.0",
+      "ok"
+    ],
+    [
+      "D-2",
+      "U-41",
+      "30",
+      "27",
+      "3",
+      "ok"
+    ],
+    [
+      "D-2",
+      "U-43",
+      "17.5",
+      "21",
+      "-3.5",
+      "low"
+    ],
+    [
+      "D-1",
+      "U-44",
+      "9",
+      "5",
+      "4",
+      "high"
+    ],
+    [
+      "D-1",
+      "U-46",
+      "194",
+      "197",
+      "-3",
+      "ok"
+    ]
+  ]
+}

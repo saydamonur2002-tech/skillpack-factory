@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Stok verileri uydurma örnektir: depo, ürün, lot ve tedarikçi kodları, tarihler, miktarlar, maliyetler, talep ve z değerleri gerçek değer değildir; gerçek bir firmanın verisi ya da resmî bir tablo kullanılmadı. csv-table-read (ayraç virgül): stok 6 satır, tüketim 6 satır, bütün hücreler metin. table-join (left stok, right tüketim, keys [urun], iç birleşim): sütunlar urun, depo, eldeki_miktar, ardından tüketimin anahtar olmayan sütunu gunluk_ort_tuketim; satırlar stok (sol) sırasıyla. Sınır durumu: U-31 (eldeki 1000) tüketim tablosunda yok, iç birleşimde DÜŞER (stok gün sayısı sonsuz ya da 0 olarak raporlanmaz, tabloda görünmez); U-77 yalnız sağda, düşer. Kalan 5 satır: U-11, U-12, U-23, U-40, U-52 (sağ tablodaki sıra U-12, U-11 olsa da sol sıra korunur). table-column-divide stok_gun = eldeki_miktar / gunluk_ort_tuketim, 1 kesir basamağı, half_up, kesin bölüm sonra tek yuvarlama: U-11 480 / 24 = 20 → 20.0; U-12 125 / 4 = 31.25 → tam yarı → half_up 31.3 (half_even olsaydı 31.2; sınır durumu); U-23 90 / 7 = 12.857142… → 12.9 (tam bölünmeyen satır); U-40 0 / 5 = 0 → 0.0 (eldeki stok sıfır; pay sıfır, payda sıfır değil, geçerli); U-52 37.5 / 2.5 = 15 → 15.0. Paydaların hiçbiri sıfır değil. table-xlsx-write: sayfa 'Stok gun', başlık ve 5 satır; eldeki_miktar, gunluk_ort_tuketim, stok_gun sayı hücresi, urun ve depo metin.",
+  "sayfa": "Stok gun",
+  "columns": [
+    "urun",
+    "depo",
+    "eldeki_miktar",
+    "gunluk_ort_tuketim",
+    "stok_gun"
+  ],
+  "rows": [
+    [
+      "U-11",
+      "D-1",
+      "480",
+      "24",
+      "20.0"
+    ],
+    [
+      "U-12",
+      "D-1",
+      "125",
+      "4",
+      "31.3"
+    ],
+    [
+      "U-23",
+      "D-2",
+      "90",
+      "7",
+      "12.9"
+    ],
+    [
+      "U-40",
+      "D-1",
+      "0",
+      "5",
+      "0.0"
+    ],
+    [
+      "U-52",
+      "D-3",
+      "37.5",
+      "2.5",
+      "15.0"
+    ]
+  ]
+}

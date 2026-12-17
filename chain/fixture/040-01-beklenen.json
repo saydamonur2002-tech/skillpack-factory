@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: depo, ürün ve lot kodları, tarihler, miktarlar, maliyetler, talep ve z değerleri gerçek değer değildir; gerçek bir firmanın verisinden ya da resmî bir tablodan alınmamıştır. csv-table-read (ayraç virgül): 6 satır, bütün hücreler metin. eoq-calc (decimals 0; q = 2·D·S/H kesin kesir → K(prec 50, yarımda çift) bölme → K.sqrt → yalnız son adımda half_up): U-11: q = 2·2400·60/5 = 57600; E50 = 240 (tam kare) → 240. U-12: q = 2·3650·120/2.4 = 876000/2.4 = 365000; E50 = 604.15229867972860341414196334039278491530427968102 (kesirli) → 604. U-13: q = 2·961·9/8 = 17298/8 = 2162.25; E50 = 46.5 kesin (tam kare kesir, tam yarı) → half_up 47 (yarımda çift 46 verirdi; sınır durumu). U-14: D = 0 → q = 0 → E50 = 0 → 0 (sınır durumu; -0 ya da 0E yazılmaz). U-15: q = 2·7300·95.5/3.2 = 1394300/3.2 = 435718.75; E50 = 660.08995599084826553542972388167196760186082667257 → 660. U-16: q = 2·980·42.75/1.85 = 83790/1.85 = 1675800/37; V = 45291.891891891891891891891891891891891891891891892 (50 basamak); E50 = 212.81891807800332836436884021741982413003636373123 → 213. Çıkış: girdi sütunları aynen (urun, birim, yillik_talep, siparis_maliyeti, tutma_maliyeti) ve sonda eoq; satır sırası girdiyle aynı. Denetim: kendi Decimal/Fraction hesabımla sözleşmedeki sırayla aynı E50 değerleri bulundu. table-xlsx-write: sayfa EOQ, başlık ve 6 satır; yillik_talep, siparis_maliyeti, tutma_maliyeti, eoq sayı hücresi, urun ve birim metin.",
+  "sayfa": "EOQ",
+  "columns": [
+    "urun",
+    "birim",
+    "yillik_talep",
+    "siparis_maliyeti",
+    "tutma_maliyeti",
+    "eoq"
+  ],
+  "rows": [
+    [
+      "U-11",
+      "adet",
+      "2400",
+      "60",
+      "5",
+      "240"
+    ],
+    [
+      "U-12",
+      "adet",
+      "3650",
+      "120",
+      "2.4",
+      "604"
+    ],
+    [
+      "U-13",
+      "adet",
+      "961",
+      "9",
+      "8",
+      "47"
+    ],
+    [
+      "U-14",
+      "adet",
+      "0",
+      "80",
+      "2",
+      "0"
+    ],
+    [
+      "U-15",
+      "kg",
+      "7300",
+      "95.5",
+      "3.2",
+      "660"
+    ],
+    [
+      "U-16",
+      "adet",
+      "980",
+      "42.75",
+      "1.85",
+      "213"
+    ]
+  ]
+}

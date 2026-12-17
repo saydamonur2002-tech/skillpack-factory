@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Stok verileri uydurma örnektir: depo, ürün, lot ve tedarikçi kodları, tarihler, miktarlar, maliyetler, talep ve z değerleri gerçek değer değildir; gerçek bir firmanın verisi ya da resmî bir tablo kullanılmadı. csv-table-read (ayraç virgül): 9 satır, bütün hücreler metin; OUT satırlarında birim_maliyet boş metin (satır sonundaki virgülden). fifo-cost-layers (decimals 2, satırlar tablo sırasıyla, ürün başına ayrı kuyruk; tarih ve belge denetlenmez, taşınmaz; çıktı yeni tablo). U-21: IN 200@3.40 → [200@3.40]; IN 150@3.65 → [200@3.40, 150@3.65]; OUT 260 iki katmanı tüketir: 200×3.40 + 60×3.65 = 680 + 219 = 899, kalan [90@3.65]; IN 100@3.80 → [90@3.65, 100@3.80]; OUT 90 ilk katmanı tam bitirir (çıkış katman miktarına eşit): 90×3.65 = 328.5, kalan [100@3.80]. in_quantity 450, out_quantity 350, out_cost 899 + 328.5 = 1227.5 → 1227.50, remaining_quantity 100, remaining_value 380 (denetim: giriş değeri 680 + 547.5 + 380 = 1607.5 = 1227.5 + 380). U-35: IN 40@18.125 → [40@18.125]; OUT 3 = 3×18.125 = 54.375 kesin (yuvarlanmaz), kalan [37@18.125]; IN 10@0 (sıfır maliyetli giriş, geçerli; sınır durumu) → [37@18.125, 10@0]; OUT 40 iki katmanı tüketir: 37×18.125 + 3×0 = 670.625 + 0, kalan [7@0]. in_quantity 50, out_quantity 43, out_cost kesin 54.375 + 670.625 = 725 → 725.00 (her çıkış ayrı yuvarlansaydı 54.38 + 670.63 = 725.01 olurdu; yanlış), remaining_quantity 7 → 7.00, remaining_value 7×0 = 0 → 0.00 (miktar var, değer sıfır). Denetim: giriş değeri 725 + 0 = 725 = 725 + 0. Ürün sırası ilk geçiş: U-21, U-35. table-xlsx-write: sayfa 'FIFO degerleme', başlık ve 2 satır; item metin, beş değer sütunu sayı hücresi.",
+  "sayfa": "FIFO degerleme",
+  "columns": [
+    "item",
+    "in_quantity",
+    "out_quantity",
+    "out_cost",
+    "remaining_quantity",
+    "remaining_value"
+  ],
+  "rows": [
+    [
+      "U-21",
+      "450.00",
+      "350.00",
+      "1227.50",
+      "100.00",
+      "380.00"
+    ],
+    [
+      "U-35",
+      "50.00",
+      "43.00",
+      "725.00",
+      "7.00",
+      "0.00"
+    ]
+  ]
+}
