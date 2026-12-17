@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (sipariş kodları ve tarihler gerçek değil). csv-table-read: 8 satır. date-diff-days teslim_gun = teslim_tarihi − siparis_tarihi (takvim günü): S-201 11-02→11-04 = 2. S-202 11-03→11-06 = 3. S-203 11-05→11-11 = 6. S-204 2026-11-28→2026-12-02: Kasım 30 gün, 28→29→30→Ara 1→Ara 2 = 4 (ay geçişi). S-205 2026-11-30→2026-12-01 = 1 (ay geçişi). S-206 aynı gün = 0. S-207 12-07→12-11 = 4. S-208 12-08→12-10 = 2. table-threshold-flag teslim_gun, yalnız upper 3 (dahil): değer > 3 → high, aksi ok (lower yok, low yazılmaz): S-201 ok, S-202 3 = eşik → ok (sınır), S-203 high, S-204 high, S-205 ok, S-206 ok, S-207 high, S-208 ok. table-group-count keys [teslim_durumu] → siparis_sayisi; diğer sütunlar düşer; ilk görülme sırası ok (S-201), high (S-203): ok = S-201, S-202, S-205, S-206, S-208 = 5; high = S-203, S-204, S-207 = 3. table-xlsx-write sayfa Karsilama; siparis_sayisi sayı hücresi.",
+  "sayfa": "Karsilama",
+  "columns": [
+    "teslim_durumu",
+    "siparis_sayisi"
+  ],
+  "rows": [
+    [
+      "ok",
+      "5"
+    ],
+    [
+      "high",
+      "3"
+    ]
+  ]
+}

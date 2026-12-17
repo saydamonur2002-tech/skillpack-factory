@@ -1,0 +1,66 @@
+{
+  "aciklama": "Elle hesaplandı (gün farkları ve toplamlar ayrıca kendi date/Fraction hesabımla denetlendi). Veriler uydurma örnektir: sipariş, müşteri, ürün ve kargo kodları, tarihler, tutarlar, oranlar ve desiler gerçek değer değildir; gerçek bir pazar yerinin komisyon tablosundan ya da bir firmanın verisinden alınmamıştır. csv-table-read (ayraç virgül): 10 satır, hücreler metin. rfm-score (as_of 2026-12-15, r_edges [30, 90], f_edges [2, 4], m_edges [500, 1500], decimals 2): M-7: satırlar 2026-12-10 250.00, 2026-11-20 180.50, 2026-10-02 320.00, 2026-12-15 99.90; en geç 2026-12-15 = as_of → recency 0 (sınır: as_of'a eşit tarih geçerli); frequency 4; M = 850.40 → 850.40. r: 0 ≤ 30 ve ≤ 90 → 3; f: 4 ≥ 2 ve 4 ≥ 4 (eşit) → 3; m: 850.40 ≥ 500, < 1500 → 2 → 332. M-8: tek satır 2026-11-15 500.00; recency = 15 (15 kasım → 30 kasım) + 15 (30 kasım → 15 aralık) = 30 gün; frequency 1; M = 500 → 500.00. r: 30 ≤ 30 (eşit, dahil) → 3; f: 1 < 2 → 1; m: 500 ≥ 500 (eşit, dahil) → 2 → 312 (sınır durumu: recency ve monetary eşiğe tam eşit). M-9: 2026-09-01 1200.00 ve 2026-06-15 310.75; en geç 2026-09-01 → recency = 29 (eylül 1 → 30) + 31 (ekim) + 30 (kasım) + 15 = 105 gün; frequency 2; M = 1510.75. r: 105 > 90 → 1; f: 2 ≥ 2 (eşit) → 2; m: 1510.75 ≥ 1500 → 3 → 123. M-10: 2026-09-16 tarihli birebir aynı iki satır, iki ayrı alım sayılır; recency = 14 (16 eylül → 30 eylül) + 31 + 30 + 15 = 90 gün; frequency 2; M = 45.50 + 45.50 = 91 → 91.00. r: 90 > 30, 90 ≤ 90 (eşit) → 2; f: 2 → 2; m: 91 < 500 → 1 → 221. M-11: 2026-12-14 tutar 0 (sıfır tutarlı sipariş geçerli); recency 1; frequency 1; M = 0 → 0.00; r 3, f 1, m 1 → 311. Satır sırası Python dizgi karşılaştırmasıyla customer artan: M-10 < M-11 < M-7 < M-8 < M-9 ('1' < '7' < '8' < '9'; sayısal sıra değil, sınır durumu). siparis sütunu çıkışa taşınmaz. table-xlsx-write: sayfa RFM, başlık ve 5 satır; recency_days, frequency, monetary, r_score, f_score, m_score sayı hücresi; customer ve rfm metin (rfm bir koddur).",
+  "sayfa": "RFM",
+  "columns": [
+    "customer",
+    "recency_days",
+    "frequency",
+    "monetary",
+    "r_score",
+    "f_score",
+    "m_score",
+    "rfm"
+  ],
+  "rows": [
+    [
+      "M-10",
+      "90",
+      "2",
+      "91.00",
+      "2",
+      "2",
+      "1",
+      "221"
+    ],
+    [
+      "M-11",
+      "1",
+      "1",
+      "0.00",
+      "3",
+      "1",
+      "1",
+      "311"
+    ],
+    [
+      "M-7",
+      "0",
+      "4",
+      "850.40",
+      "3",
+      "3",
+      "2",
+      "332"
+    ],
+    [
+      "M-8",
+      "30",
+      "1",
+      "500.00",
+      "3",
+      "1",
+      "2",
+      "312"
+    ],
+    [
+      "M-9",
+      "105",
+      "2",
+      "1510.75",
+      "1",
+      "2",
+      "3",
+      "123"
+    ]
+  ]
+}

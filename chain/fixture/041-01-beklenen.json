@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (sipariş/mağaza kodları, tutarlar, oranlar ve bedeller gerçek değil; hiçbir pazar yerinin komisyon tablosu kullanılmadı). csv-table-read: 8 satır, hücreler metin. marketplace-fee-net (decimals 2; c = tutar × oran / 100, C = c'nin 2 basamağa half_up yuvarlanmışı, N = tutar − C − bedel): S-101 250.00 × 12 / 100 = 30 → 30.00; 250.00 − 30.00 − 4.50 = 215.50. S-102 37.30 × 5 / 100 = 1.865 → tam yarı, half_up → 1.87 (half_even olsaydı 1.86); 37.30 − 1.87 − 3.00 = 32.43. S-103 1200.00 × 8.5 / 100 = 102 → 102.00; 1200.00 − 102.00 − 4.50 = 1093.50. S-104 9.90 × 20 / 100 = 1.98; 9.90 − 1.98 − 12.00 = −4.08 → -4.08 (eksi net, bedel ve komisyon tutarı aşıyor). S-105 89.99 × 17.5 / 100 = 15.74825 → 15.75; 89.99 − 15.75 − 4.50 = 69.74. S-106 oran 0, bedel 0 → 0.00; net 45.00. S-107 310.40 × 12 / 100 = 37.248 → 37.25; 310.40 − 37.25 − 4.50 = 268.65. S-108 150.00 × 15 / 100 = 22.5 → 22.50; 150.00 − 22.50 − 4.50 = 123.00. table-group-sum keys [magaza], sum_columns [tutar, komisyon, hizmet_bedeli, net]; sütunlar magaza + toplananlar (siparis ve komisyon_orani düşer); ilk görülme sırası M-1, M-2, M-3; bütün toplanan hücreler 2 kesir basamaklı olduğundan toplamlar 2 basamakla yazılır. M-1 (S-101, S-103, S-106): tutar 250.00 + 1200.00 + 45.00 = 1495.00; komisyon 30.00 + 102.00 + 0.00 = 132.00; bedel 4.50 + 4.50 + 0.00 = 9.00; net 215.50 + 1093.50 + 45.00 = 1354.00 (= 1495.00 − 132.00 − 9.00). M-2 (S-102, S-104, S-108): tutar 37.30 + 9.90 + 150.00 = 197.20; komisyon 1.87 + 1.98 + 22.50 = 26.35; bedel 3.00 + 12.00 + 4.50 = 19.50; net 32.43 − 4.08 + 123.00 = 151.35 (= 197.20 − 26.35 − 19.50). M-3 (S-105, S-107): tutar 89.99 + 310.40 = 400.39; komisyon 15.75 + 37.25 = 53.00; bedel 4.50 + 4.50 = 9.00; net 69.74 + 268.65 = 338.39 (= 400.39 − 53.00 − 9.00). table-xlsx-write sayfa Hakedis; tutar, komisyon, hizmet_bedeli, net sayı hücresi, magaza metin.",
+  "sayfa": "Hakedis",
+  "columns": [
+    "magaza",
+    "tutar",
+    "komisyon",
+    "hizmet_bedeli",
+    "net"
+  ],
+  "rows": [
+    [
+      "M-1",
+      "1495.00",
+      "132.00",
+      "9.00",
+      "1354.00"
+    ],
+    [
+      "M-2",
+      "197.20",
+      "26.35",
+      "19.50",
+      "151.35"
+    ],
+    [
+      "M-3",
+      "400.39",
+      "53.00",
+      "9.00",
+      "338.39"
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (kanal adları ve adetler gerçek değil). csv-table-read: 7 satır. table-group-sum keys [kanal], sum_columns [ziyaret, sepet, siparis]; tarih düşer; ilk görülme sırası web, mobil, sosyal, eposta; hücreler tam sayı olduğundan toplamlar kesirsiz: web 1200 + 1300 = 2500, 180 + 170 = 350, 36 + 39 = 75; mobil 800 + 800 = 1600, 150 + 160 = 310, 22 + 28 = 50; sosyal 100 + 110 = 210, 12 + 10 = 22, 1 + 2 = 3; eposta (tek satır) 400, 20, 2. table-column-divide donusum_orani = siparis / ziyaret, 4 basamak, half_up: web 75 / 2500 = 0.03 → 0.0300 (tam bölünür). mobil 50 / 1600 = 0.03125 → 5. basamakta tam yarı, half_up → 0.0313 (half_even olsaydı 0.0312). sosyal 3 / 210 = 1 / 70 = 0.0142857… (tam bölünmez, devirli) → 5. basamak 8 → 0.0143. eposta 2 / 400 = 0.005 → 0.0050 (tek satırlı grup; 4 basamağa sıfırla doldurulur). table-xlsx-write sayfa Huni; ziyaret, sepet, siparis, donusum_orani sayı hücresi, kanal metin.",
+  "sayfa": "Huni",
+  "columns": [
+    "kanal",
+    "ziyaret",
+    "sepet",
+    "siparis",
+    "donusum_orani"
+  ],
+  "rows": [
+    [
+      "web",
+      "2500",
+      "350",
+      "75",
+      "0.0300"
+    ],
+    [
+      "mobil",
+      "1600",
+      "310",
+      "50",
+      "0.0313"
+    ],
+    [
+      "sosyal",
+      "210",
+      "22",
+      "3",
+      "0.0143"
+    ],
+    [
+      "eposta",
+      "400",
+      "20",
+      "2",
+      "0.0050"
+    ]
+  ]
+}

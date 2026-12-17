@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: sipariş, müşteri, ürün ve kargo kodları, tarihler, tutarlar, oranlar ve desiler gerçek değer değildir; gerçek bir pazar yerinin komisyon tablosundan ya da bir firmanın verisinden alınmamıştır. csv-table-read (ayraç virgül): pazar 6 satır, depo 6 satır, hücreler metin. table-join left pazar, right depo, keys [urun], iç birleşim: sütunlar urun, pazar_stok, depo_stok; satırlar pazar sırasıyla (depo dosyasının farklı sırası çıkışı etkilemez). Eşleşenler: U-31 12/12, U-32 0/3, U-33 45/43, U-34 8/10, U-35 20/14. Sınır durumu: U-36 depoda yok, U-37 pazarda yok; ikisi de iç birleşimde düşer. table-column-subtract fark = pazar_stok − depo_stok (tam sayılar, kesir basamağı 0): 12 − 12 = 0 (sıfır fark); 0 − 3 = -3; 45 − 43 = 2; 8 − 10 = -2; 20 − 14 = 6. table-threshold-flag fark, lower -2, upper 2 (eşikler dahil): 0 → ok; -3 < -2 → low (pazar yeri depodan az gösteriyor); 2 = üst eşik → ok (sınır); -2 = alt eşik → ok (sınır); 6 > 2 → high (pazar yeri depoda olmayan stok gösteriyor). table-xlsx-write: sayfa Stok farkı, başlık ve 5 satır; pazar_stok, depo_stok, fark sayı hücresi; urun ve durum metin.",
+  "sayfa": "Stok farkı",
+  "columns": [
+    "urun",
+    "pazar_stok",
+    "depo_stok",
+    "fark",
+    "durum"
+  ],
+  "rows": [
+    [
+      "U-31",
+      "12",
+      "12",
+      "0",
+      "ok"
+    ],
+    [
+      "U-32",
+      "0",
+      "3",
+      "-3",
+      "low"
+    ],
+    [
+      "U-33",
+      "45",
+      "43",
+      "2",
+      "ok"
+    ],
+    [
+      "U-34",
+      "8",
+      "10",
+      "-2",
+      "ok"
+    ],
+    [
+      "U-35",
+      "20",
+      "14",
+      "6",
+      "high"
+    ]
+  ]
+}
