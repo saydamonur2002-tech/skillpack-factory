@@ -31,7 +31,22 @@ Kalite kapısı GECTI (runs/038-kapi).
 
 ## Açık noktalar (usta kararı)
 
-- 038-01 için /home/py312'ye xlsxwriter 3.2.9 kurulumu (paket manifestinde listeli).
+- 038-01: usta 16 Aralık'ta kurulum yerine dönüştürücü beceriyi seçti; aşağıdaki ek bölümde çözüldü. xlsxwriter kurulmadı.
+- monthly-totals-table: başlıklarda denetim karakteri (ör. satır sonu) bu becerede kabul ediliyor, Excel kuralları table-xlsx-write'a bırakıldı; "en az 1 karakter" kod noktası mı UTF-16 birimi mi, sözleşmede yazmıyor.
 - market-basket-pairs: çok büyük çıktıda (10 000 çift, uzun adlar, decimals 8) künyedeki çıkış bayt sınırı aşılabilir; sözleşmede bayt sınırı yok.
 - 2^53'ü aşan min_count'un hata kodu sözleşmede tanımsız (sarmalayıcı INVALID_JSON verebilir).
 - Bütün mağaza, fiş, ürün, personel, müşteri ve tutar verileri uydurma örnektir.
+
+## Ek: 038-01 dönüştürücü beceriyle (17 Aralık)
+
+Usta kararı (16 Aralık): xlsxwriter kurulmadı; aylık toplam listesini ortak tabloya çeviren yeni beceri yapıldı. Satış paketlerine dokunulmadı.
+
+| Beceri | Vektör | Özet |
+|---|---|---|
+| monthly-totals-table | 40 | sales-monthly-total çıktısındaki `monthly_totals` listesini `{columns, rows}` tablosuna çevirir; değerler bayt bayt aynen kopyalanır, satır sırası girdi sırası; başlıklar isteğe bağlı (varsayılan month, total, currency), boş olmayan ve benzersiz; tek bozuk öğe bütün girdiyi geçersiz yapar |
+
+Hat: sözleşme (Tasarım), tanim.py (KUDÜS) ve perform.py (BABİL) ayrı ajanlarca yazıldı. Kilitle → hakem 40 PASS, üretim 0, pytest 40 passed → `uret.py --denetle` aynı (31d79ed7…2100).
+
+038-01 yeni zincir: sales-csv-read 0.1.1 → sales-monthly-total 0.1.1 → monthly-totals-table 0.1.0 (başlıklar Ay, Toplam, Para birimi) → table-xlsx-write 0.1.0 (sayfa "Aylık satış", Toplam sayı hücresi). Plan GEÇERLİ, completed, exit 0, xlsx beklenenle ESIT: 2026-11 2725.85 TRY, 2026-12 3406.15 TRY.
+
+Kalite kapısı GECTI (runs/038-01b-kapi). Açık iki orta bulgu (titration-calc telefon deseni) önceki sektörden ve bu işten bağımsız.
