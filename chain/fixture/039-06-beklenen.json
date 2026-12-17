@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Toptan ticaret verileri uydurma örnektir: müşteri, ürün, fatura, sevkiyat ve bölge kodları, tarihler, tutarlar ve faiz oranı gerçek değer değildir; gerçek bir firmanın verisi ya da resmî oran tablosu kullanılmadı. csv-table-read (ayraç virgül): 8 satır, bütün hücreler metin; OUT satırlarında birim_maliyet boş metin (satır sonundaki virgülden). fifo-cost-layers (decimals 2, satırlar tablo sırasıyla, ürün başına ayrı kuyruk; tarih ve belge sütunları denetlenmez, taşınmaz; çıktı yeni tablodur). U-12: IN 100@24.50 → [100@24.50]; IN 60@26.00 → [100@24.50, 60@26.00]; OUT 130 iki katmanı tüketir: 100×24.50 + 30×26.00 = 2450 + 780 = 3230, kalan [30@26.00]; IN 40@27.25 → [30@26.00, 40@27.25]; OUT 70 yine iki katmanı tüketir ve stoğu tam sıfırlar (sınır: çıkış kalan miktara eşit, geçerli): 30×26.00 + 40×27.25 = 780 + 1090 = 1870, kalan boş. in_quantity 200, out_quantity 200, out_cost 3230 + 1870 = 5100, remaining_quantity 0, remaining_value 0 (denetim: giriş değeri 2450 + 1560 + 1090 = 5100 = 5100 + 0). U-31: IN 10@12.125, IN 20@12.50 → [10@12.125, 20@12.50]; OUT 3 = 3×12.125 = 36.375 kesin → son adımda half_up 2 basamak → 36.38 (tam yarı, sınır durumu); kalan [7@12.125, 20@12.50] = 84.875 + 250 = 334.875 → 334.88 (tam yarı). in_quantity 30, out_quantity 3, remaining_quantity 27. Not: kesin değerlerde 36.375 + 334.875 = 371.25 = giriş değeri 121.25 + 250; yuvarlanmış metinlerde 36.38 + 334.88 = 371.26 (sözleşmenin dediği gibi ayrı yuvarlama eşitliği bozabilir). Ürün sırası ilk geçiş: U-12, U-31. table-xlsx-write: sayfa 'FIFO maliyet', başlık ve 2 satır; item metin, beş değer sütunu sayı hücresi.",
+  "sayfa": "FIFO maliyet",
+  "columns": [
+    "item",
+    "in_quantity",
+    "out_quantity",
+    "out_cost",
+    "remaining_quantity",
+    "remaining_value"
+  ],
+  "rows": [
+    [
+      "U-12",
+      "200.00",
+      "200.00",
+      "5100.00",
+      "0.00",
+      "0.00"
+    ],
+    [
+      "U-31",
+      "30.00",
+      "3.00",
+      "36.38",
+      "27.00",
+      "334.88"
+    ]
+  ]
+}

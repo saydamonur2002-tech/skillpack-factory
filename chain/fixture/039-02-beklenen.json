@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (fatura numaraları, tutarlar gerçek değil). csv-table-read: 9 satır, bütün hücreler metin. table-group-sum keys [urun_grubu], sum [miktar, tutar]; sonuç sütunları urun_grubu, miktar, tutar (tarih ve fatura düşer); gruplar ilk görülme sırasıyla Temizlik, Gıda, Kırtasiye, Ambalaj; kesir basamağı gruptaki en çok basamak: Temizlik miktar 40 − 5 + 22 = 57, tutar 1250.00 − 156.25 + 687.5 = 1781.25 (iade satırı eksi, sınır durumu). Gıda 120 + 60 = 180; 3480.5 + 1740.25 = 5220.75. Kırtasiye 25 + 10 = 35; 312.75 + 125 = 437.75. Ambalaj 300 + 150 = 450; 2100 + 1050.40 = 3150.40 (karışık ölçek, sondaki sıfır 2 basamakla korunur). table-sort-rows tutar desc decimal: 5220.75 > 3150.40 > 1781.25 > 437.75 → Gıda, Ambalaj, Temizlik, Kırtasiye (eşitlik yok). table-xlsx-write: sayfa 'Urun grubu satis', başlık + 4 satır; miktar ve tutar sayı hücresi, urun_grubu metin.",
+  "sayfa": "Urun grubu satis",
+  "columns": [
+    "urun_grubu",
+    "miktar",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "Gıda",
+      "180",
+      "5220.75"
+    ],
+    [
+      "Ambalaj",
+      "450",
+      "3150.40"
+    ],
+    [
+      "Temizlik",
+      "57",
+      "1781.25"
+    ],
+    [
+      "Kırtasiye",
+      "35",
+      "437.75"
+    ]
+  ]
+}

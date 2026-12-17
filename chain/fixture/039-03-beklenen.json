@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (ürün kodları, fiyatlar ve iskonto oranları gerçek değil). csv-table-read: 6 satır, bütün hücreler metin. chain-discount (discount_columns isk1, isk2, isk3; K = Π(1 − d/100) kesin; Net = P × K; E = (1 − K) × 100; yalnız sonda 2 basamağa half_up): U-11: K = 0.90 × 0.95 × 1 = 0.855; 840 × 0.855 = 718.2 → 718.20; E 14.5 → 14.50 (iki iskonto; 10 + 5 = 15 değil). U-12: K = 0.80 × 0.80 × 0.78125 = 0.5; 1250 × 0.5 = 625 → 625.00; E 50 → 50.00 (net fiyat liste fiyatının tam yarısı, üç iskonto). U-13: tek iskonto %15 (öteki ikisi 0); 99.90 × 0.85 = 84.915 → tam yarı, sıfırdan uzağa 84.92 (sınır); E 15.00. U-14: K = 0.75 × 0.90 × 0.95 = 0.64125; 2400 × 0.64125 = 1539 → 1539.00; E = 35.875 → tam yarı 35.88. U-15: K = 0.875 × 0.925 × 0.98 = 0.7931875; 57.35 × 0.7931875 = 45.489303125 → 45.49; E = 20.68125 → 20.68. U-16: liste fiyatı 0 (bedelsiz numune, P ≥ 0 geçerli); Net 0 → 0.00; E fiyattan bağımsız 10 → 10.00. Sütunlar: girdi sütunları aynen, ardından net_fiyat, etkin_iskonto; girdi hücreleri normalleştirilmez (99.90 olduğu gibi). table-xlsx-write: sayfa 'Net fiyat', başlık + 6 satır; liste_fiyati, isk1, isk2, isk3, net_fiyat, etkin_iskonto sayı hücresi, urun metin.",
+  "sayfa": "Net fiyat",
+  "columns": [
+    "urun",
+    "liste_fiyati",
+    "isk1",
+    "isk2",
+    "isk3",
+    "net_fiyat",
+    "etkin_iskonto"
+  ],
+  "rows": [
+    [
+      "U-11",
+      "840",
+      "10",
+      "5",
+      "0",
+      "718.20",
+      "14.50"
+    ],
+    [
+      "U-12",
+      "1250",
+      "20",
+      "20",
+      "21.875",
+      "625.00",
+      "50.00"
+    ],
+    [
+      "U-13",
+      "99.90",
+      "15",
+      "0",
+      "0",
+      "84.92",
+      "15.00"
+    ],
+    [
+      "U-14",
+      "2400",
+      "25",
+      "10",
+      "5",
+      "1539.00",
+      "35.88"
+    ],
+    [
+      "U-15",
+      "57.35",
+      "12.5",
+      "7.5",
+      "2",
+      "45.49",
+      "20.68"
+    ],
+    [
+      "U-16",
+      "0",
+      "10",
+      "0",
+      "0",
+      "0.00",
+      "10.00"
+    ]
+  ]
+}

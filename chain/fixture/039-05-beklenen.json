@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (müşteri kodları, bakiyeler, kredi limitleri ve vadeler gerçek değil). csv-table-read: bakiye 7 satır, limit 7 satır, bütün hücreler metin. table-join left bakiye, right limit, keys [musteri], iç birleşim: sütunlar musteri, acik_bakiye, kredi_limiti, vade_gun; satırlar sol (bakiye) sırasıyla M-01, M-02, M-03, M-04, M-05, M-07 (limit dosyasının farklı sırası çıktıyı etkilemez); M-06'nın limit kaydı yok, M-09'un bakiye kaydı yok → ikisi de DÜŞER (tabloda görünmez). table-column-divide kullanim_orani = acik_bakiye / kredi_limiti, 4 basamak half_up: M-01 40000 / 50000 = 0.8 → 0.8000; M-02 62500.50 / 50000 = 1.25001 → 1.2500 (limit aşımı); M-03 12000 / 60000 = 0.2 → 0.2000; M-04 16001 / 20000 = 0.80005 → tam yarı, sıfırdan uzağa 0.8001; M-05 −1500 / 25000 = −0.06 → -0.0600 (alacak bakiyesi, eksi oran); M-07 27000 / 30000 = 0.9 → 0.9000. table-threshold-flag kullanim_orani, yalnız upper 0.8 (dahil): M-01 0.8000 = eşik → ok (sınır); M-02 1.2500 > 0.8 → high; M-03 ok; M-04 0.8001 > 0.8 → high; M-05 −0.0600 → ok (lower yok, low yazılmaz); M-07 0.9000 → high. table-xlsx-write: sayfa 'Kredi riski', başlık + 6 satır; acik_bakiye, kredi_limiti, vade_gun, kullanim_orani sayı hücresi; musteri, durum metin.",
+  "sayfa": "Kredi riski",
+  "columns": [
+    "musteri",
+    "acik_bakiye",
+    "kredi_limiti",
+    "vade_gun",
+    "kullanim_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "M-01",
+      "40000",
+      "50000",
+      "30",
+      "0.8000",
+      "ok"
+    ],
+    [
+      "M-02",
+      "62500.50",
+      "50000",
+      "45",
+      "1.2500",
+      "high"
+    ],
+    [
+      "M-03",
+      "12000",
+      "60000",
+      "30",
+      "0.2000",
+      "ok"
+    ],
+    [
+      "M-04",
+      "16001",
+      "20000",
+      "60",
+      "0.8001",
+      "high"
+    ],
+    [
+      "M-05",
+      "-1500",
+      "25000",
+      "30",
+      "-0.0600",
+      "ok"
+    ],
+    [
+      "M-07",
+      "27000",
+      "30000",
+      "45",
+      "0.9000",
+      "high"
+    ]
+  ]
+}
