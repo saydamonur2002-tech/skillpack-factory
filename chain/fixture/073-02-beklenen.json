@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. 4 günlük sınır uydurmadır, yönetmelikten alınmadı; çıktı resmî devamsızlık kararı ya da rehberlik kararı değildir. csv-table-read: 12 satır. table-group-count keys [sinif, ogrenci], output_column devamsiz_gun: tarih sütunu düşer; gruplar ilk görülme sırasıyla (S-07, O-211), (S-07, O-212), (S-08, O-213), (S-08, O-214). O-211: 11-02, 11-09, 11-16, 11-23, 11-30 → 5. O-212: 11-02, 11-10, 11-18, 11-26 → 4. O-213: 11-03 → 1. O-214: 11-17, 11-24 → 2. Sayılar ondalıksız tam sayı metni. table-threshold-flag column devamsiz_gun, yalnız upper 4 (dahil): O-211 5 > 4 → high; O-212 4 = sınır → ok (sınıra tam eşit, işaretlenmez); O-213 1 → ok; O-214 2 → ok (lower verilmediği için low yazılmaz). Devamsızlığı olmayan öğrenci girdide satır taşımadığından tabloda yoktur. table-xlsx-write sayfa 'Devamsizlik', devamsiz_gun sayı hücresi.",
+  "sayfa": "Devamsizlik",
+  "columns": [
+    "sinif",
+    "ogrenci",
+    "devamsiz_gun",
+    "uyari"
+  ],
+  "rows": [
+    [
+      "S-07",
+      "O-211",
+      "5",
+      "high"
+    ],
+    [
+      "S-07",
+      "O-212",
+      "4",
+      "ok"
+    ],
+    [
+      "S-08",
+      "O-213",
+      "1",
+      "ok"
+    ],
+    [
+      "S-08",
+      "O-214",
+      "2",
+      "ok"
+    ]
+  ]
+}

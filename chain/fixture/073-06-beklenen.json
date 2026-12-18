@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): öğrenci tablosu 10 satır (ogrenci, servis), kapasite tablosu 4 satır (servis, kapasite); hücreler metin. table-group-count keys [servis], output_column ogrenci_sayisi: gruplar ilk görülme sırasıyla S-01 (O-111, O-114, O-121) 3; S-02 (O-112, O-116, O-118, O-122) 4; S-03 (O-113, O-119) 2; S-04 (O-117) 1; ogrenci sütunu düşer; toplam 3 + 4 + 2 + 1 = 10. table-join left sayım, right kapasite, keys [servis], iç birleşim: sütunlar servis, ogrenci_sayisi, ardından sağın anahtar olmayan sütunu kapasite; satırlar sol sırasıyla. Sınır durumu: S-04'ün kapasite satırı yok, eşleşmediği için DÜŞER (O-117'nin servisi tabloda hiç görünmez, uyarı da yazılmaz); kapasite tablosundaki S-07'nin (6) hiç öğrencisi yok, o da DÜŞER (doluluk 0 olarak raporlanmaz). Kalan satırlar S-01 3 / 8, S-02 4 / 4, S-03 2 / 3. table-column-divide doluluk_orani = ogrenci_sayisi / kapasite, 2 basamak half_up: S-01 3/8 = 0.375 → tam yarı, sıfırdan uzağa → 0.38 (sınır durumu); S-02 4/4 = 1 → 1.00 (kapasite tam dolu, sınır durumu); S-03 2/3 = 0.6666… → 0.67. Kapasite değerleri uydurmadır, yönetmelikten alınmamıştır; veriler uydurma örnektir. Çıktı resmî kayıt ya da karar değildir. table-xlsx-write: sayfa Servis doluluk, başlık satırı ve 3 satır; ogrenci_sayisi, kapasite, doluluk_orani sayı hücresi, servis metin.",
+  "sayfa": "Servis doluluk",
+  "columns": [
+    "servis",
+    "ogrenci_sayisi",
+    "kapasite",
+    "doluluk_orani"
+  ],
+  "rows": [
+    [
+      "S-01",
+      "3",
+      "8",
+      "0.38"
+    ],
+    [
+      "S-02",
+      "4",
+      "4",
+      "1.00"
+    ],
+    [
+      "S-03",
+      "2",
+      "3",
+      "0.67"
+    ]
+  ]
+}
