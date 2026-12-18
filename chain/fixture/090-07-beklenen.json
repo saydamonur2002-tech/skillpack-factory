@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır; hiçbir çıktı uyum belgesi, güvenlik denetimi, sızma testi raporu, olay müdahale raporu ya da resmî zafiyet değerlendirmesi değildir. Taramadan sapma: table-group-count tek sayım verir; güncel sayısı için aynı tablodan ikinci dal (table-filter-rows yama_durumu eq 'guncel', text, birebir) ve ikinci table-group-count, ardından iki sayımı birleştiren table-join eklendi. csv-table-read 12 satır, hücreler metin. say_tum (keys [grup] → toplam, ilk görülme sırası): Sunucu 5, İstemci 3, Lab 2, Ağ 2. suz 8 satır bırakır ('eksik' eşit değil); ilk güncel satır sırası Sunucu, Ağ, İstemci: say_guncel Sunucu 4, Ağ 2, İstemci 2. Lab grubunun hiç güncel varlığı yok, bu dalda grubu hiç oluşmaz. table-join left say_tum, right say_guncel, keys [grup], yalnız iç birleşim: sütunlar grup, toplam, guncel; satırlar sol sırasıyla Sunucu, İstemci, Ağ; Lab sağda eşi olmadığı için DÜŞER (uyum oranı 0 olarak raporlanmaz, tabloda hiç görünmez; sözleşme: eşleşmeyen satırlar düşer). table-column-divide uyum_orani = guncel / toplam, kesin bölüm, 4 kesir basamağı, half_up: Sunucu 4/5 = 0.8 → 0.8000; İstemci 2/3 = 0.66666… → 0.6667 (beşinci basamak 6, yukarı); Ağ 2/2 = 1 → 1.0000. Tam yarı bu veride oluşmaz (payda en çok 5). table-threshold-flag uyum_orani, yalnız lower 0.8 (eşik dahil, sayısal karşılaştırma): Sunucu 0.8000 = eşik → ok (sınır durumu); İstemci 0.6667 < 0.8 → low; Ağ 1.0000 → ok (upper yok, high yazılmaz). table-xlsx-write sayfa 'Yama uyum', toplam, guncel, uyum_orani sayı hücresi; grup ve durum metin.",
+  "sayfa": "Yama uyum",
+  "columns": [
+    "grup",
+    "toplam",
+    "guncel",
+    "uyum_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "Sunucu",
+      "5",
+      "4",
+      "0.8000",
+      "ok"
+    ],
+    [
+      "İstemci",
+      "3",
+      "2",
+      "0.6667",
+      "low"
+    ],
+    [
+      "Ağ",
+      "2",
+      "2",
+      "1.0000",
+      "ok"
+    ]
+  ]
+}

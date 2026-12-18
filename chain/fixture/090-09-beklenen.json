@@ -1,0 +1,84 @@
+{
+  "aciklama": "Elle hesaplandı. Adresler yalnız RFC 5737 belgeleme ve RFC 1918 özel aralıklarından, varlık kodları ve blok etiketleri uydurmadır; hiçbir çıktı ağ yapılandırma onayı, güvenlik duvarı kuralı onayı, güvenlik denetimi, sızma testi raporu, uyum belgesi ya da resmî zafiyet değerlendirmesi değildir. csv-table-read 12 satır, hücreler metin. ip-in-cidr blokları (istekte): ofis 10.40.0.0/16 (10.40.0.0–10.40.255.255); sunucu 10.40.12.0/24 (10.40.12.0–10.40.12.255, ofisin içinde); misafir 192.168.64.0/20 (üçüncü sekizli maskesi 240: 64–79, yani 192.168.64.0–192.168.79.255); yonetim 203.0.113.9/32 (yalnız kendisi); dmz 198.51.100.77/27 konak bitleri dolu: son sekizli maskesi 256 − 32 = 224, 77 = 01001101 AND 11100000 = 01000000 = 64 → normalize 198.51.100.64/27 (64–95). Normalize blokların hepsi farklı, etiketlerin hiçbiri 'eşleşme yok' değil. Satır satır: VR-41 10.40.3.17 → yalnız /16 tutar → ofis, 10.40.0.0/16. VR-42 10.40.12.200 → /16 ve /24 tutar, en uzun önek 24 → sunucu, 10.40.12.0/24 (iç içe bloklar). VR-43 10.40.12.0 → /24 bloğunun ağ adresi, sunucu. VR-44 10.40.13.0 → /24'ün hemen dışı (13 ≠ 12) ama /16 içinde → ofis. VR-46 10.41.0.1 → /16'nın dışı (ikinci sekizli 41 ≠ 40), hiçbir blok tutmaz → eşleşme yok, blok hücresi boş. VR-47 192.168.64.0 → misafir ağ adresi. VR-48 192.168.79.255 → misafir son adresi: 79 = 01001111 AND 11110000 = 01000000 = 64 → misafir, 192.168.64.0/20. VR-49 192.168.80.0 → 80 = 01010000 AND 11110000 = 80 ≠ 64, hemen dışı → eşleşme yok. VR-51 203.0.113.9 → /32 blok → yonetim, 203.0.113.9/32. VR-52 203.0.113.10 → /32'nin yanı → eşleşme yok. VR-53 198.51.100.95 → 95 = 01011111 AND 11100000 = 64 → dmz, normalize yazım 198.51.100.64/27 (istekteki 198.51.100.77/27 yazılmaz; bloğun son adresi). VR-54 198.51.100.96 → 96 = 01100000 AND 11100000 = 96 ≠ 64, hemen dışı → eşleşme yok. Sütunlar varlik, adres, ag_etiketi, ag_blogu; satırlar girdi sırasıyla. table-xlsx-write sayfa 'IP eslestirme', sayı sütunu yok, bütün hücreler metin (eşleşmeyen satırların ag_blogu hücresi boş metin).",
+  "sayfa": "IP eslestirme",
+  "columns": [
+    "varlik",
+    "adres",
+    "ag_etiketi",
+    "ag_blogu"
+  ],
+  "rows": [
+    [
+      "VR-41",
+      "10.40.3.17",
+      "ofis",
+      "10.40.0.0/16"
+    ],
+    [
+      "VR-42",
+      "10.40.12.200",
+      "sunucu",
+      "10.40.12.0/24"
+    ],
+    [
+      "VR-43",
+      "10.40.12.0",
+      "sunucu",
+      "10.40.12.0/24"
+    ],
+    [
+      "VR-44",
+      "10.40.13.0",
+      "ofis",
+      "10.40.0.0/16"
+    ],
+    [
+      "VR-46",
+      "10.41.0.1",
+      "eşleşme yok",
+      ""
+    ],
+    [
+      "VR-47",
+      "192.168.64.0",
+      "misafir",
+      "192.168.64.0/20"
+    ],
+    [
+      "VR-48",
+      "192.168.79.255",
+      "misafir",
+      "192.168.64.0/20"
+    ],
+    [
+      "VR-49",
+      "192.168.80.0",
+      "eşleşme yok",
+      ""
+    ],
+    [
+      "VR-51",
+      "203.0.113.9",
+      "yonetim",
+      "203.0.113.9/32"
+    ],
+    [
+      "VR-52",
+      "203.0.113.10",
+      "eşleşme yok",
+      ""
+    ],
+    [
+      "VR-53",
+      "198.51.100.95",
+      "dmz",
+      "198.51.100.64/27"
+    ],
+    [
+      "VR-54",
+      "198.51.100.96",
+      "eşleşme yok",
+      ""
+    ]
+  ]
+}

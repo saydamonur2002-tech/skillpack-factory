@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır (varlık, zafiyet, skor ve çarpanlar gerçek değildir); hiçbir çıktı güvenlik denetimi, sızma testi raporu, uyum belgesi, olay müdahale raporu ya da resmî zafiyet değerlendirmesi değildir. csv-table-read (ayraç virgül): zafiyet 7 satır, kritiklik 5 satır, bütün hücreler metin. table-join (keys [varlik], yalnız iç birleşim; left zafiyet, right kritiklik): sütunlar zafiyet, varlik, cvss_skor, carpan; satırlar sol sırasıyla. Sınır durumu: ZF-14'ün varlığı VR-17 kritiklik tablosunda yok, eşi olmadığı için DÜŞER (risk skoru 0 olarak değil, hiç görünmez); VR-18 sağda eşleşmez, o da düşer. VR-12 iki zafiyetle (ZF-11, ZF-13) iki kez eşleşir. Kalan 6 satır: ZF-11, ZF-12, ZF-13, ZF-15, ZF-16, ZF-17. table-column-multiply risk_skoru = cvss_skor × carpan, kesin çarpım, 2 kesir basamağı, half_up: ZF-11 9.8 × 1.5 = 14.7 → 14.70; ZF-12 7.5 × 0.75 = 5.625 → tam yarı, yukarı → 5.63; ZF-13 6.1 × 1.5 = 9.15 → 9.15; ZF-15 6 × 1.5 = 9 → 9.00; ZF-16 4.3 × 0.75 = 3.225 → tam yarı, yukarı → 3.23; ZF-17 4.5 × 2 = 9 → 9.00 (kesir basamağı karışık girdiler: 6 ve 2 tam sayı, 0.75 iki basamak). table-sort-rows risk_skoru desc, type decimal (sayısal; metin sırası olsaydı 9.15 > 14.70 olurdu): 14.70, 9.15, 9.00, 9.00, sonra 5.63 ve 3.23. Eşit riskli ZF-15 ve ZF-17 (ikisi de 9.00) kararlılık gereği girdideki sıralarını korur: ZF-15 önce. table-xlsx-write: sayfa Risk, başlık ve 6 satır; cvss_skor, carpan, risk_skoru sayı hücresi, zafiyet ve varlik metin.",
+  "sayfa": "Risk",
+  "columns": [
+    "zafiyet",
+    "varlik",
+    "cvss_skor",
+    "carpan",
+    "risk_skoru"
+  ],
+  "rows": [
+    [
+      "ZF-11",
+      "VR-12",
+      "9.8",
+      "1.5",
+      "14.70"
+    ],
+    [
+      "ZF-13",
+      "VR-12",
+      "6.1",
+      "1.5",
+      "9.15"
+    ],
+    [
+      "ZF-15",
+      "VR-13",
+      "6",
+      "1.5",
+      "9.00"
+    ],
+    [
+      "ZF-17",
+      "VR-16",
+      "4.5",
+      "2",
+      "9.00"
+    ],
+    [
+      "ZF-12",
+      "VR-14",
+      "7.5",
+      "0.75",
+      "5.63"
+    ],
+    [
+      "ZF-16",
+      "VR-14",
+      "4.3",
+      "0.75",
+      "3.23"
+    ]
+  ]
+}

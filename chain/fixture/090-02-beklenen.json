@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 9 satır. date-diff-days (start kesif_tarihi, end sabit 2026-12-15, takvim günü, bitiş − başlangıç): VR-21 2026-12-15 → 0 (aynı gün); VR-22 2026-11-15 → 30 (Kasım 30 gün); VR-23 2026-11-16 → 29; VR-24 2026-09-17 → 13 + 31 + 30 + 15 = 89; VR-25 2026-06-18 → 12 + 31 + 31 + 30 + 31 + 30 + 15 = 180; VR-26 2026-12-01 → 14; VR-27 2026-03-12 → 19 + 30 + 31 + 30 + 31 + 31 + 30 + 31 + 30 + 15 = 278; VR-28 2026-10-20 → 11 + 30 + 15 = 56; VR-29 2026-12-10 → 5. table-bucketize breaks [30, 90, 180], labels [0-29, 30-89, 90-179, 180+] (alt sınır dahil, üst hariç): 0, 29, 14, 5 → 0-29; 30 → 30-89 (sınıra tam eşit, üst kovaya); 89 → 30-89 (90'ın hemen altı); 56 → 30-89; 180 → 180+ (sınıra tam eşit); 278 → 180+; 90-179 kovasına hiçbir değer düşmez. table-group-count keys [yas_kovasi, onem], output adet, ilk görülme sırası: (0-29, kritik) VR-21, VR-26, VR-29 → 3; (30-89, yuksek) VR-22, VR-28 → 2; (0-29, orta) VR-23 → 1; (30-89, kritik) VR-24 → 1; (180+, yuksek) VR-25 → 1; (180+, dusuk) VR-27 → 1. Boş kova 90-179 grup olarak hiç oluşmaz (0 sayılı satır yazılmaz). Öteki sütunlar düşer. table-xlsx-write: sayfa Yaslandirma, başlık ve 6 satır; adet sayı hücresi. Veriler uydurmadır (kayıt, varlık, kullanıcı, olay kodları; vektörler ve kimlikler gerçek bir zafiyete ya da CVE kaydına atıf yapmaz; IP'ler belgeleme ve özel aralıklarındandır). Hiçbir çıktı güvenlik denetimi, sızma testi raporu, uyum belgesi, olay müdahale raporu ya da resmî zafiyet değerlendirmesi değildir.",
+  "sayfa": "Yaslandirma",
+  "columns": [
+    "yas_kovasi",
+    "onem",
+    "adet"
+  ],
+  "rows": [
+    [
+      "0-29",
+      "kritik",
+      "3"
+    ],
+    [
+      "30-89",
+      "yuksek",
+      "2"
+    ],
+    [
+      "0-29",
+      "orta",
+      "1"
+    ],
+    [
+      "30-89",
+      "kritik",
+      "1"
+    ],
+    [
+      "180+",
+      "yuksek",
+      "1"
+    ],
+    [
+      "180+",
+      "dusuk",
+      "1"
+    ]
+  ]
+}
