@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 9 satır. date-to-period (date_column tarih, period month, output_column ay; gün dönemi sözleşmede yok, ay kullanıldı): 2026-11-30 → 2026-11; 2026-12-01 → 2026-12 (iki kez); 2026-11-28 → 2026-11; 2026-12-31 → 2026-12; 2027-01-01 → 2027-01 (yıl sınırı); 2027-01-02 → 2027-01; 2026-12-18 → 2026-12; 2027-01-04 → 2027-01. table-group-count (keys [ay], output_column islem_adedi; diğer sütunlar düşer; ilk görülme sırası): 2026-11: I-11, I-14 → 2 (I-14 sırasız gelir, yine bu gruba sayılır); 2026-12: I-12, I-13, I-15, I-18 → 4 (ayın ilk ve son günü dahil); 2027-01: I-16, I-17, I-19 → 3. table-xlsx-write: sayfa Islem adedi, başlık ve 3 satır; islem_adedi sayı hücresi, ay metin. Veriler uydurma örnektir; çıktı kur kotasyonu, alım-satım işlemi, yasal bildirim ya da vergi hesabı değildir.",
+  "sayfa": "Islem adedi",
+  "columns": [
+    "ay",
+    "islem_adedi"
+  ],
+  "rows": [
+    [
+      "2026-11",
+      "2"
+    ],
+    [
+      "2026-12",
+      "4"
+    ],
+    [
+      "2027-01",
+      "3"
+    ]
+  ]
+}
