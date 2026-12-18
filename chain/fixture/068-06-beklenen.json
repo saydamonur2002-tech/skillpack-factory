@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: hasta, hekim, koltuk, tedavi, ücret, taksit ve tarih değerleri gerçek değildir; kişi ve hekimler yalnız kısa kodla yazılmıştır. Tedavi ücretleri, faiz oranı, koltuk kapasitesi ve eşikler uydurma değerdir; TDB asgari ücret tarifesinden, SUT'tan ya da mevzuattan alınmamıştır. Hiçbir çıktı tıbbi tanı, tedavi planı, klinik karar, fiyat teklifi ya da kredi teklifi değildir. csv-table-read (ayraç virgül): 12 satır, hücreler metin. table-group-count say_tum (keys [hekim], output toplam; diğer sütunlar düşer, gruplar ilk görülme sırasıyla): DH-01 (satır 1, 3, 5, 7, 8, 10, 11, 12) 8; DH-02 (satır 2, 6, 9) 3; DH-03 (satır 4) 1. table-group-count say_durum (keys [hekim, durum], output sayi): ilk görülme sırasıyla (DH-01, geldi) 7, (DH-02, gelmedi) 1, (DH-03, geldi) 1, (DH-01, gelmedi) 1, (DH-02, geldi) 2. table-join (keys [hekim], iç birleşim; left say_tum, right say_durum): sütunlar hekim, toplam, durum, sayi; satırlar left sırasıyla, her hekim için eşleşen right satırları right sırasıyla: DH-01 geldi, DH-01 gelmedi, DH-02 gelmedi (DH-02'nin ilk kaydı gelmedi olduğu için önce), DH-02 geldi, DH-03 geldi. table-column-divide (sayi / toplam, 2 basamak, half_up): DH-01 geldi 7/8 = 0.875 → tam yarı → 0.88; DH-01 gelmedi 1/8 = 0.125 → tam yarı → 0.13 (sınır durumu: iki yuvarlanmış oranın toplamı 1.01); DH-02 gelmedi 1/3 = 0.333… → 0.33; DH-02 geldi 2/3 = 0.666… → 0.67; DH-03 geldi 1/1 → 1.00. Sınır durumu: DH-03'ün hiç 'gelmedi' kaydı yok; say_durum'da (DH-03, gelmedi) grubu oluşmaz, bu yüzden çıktıda DH-03 için gelmedi satırı yoktur, yalnız 'geldi' satırı oran 1.00 ile görünür (gelmeme oranı 0 olarak yazılmaz; sıfır satırı üretilmez). Taramadaki sıra (tek group-count) iki sayımı veremediği için ikinci group-count ve table-join eklendi. table-xlsx-write: sayfa 'Gelmeme oranı', başlık + 5 satır; toplam, sayi, oran sayı hücresi, hekim ve durum metin.",
+  "sayfa": "Gelmeme oranı",
+  "columns": [
+    "hekim",
+    "toplam",
+    "durum",
+    "sayi",
+    "oran"
+  ],
+  "rows": [
+    [
+      "DH-01",
+      "8",
+      "geldi",
+      "7",
+      "0.88"
+    ],
+    [
+      "DH-01",
+      "8",
+      "gelmedi",
+      "1",
+      "0.13"
+    ],
+    [
+      "DH-02",
+      "3",
+      "gelmedi",
+      "1",
+      "0.33"
+    ],
+    [
+      "DH-02",
+      "3",
+      "geldi",
+      "2",
+      "0.67"
+    ],
+    [
+      "DH-03",
+      "1",
+      "geldi",
+      "1",
+      "1.00"
+    ]
+  ]
+}

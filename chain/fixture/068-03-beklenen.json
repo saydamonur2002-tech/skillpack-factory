@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; hasta kodu, diş, bölge ve cep derinliği değerleri uydurma değerdir, TDB asgari ücret tarifesinden, SUT'tan ya da mevzuattan alınmamıştır. Çıktı tıbbi tanı, tedavi planı, klinik karar, fiyat teklifi ya da kredi teklifi değildir. csv-table-read 12 satır. table-column-stats value_columns [cep_mm], group_column dis, decimals 1; hasta ve bolge sütunları düşer; gruplar ilk görülme sırasıyla 16, 11, 26, 36, 46. Diş 16: 2, 4, 3, 4; n 4; μ = 13/4 = 3.25 kesin, tam yarı → half_up 3.3 (sınır durumu); sapmalar −5/4, 3/4, −1/4, 3/4; V = (25/16 + 9/16 + 1/16 + 9/16)/3 = (11/4)/3 = 11/12; s = 0.9574271… → 1.0. Diş 11: 2, 2, 4; μ = 8/3 = 2.666… → 2.7; V = (4/9 + 4/9 + 16/9)/2 = 4/3; s = 1.1547005… → 1.2. Diş 26: 6, 5; μ = 5.5; V = 1/2; s = 0.7071067… → 0.7. Diş 36: tek ölçüm 7; n = 1 → stdev boş hücre (sınır durumu); μ 7.0. Diş 46: 2 ve 2.0 (eşit değerli iki yazım): min ve max en kısa biçim 2; μ 2.0; bütün değerler eşit → stdev 0.0. table-xlsx-write sayfa 'Periodontal'; count, min, max, mean sayı hücresi; stdev tek ölçümlü dişte boş olduğundan number_columns dışında, metin hücresi; dis ve column metin.",
+  "sayfa": "Periodontal",
+  "columns": [
+    "dis",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev"
+  ],
+  "rows": [
+    [
+      "16",
+      "cep_mm",
+      "4",
+      "2",
+      "4",
+      "3.3",
+      "1.0"
+    ],
+    [
+      "11",
+      "cep_mm",
+      "3",
+      "2",
+      "4",
+      "2.7",
+      "1.2"
+    ],
+    [
+      "26",
+      "cep_mm",
+      "2",
+      "5",
+      "6",
+      "5.5",
+      "0.7"
+    ],
+    [
+      "36",
+      "cep_mm",
+      "1",
+      "7",
+      "7",
+      "7.0",
+      ""
+    ],
+    [
+      "46",
+      "cep_mm",
+      "2",
+      "2",
+      "2",
+      "2.0",
+      "0.0"
+    ]
+  ]
+}

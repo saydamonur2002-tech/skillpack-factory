@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: hasta, hekim, koltuk, tedavi, ücret, taksit ve tarih değerleri gerçek değildir; kişi ve hekimler yalnız kısa kodla yazılmıştır. Tedavi ücretleri, faiz oranı, koltuk kapasitesi ve eşikler uydurma değerdir; TDB asgari ücret tarifesinden, SUT'tan ya da mevzuattan alınmamıştır. Hiçbir çıktı tıbbi tanı, tedavi planı, klinik karar, fiyat teklifi ya da kredi teklifi değildir. csv-table-read: 8 satır, hücreler metin. schedule-conflict-check (kaynak koltuk, iş randevu; aralık [başlangıç, bitiş); a ile b çakışır ⇔ a.baş < b.bit ve b.baş < a.bit): K-01 satırları tablo sırasıyla R-101 [09:00, 09:30), R-104 [09:50, 10:20), R-102 [09:30, 10:00), R-103 [09:40, 09:50). R-101–R-104: 09:50 < 09:30 değil → yok. R-101–R-102: R-101 bitişi 09:30 = R-102 başlangıcı → uç uca değme, çakışma değil (sınır durumu). R-101–R-103: yok. R-104–R-102: 09:50 < 10:00 ve 09:30 < 10:20 → kısmi çakışma; başı max(09:50, 09:30) = 09:50, sonu min(10:20, 10:00) = 10:00, 10 dk; job_a tabloda önce gelen R-104 (R-102'den önce satırda). R-104–R-103: R-103 bitişi 09:50 = R-104 başlangıcı → uç uca, çakışma değil. R-102–R-103: R-103 tamamen R-102 içinde (tam içerilen) → 09:40–09:50, 10 dk. K-02: R-201 [09:00, 09:30), R-202 [09:30, 11:00), R-203 [10:15, 10:45). R-201–R-202 uç uca → yok; R-201–R-203 yok; R-202–R-203 tam içerilen → 10:15–10:45, 30 dk. K-03: tek randevu R-301 → çift yok. Farklı kaynakta aynı saat: R-101 (K-01) ile R-201 (K-02) aynı 09:00–09:30 aralığında, R-301 (K-03) 09:20–09:40 K-01 ve K-02 randevularıyla aynı saatte; farklı koltuk olduğu için çakışma değildir. Aynı hekimin farklı koltuktaki kayıtları bu adımda denetlenmez (kaynak koltuk). Satır sırası job_a satırının tablo sırası: R-104 (satır 3), R-102 (satır 4), R-202 (satır 6). table-xlsx-write: sayfa 'Çakışma', başlık + 3 satır; overlap_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Çakışma",
+  "columns": [
+    "koltuk",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "K-01",
+      "R-104",
+      "R-102",
+      "2026-12-14 09:50",
+      "2026-12-14 10:00",
+      "10"
+    ],
+    [
+      "K-01",
+      "R-102",
+      "R-103",
+      "2026-12-14 09:40",
+      "2026-12-14 09:50",
+      "10"
+    ],
+    [
+      "K-02",
+      "R-202",
+      "R-203",
+      "2026-12-14 10:15",
+      "2026-12-14 10:45",
+      "30"
+    ]
+  ]
+}

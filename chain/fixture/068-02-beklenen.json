@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; hasta kodları, işlem kodları, adetler ve işlem ücretleri uydurma değerdir, TDB asgari ücret tarifesinden, SUT'tan ya da mevzuattan alınmamıştır. Çıktı tıbbi tanı, tedavi planı, klinik karar, fiyat teklifi ya da kredi teklifi değildir. csv-table-read (ayraç virgül): plan 8 satır, ücret 5 satır. table-join keys [islem_kodu], iç birleşim: sütunlar hasta, islem_kodu, adet, birim_ucret; satırlar plan sırasıyla. Sınır durumu: D-999 ücret tablosunda yok; H-034/D-999 ve H-047/D-999 satırları DÜŞER, H-047'nin başka kalemi olmadığından H-047 sonuçta hiç görünmez (0 olarak yazılmaz). D-710 planda yok, çıktıya girmez. Kalan 6 satır: H-012 D-110 1 × 750.00; H-012 D-210 3 × 1850.75; H-034 D-110 1 × 750.00; H-012 D-410 1 × 1275.25; H-034 D-310 2 × 4200; H-034 D-210 1 × 1850.75. table-column-multiply tutar = adet × birim_ucret, 2 basamak half_up (bütün çarpımlar kesin, yuvarlama gerekmez): 750.00, 5552.25, 750.00, 1275.25, 8400.00, 1850.75. table-group-sum keys [hasta], sum_columns [tutar] (islem_kodu, adet, birim_ucret düşer), sıra ilk görülme H-012, H-034: H-012 = 750.00 + 5552.25 + 1275.25 = 7577.50; H-034 = 750.00 + 8400.00 + 1850.75 = 11000.75. table-xlsx-write sayfa 'Tedavi maliyeti', tutar sayı hücresi.",
+  "sayfa": "Tedavi maliyeti",
+  "columns": [
+    "hasta",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "H-012",
+      "7577.50"
+    ],
+    [
+      "H-034",
+      "11000.75"
+    ]
+  ]
+}
