@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı (kesirler fractions ile kendi betiğimle denetlendi; beceri kodu çalıştırılmadı). Veriler uydurmadır: cihaz kodları, çalışma ve onarım saatleri gerçek değildir, mevzuattan, standarttan ya da üretici belgesinden alınmamıştır; çıktı cihaz güvenliği, uygunluk, kalibrasyon sertifikası ya da klinik karar değildir. csv-table-read: calisma 8 satır, ariza 6 satır. table-group-sum calisma (keys [cihaz], sum [calisma_saat]; ay düşer; ilk görülme sırası C-031, C-032, C-033, C-034): C-031 320 + 300 = 620; C-032 412.5 + 387.5 = 800.0 (kesir basamağı gruptaki en uzun, 1); C-033 600 + 600 = 1200; C-034 280 + 300 = 580. table-group-sum ariza (keys [cihaz], sum [onarim_saat]; ariza_tarihi düşer; sıra C-032, C-031, C-033): C-032 3.5 + 4.0 + 2.5 = 10.0; C-031 2 + 1.25 = 3.25; C-033 1.5. table-group-count ariza (keys [cihaz] → ariza_adet): C-032 3, C-031 2, C-033 1. table-join birlestir_onarim (left calisma toplamı, right onarım toplamı, iç birleşim): sütunlar cihaz, calisma_saat, onarim_saat; satırlar sol sırasıyla C-031, C-032, C-033. Sınır durumu: C-034'ün (580 saat çalışma) hiç arıza kaydı yok; onarım tablosunda satırı olmadığı için iç birleşimde DÜŞER ve sonuçta hiç görünmez. Zincirde arıza sayısı 0 olan satır oluşamaz (table-group-count sıfır sayı üretmez), bu yüzden mtbf-mttr'nin n = 0 kuralı (üç boş hücre) bu zincirde devreye girmez. table-join birlestir_sayi (right sayım): + ariza_adet; satırlar C-031, C-032, C-033. mtbf-mttr (decimals 2, availability_decimals 4, half_up, kesin kesir; Ai = U / (U + R)): C-031 MTBF 620/2 = 310 → 310.00; MTTR 3.25/2 = 1.625 → tam yarı, sıfırdan uzağa 1.63 (sınır durumu); Ai 620/623.25 = 2480/2493 = 0.994785… → 0.9948. C-032 MTBF 800/3 = 266.666… → 266.67; MTTR 10/3 = 3.333… → 3.33; Ai 800/810 = 80/81 = 0.987654… → 0.9877. C-033 tek arıza: MTBF 1200 → 1200.00; MTTR 1.5 → 1.50; Ai 1200/1201.5 = 800/801 = 0.998751… → 0.9988. table-xlsx-write: sayfa 'MTBF MTTR', başlık ve 3 satır; cihaz metin, diğer altı sütun sayı hücresi.",
+  "sayfa": "MTBF MTTR",
+  "columns": [
+    "cihaz",
+    "calisma_saat",
+    "onarim_saat",
+    "ariza_adet",
+    "mtbf",
+    "mttr",
+    "availability"
+  ],
+  "rows": [
+    [
+      "C-031",
+      "620",
+      "3.25",
+      "2",
+      "310.00",
+      "1.63",
+      "0.9948"
+    ],
+    [
+      "C-032",
+      "800.0",
+      "10.0",
+      "3",
+      "266.67",
+      "3.33",
+      "0.9877"
+    ],
+    [
+      "C-033",
+      "1200",
+      "1.5",
+      "1",
+      "1200.00",
+      "1.50",
+      "0.9988"
+    ]
+  ]
+}

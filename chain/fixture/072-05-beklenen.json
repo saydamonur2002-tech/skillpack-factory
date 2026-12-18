@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı (beceri kodu çalıştırılmadı). Veriler uydurmadır: bölüm kodları, adetler ve 8 adet eşiği gerçek değildir, mevzuattan, standarttan ya da üretici belgesinden alınmamıştır; tür adları genel cihaz türleridir, marka ya da model değildir; çıktı cihaz güvenliği, uygunluk, kalibrasyon sertifikası ya da klinik karar değildir. csv-table-read: 10 satır. table-group-sum (keys [tur], sum [adet]; bolum düşer; ilk görülme sırası infuzyon-pompasi, hasta-monitoru, defibrilator, ekg-cihazi, aspirator): infuzyon-pompasi 6 + 3 + 2 = 11; hasta-monitoru 4 + 4 = 8; defibrilator 1 + 1 = 2; ekg-cihazi 7; aspirator 2 + 3 = 5. table-filter-rows (adet ge 8, type decimal, sayısal karşılaştırma): 11 ≥ 8 kalır; 8 = eşik, ge ile kalır (sınır durumu); 2, 7 (eşiğin hemen altı), 5 elenir. (text türüyle '11' < '8' olur ve infuzyon-pompasi yanlışlıkla elenirdi; bu yüzden decimal.) Kalan satırlar girdi sırasıyla: infuzyon-pompasi 11, hasta-monitoru 8. table-xlsx-write: sayfa Envanter, başlık ve 2 satır; adet sayı hücresi.",
+  "sayfa": "Envanter",
+  "columns": [
+    "tur",
+    "adet"
+  ],
+  "rows": [
+    [
+      "infuzyon-pompasi",
+      "11"
+    ],
+    [
+      "hasta-monitoru",
+      "8"
+    ]
+  ]
+}

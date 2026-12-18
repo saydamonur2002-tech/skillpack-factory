@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: cihaz, model, teknisyen, müşteri, ücret ve tarih değerleri gerçek değildir; gerçek üretici, hastane, kişi ya da marka adı yazılmamış, kısa kod kullanılmıştır. Çıktı cihaz güvenliği, uygunluk, kalibrasyon sertifikası ya da klinik karar değildir. Sözleşme ücretleri uydurma değerdir; mevzuattan, standarttan ya da üretici belgesinden alınmamıştır. csv-table-read: 10 satır, hücreler metin. date-to-period (fatura_tarihi, month → ay en sona, YYYY-MM): 2026-11-02, 2026-11-30 (ay sonu), 2026-11-20 → 2026-11; 2026-12-01 (ay geçişi), 2026-12-15, 2026-12-31 (yıl sonu) → 2026-12; 2027-01-01 (yıl geçişi), 2027-01-14, 2027-01-31 → 2027-01; 2027-02-01 (ay geçişi) → 2027-02. table-group-sum keys [ay], sum_columns [tutar]: çıkış sütunları ay, tutar (fatura_no, musteri, sozlesme, fatura_tarihi düşer); gruplar ilk görülme sırasıyla 2026-11, 2026-12, 2027-01, 2027-02 (F-318 en sonda gelse de 2026-11 grubuna katılır, sırayı değiştirmez); toplam kesin, kesir basamağı gruptaki en çok kesir basamağı: 2026-11: 1200.00 + 860.40 + 640.20 = 2700.60; 2026-12: 1200.00 + 2400 + 1200.00 = 4800.00 (2400 tam sayı, grup 2 basamak yazılır); 2027-01: 860.4 + (−300.00) + 2400.25 = 2960.65 (eksi tutar iade faturasıdır, toplamdan düşer); 2027-02: 1480.75 (tek fatura). table-xlsx-write: sayfa Aylik gelir, başlık ve 4 satır; tutar sayı hücresi, ay metin.",
+  "sayfa": "Aylik gelir",
+  "columns": [
+    "ay",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "2026-11",
+      "2700.60"
+    ],
+    [
+      "2026-12",
+      "4800.00"
+    ],
+    [
+      "2027-01",
+      "2960.65"
+    ],
+    [
+      "2027-02",
+      "1480.75"
+    ]
+  ]
+}

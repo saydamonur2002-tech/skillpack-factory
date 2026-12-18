@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: cihaz, model, teknisyen, müşteri, ücret ve tarih değerleri gerçek değildir; gerçek üretici, hastane, kişi ya da marka adı yazılmamış, kısa kod kullanılmıştır. Çıktı cihaz güvenliği, uygunluk, kalibrasyon sertifikası ya da klinik karar değildir. Kapasite değerleri uydurmadır; mevzuattan, standarttan ya da üretici belgesinden alınmamıştır. csv-table-read: iş emri 12 satır, kapasite 5 satır, hücreler metin. table-group-count keys [teknisyen] → is_sayisi; is_no, cihaz, tarih düşer; gruplar ilk görülme sırasıyla: T-02 (IS-101, IS-107, IS-112) 3; T-01 (IS-102, IS-104, IS-109, IS-110, IS-113) 5; T-03 (IS-103) 1; T-04 (IS-106) 1; T-06 (IS-108, IS-111) 2; toplam 12. table-join (left sayım, right kapasite, keys [teknisyen], iç birleşim): sütunlar teknisyen, is_sayisi, kapasite_is; satırlar sol sırasıyla. T-04 kapasite tablosunda yok → DÜŞER (sınır durumu: yükü raporlanmaz); T-07'nin kapasitesi var ama işi yok, sol tabloda olmadığı için sonuca girmez. Kalan sıra T-02, T-01, T-03, T-06. table-column-divide yuk_orani = is_sayisi / kapasite_is, kesin bölüm, 2 basamak half_up: T-02 3 / 2 = 1.5 → 1.50 (kapasite aşımı); T-01 5 / 8 = 0.625 → tam yarı, half_up sıfırdan uzağa → 0.63 (half_even olsaydı 0.62; sınır durumu); T-03 1 / 6 = 0.1666… → 0.17; T-06 2 / 3 = 0.6666… → 0.67. table-xlsx-write: sayfa Is yuku, başlık ve 4 satır; is_sayisi, kapasite_is, yuk_orani sayı hücresi, teknisyen metin.",
+  "sayfa": "Is yuku",
+  "columns": [
+    "teknisyen",
+    "is_sayisi",
+    "kapasite_is",
+    "yuk_orani"
+  ],
+  "rows": [
+    [
+      "T-02",
+      "3",
+      "2",
+      "1.50"
+    ],
+    [
+      "T-01",
+      "5",
+      "8",
+      "0.63"
+    ],
+    [
+      "T-03",
+      "1",
+      "6",
+      "0.17"
+    ],
+    [
+      "T-06",
+      "2",
+      "3",
+      "0.67"
+    ]
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı (datetime ile kendi betiğimle denetlendi; beceri kodu çalıştırılmadı). Veriler uydurmadır: talep ve teknisyen kodları, tarihler ve 3 günlük SLA süresi mevzuattan, standarttan, sözleşmeden ya da üretici belgesinden alınmamıştır; çıktı cihaz güvenliği, uygunluk, kalibrasyon sertifikası ya da klinik karar değildir. csv-table-read: 8 satır. date-diff-days (start acilis, end kapanis, takvim günü, kapanış − açılış) → sure_gun: ST-211 2, ST-212 3, ST-213 4, ST-214 0 (aynı gün kapandı; '0'), ST-216 2026-11-27 → 2026-12-02: Kasım 30 gün, 3 + 2 = 5, ST-217 3, ST-218 2026-12-28 → 2027-01-04: 3 + 4 = 7 (yıl geçişi), ST-219 2026-12-30 → 2027-01-02: 1 + 2 = 3. Hepsi tam sayı, yuvarlama yok. table-threshold-flag (column sure_gun, yalnız upper 3, eşik dahil): değer > 3 → high, aksi ok (lower verilmediği için low yazılmaz). ST-211 ok, ST-212 3 = eşik → ok (sınır durumu), ST-213 high, ST-214 ok, ST-216 high, ST-217 3 → ok, ST-218 high, ST-219 3 → ok. table-group-count (keys [sla_durum], output_column talep_adet): çıkış sütunları sla_durum, talep_adet; talep, teknisyen, acilis, kapanis, sure_gun düşer; gruplar ilk görülme sırasıyla: ok (ilk satır ST-211) 5 (ST-211, ST-212, ST-214, ST-217, ST-219), high (ilk ST-213) 3 (ST-213, ST-216, ST-218). table-xlsx-write: sayfa SLA, başlık ve 2 satır; talep_adet sayı hücresi.",
+  "sayfa": "SLA",
+  "columns": [
+    "sla_durum",
+    "talep_adet"
+  ],
+  "rows": [
+    [
+      "ok",
+      "5"
+    ],
+    [
+      "high",
+      "3"
+    ]
+  ]
+}

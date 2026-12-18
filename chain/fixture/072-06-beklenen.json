@@ -1,0 +1,83 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: cihaz, model, teknisyen, müşteri, ücret ve tarih değerleri gerçek değildir; gerçek üretici, hastane, kişi ya da marka adı yazılmamış, kısa kod kullanılmıştır. Çıktı cihaz güvenliği, uygunluk, kalibrasyon sertifikası ya da klinik karar değildir. Rapor günü 2026-12-18 ve aralık sınırları uydurma değerdir; mevzuattan, standarttan ya da üretici belgesinden alınmamıştır. csv-table-read: 10 satır, hücreler metin. date-diff-days (start sabit 2026-12-18, end garanti_bitis; fark = bitiş − başlangıç, bitiş önce ise eksi; kalan_gun en sona): C-012 2026-11-30 → Kasım 30'dan Aralık 18'e 18 gün, bitiş önce → -18; C-014 2026-12-17 → -1; C-021 2026-12-18 → aynı gün 0 (sınır: -0 değil 0); C-023 2026-12-19 → 1; C-030 2027-01-17 → Aralık'ın kalan 13 günü + 17 = 30; C-031 2027-01-18 → 13 + 18 = 31; C-040 2027-03-18 → 13 + 31 (Ocak) + 28 (Şubat, 2027 artık değil) + 18 = 90; C-041 2027-03-19 → 91; C-047 2028-02-29 → 13 + 365 (2027) + 31 (Ocak 2028) + 29 (2028 artık yıl) = 438; C-063 2025-12-31 → 2025-12-31'den 2026-12-18'e 365 − 13 = 352, bitiş önce → -352. table-bucketize (breaks 0, 1, 31, 91; alt sınır dahil, üst sınır hariç): x < 0 bitti; 0 ≤ x < 1 bugün bitiyor; 1 ≤ x < 31 1-30 gün; 31 ≤ x < 91 31-90 gün; x ≥ 91 91+ gün. -18, -1, -352 → bitti (bitmiş garanti); 0 → bugün bitiyor (bugün biten); 1 → 1-30 gün (sınır 1'e eşit, alt sınır dahil); 30 → 1-30 gün; 31 → 31-90 gün (sınır 31'e eşit); 90 → 31-90 gün; 91 → 91+ gün (sınır 91'e eşit); 438 → 91+ gün. Satır sırası değişmez. table-xlsx-write: sayfa Garanti, başlık ve 10 satır; kalan_gun sayı hücresi (eksi değerler dahil), cihaz, model, garanti_bitis, durum metin.",
+  "sayfa": "Garanti",
+  "columns": [
+    "cihaz",
+    "model",
+    "garanti_bitis",
+    "kalan_gun",
+    "durum"
+  ],
+  "rows": [
+    [
+      "C-012",
+      "M-2",
+      "2026-11-30",
+      "-18",
+      "bitti"
+    ],
+    [
+      "C-014",
+      "M-1",
+      "2026-12-17",
+      "-1",
+      "bitti"
+    ],
+    [
+      "C-021",
+      "M-3",
+      "2026-12-18",
+      "0",
+      "bugün bitiyor"
+    ],
+    [
+      "C-023",
+      "M-2",
+      "2026-12-19",
+      "1",
+      "1-30 gün"
+    ],
+    [
+      "C-030",
+      "M-1",
+      "2027-01-17",
+      "30",
+      "1-30 gün"
+    ],
+    [
+      "C-031",
+      "M-4",
+      "2027-01-18",
+      "31",
+      "31-90 gün"
+    ],
+    [
+      "C-040",
+      "M-2",
+      "2027-03-18",
+      "90",
+      "31-90 gün"
+    ],
+    [
+      "C-041",
+      "M-3",
+      "2027-03-19",
+      "91",
+      "91+ gün"
+    ],
+    [
+      "C-047",
+      "M-1",
+      "2028-02-29",
+      "438",
+      "91+ gün"
+    ],
+    [
+      "C-063",
+      "M-4",
+      "2025-12-31",
+      "-352",
+      "bitti"
+    ]
+  ]
+}
