@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: kapsam 8 satır, sahip 8 satır. table-join (keys [modul], iç birleşim, birebir dizgi eşitliği): sütunlar modul, kapsam_yuzde, sahip_ekip; satırlar sol (kapsam) sırasıyla, sağ tablonun kendi sırası (MD-13 önce) sonucu etkilemez. MD-17 sahip tablosunda yok → düşer (sahipsiz modül raporda görünmez); sahip tablosundaki MD-22 kapsam tablosunda yok → sonuca girmez. Kalan 7 satır. table-threshold-flag (column kapsam_yuzde, yalnız lower 80, dahil; kesin sayısal karşılaştırma): MD-11 92.4 → ok; MD-12 80 = eşik → ok (sınır); MD-13 100 → ok (upper yok, high yazılmaz); MD-14 0 < 80 → low; MD-16 71.3 → low; MD-18 79.99 < 80 → low; MD-19 80.00 sayısal olarak 80'e eşit → ok (hücre 80.00 olarak kalır). table-xlsx-write: sayfa Kapsam; kapsam_yuzde sayı hücresi, diğerleri metin. Uydurma örnek veridir; çıktı hukuki lisans görüşü, SLA sözleşmesi, fatura, performans değerlendirmesi ya da ticari karar değildir.",
+  "sayfa": "Kapsam",
+  "columns": [
+    "modul",
+    "kapsam_yuzde",
+    "sahip_ekip",
+    "durum"
+  ],
+  "rows": [
+    [
+      "MD-11",
+      "92.4",
+      "EK-22",
+      "ok"
+    ],
+    [
+      "MD-12",
+      "80",
+      "EK-21",
+      "ok"
+    ],
+    [
+      "MD-13",
+      "100",
+      "EK-21",
+      "ok"
+    ],
+    [
+      "MD-14",
+      "0",
+      "EK-23",
+      "low"
+    ],
+    [
+      "MD-16",
+      "71.3",
+      "EK-22",
+      "low"
+    ],
+    [
+      "MD-18",
+      "79.99",
+      "EK-24",
+      "low"
+    ],
+    [
+      "MD-19",
+      "80.00",
+      "EK-23",
+      "ok"
+    ]
+  ]
+}

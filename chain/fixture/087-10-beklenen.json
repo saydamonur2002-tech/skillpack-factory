@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 9 satır. date-to-period (iso_week, GGGG-Www; hafta pazartesi başlar, perşembenin yılına aittir): 2026-12-21 (pazartesi) ve 2026-12-23 → 2026-W52; 2026-12-28 (pazartesi), 2026-12-31 (perşembe, yılın 365. günü → ⌊364/7⌋ + 1 = 53) → 2026-W53; 2027-01-01 (cuma; perşembesi 2026-12-31) → 2026-W53 (ay ve yıl değişir, hafta aynı); 2027-01-04 (pazartesi; perşembesi 2027-01-07, s = 7) ve 2027-01-07 → 2027-W01; 2026-12-29 (son satır, sıra dışı) → 2026-W53; 2027-01-11 → 2027-W02. table-group-sum (keys [hafta], sum_columns [puan]; gruplar ilk görülme sırasında; gorev ve kapanis düşer; kesir basamağı gruptaki en çok basamak): 2026-W52 3 + 8 = 11; 2026-W53 2 + 1.5 + 3 + 1 = 7.5 (GR-39 sonradan gelse de aynı gruba toplanır, grup sırası değişmez; 1 kesir basamağı); 2027-W01 13 + 2 = 15; 2027-W02 5. table-running-total (value_column puan, grup yok, satır sırasıyla, sıralama yok; basamak o satıra kadarki serinin en büyüğü): 11 → 11; 11 + 7.5 = 18.5; 18.5 + 15 = 33.5 (önceki 1 basamak korunur); 33.5 + 5 = 38.5. Sütunlar hafta, puan, kumulatif_puan. Zincir kalan puanı değil kapanan puanın birikimini verir. table-xlsx-write: sayfa Burndown; puan ve kumulatif_puan sayı hücresi, hafta metin. Uydurma örnek veridir; çıktı hukuki lisans görüşü, SLA sözleşmesi, fatura, performans değerlendirmesi ya da ticari karar değildir.",
+  "sayfa": "Burndown",
+  "columns": [
+    "hafta",
+    "puan",
+    "kumulatif_puan"
+  ],
+  "rows": [
+    [
+      "2026-W52",
+      "11",
+      "11"
+    ],
+    [
+      "2026-W53",
+      "7.5",
+      "18.5"
+    ],
+    [
+      "2027-W01",
+      "15",
+      "33.5"
+    ],
+    [
+      "2027-W02",
+      "5",
+      "38.5"
+    ]
+  ]
+}
