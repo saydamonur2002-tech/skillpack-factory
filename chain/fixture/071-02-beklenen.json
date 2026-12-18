@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı (Decimal denetimi kendi betiğimle). 1200 TL eşiği uydurma değerdir, kılavuzdan alınmamıştır. Veriler uydurma örnektir; çıktı tıbbi değerlendirme, egzersiz reçetesi, antrenman programı, diyet ya da sağlık tavsiyesi değildir. csv-table-read: 10 satır. table-group-sum keys [ders], sum_columns [ucret_tl]; sonuç sütunları ders, ucret_tl (sube ve tarih düşer); kesir basamağı gruptaki en çok kesir basamağı; ilk görülme sırası Pilates, Yoga, Spinning, Kickboks. Pilates: 450.00 + 450.00 + 300 = 1200.00 (karışık ölçek, 2 basamak). Yoga: 300 + 300 + 325.75 = 925.75. Spinning: 262.50 + 262.50 = 525.00. Kickboks: 650 + 600 = 1250. table-filter-rows ucret_tl ge 1200 (decimal, sayısal): Pilates 1200.00 = 1200 → kalır (eşiğe tam eşit, sınır durumu); Yoga 925.75 ve Spinning 525.00 elenir; Kickboks 1250 kalır. Sıra korunur: Pilates, Kickboks; hücreler değiştirilmez (1200.00 olduğu gibi). table-xlsx-write sayfa 'Ders geliri', ucret_tl sayı hücresi.",
+  "sayfa": "Ders geliri",
+  "columns": [
+    "ders",
+    "ucret_tl"
+  ],
+  "rows": [
+    [
+      "Pilates",
+      "1200.00"
+    ],
+    [
+      "Kickboks",
+      "1250"
+    ]
+  ]
+}

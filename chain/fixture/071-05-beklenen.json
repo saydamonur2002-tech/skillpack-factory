@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Dilim sınırları uydurma değerdir, kılavuzdan alınmamıştır. Veriler uydurma örnektir; çıktı tıbbi değerlendirme, egzersiz reçetesi, antrenman programı, diyet ya da sağlık tavsiyesi değildir. csv-table-read: 11 satır. timestamp-to-shift [start, end): 06:00 → SABAH (dilim başlangıcına tam denk, dahil); 07:40 → SABAH; 12:30 → OGLE; 16:59:59 → OGLE (saniye karşılaştırmaya girer, 17:00'dan önce); 17:00:00 → AKSAM (sınıra tam denk; OGLE bitişi hariç); 18:20, 19:10 → AKSAM; 21:59 → AKSAM; 22:00 → GECE (sınır, gün 2026-12-01); 2026-12-02 01:30 → GECE, dilim günü 2026-12-01 (gece yarısını aşan dilim); 2026-12-02 06:30 → SABAH (gün 2026-12-02). Dört dilim 360 + 300 + 300 + 480 = 1440 dakikayı boşluksuz, örtüşmesiz kaplar. table-group-count keys [dilim], output giris_sayisi; dilim_gunu, uye ve giris_zamani düşer; ilk görülme sırası SABAH, OGLE, AKSAM, GECE: SABAH 3 (06:00, 07:40, ertesi gün 06:30), OGLE 2, AKSAM 4, GECE 2; toplam 11. table-xlsx-write sayfa 'Yogun saat', giris_sayisi sayı hücresi.",
+  "sayfa": "Yogun saat",
+  "columns": [
+    "dilim",
+    "giris_sayisi"
+  ],
+  "rows": [
+    [
+      "SABAH",
+      "3"
+    ],
+    [
+      "OGLE",
+      "2"
+    ],
+    [
+      "AKSAM",
+      "4"
+    ],
+    [
+      "GECE",
+      "2"
+    ]
+  ]
+}
