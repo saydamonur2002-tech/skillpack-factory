@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: danışan kodları, tarihler ve değerler gerçek değildir. Çıktı tıbbi tanı, diyet reçetesi, kilo verme ya da kalori kısıtlama hedefi ya da tedavi önerisi değildir; hedef ya da 'olması gereken' değer üretilmez. Değişim iyi ya da kötü diye etiketlenmez; yalnız sayı yazılır. csv-table-read (ayraç virgül): ilk 6 satır, son 6 satır, hücreler metin. table-join left ilk, right son, keys [danisan], iç birleşim: sütunlar danisan, ilk_tarih, ilk_kg, ardından son tablosunun anahtar olmayanları son_tarih, son_kg; satırlar sol (ilk) sırasıyla D-201, D-202, D-203, D-204, D-207. Sınır durumu: D-206'nın son ölçümü yok, eşi olmadığı için DÜŞER (tabloda hiç görünmez); D-208 yalnız sonda var, o da düşer. Son tablosundaki farklı sıra (D-207 başta) çıkışı etkilemez. table-column-subtract degisim_kg = son_kg − ilk_kg, kesin, kesir basamağı iki işlenenin büyüğü (1): D-201 79.8 − 82.4 = -2.6 (azalış); D-202 67.0 − 67.0 = 0.0 (sıfır değişim, işaretsiz 0.0); D-203 93.1 − 91.6 = 1.5 (artış); D-204 56.9 − 58.3 = -1.4; D-207 64.0 − 63.2 = 0.8. table-column-divide degisim_orani = degisim_kg / ilk_kg, 4 basamak half_up: D-201 -2.6 / 82.4 = -13/412 = -0.031553… → -0.0316; D-202 0.0 / 67.0 = 0 → 0.0000; D-203 1.5 / 91.6 = 15/916 = 0.016375… → 0.0164; D-204 -1.4 / 58.3 = -14/583 = -0.024013… → -0.0240; D-207 0.8 / 63.2 = 1/79 = 0.012658… → 0.0127. Oran yüzde değildir (×100 yapılmaz; zincirde çarpma adımı yok). table-xlsx-write: sayfa 'Kilo degisim', başlık + 5 satır; ilk_kg, son_kg, degisim_kg, degisim_orani sayı hücresi; danisan ve tarihler metin.",
+  "sayfa": "Kilo degisim",
+  "columns": [
+    "danisan",
+    "ilk_tarih",
+    "ilk_kg",
+    "son_tarih",
+    "son_kg",
+    "degisim_kg",
+    "degisim_orani"
+  ],
+  "rows": [
+    [
+      "D-201",
+      "2026-09-14",
+      "82.4",
+      "2026-12-14",
+      "79.8",
+      "-2.6",
+      "-0.0316"
+    ],
+    [
+      "D-202",
+      "2026-09-14",
+      "67.0",
+      "2026-12-16",
+      "67.0",
+      "0.0",
+      "0.0000"
+    ],
+    [
+      "D-203",
+      "2026-09-16",
+      "91.6",
+      "2026-12-16",
+      "93.1",
+      "1.5",
+      "0.0164"
+    ],
+    [
+      "D-204",
+      "2026-09-21",
+      "58.3",
+      "2026-12-17",
+      "56.9",
+      "-1.4",
+      "-0.0240"
+    ],
+    [
+      "D-207",
+      "2026-09-28",
+      "63.2",
+      "2026-12-14",
+      "64.0",
+      "0.8",
+      "0.0127"
+    ]
+  ]
+}

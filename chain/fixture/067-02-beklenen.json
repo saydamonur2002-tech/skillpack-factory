@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır. bmi-class (BKİ = 10000×kilo / boy², 1 kesir half_up; sınıf KESİN BKİ ile, alt sınır dahil üst sınır hariç: <18.5 underweight, 18.5–25 normal, 25–30 overweight, 30–35 obese_class_1, 35–40 obese_class_2, ≥40 obese_class_3): D-211: 10000×52.5 / 172² = 17.746079 (kesin 65625/3698) → 17.7, underweight; D-212: 10000×59.94 / 180² = 18.500000 (kesin 37/2) → 18.5, normal; D-213: 10000×63.5 / 170² = 21.972318 (kesin 6350/289) → 22.0, normal; D-214: 10000×99.9 / 200² = 24.975000 (kesin 999/40) → 25.0, normal; D-215: 10000×100 / 200² = 25.000000 (kesin 25) → 25.0, overweight; D-216: 10000×97.2 / 180² = 30.000000 (kesin 30) → 30.0, obese_class_1; D-217: 10000×110 / 172² = 37.182261 (kesin 68750/1849) → 37.2, obese_class_2; D-218: 10000×128.4 / 168² = 45.493197 (kesin 13375/294) → 45.5, obese_class_3. Sınır durumları: D-212 kesin 18.5 → normal (alt sınır dahil); D-215 boy 200, kilo 100 → kesin 25 → overweight; D-216 kesin 30 → obese_class_1; D-214 kesin 24.975 yazımda 25.0 olur ama kesin değer 25'in altında kaldığı için normal (yuvarlanmış değer sınıfı belirlemez). Altı sınıfın her biri en az bir satırda. Sütunlar: girdi sütunları, sonra bki, sonra sinif. table-xlsx-write: sayfa 'BKİ ve sınıf', kilo, boy, bki sayı hücresi. Sınıf etiketi becerinin sabit ASCII etiketidir; yaş denetlenmez, veri yalnız yetişkin örnek satırlardır. Kapsam: tıbbi tanı, diyet reçetesi, kilo verme ya da kalori kısıtlama hedefi ya da tedavi önerisi değildir; hedef ya da 'olması gereken' değer üretilmez. Danışan, besin, menü ve öğün kodları ile bütün değerler uydurma örnektir.",
+  "sayfa": "BKİ ve sınıf",
+  "columns": [
+    "danisan",
+    "kilo",
+    "boy",
+    "bki",
+    "sinif"
+  ],
+  "rows": [
+    [
+      "D-211",
+      "52.5",
+      "172",
+      "17.7",
+      "underweight"
+    ],
+    [
+      "D-212",
+      "59.94",
+      "180",
+      "18.5",
+      "normal"
+    ],
+    [
+      "D-213",
+      "63.5",
+      "170",
+      "22.0",
+      "normal"
+    ],
+    [
+      "D-214",
+      "99.9",
+      "200",
+      "25.0",
+      "normal"
+    ],
+    [
+      "D-215",
+      "100",
+      "200",
+      "25.0",
+      "overweight"
+    ],
+    [
+      "D-216",
+      "97.2",
+      "180",
+      "30.0",
+      "obese_class_1"
+    ],
+    [
+      "D-217",
+      "110",
+      "172",
+      "37.2",
+      "obese_class_2"
+    ],
+    [
+      "D-218",
+      "128.4",
+      "168",
+      "45.5",
+      "obese_class_3"
+    ]
+  ]
+}

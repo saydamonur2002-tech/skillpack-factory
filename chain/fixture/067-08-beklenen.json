@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: danışan kodları, tarihler ve değerler gerçek değildir. Çıktı tıbbi tanı, diyet reçetesi, kilo verme ya da kalori kısıtlama hedefi ya da tedavi önerisi değildir; hedef ya da 'olması gereken' değer üretilmez. 0.90 eşiği uydurma ya da yaygın örnek değerdir, rehberden ya da kılavuzdan alınmadı; cinsiyete göre ayrı eşik yoktur (tek sabit eşik). csv-table-read: 8 satır, hücreler metin. table-column-divide bel_kalca_orani = bel_cm / kalca_cm, 3 basamak half_up: D-301 78/98 = 39/49 = 0.795918… → 0.796; D-302 90/100 = 0.9 → 0.900 (tam eşik); D-303 94.5/102 = 63/68 = 0.926470… → 0.926; D-304 72.4/96.3 = 724/963 = 0.751817… → 0.752; D-306 90.04/100 = 0.9004 → 0.900 (kesin değer eşiğin üstünde, yazılan değer eşiğe eşit); D-307 101/108 = 0.935185… → 0.935; D-308 85/99.8 = 425/499 = 0.851703… → 0.852; D-309 83.6/94 = 209/235 = 0.889361… → 0.889. table-threshold-flag column bel_kalca_orani, yalnız upper 0.90 (dahil), sayısal karşılaştırma yazılı hücreyle: 0.796 ok; 0.900 = eşik → ok (sınır); 0.926 > 0.90 → high; 0.752 ok; D-306 0.900 = eşik → ok (işaret, yuvarlanmış hücre değerine göre; kesin 0.9004 değil); 0.935 high; 0.852 ok; 0.889 ok. lower verilmediği için low yazılmaz. table-xlsx-write: sayfa 'Bel kalca', başlık + 8 satır; bel_cm, kalca_cm, bel_kalca_orani sayı hücresi, danisan ve durum metin.",
+  "sayfa": "Bel kalca",
+  "columns": [
+    "danisan",
+    "bel_cm",
+    "kalca_cm",
+    "bel_kalca_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "D-301",
+      "78",
+      "98",
+      "0.796",
+      "ok"
+    ],
+    [
+      "D-302",
+      "90",
+      "100",
+      "0.900",
+      "ok"
+    ],
+    [
+      "D-303",
+      "94.5",
+      "102",
+      "0.926",
+      "high"
+    ],
+    [
+      "D-304",
+      "72.4",
+      "96.3",
+      "0.752",
+      "ok"
+    ],
+    [
+      "D-306",
+      "90.04",
+      "100",
+      "0.900",
+      "ok"
+    ],
+    [
+      "D-307",
+      "101",
+      "108",
+      "0.935",
+      "high"
+    ],
+    [
+      "D-308",
+      "85",
+      "99.8",
+      "0.852",
+      "ok"
+    ],
+    [
+      "D-309",
+      "83.6",
+      "94",
+      "0.889",
+      "ok"
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read menu_csv: 9 satır; besin_csv: 6 satır. table-join keys [besin], iç birleşim: sütunlar menu, besin, gram, enerji_kcal, protein_g, yag_g, karbonhidrat_g; satırlar menü sırasıyla 8 satır; M-02'nin B-19 (30 g) kalemi besin tablosunda eşi olmadığı için DÜŞER ve M-02'nin toplamına ve ortalamasına girmez. nutrition-label-calc (product menu, amount gram; ürün başına toplam = Σ gram; her besin = Σ(gram × 100 g'daki değer) / toplam, yani 100 g menü başına değer; 2 kesir half_up; toplam gram en uzun kesir basamağıyla kesin): M-01 (kalemler B-11 150 g, B-12 120 g, B-13 80 g; toplam 350 g): enerji_kcal: (150×130 + 120×165 + 80×23) / 350 = 41140 / 350 = 117.542857 → 117.54; protein_g: (150×2.7 + 120×31 + 80×2.9) / 350 = 4357 / 350 = 12.448571 → 12.45; yag_g: (150×0.3 + 120×3.6 + 80×0.4) / 350 = 509 / 350 = 1.454286 → 1.45; karbonhidrat_g: (150×28.2 + 120×0 + 80×3.6) / 350 = 4518 / 350 = 12.908571 → 12.91; M-02 (kalemler B-14 200 g, B-15 150 g; toplam 350 g): enerji_kcal: (200×61 + 150×52) / 350 = 20000 / 350 = 57.142857 → 57.14; protein_g: (200×3.5 + 150×0.3) / 350 = 745 / 350 = 2.128571 → 2.13; yag_g: (200×3.3 + 150×0.2) / 350 = 690 / 350 = 1.971429 → 1.97; karbonhidrat_g: (200×4.7 + 150×13.8) / 350 = 3010 / 350 = 8.600000 → 8.60; M-03 (kalemler B-11 100 g, B-16 12.5 g, B-13 60 g; toplam 172.5 g): enerji_kcal: (100×130 + 12.5×884 + 60×23) / 172.5 = 25430 / 172.5 = 147.420290 → 147.42; protein_g: (100×2.7 + 12.5×0 + 60×2.9) / 172.5 = 444 / 172.5 = 2.573913 → 2.57; yag_g: (100×0.3 + 12.5×100 + 60×0.4) / 172.5 = 1304 / 172.5 = 7.559420 → 7.56; karbonhidrat_g: (100×28.2 + 12.5×0 + 60×3.6) / 172.5 = 3036 / 172.5 = 17.600000 → 17.60. Çıkış sütunları menu, gram (toplam), besin sütunları; besin kodu sütunu düşer; menüler ilk görülme sırasıyla M-01, M-02, M-03. Sınır durumları: eşi olmayan kalemin düşmesi (M-02 toplamı 380 değil 350); M-03 toplamı 172.5 (12.5 g kalemin 1 kesir basamağı); sıfır besin değerleri (B-12 karbonhidrat 0, B-16 protein ve karbonhidrat 0) geçerli. Bu tablo menünün toplam enerjisini değil 100 g menü başına değerleri verir. table-xlsx-write: sayfa 'Menü besin değeri', menu dışındaki sütunlar sayı hücresi. Besin değerleri uydurma örnektir, besin bileşim tablosundan alınmamıştır. Kapsam: tıbbi tanı, diyet reçetesi, kilo verme ya da kalori kısıtlama hedefi ya da tedavi önerisi değildir; hedef ya da 'olması gereken' değer üretilmez. Danışan, besin, menü ve öğün kodları ile bütün değerler uydurma örnektir.",
+  "sayfa": "Menü besin değeri",
+  "columns": [
+    "menu",
+    "gram",
+    "enerji_kcal",
+    "protein_g",
+    "yag_g",
+    "karbonhidrat_g"
+  ],
+  "rows": [
+    [
+      "M-01",
+      "350",
+      "117.54",
+      "12.45",
+      "1.45",
+      "12.91"
+    ],
+    [
+      "M-02",
+      "350",
+      "57.14",
+      "2.13",
+      "1.97",
+      "8.60"
+    ],
+    [
+      "M-03",
+      "172.5",
+      "147.42",
+      "2.57",
+      "7.56",
+      "17.60"
+    ]
+  ]
+}
