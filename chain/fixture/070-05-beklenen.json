@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı (işlem kodları ve ücretler uydurmadır, tarifeden ya da mevzuattan alınmamıştır; çıktı tedavi ya da klinik karar değildir). csv-table-read: kalem 9 satır, ücret 5 satır. table-join (keys [islem], yalnız iç birleşim): sütunlar hayvan, islem, miktar, islem_adi, ucret; satırlar kalem sırasıyla. Sınır durumu: P-047/ISL-07 kaleminin ücret tablosunda eşi yok → DÜŞER (faturada görünmez, sıfır tutarla da yazılmaz); ISL-06 ücret satırı hiçbir kalemle eşleşmez, o da düşer. Kalan 8 satır. table-column-multiply tutar = miktar × ucret, 2 kesir, half_up: P-012 ISL-01 1 × 350.00 = 350.00; P-012 ISL-02 2 × 275.50 = 551.00; P-031 ISL-01 350.00; P-031 ISL-03 1.5 × 420.75 = 631.125 → tam yarı, half_up 631.13; P-012 ISL-04 1 × 640.00 = 640.00; P-047 ISL-01 350.00; P-031 ISL-02 275.50; P-047 ISL-02 3 × 275.50 = 826.50. table-group-sum keys [hayvan], sum_columns [tutar] (kesin toplam, yuvarlama yok, 2 kesir; islem, miktar, islem_adi, ucret düşer; gruplar ilk görülme sırasıyla): P-012 350.00 + 551.00 + 640.00 = 1541.00; P-031 350.00 + 631.13 + 275.50 = 1256.63; P-047 350.00 + 826.50 = 1176.50 (ISL-07 düştüğü için eksik). table-xlsx-write: sayfa 'Fatura', başlık ve 3 satır; tutar sayı hücresi.",
+  "sayfa": "Fatura",
+  "columns": [
+    "hayvan",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "P-012",
+      "1541.00"
+    ],
+    [
+      "P-031",
+      "1256.63"
+    ],
+    [
+      "P-047",
+      "1176.50"
+    ]
+  ]
+}

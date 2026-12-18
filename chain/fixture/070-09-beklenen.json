@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 12 satır. table-group-sum keys [urun], sum_columns [miktar] (kesin toplam, yuvarlama yok, kesir basamağı gruptaki en uzun; çıkış sütunları urun, miktar; tarih ve hareket düşer), gruplar ilk görülme sırasıyla: ILAC-A 40 − 12 − 8 = 20; ASI-K 30 − 18 − 6 = 6; SARF-B 100 − 25 − 10 = 65; ILAC-C 50.0 − 12.5 − 22.5 = 15 → '15.0' (bir kesir basamağı). table-threshold-flag miktar, yalnız lower 20 (dahil), output_column stok_durumu: ILAC-A 20 = eşik → ok (sınır durumu); ASI-K 6 < 20 → low; SARF-B 65 → ok (upper yok, high yazılmaz); ILAC-C 15.0 < 20 → low. table-xlsx-write: sayfa 'Stok'; miktar sayı hücresi. Uyarı: bütün kodlar, tarihler ve eşikler uydurma örnektir; ürün kodları, hareket miktarları ve kritik stok eşiği 20 kılavuzdan, prospektüsten ya da mevzuattan alınmamıştır. Çıktı veteriner tanısı, tedavi, doz önerisi, diyet reçetesi ya da klinik karar değildir.",
+  "sayfa": "Stok",
+  "columns": [
+    "urun",
+    "miktar",
+    "stok_durumu"
+  ],
+  "rows": [
+    [
+      "ILAC-A",
+      "20",
+      "ok"
+    ],
+    [
+      "ASI-K",
+      "6",
+      "low"
+    ],
+    [
+      "SARF-B",
+      "65",
+      "ok"
+    ],
+    [
+      "ILAC-C",
+      "15.0",
+      "low"
+    ]
+  ]
+}

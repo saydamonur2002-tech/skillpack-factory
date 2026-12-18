@@ -1,0 +1,72 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: ilk 6 satır, son 5 satır. table-join left ilk, right son, keys [hayvan], iç birleşim: sütunlar hayvan, tur, ilk_tarih, ilk_kg, ardından son_tarih, son_kg; satırlar sol (ilk) sırasıyla P-031, P-032, P-033, P-034, P-037 (son tablosundaki sıra P-037, P-034, ... değil); P-036'nın son ölçümü yok, DÜŞER (sınır durumu). table-column-subtract degisim_kg = son_kg − ilk_kg (kesin, kesir basamağı iki işlenenin büyüğü): P-031 17.6 − 20.0 = -2.4; P-032 3.68 − 3.2 = 0.48; P-033 22.49 − 25.0 = -2.51; P-034 1.86 − 1.8 = 0.06; P-037 17.0 − 16.0 = 1.0. table-column-divide degisim_orani = degisim_kg / ilk_kg, 3 basamak half_up: P-031 -2.4/20.0 = -0.12 → -0.120; P-032 0.48/3.2 = 0.15 → 0.150; P-033 -2.51/25.0 = -0.1004 → -0.100; P-034 0.06/1.8 = 1/30 = 0.0333… → 0.033; P-037 1.0/16.0 = 0.0625 → tam yarı → 0.063. table-threshold-flag degisim_orani lower -0.1, upper 0.1 (dahil), yuvarlanmış hücre değeriyle: P-031 -0.120 < -0.1 → low (kilo kaybı); P-032 0.150 > 0.1 → high (kilo artışı); P-033 -0.100 = alt eşik → ok (kesin oran -0.1004 eşiğin altında olsa da işaret yazılı -0.100 ile karşılaştırılır; sınır durumu); P-034 0.033 → ok; P-037 0.063 → ok. table-xlsx-write: sayfa 'Kilo'; ilk_kg, son_kg, degisim_kg, degisim_orani sayı hücresi. Uyarı: bütün kodlar, tarihler ve eşikler uydurma örnektir; hayvan kodları, kilolar, tarihler ve değişim eşikleri -0.1 ile 0.1 kılavuzdan, prospektüsten ya da mevzuattan alınmamıştır. Çıktı veteriner tanısı, tedavi, doz önerisi, diyet reçetesi ya da klinik karar değildir.",
+  "sayfa": "Kilo",
+  "columns": [
+    "hayvan",
+    "tur",
+    "ilk_tarih",
+    "ilk_kg",
+    "son_tarih",
+    "son_kg",
+    "degisim_kg",
+    "degisim_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "P-031",
+      "köpek",
+      "2026-09-14",
+      "20.0",
+      "2026-11-16",
+      "17.6",
+      "-2.4",
+      "-0.120",
+      "low"
+    ],
+    [
+      "P-032",
+      "kedi",
+      "2026-09-14",
+      "3.2",
+      "2026-11-17",
+      "3.68",
+      "0.48",
+      "0.150",
+      "high"
+    ],
+    [
+      "P-033",
+      "köpek",
+      "2026-09-16",
+      "25.0",
+      "2026-11-17",
+      "22.49",
+      "-2.51",
+      "-0.100",
+      "ok"
+    ],
+    [
+      "P-034",
+      "tavşan",
+      "2026-09-21",
+      "1.8",
+      "2026-11-16",
+      "1.86",
+      "0.06",
+      "0.033",
+      "ok"
+    ],
+    [
+      "P-037",
+      "köpek",
+      "2026-09-23",
+      "16.0",
+      "2026-11-18",
+      "17.0",
+      "1.0",
+      "0.063",
+      "ok"
+    ]
+  ]
+}

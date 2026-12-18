@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı (aşı aralıkları, rapor günü ve kayıtlar uydurmadır; kılavuzdan, prospektüsten ya da mevzuattan alınmamıştır; çıktı veteriner tanısı, tedavi ya da klinik karar değildir). csv-table-read: 8 satır, hücreler metin. date-add-days (son_asi + aralik_gun → sonraki_asi, en sona): P-012 2026-12-10 + 21 = 2026-12-31; P-031 2026-12-20 + 28 = 2027-01-17 (yıl geçişi: Aralık'ın kalan 11 günü + 17); P-047 2026-01-15 + 365 = 2027-01-15 (2026 artık yıl değil); P-063 2026-11-30 + 30 = 2026-12-30 (ay geçişi, Kasım 30 gün); P-078 2026-12-28 + 28 = 2027-01-25; P-084 2026-02-14 + 365 = 2027-02-14; P-091 2025-12-31 + 365 = 2026-12-31; P-102 2026-12-26 + 14 = 2027-01-09 (yıl geçişi). table-filter-rows sonraki_asi le 2027-01-15 (type date, tarih sırası): P-012, P-047 (rapor gününe tam eşit, le olduğu için kalır; sınır durumu), P-063, P-091, P-102 kalır; P-031 (01-17), P-078 (01-25), P-084 (02-14) düşer. table-sort-rows sonraki_asi asc text (YYYY-MM-DD metin sırası tarih sırasıyla aynıdır): 2026-12-30 P-063; 2026-12-31 P-012 ve P-091 eşit, kararlı sıralama girdideki sırayı korur (P-012 önce); 2027-01-09 P-102; 2027-01-15 P-047. table-xlsx-write: sayfa 'Asi takvimi', başlık ve 5 satır; aralik_gun sayı hücresi, öteki hücreler (tarihler dahil) metin.",
+  "sayfa": "Asi takvimi",
+  "columns": [
+    "hayvan",
+    "tur",
+    "asi",
+    "son_asi",
+    "aralik_gun",
+    "sonraki_asi"
+  ],
+  "rows": [
+    [
+      "P-063",
+      "kedi",
+      "ASI-R",
+      "2026-11-30",
+      "30",
+      "2026-12-30"
+    ],
+    [
+      "P-012",
+      "kedi",
+      "ASI-K",
+      "2026-12-10",
+      "21",
+      "2026-12-31"
+    ],
+    [
+      "P-091",
+      "kopek",
+      "ASI-R",
+      "2025-12-31",
+      "365",
+      "2026-12-31"
+    ],
+    [
+      "P-102",
+      "kedi",
+      "ASI-L",
+      "2026-12-26",
+      "14",
+      "2027-01-09"
+    ],
+    [
+      "P-047",
+      "kopek",
+      "ASI-K",
+      "2026-01-15",
+      "365",
+      "2027-01-15"
+    ]
+  ]
+}
