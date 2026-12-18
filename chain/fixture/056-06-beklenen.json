@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; başvuru, müşteri, kredi, hesap ve kart kodları, tutarlar, faiz ve komisyon oranları, gelirler, skor kartı puanları, tarihler ve IBAN'lar gerçek değer değildir. Özellikler, değer kodları, puanlar ve bant sınırları (85, 120) uydurmadır; BDDK/TCMB düzenlemelerinden ya da gerçek bir skor kartından alınmamıştır. Hiçbir çıktı kredi kararı, kredi notu, yatırım ya da hukuki görüş değildir. csv-table-read (ayraç virgül): basvuru 12 satır, puan 9 satır; hücreler metin. table-join left basvuru, right puan, keys [ozellik, deger_kodu] (sözleşme: keys en az 1 ad, eşleşme anahtar hücrelerinin hepsi birebir dizgi eşitse; iç birleşim, eşleşmeyen satır düşer): çıkış sütunları basvuru, ozellik, deger_kodu, puan; sol sırayla 11 satır. BŞ-4'ün (KIDEM, K9) yanıtı puan tablosunda yok (KIDEM yalnız K1, K2, K3) → satır düşer; puan 0 olarak eklenmez, tabloda hiç görünmez (sınır durumu). Eşleşenler: BŞ-1 Y2 25, G2 40, K2 20; BŞ-2 Y3 35, G3 60, K3 30; BŞ-3 Y1 10, G1 15, K2 20; BŞ-4 Y3 35, G2 40. table-group-sum keys [basvuru], sum_columns [puan] → sütunlar basvuru, puan; ilk görülme sırası BŞ-1, BŞ-2, BŞ-3, BŞ-4; toplamlar kesin, kesir basamağı yok: BŞ-1 25 + 40 + 20 = 85; BŞ-2 35 + 60 + 30 = 125; BŞ-3 10 + 15 + 20 = 45; BŞ-4 35 + 40 = 75 (K9 düştüğü için yalnız iki özellik). (Bütün yanıtları eşleşmeyen bir başvuru tablodan tümüyle kaybolurdu; bu veride yok.) table-bucketize column puan, breaks [85, 120], labels [C, B, A]: C x < 85, B 85 ≤ x < 120, A x ≥ 120. BŞ-1 85 = alt sınır, dahil → B (sınır durumu; C değil); BŞ-2 125 ≥ 120 → A; BŞ-3 45 < 85 → C; BŞ-4 75 < 85 → C. table-xlsx-write: sayfa 'Skor karti', başlık ve 4 satır; puan sayı hücresi, basvuru ve bant metin.",
+  "sayfa": "Skor karti",
+  "columns": [
+    "basvuru",
+    "puan",
+    "bant"
+  ],
+  "rows": [
+    [
+      "BŞ-1",
+      "85",
+      "B"
+    ],
+    [
+      "BŞ-2",
+      "125",
+      "A"
+    ],
+    [
+      "BŞ-3",
+      "45",
+      "C"
+    ],
+    [
+      "BŞ-4",
+      "75",
+      "C"
+    ]
+  ]
+}

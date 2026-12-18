@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; müşteri ve kredi kodları, tutarlar, faiz ve komisyon oranları, gelirler ve kova kodları gerçek değer değildir; oran ve eşikler uydurma değerdir, BDDK/TCMB düzenlemelerinden alınmamıştır. Hiçbir çıktı kredi kararı, kredi notu, yatırım ya da hukuki görüş değildir. Borç/gelir eşiği 0.5 uydurmadır. Gelir taşıma tasarımı: gelir, her müşteride tek bir 'gelir' türlü satırda aylik_gelir sütunuyla gelir (o satırda aylik_taksit 0.00); borç satırlarında aylik_gelir 0.00. Böylece group-sum aynı geçişte iki sütunu toplar ve gelir bir kez sayılır. Bütün değerler 2 kesirli yazıldığından toplamlar da 2 kesirlidir. csv-table-read: 12 satır. table-group-sum keys [musteri], sum_columns [aylik_taksit, aylik_gelir]: sonuç sütunları musteri, aylik_taksit, aylik_gelir (kayit_turu düşer); ilk görülme sırası M-01, M-02, M-03, M-04, M-05. M-01: taksit 0.00 + 6500.00 + 3250.50 = 9750.50; gelir 42000.00. M-02: 0.00 + 7400.00 + 2600.00 = 10000.00; gelir 20000.00. M-03: 9850.00 + 0.00 = 9850.00; gelir 0.00 + 18500.00 = 18500.00 (gelir satırı borçtan sonra). M-04 (borçsuz, sınır): taksit 0.00; gelir 30000.00. M-05: 4100.00 + 0.00 + 8900.25 = 13000.25; gelir 25750.00. table-column-divide borc_gelir_orani = aylik_taksit / aylik_gelir (payda sütun), 4 kesir half_up: M-01 9750.50/42000 = 0.232154… → 0.2322; M-02 10000/20000 = 0.5 → 0.5000; M-03 9850/18500 = 0.532432… → 0.5324; M-04 0/30000 = 0 → 0.0000; M-05 13000.25/25750 = 0.504864… → 0.5049. table-threshold-flag upper 0.5 (dahil, lower yok): M-01 ok; M-02 0.5000 = eşik → ok (sınır); M-03 0.5324 > 0.5 → high; M-04 ok; M-05 0.5049 → high. table-xlsx-write: sayfa 'Borc gelir', başlık ve 5 satır; aylik_taksit, aylik_gelir, borc_gelir_orani sayı hücresi.",
+  "sayfa": "Borc gelir",
+  "columns": [
+    "musteri",
+    "aylik_taksit",
+    "aylik_gelir",
+    "borc_gelir_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "M-01",
+      "9750.50",
+      "42000.00",
+      "0.2322",
+      "ok"
+    ],
+    [
+      "M-02",
+      "10000.00",
+      "20000.00",
+      "0.5000",
+      "ok"
+    ],
+    [
+      "M-03",
+      "9850.00",
+      "18500.00",
+      "0.5324",
+      "high"
+    ],
+    [
+      "M-04",
+      "0.00",
+      "30000.00",
+      "0.0000",
+      "ok"
+    ],
+    [
+      "M-05",
+      "13000.25",
+      "25750.00",
+      "0.5049",
+      "high"
+    ]
+  ]
+}

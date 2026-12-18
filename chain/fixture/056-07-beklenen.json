@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; başvuru, müşteri, kredi, hesap ve kart kodları, tutarlar, faiz ve komisyon oranları, gelirler, skor kartı puanları, tarihler ve IBAN'lar gerçek değer değildir. Özellikler (gecikme geçmişi, borç/gelir bandı, hesap yaşı, son dönem sorgu sayısı), değer kodları, borç/gelir eşikleri ve puanlar uydurmadır; BDDK/TCMB düzenlemelerinden ya da gerçek bir skorlama modelinden alınmamıştır. Hiçbir çıktı kredi kararı, kredi notu, yatırım ya da hukuki görüş değildir. csv-table-read (ayraç virgül): basvuru 12 satır (müşteriler karışık sırada), puan 12 satır; hücreler metin. table-join left basvuru, right puan, keys [ozellik, deger_kodu], iç birleşim: her yanıtın puan tablosunda karşılığı var, 12 satır sol sırayla; sütunlar musteri, ozellik, deger_kodu, puan. Puanlar: M-22 D1 −15, R2 10, H2 15, S1 0; M-21 D0 20, R1 35, H3 25, S0 10; M-23 D2 −45, R3 −20, H1 5, S2 −10. table-group-sum keys [musteri], sum_columns [puan]; ilk görülme sırası birleşik tablodaki ilk satırlara göre M-22 (1. satır), M-21 (2. satır), M-23 (5. satır) — metin sırası uygulanmaz. Toplamlar kesin, kesir basamağı yok: M-22 −15 + 10 + 15 + 0 = 10; M-21 20 + 35 + 25 + 10 = 90; M-23 −45 − 20 + 5 − 10 = −70 (eksi toplam, eksi işaretiyle yazılır). Bantlama adımı yok. table-xlsx-write: sayfa 'Kredi skoru', başlık ve 3 satır; puan sayı hücresi (−70 eksi sayı), musteri metin.",
+  "sayfa": "Kredi skoru",
+  "columns": [
+    "musteri",
+    "puan"
+  ],
+  "rows": [
+    [
+      "M-22",
+      "10"
+    ],
+    [
+      "M-21",
+      "90"
+    ],
+    [
+      "M-23",
+      "-70"
+    ]
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261218T085121Z-86cf6552",
+  "plan": {
+    "name": "056-01-kredi-odeme-plani",
+    "version": "0.1.0",
+    "sha256": "c1efe46e7c921c7e7e3eb796ce1f13e943dd43a9a6a0cdd39b016efff81e3458"
+  },
+  "inputs": {
+    "kredi_csv": {
+      "sha256": "23d054cb22f514772f6e7331cae875d9581d189a6df2852945ab7d7545c7ba3a"
+    }
+  },
+  "validation": [],
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {
+        "name": "csv-table-read",
+        "version": "0.1.0",
+        "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696"
+      },
+      "request_bytes": 142,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 208,
+          "wall_ms": 297,
+          "response_sha256": "6cac15de7572b77bcf4f3157fb1de3209db11e678f91227f8930409d1ef940f7",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 133,
+          "max_rss_kb": 20624
+        }
+      ],
+      "request_sha256": "35f5edadadd7fb75ba0c72c9f3dc96e1ea8000ef5f4492abe1a51f89612bdaca",
+      "started_at": "2026-12-18T08:51:21.420Z",
+      "wall_ms": 297,
+      "cpu_ms": 133,
+      "max_rss_kb": 20624,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "6cac15de7572b77bcf4f3157fb1de3209db11e678f91227f8930409d1ef940f7",
+      "finished_at": "2026-12-18T08:51:21.717Z"
+    },
+    {
+      "id": "plan",
+      "skill": {
+        "name": "loan-amortization-schedule",
+        "version": "0.1.0",
+        "archive_sha256": "39854c45cee295b94a900ea872a843b8679ee963e8e534c3d0eb82f5ef8a5459"
+      },
+      "request_bytes": 304,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 726,
+          "wall_ms": 323,
+          "response_sha256": "b56130bf80d4f64aa82400b83edb6ec17f78aea093c7a113d51f02932752f165",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 146,
+          "max_rss_kb": 20760
+        }
+      ],
+      "request_sha256": "731739c523ce76354e90d6bce4684eb3fad3c3dd8ff7d2453e756c4dc1d49c0d",
+      "started_at": "2026-12-18T08:51:21.717Z",
+      "wall_ms": 324,
+      "cpu_ms": 146,
+      "max_rss_kb": 20760,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "b56130bf80d4f64aa82400b83edb6ec17f78aea093c7a113d51f02932752f165",
+      "finished_at": "2026-12-18T08:51:22.041Z"
+    },
+    {
+      "id": "yaz",
+      "skill": {
+        "name": "table-xlsx-write",
+        "version": "0.1.0",
+        "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b"
+      },
+      "request_bytes": 807,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 7100,
+          "wall_ms": 299,
+          "response_sha256": "ed1a11cf0db9eff12022f2fce47cc4f9a2341e3c5246c6a5611f9abd648bc4b6",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 139,
+          "max_rss_kb": 20804
+        }
+      ],
+      "request_sha256": "5ad346fa2a461d059bb737fe2e5c7a7dae84975ead175c3a3d0cd87f4c755760",
+      "started_at": "2026-12-18T08:51:22.041Z",
+      "wall_ms": 299,
+      "cpu_ms": 139,
+      "max_rss_kb": 20804,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "ed1a11cf0db9eff12022f2fce47cc4f9a2341e3c5246c6a5611f9abd648bc4b6",
+      "finished_at": "2026-12-18T08:51:22.340Z"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "tablo",
+      "file": "tablo.json",
+      "bytes": 1364,
+      "sha256": "7b551960eca558012a105a9a0a26844bd4da5758e778171c83502c9fa58d7bd7"
+    },
+    {
+      "name": "calisma_kitabi",
+      "file": "kredi-odeme-plani.xlsx",
+      "bytes": 5293,
+      "sha256": "61fb85721ca88a478101c8bc5b5c6bb61dc0bccb3882df6e46a1734d9befdae2"
+    }
+  ],
+  "status": "completed",
+  "report": {
+    "total_wall_ms": 943,
+    "counts": {
+      "basarili": 3,
+      "basarisiz": 0,
+      "atlandi": 0,
+      "iptal": 0
+    },
+    "steps": [
+      {
+        "step": "oku",
+        "skill": "csv-table-read 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 297
+      },
+      {
+        "step": "plan",
+        "skill": "loan-amortization-schedule 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 324
+      },
+      {
+        "step": "yaz",
+        "skill": "table-xlsx-write 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 299
+      }
+    ]
+  },
+  "events": [
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 1,
+      "at": "2026-12-18T08:51:21.398Z",
+      "event": "run_started",
+      "plan": "056-01-kredi-odeme-plani",
+      "plan_version": "0.1.0"
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 2,
+      "at": "2026-12-18T08:51:21.420Z",
+      "event": "step_started",
+      "step": "oku",
+      "skill": "csv-table-read",
+      "skill_version": "0.1.0",
+      "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 3,
+      "at": "2026-12-18T08:51:21.420Z",
+      "event": "attempt_started",
+      "step": "oku",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 4,
+      "at": "2026-12-18T08:51:21.717Z",
+      "event": "attempt_finished",
+      "step": "oku",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 5,
+      "at": "2026-12-18T08:51:21.717Z",
+      "event": "step_finished",
+      "step": "oku",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 297
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 6,
+      "at": "2026-12-18T08:51:21.717Z",
+      "event": "step_started",
+      "step": "plan",
+      "skill": "loan-amortization-schedule",
+      "skill_version": "0.1.0",
+      "archive_sha256": "39854c45cee295b94a900ea872a843b8679ee963e8e534c3d0eb82f5ef8a5459",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 7,
+      "at": "2026-12-18T08:51:21.717Z",
+      "event": "attempt_started",
+      "step": "plan",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 8,
+      "at": "2026-12-18T08:51:22.041Z",
+      "event": "attempt_finished",
+      "step": "plan",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 9,
+      "at": "2026-12-18T08:51:22.041Z",
+      "event": "step_finished",
+      "step": "plan",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 324
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 10,
+      "at": "2026-12-18T08:51:22.041Z",
+      "event": "step_started",
+      "step": "yaz",
+      "skill": "table-xlsx-write",
+      "skill_version": "0.1.0",
+      "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 11,
+      "at": "2026-12-18T08:51:22.041Z",
+      "event": "attempt_started",
+      "step": "yaz",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 12,
+      "at": "2026-12-18T08:51:22.340Z",
+      "event": "attempt_finished",
+      "step": "yaz",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 13,
+      "at": "2026-12-18T08:51:22.340Z",
+      "event": "step_finished",
+      "step": "yaz",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 299
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 14,
+      "at": "2026-12-18T08:51:22.341Z",
+      "event": "output_written",
+      "output": "tablo",
+      "file": "tablo.json"
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 15,
+      "at": "2026-12-18T08:51:22.341Z",
+      "event": "output_written",
+      "output": "calisma_kitabi",
+      "file": "kredi-odeme-plani.xlsx"
+    },
+    {
+      "run_id": "run-20261218T085121Z-86cf6552",
+      "seq": 16,
+      "at": "2026-12-18T08:51:22.341Z",
+      "event": "run_finished",
+      "status": "completed"
+    }
+  ],
+  "worker_starts": 3,
+  "resources": {
+    "workers_cpu_ms": 418,
+    "workers_max_rss_kb": 20804,
+    "executor_cpu_ms": 208,
+    "executor_max_rss_kb": 28444,
+    "output_bytes": 6657,
+    "external_calls": 0
+  }
+}

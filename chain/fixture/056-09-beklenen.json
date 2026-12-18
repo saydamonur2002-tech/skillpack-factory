@@ -1,0 +1,87 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; başvuru, müşteri, kredi, hesap ve kart kodları, tutarlar, faiz ve komisyon oranları, gelirler, skor kartı puanları, tarihler ve IBAN'lar gerçek değer değildir. QZ, ZY, XQ, XZ kodları ve hesap kısımları elle kurulmuş uydurma değerlerdir; gerçek ülke, banka ya da hesaba ait değildir. Ülke uzunluk tablosu (QZ 16, ZY 18, XQ 20) istekte verilen uydurma tablodur, IBAN kayıt tablosundan alınmamıştır. Geçerli sonuç yalnız biçim, ülke, uzunluk ve mod 97 sınamalarının tuttuğunu söyler; hesabın varlığı ya da ödeme yapılabilirliği hakkında görüş değildir. Hiçbir çıktı kredi kararı, kredi notu, yatırım ya da hukuki görüş değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin (IBAN içindeki boşluklar korunur). iban-validate, sınamalar sırayla, ilk tutmayanda durulur; harf değerleri A = 10 … Z = 35 (B 11, C 12, E 14, K 20, L 21, M 22, N 23, Q 26, S 28, X 33, Y 34, Z 35). Mod 97 parça parça (sayı okunurluk için 9 haneli parçalara bölündü; önceki kalan bir sonraki parçanın önüne yazılır): H-01 QZ12 KLMN 2468 1357 → boşluksuz QZ12KLMN24681357 (16 = QZ uzunluğu); ilk dört sona: KLMN24681357QZ12 → K 20, L 21, M 22, N 23, Q 26, Z 35 → 202122232 mod 97 = 34; 34 + 4681357 → 344681357 mod 97 = 5; 5 + 263512 → 5263512 mod 97 = 1 → geçerli. H-02 ZY54 BS03 A1B2 C3D4 E5 (son grup 2 karakter, gruplu desene uyar) → ZY54BS03A1B2C3D4E5 (18 = ZY); BS03A1B2C3D4E5ZY54 → B 11, S 28, A 10, C 12, D 13, E 14, Z 35, Y 34 → 112803101 mod 97 = 55; 55 + 1121231 → 551121231 mod 97 = 17; 17 + 3414535 → 173414535 mod 97 = 69; 69 + 3454 → 693454 mod 97 = 1 → geçerli. H-03 XQ21 MK07 0042 1B90 3C55 → XQ21MK0700421B903C55 (20 = XQ); MK0700421B903C55XQ21 → M 22, K 20, B 11, C 12, X 33, Q 26 → 222007004 mod 97 = 0 (222007004 = 97 × 2288732); 0 + 21119031 → 21119031 mod 97 = 94; 94 + 2553326 → 942553326 mod 97 = 58; 58 + 21 → 5821 mod 97 = 1 → geçerli. H-04 QZ12 KLMN 2468 1375 (H-01'in son iki hanesi yer değiştirmiş): biçim, ülke, uzunluk tutar; 202122232 mod 97 = 34; 344681375 mod 97 = 23; 23263512 mod 97 = 2 ≠ 1 → checksum. H-05 küçük harfli xq21 mk07 … → büyük harfe çevrilmez, biçim bozuk → format, elektronik ve ülke boş. H-06 QZ12-KLMN-2468-1357 tire içerir → format. H-07 XZ40 KLMN 2468 1357: biçim tutar; XZ istekteki tabloda yok → country; elektronik XZ40KLMN24681357 ve ülke XZ yine yazılır (mod 97'ye bakılmaz). H-08 ZY54 BS03 A1B2 C3D4 E: gruplu desene uyar (son grup 1 karakter); ZY tabloda; 17 karakter ≠ 18 → length. table-xlsx-write: sayfa 'IBAN dogrulama', başlık ve 8 satır; sayı sütunu yok, bütün hücreler metin (gecerli 'true'/'false' metin).",
+  "sayfa": "IBAN dogrulama",
+  "columns": [
+    "hesap",
+    "musteri",
+    "iban",
+    "iban_elektronik",
+    "ulke",
+    "gecerli",
+    "neden"
+  ],
+  "rows": [
+    [
+      "H-01",
+      "M-04",
+      "QZ12 KLMN 2468 1357",
+      "QZ12KLMN24681357",
+      "QZ",
+      "true",
+      ""
+    ],
+    [
+      "H-02",
+      "M-07",
+      "ZY54 BS03 A1B2 C3D4 E5",
+      "ZY54BS03A1B2C3D4E5",
+      "ZY",
+      "true",
+      ""
+    ],
+    [
+      "H-03",
+      "M-09",
+      "XQ21 MK07 0042 1B90 3C55",
+      "XQ21MK0700421B903C55",
+      "XQ",
+      "true",
+      ""
+    ],
+    [
+      "H-04",
+      "M-11",
+      "QZ12 KLMN 2468 1375",
+      "QZ12KLMN24681375",
+      "QZ",
+      "false",
+      "checksum"
+    ],
+    [
+      "H-05",
+      "M-12",
+      "xq21 mk07 0042 1b90 3c55",
+      "",
+      "",
+      "false",
+      "format"
+    ],
+    [
+      "H-06",
+      "M-15",
+      "QZ12-KLMN-2468-1357",
+      "",
+      "",
+      "false",
+      "format"
+    ],
+    [
+      "H-07",
+      "M-16",
+      "XZ40 KLMN 2468 1357",
+      "XZ40KLMN24681357",
+      "XZ",
+      "false",
+      "country"
+    ],
+    [
+      "H-08",
+      "M-18",
+      "ZY54 BS03 A1B2 C3D4 E",
+      "ZY54BS03A1B2C3D4E",
+      "ZY",
+      "false",
+      "length"
+    ]
+  ]
+}

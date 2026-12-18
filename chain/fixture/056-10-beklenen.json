@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; başvuru, müşteri, kredi, hesap ve kart kodları, tutarlar, faiz ve komisyon oranları, gelirler, skor kartı puanları, tarihler ve IBAN'lar gerçek değer değildir. Limit kademeleri (30000, 80000) ve asgari ödeme oranları (%15, %25, %35) uydurmadır; BDDK/TCMB düzenlemelerinden alınmamıştır. Hiçbir çıktı kredi kararı, kredi notu, yatırım ya da hukuki görüş değildir. csv-table-read (ayraç virgül): 7 satır, hücreler metin. tiered-rate-apply quantity_column limit: kademe i (b(i−1), bi] alt sınır hariç üst sınır dahil; mi = max(0, min(q, bi) − b(i−1)); tutar = Σ mi × pi kesin, sonda 2 kesir half_up. Kademeler 0–0.00000001 × 15000000, 0.00000001–30000 × 0, 30000–30000.00000001 × 10000000, 30000.00000001–80000 × 0, 80000–80000.00000001 × 10000000, 80000.00000001 üstü × 0. Her limit ≥ 0.00000001 olduğundan 1. dilim tam dolar: 0.00000001 × 15000000 = 0.15. 3. dilim yalnız limit > 30000 ise dolar (0.00000001 × 10000000 = 0.10); 5. dilim yalnız limit > 80000 ise. Limit en çok 8 kesir basamaklı olduğundan 30000 ile 30000.00000001 arasına (kısmi dilim) düşemez. K-01 20000 → 0.15. K-02 30000 = kademe sınırı (sınır durumu): üst sınır dahil, min(30000, 30000.00000001) − 30000 = 0 → 3. dilime 0 düşer → 0.15 (0.25 değil). K-03 30001 → 0.15 + 0.10 = 0.25. K-04 80000 = sınır → 5. dilime 0 → 0.25. K-05 80001 → 0.35. K-06 150000 → 0.35. K-07 45000 → 0.25. Yazım 2 kesir: 0.15, 0.25, 0.35. table-column-multiply asgari_odeme = donem_borcu × asgari_oran kesin, 2 kesir half_up: K-01 8450.00 × 0.15 = 1267.5 → 1267.50; K-02 12345.50 × 0.15 = 1851.825 tam yarı → 1851.83 (half_even olsa 1851.82); K-03 4321.10 × 0.25 = 1080.275 tam yarı → 1080.28; K-04 9876.40 × 0.25 = 2469.1 → 2469.10; K-05 2345.30 × 0.35 = 820.855 tam yarı → 820.86; K-06 0.00 × 0.35 = 0 → 0.00; K-07 1999.98 × 0.25 = 499.995 tam yarı → 500.00. table-xlsx-write: sayfa 'Asgari odeme', başlık ve 7 satır; limit, donem_borcu, asgari_oran, asgari_odeme sayı hücresi, kart metin.",
+  "sayfa": "Asgari odeme",
+  "columns": [
+    "kart",
+    "limit",
+    "donem_borcu",
+    "asgari_oran",
+    "asgari_odeme"
+  ],
+  "rows": [
+    [
+      "K-01",
+      "20000",
+      "8450.00",
+      "0.15",
+      "1267.50"
+    ],
+    [
+      "K-02",
+      "30000",
+      "12345.50",
+      "0.15",
+      "1851.83"
+    ],
+    [
+      "K-03",
+      "30001",
+      "4321.10",
+      "0.25",
+      "1080.28"
+    ],
+    [
+      "K-04",
+      "80000",
+      "9876.40",
+      "0.25",
+      "2469.10"
+    ],
+    [
+      "K-05",
+      "80001",
+      "2345.30",
+      "0.35",
+      "820.86"
+    ],
+    [
+      "K-06",
+      "150000",
+      "0.00",
+      "0.35",
+      "0.00"
+    ],
+    [
+      "K-07",
+      "45000",
+      "1999.98",
+      "0.25",
+      "500.00"
+    ]
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; müşteri ve kredi kodları, tutarlar, faiz ve komisyon oranları, gelirler ve kova kodları gerçek değer değildir; oran ve eşikler uydurma değerdir, BDDK/TCMB düzenlemelerinden alınmamıştır. Hiçbir çıktı kredi kararı, kredi notu, yatırım ya da hukuki görüş değildir. Komisyon oranları (0, 0.005, 0.01, 0.015, 0.02) uydurmadır. csv-table-read (ayraç virgül): 5 satır, hücreler metin. loan-prepayment (fee_rate_column komisyon_orani, decimals 2, half_up): komisyon = oran × kalan_anapara (kesin); kapama_tutari = kalan_anapara + islemis_faiz + kesin komisyon; ikisi ayrı ayrı yuvarlanır; iki yeni sütun en sona eklenir, girdi hücreleri değişmez. KR-21: 0.02 × 48250.00 = 965 → 965.00; 48250.00 + 412.35 + 965 = 49627.35. KR-22 (sınır, tam yarı): 0.01 × 1234.50 = 12.345 → half_up 12.35; kapama 1234.50 + 10.20 + 12.345 = 1257.045 → tam yarı → 1257.05 (half_even olsaydı 12.34 ve 1257.04). KR-23 (sınır, oran 0): komisyon 0 → 0.00; kapama 75000.00 + 1830.10 = 76830.10. KR-24: 0.015 × 15999.99 = 239.99985 → 240.00; kapama 15999.99 + 0.00 + 239.99985 = 16239.98985 → 16239.99. KR-25: 0.005 × 3150.75 = 15.75375 → 15.75; kapama 3150.75 + 27.48 + 15.75375 = 3193.98375 → 3193.98. Kalan anapara ve faiz 2 kesirli olduğundan kesin toplamın yuvarlanmışı yuvarlanmış komisyonla kurulan toplama bu veride eşittir. table-xlsx-write: sayfa 'Erken kapama', başlık ve 5 satır; kalan_anapara, islemis_faiz, komisyon_orani, komisyon, kapama_tutari sayı hücresi, kredi metin.",
+  "sayfa": "Erken kapama",
+  "columns": [
+    "kredi",
+    "kalan_anapara",
+    "islemis_faiz",
+    "komisyon_orani",
+    "komisyon",
+    "kapama_tutari"
+  ],
+  "rows": [
+    [
+      "KR-21",
+      "48250.00",
+      "412.35",
+      "0.02",
+      "965.00",
+      "49627.35"
+    ],
+    [
+      "KR-22",
+      "1234.50",
+      "10.20",
+      "0.01",
+      "12.35",
+      "1257.05"
+    ],
+    [
+      "KR-23",
+      "75000.00",
+      "1830.10",
+      "0",
+      "0.00",
+      "76830.10"
+    ],
+    [
+      "KR-24",
+      "15999.99",
+      "0.00",
+      "0.015",
+      "240.00",
+      "16239.99"
+    ],
+    [
+      "KR-25",
+      "3150.75",
+      "27.48",
+      "0.005",
+      "15.75",
+      "3193.98"
+    ]
+  ]
+}
