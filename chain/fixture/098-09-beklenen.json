@@ -1,0 +1,56 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kodlar kişi, tesis ya da nokta adı yerine kullanılır. Çıktı resmî puantaj, bordro, olay tutanağı, kolluk bildirimi ya da hukuki görüş değildir. 8 dakika eşiği uydurmadır. Zincir sapması: taramadaki date-diff-days çıkarıldı; o beceri yalnız takvim günü farkı verir (dakika vermez), müdahale süresi bu yüzden CSV'de mudahale_dk olarak hazır verilir. csv-table-read (ayraç virgül): 11 satır. table-column-stats (value_columns mudahale_dk, group_column nokta, decimals 2; mean kesin kesir sonra half_up; stdev n − 1, 50 basamak sqrt sonra half_up; min/max en kısa biçim; alarm ve olay_turu düşer; gruplar ilk görülme sırası NK-1, NK-2, NK-3, NK-4): NK-1 6, 9, 9 → n 3, min 6, max 9, μ = 24/3 = 8 → 8.00; V = (4 + 1 + 1)/2 = 3, s = 1.7320… → 1.73. NK-2 12, 7.4, 11 → n 3, min 7.4, max 12, μ = 30.4/3 = 10.1333… → 10.13; V = (1.8666…² + 2.7333…² + 0.8666…²)/2 = (3.4844… + 7.4711… + 0.7511…)/2 = 5.8533…, s = 2.4193… → 2.42. NK-3 4 → n 1, min 4, max 4, μ 4.00, stdev boş hücre (tek alarmlı nokta; sınır durumu). NK-4 7, 8.2, 6.6, 9.4 → n 4, min 6.6, max 9.4, μ = 31.2/4 = 7.8 → 7.80; V = (0.64 + 0.16 + 1.44 + 2.56)/3 = 1.6, s = 1.2649… → 1.26. table-threshold-flag (column mean, yalnız upper 8, dahil; değer > 8 → high, aksi ok; low yazılmaz): NK-1 8.00 = eşik → ok (eşiğe tam eşit ortalama; sınır); NK-2 10.13 > 8 → high; NK-3 4.00 → ok; NK-4 7.80 → ok. table-xlsx-write: sayfa Alarm mudahale, başlık ve 4 satır; count, min, max, mean sayı hücresi; stdev sayı sütunlarına konmadı, çünkü NK-3'ün boş stdev hücresi ondalık metin değildir ve sayı hücresi olarak INVALID_INPUT verirdi; stdev metin hücresi olarak yazılır.",
+  "sayfa": "Alarm mudahale",
+  "columns": [
+    "nokta",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev",
+    "durum"
+  ],
+  "rows": [
+    [
+      "NK-1",
+      "mudahale_dk",
+      "3",
+      "6",
+      "9",
+      "8.00",
+      "1.73",
+      "ok"
+    ],
+    [
+      "NK-2",
+      "mudahale_dk",
+      "3",
+      "7.4",
+      "12",
+      "10.13",
+      "2.42",
+      "high"
+    ],
+    [
+      "NK-3",
+      "mudahale_dk",
+      "1",
+      "4",
+      "4",
+      "4.00",
+      "",
+      "ok"
+    ],
+    [
+      "NK-4",
+      "mudahale_dk",
+      "4",
+      "6.6",
+      "9.4",
+      "7.80",
+      "1.26",
+      "ok"
+    ]
+  ]
+}

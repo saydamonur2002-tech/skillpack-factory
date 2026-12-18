@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 10 satır. date-to-period (date_column tarih, period month, output_column ay; etiket YYYY-MM): 2026-11-28 → 2026-11; 2026-11-30 → 2026-11 (ayın son günü); 2026-12-01 → 2026-12 (ay geçişi); 2026-12-14 → 2026-12; 2026-12-31 → 2026-12; 2027-01-01 → 2027-01 (yıl geçişi); 2027-01-12 → 2027-01. table-group-count (keys [ay, tur], output_column olay_sayisi; olay ve tarih düşer; gruplar ilk görülme sırasıyla): (2026-11, kapi-alarmi) OL-21, OL-24 → 2; (2026-11, devriye) OL-22 → 1; (2026-12, kapi-alarmi) OL-23, OL-26 → 2; (2026-12, yangin-tatbikati) OL-25 → 1; (2027-01, kapi-alarmi) OL-27, OL-30 → 2; (2026-12, devriye) OL-28 → 1; (2027-01, devriye) OL-29 → 1. Toplam 2 + 1 + 2 + 1 + 2 + 1 + 1 = 10. Tarih sırası bozuk satırlar (OL-24 ayın son gününe geri döner) grup sırasını değiştirmez; zincirde sıralama yoktur, satırlar ilk görülme sırasıyla kalır. table-xlsx-write: sayfa Olay ozeti, başlık ve 7 satır; olay_sayisi sayı hücresi, ay ve tur metin. Veriler uydurma örnektir (kısa kodlar; gerçek kişi, tesis ya da olay değildir). Çıktı resmî puantaj, bordro, olay tutanağı, kolluk bildirimi ya da hukuki görüş değildir.",
+  "sayfa": "Olay ozeti",
+  "columns": [
+    "ay",
+    "tur",
+    "olay_sayisi"
+  ],
+  "rows": [
+    [
+      "2026-11",
+      "kapi-alarmi",
+      "2"
+    ],
+    [
+      "2026-11",
+      "devriye",
+      "1"
+    ],
+    [
+      "2026-12",
+      "kapi-alarmi",
+      "2"
+    ],
+    [
+      "2026-12",
+      "yangin-tatbikati",
+      "1"
+    ],
+    [
+      "2027-01",
+      "kapi-alarmi",
+      "2"
+    ],
+    [
+      "2026-12",
+      "devriye",
+      "1"
+    ],
+    [
+      "2027-01",
+      "devriye",
+      "1"
+    ]
+  ]
+}

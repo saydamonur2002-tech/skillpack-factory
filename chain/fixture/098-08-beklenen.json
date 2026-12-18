@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kodlar kişi, tesis ya da nokta adı yerine kullanılır. Çıktı resmî puantaj, bordro, olay tutanağı, kolluk bildirimi ya da hukuki görüş değildir. csv-table-read (ayraç virgül): 9 satır. schedule-conflict-check (resource_column gorevli, job_column atama; aralık [başlangıç, bitiş); a.başlangıç < b.bitiş ve b.başlangıç < a.bitiş ise çakışır; uç uca değme çakışma değildir; farklı görevliler çakışmaz; nokta sütunu çıkışta yoktur). GV-12: AT-1 (NK-1) 2026-12-21 08:00–16:00, AT-3 (NK-3) 14:00–18:00, AT-9 (NK-4) 18:00–22:00. AT-1 × AT-3: 14:00 < 16:00 ve 08:00 < 18:00 → çakışır; örtüşme max(08:00, 14:00) = 14:00, min(16:00, 18:00) = 16:00 → 120 dk. AT-3 × AT-9: AT-3 bitişi 18:00 = AT-9 başlangıcı → uç uca değme, çakışma değil (sınır). AT-1 × AT-9: 18:00 < 16:00 yanlış → yok. GV-14: AT-2 (NK-2) 08:00–16:00, AT-4 (NK-3) 16:00–2026-12-22 00:00, AT-10 (NK-1) 23:40–2026-12-22 03:20. AT-2 × AT-4: uç uca değme (16:00), çakışma değil. AT-2 × AT-10: yok. AT-4 × AT-10: 23:40 < 00:00 (ertesi gün) ve 16:00 < 03:20 (ertesi gün) → çakışır; 23:40–2026-12-22 00:00 → 20 dk (gece yarısında biten aralık). GV-17 üçlü çakışma: AT-6 (NK-1) 2026-12-21 20:00–2026-12-22 04:00, AT-7 (NK-2) 22:30–02:00, AT-8 (NK-4) 2026-12-22 01:00–06:00. AT-6 × AT-7: 22:30–02:00 → 90 + 120 = 210 dk (AT-7 AT-6'nın içinde kalır); AT-6 × AT-8: 01:00–04:00 → 180 dk; AT-7 × AT-8: 01:00–02:00 → 60 dk. Satır sırası: job_a satırının tablo sırası (AT-1 1., AT-4 4., AT-6 5., AT-7 6.), eşitlikte job_b satırının sırası (AT-7 6. < AT-8 7.). table-xlsx-write: sayfa Gorevli cakisma, başlık ve 5 satır; overlap_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Gorevli cakisma",
+  "columns": [
+    "gorevli",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "GV-12",
+      "AT-1",
+      "AT-3",
+      "2026-12-21 14:00",
+      "2026-12-21 16:00",
+      "120"
+    ],
+    [
+      "GV-14",
+      "AT-4",
+      "AT-10",
+      "2026-12-21 23:40",
+      "2026-12-22 00:00",
+      "20"
+    ],
+    [
+      "GV-17",
+      "AT-6",
+      "AT-7",
+      "2026-12-21 22:30",
+      "2026-12-22 02:00",
+      "210"
+    ],
+    [
+      "GV-17",
+      "AT-6",
+      "AT-8",
+      "2026-12-22 01:00",
+      "2026-12-22 04:00",
+      "180"
+    ],
+    [
+      "GV-17",
+      "AT-7",
+      "AT-8",
+      "2026-12-22 01:00",
+      "2026-12-22 02:00",
+      "60"
+    ]
+  ]
+}
