@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. 0.0683 oranı uydurmadır, gerçek nispi harç oranı değildir. csv-table-read: 6 satır, hücreler metin. table-column-multiply harc = dava_degeri × 0.0683, kesin çarpım, sonra 4 basamak half_up, tam 4 kesir basamağıyla yazılır: DY-61 10250 × 0.0683 = 700.0750 → 700.0750; DY-62 12011.2 × 0.0683 = 820.36496 → 820.3650 (5. basamak 6, yukarı); DY-63 86400.75 × 0.0683 = 5901.171225 → 5901.1712; DY-64 1000 × 0.0683 = 68.3 → 68.3000; DY-66 2500 × 0.0683 = 170.75 → 170.7500; DY-67 333333.33 × 0.0683 = 22766.666439 → 22766.6664. table-column-round harc, 2 basamak, sabit half_up (tam yarıda sıfırdan uzağa), aynı hücreye: 700.0750 → atılan 50 tam yarı → 700.08 (tam yarı sınır durumu; kesin çarpım da 700.075, doğrudan 2 basamak da 700.08); 820.3650 → tam yarı → 820.37; iki yuvarlamanın etkileşimi: kesin çarpım 820.36496 doğrudan 2 basamağa 820.36 olurdu, çarpımın 4 basamak yuvarlaması 820.3650 yarısını oluşturduğu için zincir sonucu 820.37 (sınır durumu); 5901.1712 → 5901.17; 68.3000 → 68.30; 170.7500 → 170.75; 22766.6664 → 22766.67. dava_degeri değişmez. table-xlsx-write: sayfa 'Harc tahmini', başlık ve 6 satır; dava_degeri ve harc sayı hücresi. Bütün veriler uydurma örnektir (avukat, dosya, müvekkil kodları, tarihler, saatler, ücretler, tutarlar ve oranlar gerçek değildir). Bu çıktı hukuki görüş, avukatlık hizmeti, mahkeme kararı, bilirkişi raporu, resmî süre tespiti, resmî faiz ya da harç hesabı değildir; sonucu yetkili kişinin denetlemesi gerekir.",
+  "sayfa": "Harc tahmini",
+  "columns": [
+    "dosya",
+    "dava_degeri",
+    "harc"
+  ],
+  "rows": [
+    [
+      "DY-61",
+      "10250",
+      "700.08"
+    ],
+    [
+      "DY-62",
+      "12011.2",
+      "820.37"
+    ],
+    [
+      "DY-63",
+      "86400.75",
+      "5901.17"
+    ],
+    [
+      "DY-64",
+      "1000",
+      "68.30"
+    ],
+    [
+      "DY-66",
+      "2500",
+      "170.75"
+    ],
+    [
+      "DY-67",
+      "333333.33",
+      "22766.67"
+    ]
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır: personel kodları, ücretler, hizmet günleri, 41000 tavanı ve 0.006 damga oranı gerçek değildir; tavan yürürlükteki kıdem tavanı, oran gerçek damga vergisi oranı değildir. csv-table-read: 7 satır, hücreler metin. Hizmet günü CSV'de hazır verilir (tarihten gün hesabı yok). severance-pay (ceiling 41000, min_days 365, days_per_year 365, stamp_rate 0.006, decimals 2): hak g ≥ 365; esas E = min(ücret, 41000); brüt BT = y(E × g / 365) kesin E'den; damga DV = y(BT × 0.006) yuvarlanmış BT'den; net = BT − DV; y = 2 basamak half_up. Yıl tam yıl ve artık gün diye ayrılmaz, kesir doğrudan g/365'tir. PR-11: 3650 gün, 30000 tavan altı → E 30000.00; BT 30000 × 10 = 300000.00; DV 1800.00; net 298200.00. PR-12: 52000 tavanı aşar → E 41000.00; BT 41000 × 2196 / 365 = 90036000/365 = 246673.972… → 246673.97; DV 246673.97 × 0.006 = 1480.04382 → 1480.04; net 245193.93. PR-13: 365 gün = eşik, tam bir yıl → hak true; E 28000.00; BT 28000.00; DV 168.00; net 27832.00. PR-14: 364 gün < 365 → hak false; sözleşme gereği esas, brüt, damga ve net 0.00 yazılır (bir yıldan az hizmete tazminat yok). PR-16: ücret tavana eşit 41000 → E 41000.00; 1461 gün (4 × 365 + 1, artık gün kesirli); BT 41000 × 1461 / 365 = 59901000/365 = 164112.328… → 164112.33; DV 984.67398 → 984.67; net 163127.66. PR-17: ücret 33333.333 (3 kesir basamağı) → yazılan esas 33333.33; BT kesin E'den 33333.333 × 2737 / 365 = 249954.3354 → 249954.34; DV 1499.72604 → 1499.73; net 248454.61. PR-18: 47250.75 tavanı aşar → E 41000.00; BT 41000 × 1000 / 365 = 112328.767… → 112328.77; DV 673.97262 → 673.97; net 111654.80. Satır sırası girdiyle aynı; birim sütunu denetlenmeden kopyalanır; sona hak, esas_ucret, brut_tazminat, damga, net_tazminat eklenir. table-xlsx-write: sayfa Kıdem, başlık ve 7 satır; hizmet_gun, son_brut ve dört tutar sütunu sayı hücresi, hak metin. Resmî kıdem tazminatı hesabı ya da bordro değildir. Bu sonuç hukuki görüş, avukatlık hizmeti, mahkeme kararı, bilirkişi raporu, resmî süre tespiti, resmî faiz ya da harç hesabı değildir; yalnız sözleşmedeki kuralların uydurma girdiye mekanik uygulamasıdır ve yetkili kişinin (dosyadan sorumlu avukatın) denetlemesi gerekir.",
+  "sayfa": "Kıdem",
+  "columns": [
+    "personel",
+    "birim",
+    "hizmet_gun",
+    "son_brut",
+    "hak",
+    "esas_ucret",
+    "brut_tazminat",
+    "damga",
+    "net_tazminat"
+  ],
+  "rows": [
+    [
+      "PR-11",
+      "dava takip",
+      "3650",
+      "30000",
+      "true",
+      "30000.00",
+      "300000.00",
+      "1800.00",
+      "298200.00"
+    ],
+    [
+      "PR-12",
+      "icra",
+      "2196",
+      "52000",
+      "true",
+      "41000.00",
+      "246673.97",
+      "1480.04",
+      "245193.93"
+    ],
+    [
+      "PR-13",
+      "sekreterya",
+      "365",
+      "28000",
+      "true",
+      "28000.00",
+      "28000.00",
+      "168.00",
+      "27832.00"
+    ],
+    [
+      "PR-14",
+      "arsiv",
+      "364",
+      "26000",
+      "false",
+      "0.00",
+      "0.00",
+      "0.00",
+      "0.00"
+    ],
+    [
+      "PR-16",
+      "dava takip",
+      "1461",
+      "41000",
+      "true",
+      "41000.00",
+      "164112.33",
+      "984.67",
+      "163127.66"
+    ],
+    [
+      "PR-17",
+      "muhasebe",
+      "2737",
+      "33333.333",
+      "true",
+      "33333.33",
+      "249954.34",
+      "1499.73",
+      "248454.61"
+    ],
+    [
+      "PR-18",
+      "icra",
+      "1000",
+      "47250.75",
+      "true",
+      "41000.00",
+      "112328.77",
+      "673.97",
+      "111654.80"
+    ]
+  ]
+}

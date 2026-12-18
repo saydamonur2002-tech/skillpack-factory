@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: çalışma 8 satır, ücret 4 satır, hücreler metin. table-join (keys [avukat], iç birleşim, left çalışma, right ücret): sütunlar avukat, dosya, saat, saat_ucreti; satırlar çalışma sırasıyla. Sınır durumu: AV-11 (DY-22, 3 saat) ücret tablosunda yok, iç birleşimde düşer; DY-22 toplamına girmez. AV-12 ücret tablosunda var ama çalışma kaydı yok, çıkışa girmez. Kalan 7 satır. table-column-multiply tutar = saat × saat_ucreti, kesin çarpım, sonra 2 basamak half_up: AV-03/DY-21 1.25 × 1800 = 2250 → 2250.00; AV-07/DY-21 2.5 × 2240.66 = 5601.650 → 5601.65; AV-03/DY-22 0.75 × 1800 = 1350 → 1350.00; AV-07/DY-23 1.75 × 2240.66 = 3921.1550 → tam yarı → half_up 3921.16 (sınır durumu); AV-03/DY-21 2 × 1800 = 3600 → 3600.00; AV-09/DY-23 0.25 × 1320.75 = 330.1875 → 330.19; AV-07/DY-22 1.5 × 2240.66 = 3360.990 → 3360.99. table-group-sum keys [dosya], sum_columns [saat, tutar]: sonuç sütunları dosya, saat, tutar; avukat ve saat_ucreti düşer. Toplam kesin, kesir basamağı gruptaki en çok kesir basamağı. DY-21: saat 1.25 + 2.5 + 2 = 5.75 (karışık basamak, en çok 2); tutar 2250.00 + 5601.65 + 3600.00 = 11451.65. DY-22: saat 0.75 + 1.5 = 2.25; tutar 1350.00 + 3360.99 = 4710.99. DY-23: saat 1.75 + 0.25 = 2.00 (2 basamak korunur); tutar 3921.16 + 330.19 = 4251.35. Sıra ilk görülme: DY-21, DY-22, DY-23. Her grupta saat ve tutar sütunlarının en çok kesir basamağı aynı (2), sonuç basamak kuralının sütun başına mı grup başına mı olduğundan etkilenmez. table-xlsx-write: sayfa 'Saatlik ozet', başlık ve 3 satır; saat ve tutar sayı hücresi. Bu tablo fatura değildir. Bütün veriler uydurma örnektir (avukat, dosya, müvekkil kodları, tarihler, saatler, ücretler, tutarlar ve oranlar gerçek değildir). Bu çıktı hukuki görüş, avukatlık hizmeti, mahkeme kararı, bilirkişi raporu, resmî süre tespiti, resmî faiz ya da harç hesabı değildir; sonucu yetkili kişinin denetlemesi gerekir.",
+  "sayfa": "Saatlik ozet",
+  "columns": [
+    "dosya",
+    "saat",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "DY-21",
+      "5.75",
+      "11451.65"
+    ],
+    [
+      "DY-22",
+      "2.25",
+      "4710.99"
+    ],
+    [
+      "DY-23",
+      "2.00",
+      "4251.35"
+    ]
+  ]
+}
