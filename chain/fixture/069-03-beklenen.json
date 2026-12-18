@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (hasta, personel, bakıcı, vardiya ve puan değerleri gerçek değildir). Çıktı tıbbi tanı, bakım planı, ilaç dozu önerisi ya da klinik karar değildir. Enerji ve sıvı miktarları uydurmadır; hedef ya da eşik yoktur, mevzuattan ya da kılavuzdan alınmamıştır. csv-table-read (virgül): 9 satır, hücreler metin. table-group-sum keys [hasta, tarih], sum_columns [enerji_kcal, sivi_ml]: sonuç sütunları hasta, tarih, enerji_kcal, sivi_ml; ogun sütunu (anahtar ve toplam dışı) düşer; gruplar ilk görülme sırasıyla; bütün değerler tam sayı metni olduğundan toplamlar kesirsiz yazılır. (H-101, 2026-12-14): kahvalti 420 + ogle 610 + aksam 540 = 1570 kcal; 250 + 300 + 350 = 900 ml. (H-102, 2026-12-14): kahvalti 380 + aksam 470 + ara 150 = 1000 kcal; 200 + 250 + 120 = 570 ml. (H-103, 2026-12-14): tek kayıt (sınır durumu: tek satırlı grup) → 290 kcal, 150 ml aynen. (H-101, 2026-12-15): tek kayıt 400 kcal, 200 ml; aynı hastanın 14 Aralık grubundan ayrı gruptur (tarih anahtarı). (H-102, 2026-12-15): 360 kcal, 180 ml. Sıra: (H-101, 12-14), (H-102, 12-14), (H-103, 12-14), (H-101, 12-15), (H-102, 12-15). Bütün veride yalnız H-103 tek kayıtlı hastadır. table-xlsx-write: sayfa 'Beslenme', başlık ve 5 satır; enerji_kcal ve sivi_ml sayı hücresi, hasta ve tarih metin.",
+  "sayfa": "Beslenme",
+  "columns": [
+    "hasta",
+    "tarih",
+    "enerji_kcal",
+    "sivi_ml"
+  ],
+  "rows": [
+    [
+      "H-101",
+      "2026-12-14",
+      "1570",
+      "900"
+    ],
+    [
+      "H-102",
+      "2026-12-14",
+      "1000",
+      "570"
+    ],
+    [
+      "H-103",
+      "2026-12-14",
+      "290",
+      "150"
+    ],
+    [
+      "H-101",
+      "2026-12-15",
+      "400",
+      "200"
+    ],
+    [
+      "H-102",
+      "2026-12-15",
+      "360",
+      "180"
+    ]
+  ]
+}
