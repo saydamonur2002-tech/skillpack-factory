@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): kayıt tablosu 12 satır (ogrenci, ders), kontenjan tablosu 4 satır (ders, kontenjan); hücreler metin. table-group-count keys [ders], output_column kayitli: gruplar ilk görülme sırasıyla BLM-112 (OG-201, OG-203, OG-202, OG-204) 4; MAT-101 (OG-202, OG-204, OG-203, OG-208) 4; FIZ-103 (OG-201, OG-207, OG-206) 3; SEC-201 (OG-206) 1; ogrenci sütunu düşer; 4 + 4 + 3 + 1 = 12. table-join left sayım, right kontenjan, keys [ders], iç birleşim: sütunlar ders, kayitli, ardından sağın anahtar olmayan sütunu kontenjan; satırlar sol sırasıyla. Sınır durumu: SEC-201'in kontenjan satırı yok, eşleşmediği için DÜŞER (OG-206'nın SEC-201 kaydı tabloda hiç görünmez, uyarı yazılmaz); kontenjan tablosundaki KIM-104'ün (3) hiç kaydı yok, o da DÜŞER (doluluk 0 olarak raporlanmaz). Kalan satırlar BLM-112 4 / 4, MAT-101 4 / 5, FIZ-103 3 / 8. table-column-divide doluluk = kayitli / kontenjan, 2 basamak half_up: BLM-112 4/4 = 1 → 1.00 (kontenjan tam dolu, sınır durumu); MAT-101 4/5 = 0.8 → 0.80; FIZ-103 3/8 = 0.375 → tam yarı, sıfırdan uzağa → 0.38. table-threshold-flag column doluluk, yalnız upper 0.80 (dahil), yuvarlanmış yazılı değerle sayısal karşılaştırma: BLM-112 1.00 > 0.80 → high; MAT-101 0.80 = üst eşik → ok (sınır durumu); FIZ-103 0.38 → ok (lower verilmediği için low yazılmaz). Kontenjanlar ve 0.80 eşiği uydurmadır, yönetmelikten alınmamıştır; veriler uydurma örnektir. Çıktı resmî kayıt ya da karar değildir. table-xlsx-write: sayfa Kontenjan, başlık ve 3 satır; kayitli, kontenjan, doluluk sayı hücresi, ders ve durum metin.",
+  "sayfa": "Kontenjan",
+  "columns": [
+    "ders",
+    "kayitli",
+    "kontenjan",
+    "doluluk",
+    "durum"
+  ],
+  "rows": [
+    [
+      "BLM-112",
+      "4",
+      "4",
+      "1.00",
+      "high"
+    ],
+    [
+      "MAT-101",
+      "4",
+      "5",
+      "0.80",
+      "ok"
+    ],
+    [
+      "FIZ-103",
+      "3",
+      "8",
+      "0.38",
+      "ok"
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): alınan dersler 11 satır (ogrenci, ders, harf_notu), katalog 7 satır (ders, akts); hücreler metin. table-join left alınan, right katalog, keys [ders], iç birleşim: sütunlar ogrenci, ders, harf_notu, akts; satırlar sol sırasıyla, AKTS katalogdan gelir. Sınır durumu: OG-302'nin SEC-301 dersi katalogda yok, eşleşmediği için DÜŞER ve AKTS'si sayılmaz (uyarı yazılmaz); katalogdaki KIM-104'ü kimse almamış, çıktıda yok. Birleşim 10 satır: OG-301 BLM-112 6, OG-302 BLM-112 6, OG-303 PRJ-401 12, OG-301 MAT-101 7.5, OG-303 MAT-101 7.5, OG-302 ING-102 4, OG-301 PRJ-401 12, OG-303 FIZ-103 6, OG-301 TUR-101 4.5, OG-303 BLM-112 6. table-group-sum keys [ogrenci], sum_columns [akts]: sütunlar ogrenci, akts (ders ve harf_notu düşer); gruplar ilk görülme sırasıyla OG-301, OG-302, OG-303; kesir basamağı gruptaki en çok kesir basamağı: OG-301 6 + 7.5 + 12 + 4.5 = 30.0 (1 basamak); OG-302 6 + 4 = 10 (kesirsiz); OG-303 12 + 7.5 + 6 + 6 = 31.5. table-threshold-flag column akts, yalnız lower 30 (dahil), sayısal karşılaştırma (30.0 = 30): OG-301 30.0 = sınır → ok (sınır durumu); OG-302 10 < 30 → low; OG-303 31.5 → ok (upper yok, high yazılmaz). AKTS değerleri ve 30 AKTS sınırı uydurmadır, yönetmelikten alınmamıştır; veriler uydurma örnektir. Çıktı mezuniyet kararı ya da resmî transkript değildir. table-xlsx-write: sayfa Mezuniyet, başlık ve 3 satır; akts sayı hücresi, ogrenci ve durum metin.",
+  "sayfa": "Mezuniyet",
+  "columns": [
+    "ogrenci",
+    "akts",
+    "durum"
+  ],
+  "rows": [
+    [
+      "OG-301",
+      "30.0",
+      "ok"
+    ],
+    [
+      "OG-302",
+      "10",
+      "low"
+    ],
+    [
+      "OG-303",
+      "31.5",
+      "ok"
+    ]
+  ]
+}

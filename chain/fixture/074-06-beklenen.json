@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 12 satır, hücreler metin. table-group-sum keys [derslik], sum_columns [saat]: sonuç sütunları derslik, saat; ders ve gun düşer; gruplar ilk görülme sırasıyla DR-101, DR-207, LAB-03, AMF-1. DR-101: 3 + 4 + 4 + 4 = 15 (hepsi tam sayı → kesir basamağı yok, 15); DR-207: 6 + 4.5 + 8 + 9 = 27.5 (en çok 1 kesir basamağı → 27.5); LAB-03: 12 + 12 + 16 = 40; AMF-1: 1.5 (tek satır). Toplam 15 + 27.5 + 40 + 1.5 = 84 saat = 12 satırın toplamı. table-column-divide kullanim_orani = saat / 40 (sabit payda; uydurma haftalık açık saat, 5 gün × 8 saat), 2 basamak half_up: DR-101 15/40 = 0.375 → tam yarı, sıfırdan uzağa → 0.38 (sınır durumu; half_even olsaydı 0.38 de çift değil, 0.375 → 0.38, ayrım yok); DR-207 27.5/40 = 0.6875 → 0.69 (tam yarı değil); LAB-03 40/40 = 1 → 1.00 (tam dolu, sınır durumu); AMF-1 1.5/40 = 0.0375 → 0.04. Açık saat ve program uydurmadır, yönetmelikten alınmamıştır; veriler uydurma örnektir. Çıktı resmî derslik tahsisi ya da idari karar değildir. table-xlsx-write: sayfa Derslik kullanim, başlık satırı ve 4 satır; saat ve kullanim_orani sayı hücresi, derslik metin.",
+  "sayfa": "Derslik kullanim",
+  "columns": [
+    "derslik",
+    "saat",
+    "kullanim_orani"
+  ],
+  "rows": [
+    [
+      "DR-101",
+      "15",
+      "0.38"
+    ],
+    [
+      "DR-207",
+      "27.5",
+      "0.69"
+    ],
+    [
+      "LAB-03",
+      "40",
+      "1.00"
+    ],
+    [
+      "AMF-1",
+      "1.5",
+      "0.04"
+    ]
+  ]
+}
