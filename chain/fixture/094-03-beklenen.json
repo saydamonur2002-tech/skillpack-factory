@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı (toplamlar Python fractions ile, kendi betiğimle denetlendi). Uydurma veri: çalışan ve departman kodları, saatler ve 40 saat eşiği uydurmadır; gerçek bir yasal fazla çalışma sınırı değildir. Çıktı bordro, hukuki görüş ya da personel kararı değildir. csv-table-read: 10 satır. table-group-sum (keys departman, sum fazla_mesai_saat; calisan sütunu düşer; kesir basamağı gruptaki en çok basamak, yuvarlama yok): DP-01 = 12.5 + 18.20 + 11 = 41.70 (en çok 2 basamak, sondaki sıfır yazılır); DP-02 = 16 + 24.0 = 40.0 (1 basamak); DP-03 = 9.75 + 30.125 = 39.875 (3 basamak); DP-04 = 40.00; DP-06 = 26.5 + 14.375 = 40.875. Sıra ilk görülme: DP-01, DP-02, DP-03, DP-04, DP-06. table-filter-rows (fazla_mesai_saat gt 40, decimal; sayısal değerle karşılaştırma): DP-01 41.70 > 40 kalır; DP-02 40.0 = 40 eşiğe tam eşit, elenir; DP-03 39.875 < 40 elenir; DP-04 40.00 = 40 eşiğe tam eşit, elenir; DP-06 40.875 > 40 kalır. Hücreler değişmeden döner. table-xlsx-write: sayfa Fazla mesai, başlık ve 2 satır; fazla_mesai_saat sayı hücresi, departman metin.",
+  "sayfa": "Fazla mesai",
+  "columns": [
+    "departman",
+    "fazla_mesai_saat"
+  ],
+  "rows": [
+    [
+      "DP-01",
+      "41.70"
+    ],
+    [
+      "DP-06",
+      "40.875"
+    ]
+  ]
+}

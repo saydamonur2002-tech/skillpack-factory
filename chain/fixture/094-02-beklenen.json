@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı (kesirler Python fractions ile, kendi betiğimle denetlendi). Uydurma veri: çalışan ve departman kodları, çıkış tarihleri ve ortalama çalışan sayısı 160 uydurmadır; çıktı resmî bir İK göstergesi, işe alım kararı ya da hukuki görüş değildir. csv-table-read: 9 satır. date-to-period (month, YYYY-MM): ay sınırındaki çıkışlar kendi ayında kalır: 2026-01-31 → 2026-01, 2026-02-01 → 2026-02, 2026-02-28 → 2026-02, 2026-04-01 ve 2026-04-30 → 2026-04, 2026-06-30 → 2026-06, 2026-07-01 → 2026-07; 2026-01-12 → 2026-01, 2026-04-17 → 2026-04. table-group-count (keys donem, output cikan): gruplar ilk görülme sırasıyla; CL-35'in 2026-01-12 satırı dosyada sonra gelse de 2026-01 grubu birincidir. 2026-01: CL-31, CL-35 → 2; 2026-02: CL-32, CL-33 → 2; 2026-04: CL-34, CL-36, CL-39 → 3; 2026-06: CL-37 → 1; 2026-07: CL-38 → 1. calisan, departman, cikis_tarihi düşer. Çıkışı olmayan dönemler (2026-03, dördüncü ile altıncı ay arasındaki ay ve 2026-08–2026-12) tabloda hiç görünmez; oranı 0 olan satır yazılmaz. table-column-divide (cikan / sabit 160, 4 basamak, half_up): 2 / 160 = 0.0125 (kesin) → 0.0125; 3 / 160 = 0.01875 → tam yarı, yukarı → 0.0188; 1 / 160 = 0.00625 → tam yarı, yukarı → 0.0063. Payda sabit verildi (sözleşme column ya da constant kabul eder; group-count sonrası payda sütunu kalmadığı için sabit). table-xlsx-write: sayfa Devir orani, başlık ve 5 satır; cikan ve devir_orani sayı hücresi, donem metin.",
+  "sayfa": "Devir orani",
+  "columns": [
+    "donem",
+    "cikan",
+    "devir_orani"
+  ],
+  "rows": [
+    [
+      "2026-01",
+      "2",
+      "0.0125"
+    ],
+    [
+      "2026-02",
+      "2",
+      "0.0125"
+    ],
+    [
+      "2026-04",
+      "3",
+      "0.0188"
+    ],
+    [
+      "2026-06",
+      "1",
+      "0.0063"
+    ],
+    [
+      "2026-07",
+      "1",
+      "0.0063"
+    ]
+  ]
+}

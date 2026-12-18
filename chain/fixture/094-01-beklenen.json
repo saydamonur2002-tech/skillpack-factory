@@ -1,0 +1,90 @@
+{
+  "aciklama": "Elle hesaplandı (gün farkları ayrıca Python datetime ile, kendi betiğimle denetlendi). Uydurma veri: çalışan ve departman kodları, tarihler, kova sınırları ve kova etiketlerindeki izin günleri (0, 12, 18, 24) uydurmadır; gerçek resmî izin günleri ya da kıdem kuralları değildir. Çıktı resmî yıllık izin hesabı, bordro ya da hukuki görüş değildir. csv-table-read: 11 satır, hücreler metin. date-diff-days: start ise_giris sütunu, end sabit 2026-12-31 (sabit bugün); fark = bitiş − başlangıç takvim günü. CL-11 2026-12-31 aynı gün → 0. CL-12 2027-01-15 işe giriş bugünden sonra → -15 (eksi gün). CL-13 2026-01-01 → 364. CL-14 2025-12-31 → 365. CL-15 2024-04-16 → 365 + 365 (2026-04-16'ya) + 259 (14 + 31 + 30 + 31 + 31 + 30 + 31 + 30 + 31) = 989. CL-16 2022-01-01 → 1825. CL-17 2022-01-02 → 1824. CL-18 2018-10-14 → 3000. CL-19 2012-01-04 → 5475. CL-20 2011-12-31 → 15 × 365 + 4 artık gün (2012, 2016, 2020, 2024 şubat 29) = 5479. CL-21 2003-08-20 → 23 × 365 + 6 artık gün (2004–2024) = 8401, + 133 (2026-08-20'den yıl sonuna) = 8534. table-bucketize: breaks 365, 1825, 5475; alt sınır dahil, üst sınır hariç. x < 365 → '1 yildan az - izin 0 gun' (CL-11 0, CL-12 -15, CL-13 364; eksi gün de ilk kovaya düşer). 365 ≤ x < 1825 → '1-5 yil - izin 12 gun' (CL-14 365 sınıra tam eşit, CL-15 989, CL-17 1824). 1825 ≤ x < 5475 → '5-15 yil - izin 18 gun' (CL-16 1825 sınıra tam eşit, CL-18 3000). x ≥ 5475 → '15 yil ve ustu - izin 24 gun' (CL-19 5475 sınıra tam eşit, CL-20 için 5479, CL-21 8534). Artık günü kesen kıdem: 365 günlük yıl yaklaşımında 1825 ve 5475 gün, takvim yıl dönümünden önce dolar. CL-16'nın 5. takvim yıl dönümü 2027-01-01, CL-19'un 15. takvim yıl dönümü 2027-01-04 olduğu hâlde aradaki artık günler (2024 şubat 29; CL-19 için dört artık gün) yüzünden ikisi de bugün bir üst kovaya girer; takvimle tam 15 yılı dolduran CL-20'nin kıdemi 5479 gündür. Sapma: izin günü karşılığı katalog zincirinde ayrı sütun olarak üretilemez, kova etiketine yazıldı. table-xlsx-write: sayfa Yillik izin, başlık ve 11 satır; kidem_gun sayı hücresi (eksi değer dahil), öteki sütunlar metin.",
+  "sayfa": "Yillik izin",
+  "columns": [
+    "calisan",
+    "departman",
+    "ise_giris",
+    "kidem_gun",
+    "kidem_kovasi"
+  ],
+  "rows": [
+    [
+      "CL-11",
+      "DP-01",
+      "2026-12-31",
+      "0",
+      "1 yildan az - izin 0 gun"
+    ],
+    [
+      "CL-12",
+      "DP-02",
+      "2027-01-15",
+      "-15",
+      "1 yildan az - izin 0 gun"
+    ],
+    [
+      "CL-13",
+      "DP-01",
+      "2026-01-01",
+      "364",
+      "1 yildan az - izin 0 gun"
+    ],
+    [
+      "CL-14",
+      "DP-03",
+      "2025-12-31",
+      "365",
+      "1-5 yil - izin 12 gun"
+    ],
+    [
+      "CL-15",
+      "DP-02",
+      "2024-04-16",
+      "989",
+      "1-5 yil - izin 12 gun"
+    ],
+    [
+      "CL-16",
+      "DP-01",
+      "2022-01-01",
+      "1825",
+      "5-15 yil - izin 18 gun"
+    ],
+    [
+      "CL-17",
+      "DP-03",
+      "2022-01-02",
+      "1824",
+      "1-5 yil - izin 12 gun"
+    ],
+    [
+      "CL-18",
+      "DP-02",
+      "2018-10-14",
+      "3000",
+      "5-15 yil - izin 18 gun"
+    ],
+    [
+      "CL-19",
+      "DP-01",
+      "2012-01-04",
+      "5475",
+      "15 yil ve ustu - izin 24 gun"
+    ],
+    [
+      "CL-20",
+      "DP-03",
+      "2011-12-31",
+      "5479",
+      "15 yil ve ustu - izin 24 gun"
+    ],
+    [
+      "CL-21",
+      "DP-02",
+      "2003-08-20",
+      "8534",
+      "15 yil ve ustu - izin 24 gun"
+    ]
+  ]
+}
