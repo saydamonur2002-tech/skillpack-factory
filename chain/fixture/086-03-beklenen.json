@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (kısa kodlar gerçek kitap, yazar, yayınevi, matbaa ya da kişi değildir); tabaka fiyatları uydurmadır; çıktı matbaa teklifi, fatura ya da ticari karar değildir; kâğıt ebadı, dizim, kalıp ve mürekkep kapsam dışıdır. csv-table-read (ayraç virgül): 5 satır, 7 sütun. print-sheet-requirement (tiraj, forma, tbf, fire satırdan; kesin kesir; yalnız iki yukarı yuvarlama): KT-31: 2000 × 12 / 2 = 12000 (tam bölünür) → net 12000; 12000 × 1.03 = 12360 → toplam 12360; fire 360. KT-32: 1251 × 9 / 2 = 11259/2 = 5629.5 → net 5630 (sınır durumu: yukarı yuvarlanan net); 5630 × 1.04 = 5855.2 → toplam 5856; fire 226. KT-33: 3000 × 10 / 4 = 7500 → net 7500; fire oranı 0 (sınır durumu: sıfır fire) → toplam 7500, fire 0. KT-34: 820 × 11.5 / 2 = 9430/2 = 4715 (sınır durumu: yarım forma) → net 4715; 4715 × 1.02 = 4809.3 → toplam 4810; fire 95. KT-35: 750 × 7.5 / 2 = 5625/2 = 2812.5 → net 2813 (yarım forma ve yukarı yuvarlama); 2813 × 1.03 = 2897.39 → toplam 2898; fire 85. Sütunlar sona net_sheets, waste_sheets, total_sheets olarak eklenir. table-column-multiply (maliyet = total_sheets × tabaka_fiyati, 2 basamak half_up; çarpımlar tam, yuvarlama etkisiz): KT-31 12360 × 1.85 = 22866 → 22866.00; KT-32 5856 × 2.10 = 12297.6 → 12297.60; KT-33 7500 × 1.85 = 13875 → 13875.00; KT-34 4810 × 2.10 = 10101 → 10101.00; KT-35 2898 × 1.64 = 4752.72. table-group-sum (keys [matbaa], sum_columns [net_sheets, waste_sheets, total_sheets, maliyet]; ilk görülme sırası MB-1, MB-2, MB-3): MB-1 (KT-31, KT-33): net 12000 + 7500 = 19500; fire 360 + 0 = 360; toplam 12360 + 7500 = 19860; maliyet 22866.00 + 13875.00 = 36741.00. MB-2 (KT-32, KT-34): net 5630 + 4715 = 10345; fire 226 + 95 = 321; toplam 5856 + 4810 = 10666; maliyet 12297.60 + 10101.00 = 22398.60. MB-3 (KT-35): 2813, 85, 2898, 4752.72. Denetim: her matbaada net + fire = toplam (19500 + 360 = 19860; 10345 + 321 = 10666; 2813 + 85 = 2898). kitap, tiraj, forma, tbf, fire, tabaka_fiyati düşer. table-xlsx-write: sayfa Baskı maliyeti, başlık ve 3 satır; dört sayı sütunu sayı hücresi, matbaa metin.",
+  "sayfa": "Baskı maliyeti",
+  "columns": [
+    "matbaa",
+    "net_sheets",
+    "waste_sheets",
+    "total_sheets",
+    "maliyet"
+  ],
+  "rows": [
+    [
+      "MB-1",
+      "19500",
+      "360",
+      "19860",
+      "36741.00"
+    ],
+    [
+      "MB-2",
+      "10345",
+      "321",
+      "10666",
+      "22398.60"
+    ],
+    [
+      "MB-3",
+      "2813",
+      "85",
+      "2898",
+      "4752.72"
+    ]
+  ]
+}

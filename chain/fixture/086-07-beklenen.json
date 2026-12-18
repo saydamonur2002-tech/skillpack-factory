@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı (gün farkları ayrıca kendi datetime hesabımla denetlendi). Veriler uydurma örnektir: abone, paket, yazı, içerik ve kanal kodları, tarihler ve süreler gerçek değildir; gerçek bir dergi, yayınevi, platform, kişi ya da marka adı kullanılmamıştır. Çıktı resmî abonelik kaydı, fatura, sözleşme ya da ticari karar değildir. 30 günlük eşik ve 2027-03-15 rapor günü uydurmadır. csv-table-read (ayraç virgül): 8 satır, 3 sütun, hücreler metin. date-diff-days (start sabit 2027-03-15, end sütun bitis_tarihi, output_column kalan_gun; fark = bitiş − başlangıç takvim günü, bitiş önceyse eksi): AB-31 2027-04-14 → mart 16 (16–31) + nisan 14 = 30 (sınır: eşiğe tam eşit); AB-32 2027-04-13 → 16 + 13 = 29; AB-33 2027-03-15 → 0 (sınır: rapor günü, eksi işaretsiz 0); AB-34 2027-03-01 → −14 (süresi geçmiş; 1 mart'tan 15 mart'a 14 gün); AB-36 2027-06-30 → mart 16 + nisan 30 + mayıs 31 + haziran 30 = 107; AB-37 2028-02-29 (artık gün) → 2027-03-15'ten 2028-03-15'e 366 gün (araya 2028-02-29 girer), 2028-02-29'dan 2028-03-15'e 15 gün geri: 366 − 15 = 351; AB-38 2026-12-31 → −(ocak 31 + şubat 28 + mart 15) = −74 (yıl geçişi, süresi geçmiş; 2027 artık değil); AB-39 2027-03-16 → 1. table-filter-rows (column kalan_gun, operator lt, type decimal, value 30): 'eşiğin altında' kesin küçük demektir, bu yüzden lt seçildi (le seçilseydi AB-31 de kalırdı). Sayısal karşılaştırmada −74 ve −14 de 30'dan küçüktür. Kalanlar girdi sırasıyla: AB-32 29, AB-33 0, AB-34 −14, AB-38 −74, AB-39 1; AB-31 (30 = 30, lt değil), AB-36 (107) ve AB-37 (351) düşer. Sütunlar değişmez: abone, paket, bitis_tarihi, kalan_gun. table-xlsx-write: sayfa 'Yenileme', başlık ve 5 satır; kalan_gun sayı hücresi, diğerleri metin.",
+  "sayfa": "Yenileme",
+  "columns": [
+    "abone",
+    "paket",
+    "bitis_tarihi",
+    "kalan_gun"
+  ],
+  "rows": [
+    [
+      "AB-32",
+      "Yillik",
+      "2027-04-13",
+      "29"
+    ],
+    [
+      "AB-33",
+      "Aylik",
+      "2027-03-15",
+      "0"
+    ],
+    [
+      "AB-34",
+      "Aylik",
+      "2027-03-01",
+      "-14"
+    ],
+    [
+      "AB-38",
+      "Aylik",
+      "2026-12-31",
+      "-74"
+    ],
+    [
+      "AB-39",
+      "Aylik",
+      "2027-03-16",
+      "1"
+    ]
+  ]
+}

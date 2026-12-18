@@ -1,0 +1,78 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün ISBN'ler uydurmadır (gerçek kitaba ait olduğu iddia edilmez; yalnız kontrol haneleri bilerek seçildi); kısa kodlar gerçek kitap ya da yayınevi değildir; çıktı resmî ISBN tahsisi ya da kayıt belgesi değildir. csv-table-read (ayraç virgül): 8 satır, 2 sütun. isbn-check (isbn_column isbn, valid_label gecerli, invalid_label gecersiz): yalnız tire ve boşluk atılır; çekirdek 10 karakter (ilk 9 rakam, son rakam ya da X/x) → biçim 10, 13 rakam → biçim 13. ISBN-10 kontrolü S = Σ (11 − i) × dᵢ, S mod 11 = 0; ISBN-13 kontrolü ağırlık 1,3,1,3…, S mod 10 = 0 ve önek 978/979. IS-11 1-84356-219-7 → 1843562197: S = 10×1 + 9×8 + 8×4 + 7×3 + 6×5 + 5×6 + 4×2 + 3×1 + 2×9 + 1×7 = 10+72+32+21+30+30+8+3+18+7 = 231 = 21 × 11 → gecerli, biçim 10; isbn13: 978 + 184356219 = 978184356219, S₁₂ = 9+21+8+3+8+12+3+15+6+6+1+27 = 119, hane (10 − 9) mod 10 = 1 → 9781843562191; isbn10 1843562197. IS-12 3-86471-284-X → 386471284X (son hane X = 10): S = 10×3 + 9×8 + 8×6 + 7×4 + 6×7 + 5×1 + 4×2 + 3×8 + 2×4 + 1×10 = 30+72+48+28+42+5+8+24+8+10 = 275 = 25 × 11 → gecerli, biçim 10 (X kontrol haneli); isbn13: 978386471284, S₁₂ = 9+21+8+9+8+18+4+21+1+6+8+12 = 125, hane (10 − 5) mod 10 = 5 → 9783864712845; isbn10 386471284X. IS-13 978-1-84712-936-9 → 9781847129369: S₁₂ = 9+21+8+3+8+12+7+3+2+27+3+18 = 121, 13. hane 9 ile S = 130, mod 10 = 0 → gecerli, biçim 13; isbn13 çekirdek; isbn10: 4.–12. haneler 184712936, S₉ = 10×1 + 9×8 + 8×4 + 7×7 + 6×1 + 5×2 + 4×9 + 3×3 + 2×6 = 10+72+32+49+6+10+36+9+12 = 236, 236 mod 11 = 5 (11 × 21 = 231), hane (11 − 5) mod 11 = 6 → 1847129366. IS-14 979 8 76329 184 1 → boşluklar atılınca 9798763291841: S₁₂ = 9+21+9+24+7+18+3+6+9+3+8+12 = 129, 13. hane 1 ile 130 → gecerli, biçim 13; 979 önekli, isbn10 boş. IS-15 978-3-14928-374-2 → 9783149283742: S₁₂ = 9+21+8+9+1+12+9+6+8+9+7+12 = 111, 13. hane 2 ile 113, mod 10 = 3 ≠ 0 → gecersiz (sınır durumu: kontrol hanesi yanlış; doğrusu (10 − 1) mod 10 = 9); biçim 13 (uzunluk ve karakterler uygun), isbn13 ve isbn10 boş. IS-16 3 12764-388 8 (boşluk ve tire karışık yazım) → 3127643888: S = 30+9+16+49+36+20+12+24+16+8 = 220 = 20 × 11 → gecerli, biçim 10; isbn13: 978312764388, S₁₂ = 9+21+8+9+1+6+7+18+4+9+8+24 = 124, hane (10 − 4) mod 10 = 6 → 9783127643886; isbn10 3127643888. IS-17 1-32846-971-4 → 1328469714: S = 10+27+16+56+24+30+36+21+2+4 = 226, 226 mod 11 = 6 ≠ 0 → gecersiz (ISBN-10 kontrol hanesi yanlış; ilk 9 hane için S₉ = 222, 222 mod 11 = 2, doğrusu 9); biçim 10, normalize sütunlar boş. IS-18 979-8-24613-782-6 → 9798246137826: S₁₂ = 9+21+9+24+2+12+6+3+3+21+8+6 = 124, 13. hane 6 ile 130 → gecerli, biçim 13; isbn10 boş. Sütunlar kod, isbn, isbn_status, isbn_format, isbn13, isbn10; isbn hücresi değiştirilmeden taşınır. table-xlsx-write: sayfa ISBN, başlık ve 8 satır; bütün hücreler metin (number_columns boş; ISBN'ler sayı hücresine yazılmaz).",
+  "sayfa": "ISBN",
+  "columns": [
+    "kod",
+    "isbn",
+    "isbn_status",
+    "isbn_format",
+    "isbn13",
+    "isbn10"
+  ],
+  "rows": [
+    [
+      "IS-11",
+      "1-84356-219-7",
+      "gecerli",
+      "10",
+      "9781843562191",
+      "1843562197"
+    ],
+    [
+      "IS-12",
+      "3-86471-284-X",
+      "gecerli",
+      "10",
+      "9783864712845",
+      "386471284X"
+    ],
+    [
+      "IS-13",
+      "978-1-84712-936-9",
+      "gecerli",
+      "13",
+      "9781847129369",
+      "1847129366"
+    ],
+    [
+      "IS-14",
+      "979 8 76329 184 1",
+      "gecerli",
+      "13",
+      "9798763291841",
+      ""
+    ],
+    [
+      "IS-15",
+      "978-3-14928-374-2",
+      "gecersiz",
+      "13",
+      "",
+      ""
+    ],
+    [
+      "IS-16",
+      "3 12764-388 8",
+      "gecerli",
+      "10",
+      "9783127643886",
+      "3127643888"
+    ],
+    [
+      "IS-17",
+      "1-32846-971-4",
+      "gecersiz",
+      "10",
+      "",
+      ""
+    ],
+    [
+      "IS-18",
+      "979-8-24613-782-6",
+      "gecerli",
+      "13",
+      "9798246137826",
+      ""
+    ]
+  ]
+}

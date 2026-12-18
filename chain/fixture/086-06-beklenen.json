@@ -1,0 +1,76 @@
+{
+  "aciklama": "Elle hesaplandı (ay sırası, sayımlar ve oranlar ayrıca kendi Fraction/Decimal hesabımla denetlendi). Veriler uydurma örnektir: abone, paket, yazı, içerik ve kanal kodları, tarihler ve süreler gerçek değildir; gerçek bir dergi, yayınevi, platform, kişi ya da marka adı kullanılmamıştır. Çıktı resmî abonelik kaydı, fatura, sözleşme ya da ticari karar değildir. csv-table-read (ayraç virgül): 12 satır, 3 sütun (abone, ay, paket), hücreler metin; satırlar karışık sıradadır. cohort-retention (customer_column abone, period_column ay, decimals 2): çıktı ELDE TUTMA oranıdır (active / kohort boyutu); sözleşme kayıp (churn) oranını kapsam dışı sayar, kayıp oranı = 1 − retention olarak okunur ama hesaplanıp yazılmaz. paket sütunu denetlenmez ve çıkışa taşınmaz. Abonelerin ayları: AB-21 {2026-11, 2027-02}; AB-22 {2026-11, 2026-12, 2027-02}; AB-23 {2026-11}; AB-24 {2026-12}; AB-25 {2026-12}; AB-26 {2027-01, 2027-02}; AB-27 {2027-01, 2027-02}. Kohortlar (en erken ay): 2026-11 {AB-21, AB-22, AB-23} S = 3; 2026-12 {AB-24, AB-25} S = 2; 2027-01 {AB-26, AB-27} S = 2. L = 2027-02 (en geç ay). Ay farkı i = yıl × 12 + (ay − 1) ile; 2026-12 → 2027-01 yıl geçişi bir aydır. Kohort 2026-11, k = 0…3: k0 2026-11: 3/3 → 1.00; k1 2026-12: yalnız AB-22 → 1/3 = 0.333… → 0.33 (AB-24, AB-25 bu ayda görünür ama kohortları 2026-12); k2 2027-01: kohorttan kimse yok → 0/3 → 0.00 (AB-26, AB-27 başka kohort); k3 2027-02: AB-21 ve AB-22 geri döner → 2/3 = 0.666… → half_up 0.67 (aradaki boş ay atlanmaz, k2 satırı yazılır). Kohort 2026-12 (sınır: tümü kaybedilen), k = 0…2: k0 2/2 → 1.00; k1 2027-01: 0 → 0.00; k2 2027-02: 0 → 0.00. Kohort 2027-01 (sınır: tümü kalan), k = 0…1: k0 2/2 → 1.00; k1 2027-02: AB-26, AB-27 → 2/2 → 1.00. Satır sayısı 4 + 3 + 2 = 9; sıra kohort artan, aynı kohortta period_index artan. table-xlsx-write: sayfa 'Abone kohort', başlık ve 9 satır; period_index, cohort_size, active_customers, retention sayı hücresi, cohort metin.",
+  "sayfa": "Abone kohort",
+  "columns": [
+    "cohort",
+    "period_index",
+    "cohort_size",
+    "active_customers",
+    "retention"
+  ],
+  "rows": [
+    [
+      "2026-11",
+      "0",
+      "3",
+      "3",
+      "1.00"
+    ],
+    [
+      "2026-11",
+      "1",
+      "3",
+      "1",
+      "0.33"
+    ],
+    [
+      "2026-11",
+      "2",
+      "3",
+      "0",
+      "0.00"
+    ],
+    [
+      "2026-11",
+      "3",
+      "3",
+      "2",
+      "0.67"
+    ],
+    [
+      "2026-12",
+      "0",
+      "2",
+      "2",
+      "1.00"
+    ],
+    [
+      "2026-12",
+      "1",
+      "2",
+      "0",
+      "0.00"
+    ],
+    [
+      "2026-12",
+      "2",
+      "2",
+      "0",
+      "0.00"
+    ],
+    [
+      "2027-01",
+      "0",
+      "2",
+      "2",
+      "1.00"
+    ],
+    [
+      "2027-01",
+      "1",
+      "2",
+      "2",
+      "1.00"
+    ]
+  ]
+}

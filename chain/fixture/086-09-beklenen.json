@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: abone, paket, yazı, içerik ve kanal kodları, tarihler ve süreler gerçek değildir; gerçek bir dergi, yayınevi, platform, kişi ya da marka adı kullanılmamıştır. Çıktı resmî abonelik kaydı, fatura, sözleşme ya da ticari karar değildir. Sapma: istenen 'kelime sayacı' table-group-count ile kurulamaz, çünkü bu beceri metindeki kelimeleri değil satırları sayar; uygulama 'yazı başına bölüm (kayıt) sayısı' olarak kuruldu. csv-table-read (ayraç virgül): 8 satır, 3 sütun (yazi, bolum, tur), hücreler metin. table-group-count (keys [yazi], output_column bolum_sayisi): gruplar birebir dizgi eşitliğiyle, ilk görülme sırasıyla gelir. Satırlar: 1 KT-12, 2 KT-14, 3 KT-12, 4 kt-12, 5 KT-16, 6 KT-14, 7 KT-12, 8 KT-18. Gruplar: KT-12 (satır 1, 3, 7) → 3; KT-14 (satır 2, 6) → 2; kt-12 (satır 4) → 1 (sınır: KT-12 ile harf büyüklüğü farklı, harf katlama yapılmadığından ayrı grup); KT-16 (satır 5) → 1; KT-18 (satır 8) → 1. Çıkış sütunları yalnız yazi ve bolum_sayisi; bolum ve tur sütunları düşer. table-xlsx-write: sayfa 'Bolum sayisi', başlık ve 5 satır; bolum_sayisi sayı hücresi, yazi metin.",
+  "sayfa": "Bolum sayisi",
+  "columns": [
+    "yazi",
+    "bolum_sayisi"
+  ],
+  "rows": [
+    [
+      "KT-12",
+      "3"
+    ],
+    [
+      "KT-14",
+      "2"
+    ],
+    [
+      "kt-12",
+      "1"
+    ],
+    [
+      "KT-16",
+      "1"
+    ],
+    [
+      "KT-18",
+      "1"
+    ]
+  ]
+}

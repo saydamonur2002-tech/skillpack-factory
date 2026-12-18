@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı (tarih toplamları ayrıca kendi datetime hesabımla denetlendi). Veriler uydurma örnektir: abone, paket, yazı, içerik ve kanal kodları, tarihler ve süreler gerçek değildir; gerçek bir dergi, yayınevi, platform, kişi ya da marka adı kullanılmamıştır. Çıktı resmî abonelik kaydı, fatura, sözleşme ya da ticari karar değildir. csv-table-read (ayraç virgül): 7 satır, 3 sütun, hücreler metin. date-add-days (date_column teslim_tarihi, days sütun sure_gun, output_column yayin_tarihi): YZ-11 2027-12-20 + 14 → aralıkta 11 gün (21–31) + ocakta 3 → 2028-01-03 (sınır: yıl ve ay değişir); YZ-12 2028-01-10 + 7 → 2028-01-17; YZ-13 2027-12-28 + 20 → aralıkta 3 (29–31) + ocakta 17 → 2028-01-17 (YZ-12 ile aynı tarih); YZ-14 2028-01-02 + 0 → 2028-01-02 (sınır: sıfır gün); YZ-16 2028-02-20 + 9 → 2028-02-29 (2028 artık yıl); YZ-17 2028-01-25 + 10 → ocakta 6 (26–31) + şubatta 4 → 2028-02-04 (ay değişir); YZ-18 2027-11-30 + 3 → 2027-12-03 (ay değişir). table-sort-rows (keys [yayin_tarihi asc text]): table-sort-rows'un tarih türü yoktur; ISO YYYY-MM-DD metni dört haneli yılla sabit genişlikli olduğundan kod noktası sırası takvim sırasıyla aynıdır. Sıralı: 2027-12-03 YZ-18; 2028-01-02 YZ-14; 2028-01-03 YZ-11; 2028-01-17 YZ-12; 2028-01-17 YZ-13; 2028-02-04 YZ-17; 2028-02-29 YZ-16. Kararlılık: YZ-12 ile YZ-13 aynı yayın tarihlidir; YZ-12 girdide 2., YZ-13 3. satır olduğundan YZ-12 önce gelir (YZ-13'ün teslim tarihi daha erken olsa da teslim tarihi anahtar değildir). Sütunlar: yazi, teslim_tarihi, sure_gun, yayin_tarihi. table-xlsx-write: sayfa 'Yayin takvimi', başlık ve 7 satır; sure_gun sayı hücresi, diğerleri metin.",
+  "sayfa": "Yayin takvimi",
+  "columns": [
+    "yazi",
+    "teslim_tarihi",
+    "sure_gun",
+    "yayin_tarihi"
+  ],
+  "rows": [
+    [
+      "YZ-18",
+      "2027-11-30",
+      "3",
+      "2027-12-03"
+    ],
+    [
+      "YZ-14",
+      "2028-01-02",
+      "0",
+      "2028-01-02"
+    ],
+    [
+      "YZ-11",
+      "2027-12-20",
+      "14",
+      "2028-01-03"
+    ],
+    [
+      "YZ-12",
+      "2028-01-10",
+      "7",
+      "2028-01-17"
+    ],
+    [
+      "YZ-13",
+      "2027-12-28",
+      "20",
+      "2028-01-17"
+    ],
+    [
+      "YZ-17",
+      "2028-01-25",
+      "10",
+      "2028-02-04"
+    ],
+    [
+      "YZ-16",
+      "2028-02-20",
+      "9",
+      "2028-02-29"
+    ]
+  ]
+}

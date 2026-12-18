@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı (tarih toplamları ayrıca kendi datetime hesabımla denetlendi). Veriler uydurma örnektir: abone, paket, yazı, içerik ve kanal kodları, tarihler ve süreler gerçek değildir; gerçek bir dergi, yayınevi, platform, kişi ya da marka adı kullanılmamıştır. Çıktı resmî abonelik kaydı, fatura, sözleşme ya da ticari karar değildir. csv-table-read (ayraç virgül): 7 satır, 4 sütun, hücreler metin. date-add-days (date_column baslangic, days sütun gun, output_column yayin_gunu; 2028 artık yıl, şubat 29 gün): IC-21 2028-02-25 + 4 → 2028-02-29 (sınır: artık gün); IC-22 2028-03-10 + (−3) → 2028-03-07 (eksi gün); IC-23 2028-03-01 + (−1) → 2028-02-29 (sınır: eksi gün ay başından artık güne geri döner); IC-24 2028-02-28 + 2 → 29 şubat, 1 mart → 2028-03-01; IC-26 2028-02-27 + 6 → 28, 29 şubat, 1, 2, 3, 4 mart → 2028-03-04; IC-27 2028-01-31 + 30 → şubatta 29 gün (2028-02-29) + 1 → 2028-03-01; IC-28 2028-03-02 + 1 → 2028-03-03. table-sort-rows (keys [kanal asc text, yayin_gunu asc text]): text türü Unicode kod noktası sırasıdır (yerel ayar yok); büyük harfler küçüklerden önce gelir, bu yüzden 'Blog' < 'Bulten' < 'Video' < 'blog' (sınır: küçük harfli 'blog' ayrı kanal sayılır ve en sona düşer). Tarih türü olmadığından ISO metin sıralanır; sabit genişlikli biçimde takvim sırasıyla aynıdır. Sıralı: Blog IC-21 2028-02-29, Blog IC-23 2028-02-29 (iki anahtarda da eşit; kararlı sıralama girdideki sırayı korur, IC-21 1., IC-23 3. satır); Bulten IC-26 2028-03-04, Bulten IC-22 2028-03-07; Video IC-24 2028-03-01, Video IC-27 2028-03-01 (eşit; IC-24 girdide önce); blog IC-28 2028-03-03. Sütunlar: icerik, kanal, baslangic, gun, yayin_gunu. table-xlsx-write: sayfa 'Icerik takvimi', başlık ve 7 satır; gun sayı hücresi (eksi değerler dahil), diğerleri metin.",
+  "sayfa": "Icerik takvimi",
+  "columns": [
+    "icerik",
+    "kanal",
+    "baslangic",
+    "gun",
+    "yayin_gunu"
+  ],
+  "rows": [
+    [
+      "IC-21",
+      "Blog",
+      "2028-02-25",
+      "4",
+      "2028-02-29"
+    ],
+    [
+      "IC-23",
+      "Blog",
+      "2028-03-01",
+      "-1",
+      "2028-02-29"
+    ],
+    [
+      "IC-26",
+      "Bulten",
+      "2028-02-27",
+      "6",
+      "2028-03-04"
+    ],
+    [
+      "IC-22",
+      "Bulten",
+      "2028-03-10",
+      "-3",
+      "2028-03-07"
+    ],
+    [
+      "IC-24",
+      "Video",
+      "2028-02-28",
+      "2",
+      "2028-03-01"
+    ],
+    [
+      "IC-27",
+      "Video",
+      "2028-01-31",
+      "30",
+      "2028-03-01"
+    ],
+    [
+      "IC-28",
+      "blog",
+      "2028-03-02",
+      "1",
+      "2028-03-03"
+    ]
+  ]
+}
