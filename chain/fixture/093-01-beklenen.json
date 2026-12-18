@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler uydurma örnektir; gerçek mükellef, firma, fatura ya da resmî değer değildir. Bu çıktı vergi danışmanlığı, beyanname, resmî defter kaydı, e-fatura denetimi, bordro, mali müşavir raporu ya da vergi idaresine bildirim değildir. Oranlar (0.03, 0.12, 0.25, 0.07) uydurmadır, gerçek KDV oranı olduğu iddia edilmez. csv-table-read (ayraç virgül): 8 satır, hücreler metin. table-group-sum keys [oran_grubu, kdv_orani], sum_columns [matrah]: table-group-sum anahtar ve toplam dışındaki sütunları düşürdüğü için oran ancak anahtara alınarak çarpma adımına taşınır; fatura sütunu düşer. Gruplar ilk görülme sırasıyla G1, G2, G3, G4; toplam kesin, kesir basamağı gruptaki en uzun kesir kadar: G1 = 1200 + 34.5 + 0.00 = 1234.50 (en uzun 2 basamak, sıfır matrahlı FR-09 sınır durumu yalnız basamak sayısını belirler); G2 = 860.40 + 139.6 = 1000.00; G3 = 999.99 + (−120) = 879.99 (FR-07 iade, negatif matrah); G4 = 47.21. table-column-multiply kdv = matrah × kdv_orani (right.column), decimals 4, half_up: iki basamaklı matrah ile iki basamaklı oranın çarpımı en çok 4 basamaktır, bu yüzden bu adımda yuvarlama olmaz: G1 1234.50 × 0.03 = 37.0350; G2 1000.00 × 0.12 = 120.0000; G3 879.99 × 0.25 = 219.9975; G4 47.21 × 0.07 = 3.3047. table-column-round columns [matrah, kdv], decimals 2, half_up (tek yuvarlama burada): matrah değerleri zaten 2 basamaklı, değişmez; kdv: 37.0350 → tam yarı → 37.04 (sınır durumu; half_even olsaydı 37.04 yine, ama kural half_up); 120.0000 → 120.00; 219.9975 → 220.00 (elde tam kısma geçer); 3.3047 → 3.30. table-xlsx-write: sayfa 'KDV ozeti', başlık ve 4 satır; kdv_orani, matrah, kdv sayı hücresi, oran_grubu metin.",
+  "sayfa": "KDV ozeti",
+  "columns": [
+    "oran_grubu",
+    "kdv_orani",
+    "matrah",
+    "kdv"
+  ],
+  "rows": [
+    [
+      "G1",
+      "0.03",
+      "1234.50",
+      "37.04"
+    ],
+    [
+      "G2",
+      "0.12",
+      "1000.00",
+      "120.00"
+    ],
+    [
+      "G3",
+      "0.25",
+      "879.99",
+      "220.00"
+    ],
+    [
+      "G4",
+      "0.07",
+      "47.21",
+      "3.30"
+    ]
+  ]
+}

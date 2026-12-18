@@ -1,0 +1,51 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; mükellef, kayıt, firma, fatura, hesap ve banka hareketi kodları, tutarlar, gün sayıları, oranlar, dilimler ve tarihler gerçek değer değildir ve gerçek bir kişiye, şirkete ya da bankaya ait değildir. Hiçbir çıktı vergi danışmanlığı, beyanname, resmî defter kaydı, e-fatura denetimi, bordro, mali müşavir raporu ya da vergi idaresine bildirim değildir. Dilim sınırları ve oranlar uydurmadır; gerçek gelir vergisi dilimi ya da oranı olarak verilmez. csv-table-read (ayraç virgül): 8 satır. tiered-rate-apply (quantity_column matrah, tiers birikimli up_to: 30000 → 0.11, 80000 → 0.18, 200000 → 0.24, null → 0.32; kademe (b(i−1), bi], alt sınır hariç üst sınır dahil; mi = max(0, min(q, bi) − b(i−1)); kesin kesirle toplam, sonda bir kez 2 basamağa half_up; vergi son sütun). Tam dilim tutarları: 1. dilim 30000 × 0.11 = 3300; 2. dilim 50000 × 0.18 = 9000; 3. dilim 120000 × 0.24 = 28800. MK-12 9876.50 (ilk dilimin altında): 9876.50 × 0.11 = 1086.415 → tam yarı, sıfırdan uzağa → 1086.42 (yarımda çift 1086.42 de verirdi; asıl tam yarı sınaması MK-16). MK-14 30000 (1. dilim sınırına tam eşit): tamamı 1. dilimde → 3300 → 3300.00; 2. dilime 0. MK-16 45678.25: 3300 + 15678.25 × 0.18 = 3300 + 2822.085 = 6122.085 → tam yarı → half_up 6122.09 (yarımda çift kuralı 6122.08 verirdi). MK-17 80000 (2. dilim sınırına tam eşit): 3300 + 9000 = 12300 → 12300.00. MK-19 80000.01: 12300 + 0.01 × 0.24 = 12300.0024 → 12300.00. MK-21 150000: 12300 + 70000 × 0.24 = 12300 + 16800 = 29100 → 29100.00. MK-23 350000 (en üst dilimi aşan): 12300 + 28800 + 150000 × 0.32 = 41100 + 48000 = 89100 → 89100.00. MK-26 0 → 0.00. Kesin kesirle (fractions) denetlendi. Satır sırası ve matrah hücreleri girdideki gibi. table-xlsx-write: sayfa Vergi dilimleri, başlık ve 8 satır; matrah ve vergi sayı hücresi.",
+  "sayfa": "Vergi dilimleri",
+  "columns": [
+    "mukellef",
+    "matrah",
+    "vergi"
+  ],
+  "rows": [
+    [
+      "MK-12",
+      "9876.50",
+      "1086.42"
+    ],
+    [
+      "MK-14",
+      "30000",
+      "3300.00"
+    ],
+    [
+      "MK-16",
+      "45678.25",
+      "6122.09"
+    ],
+    [
+      "MK-17",
+      "80000",
+      "12300.00"
+    ],
+    [
+      "MK-19",
+      "80000.01",
+      "12300.00"
+    ],
+    [
+      "MK-21",
+      "150000",
+      "29100.00"
+    ],
+    [
+      "MK-23",
+      "350000",
+      "89100.00"
+    ],
+    [
+      "MK-26",
+      "0",
+      "0.00"
+    ]
+  ]
+}
