@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir; hesap kodları Tek Düzen Hesap Planı'ndan alınmamış kısa kodlardır, tutarlar gerçek değil; tolerans 0.01 uydurma değerdir, mevzuattan alınmamıştır. Çıktı denetim görüşü, hile tespiti, vergi ya da hukuki görüş değildir; denge yalnız iki toplamın tolerans içinde eşit olduğunu söyler. csv-table-read: 12 satır, hücreler metin. Her hesabın bütün satırları aynı kesir basamağıyla yazıldı (HSP-150 ve HSP-320 üç, diğerleri iki), böylece table-group-sum'ın kesir basamağı kuralı sütun ya da grup bazında okunsa da sonuç aynıdır. table-group-sum (keys [hesap], sum_columns [borc, alacak]; fis sütunu düşer; sıra ilk görülme): HSP-100 borç 5000.00 + 0.00 + 750.00 = 5750.00, alacak 0.00 + 850.00 + 0.00 = 850.00; HSP-500 0.00 / 5000.00; HSP-150 1200.125 / 0.000; HSP-320 borç 0.000 + 850.000 = 850.000, alacak 1200.125 + 0.000 = 1200.125; HSP-120 borç 2400.50 + 0.00 = 2400.50, alacak 0.00 + 750.00 = 750.00; HSP-600 0.00 / 2400.50; HSP-102 750.00 + 0.00 = 750.00 / 0.00 + 750.00 = 750.00. trial-balance-check (decimals 2, half_up, tolerans 0.01): HSP-100 5750 − 850 = 4900 → 4900.00 borc; HSP-500 −5000 → -5000.00 alacak; HSP-150 1200.125 → tam yarı, yukarı → 1200.13 borc (sınır durumu); HSP-320 850 − 1200.125 = −350.125 → tam yarı, sıfırdan uzağa → -350.13 alacak (sınır durumu); HSP-120 2400.50 − 750 = 1650.50 borc; HSP-600 -2400.50 alacak; HSP-102 750 − 750 = 0 → 0.00 sifir. Hesap satırlarının borç ve alacak hücreleri table-group-sum'ın yazdığı gibi korunur (1200.125, 850.000 yeniden biçimlenmez). Özet: kesin toplam borç 5750 + 0 + 1200.125 + 850 + 2400.50 + 0 + 750 = 10950.625 → 10950.63; kesin toplam alacak 850 + 5000 + 0 + 1200.125 + 750 + 2400.50 + 750 = 10950.625 → 10950.63 (toplam da tam yarı); fark 0 → 0.00; |0| ≤ 0.01 → denge. Özet satırı yuvarlanmış bakiyelerden değil kesin toplamlardan hesaplanır. table-xlsx-write: sayfa Mizan, başlık satırı ve 8 satır; borc, alacak, bakiye sayı hücresi (değerler bu metinlerin sayısal karşılığı), hesap ve yon metin.",
+  "sayfa": "Mizan",
+  "columns": [
+    "hesap",
+    "borc",
+    "alacak",
+    "bakiye",
+    "yon"
+  ],
+  "rows": [
+    [
+      "HSP-100",
+      "5750.00",
+      "850.00",
+      "4900.00",
+      "borc"
+    ],
+    [
+      "HSP-500",
+      "0.00",
+      "5000.00",
+      "-5000.00",
+      "alacak"
+    ],
+    [
+      "HSP-150",
+      "1200.125",
+      "0.000",
+      "1200.13",
+      "borc"
+    ],
+    [
+      "HSP-320",
+      "850.000",
+      "1200.125",
+      "-350.13",
+      "alacak"
+    ],
+    [
+      "HSP-120",
+      "2400.50",
+      "750.00",
+      "1650.50",
+      "borc"
+    ],
+    [
+      "HSP-600",
+      "0.00",
+      "2400.50",
+      "-2400.50",
+      "alacak"
+    ],
+    [
+      "HSP-102",
+      "750.00",
+      "750.00",
+      "0.00",
+      "sifir"
+    ],
+    [
+      "TOPLAM",
+      "10950.63",
+      "10950.63",
+      "0.00",
+      "denge"
+    ]
+  ]
+}

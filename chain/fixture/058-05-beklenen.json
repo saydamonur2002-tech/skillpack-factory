@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı (gün farkları datetime ile denetlendi). Veriler uydurma örnektir; fatura ve cari kodları, tutarlar ve tarihler gerçek değil; bant sınırları 0, 31, 61, 91 uydurma değerdir, mevzuattan alınmamıştır. Çıktı denetim görüşü, hile tespiti, vergi ya da hukuki görüş değildir. csv-table-read: 8 satır. date-diff-days (gecikme_gun = rapor_tarihi − vade_tarihi, takvim günü): F-101 12-15→12-31 = 16; F-102 11-30→12-31 = 31; F-103 2027-01-15 → 2026-12-31 = -15 (vadesi gelmemiş, negatif); F-104 10-01→12-31 = 31 + 30 + 30 = 91; F-105 aynı gün = 0; F-106 09-15→12-31 = 15 + 31 + 30 + 31 = 107; F-107 11-20→12-31 = 41; F-108 12-20→12-31 = 11. table-bucketize (breaks 0, 31, 61, 91; labels vadesi_gelmedi, 0-30, 31-60, 61-90, 91+; alt sınır dahil, üst hariç): 16→0-30; 31→31-60 (sınıra eşit, sınır durumu); -15 → x < 0 → labels[0] vadesi_gelmedi (sözleşme: ilk etiket x < b1, negatif değerler de buraya düşer); 91→91+ (sınıra eşit); 0→0-30 (sınıra eşit); 107→91+; 41→31-60; 11→0-30. table-group-sum (keys [cari, bant], sum_columns [tutar]; fatura, vade_tarihi, rapor_tarihi, gecikme_gun düşer; sıra ilk görülme): (C-04, 0-30) 12500.00 + 1500.00 + 980.00 = 14980.00; (C-04, 31-60) 8400.50; (C-07, vadesi_gelmedi) 5600.00; (C-07, 91+) 3200.75; (C-11, 91+) 7250.00; (C-07, 31-60) 2300.25. 61-90 bandına düşen fatura yok, bu yüzden satırı da yok. Sıralama yapılmaz. table-xlsx-write: sayfa Yaşlandırma, başlık satırı ve 6 satır; tutar sayı hücresi, cari ve bant metin.",
+  "sayfa": "Yaşlandırma",
+  "columns": [
+    "cari",
+    "bant",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "C-04",
+      "0-30",
+      "14980.00"
+    ],
+    [
+      "C-04",
+      "31-60",
+      "8400.50"
+    ],
+    [
+      "C-07",
+      "vadesi_gelmedi",
+      "5600.00"
+    ],
+    [
+      "C-07",
+      "91+",
+      "3200.75"
+    ],
+    [
+      "C-11",
+      "91+",
+      "7250.00"
+    ],
+    [
+      "C-07",
+      "31-60",
+      "2300.25"
+    ]
+  ]
+}

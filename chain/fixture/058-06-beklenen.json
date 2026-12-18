@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; şirket, hesap, fiş, fatura, cari ve kalem kodları, tutarlar, KDV oranları, tolerans eşikleri ve tarihler gerçek değer değildir; hesap kodları Tek Düzen Hesap Planı'ndan alınmamış kısa kodlardır; oranlar ve eşikler vergi ya da muhasebe mevzuatından alınmamıştır. Hiçbir çıktı denetim görüşü, hile tespiti, vergi ya da hukuki görüş değildir. Tolerans ±0.01 uydurma küçük bir değerdir. Borç ve alacak her satırda 2 kesir basamağıyla yazılır (olmayan taraf 0.00), böylece her grupta iki sütunun kesir basamağı aynıdır. csv-table-read (ayraç virgül): 12 satır, hücreler metin. table-group-sum keys [fis], sum_columns [borc, alacak]: sütunlar fis, borc, alacak (hesap ve aciklama düşer); gruplar ilk görülme sırasıyla F-01, F-02, F-03, F-04, F-05 (F-01'in HSP-391 satırı F-02 satırlarından sonra gelir, yine F-01'e toplanır). F-01 borç 1500.00 + 0.00 + 0.00 = 1500.00; alacak 0.00 + 1271.19 + 228.81 = 1500.00. F-02 borç 850.25 + 153.05 + 0.00 = 1003.30; alacak 0.00 + 0.00 + 1003.29 = 1003.29. F-03 borç 12000.00 + 0.00 = 12000.00; alacak 0.00 + 11800.00 = 11800.00. F-04 borç 420.00 + 0.00 = 420.00; alacak 0.00 + 420.01 = 420.01. F-05 borç 75.50 + 0.00 = 75.50; alacak 0.00 + 125.50 = 125.50. table-column-subtract fark = borc − alacak (kesin, kesir basamağı işlenenlerin büyüğü = 2): F-01 0.00 (dengede; -0 yazılmaz); F-02 0.01; F-03 200.00; F-04 −0.01; F-05 −50.00. table-threshold-flag column fark, lower −0.01, upper 0.01, output denge: F-01 0.00 → ok; F-02 0.01 = üst eşik → ok (eşik dahil, sınır durumu); F-03 200.00 > 0.01 → high (dengesiz, borç fazlası); F-04 −0.01 = alt eşik → ok (eşik dahil, sınır durumu); F-05 −50.00 < −0.01 → low (dengesiz, alacak fazlası). table-xlsx-write: sayfa Fis dengesi, başlık ve 5 satır; borc, alacak, fark sayı hücresi, fis ve denge metin.",
+  "sayfa": "Fis dengesi",
+  "columns": [
+    "fis",
+    "borc",
+    "alacak",
+    "fark",
+    "denge"
+  ],
+  "rows": [
+    [
+      "F-01",
+      "1500.00",
+      "1500.00",
+      "0.00",
+      "ok"
+    ],
+    [
+      "F-02",
+      "1003.30",
+      "1003.29",
+      "0.01",
+      "ok"
+    ],
+    [
+      "F-03",
+      "12000.00",
+      "11800.00",
+      "200.00",
+      "high"
+    ],
+    [
+      "F-04",
+      "420.00",
+      "420.01",
+      "-0.01",
+      "ok"
+    ],
+    [
+      "F-05",
+      "75.50",
+      "125.50",
+      "-50.00",
+      "low"
+    ]
+  ]
+}

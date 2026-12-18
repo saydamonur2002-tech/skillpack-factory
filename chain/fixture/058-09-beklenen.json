@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; şirket, hesap, fiş, fatura, cari ve kalem kodları, tutarlar, KDV oranları, tolerans eşikleri ve tarihler gerçek değer değildir; hesap kodları Tek Düzen Hesap Planı'ndan alınmamış kısa kodlardır; oranlar ve eşikler vergi ya da muhasebe mevzuatından alınmamıştır. Hiçbir çıktı denetim görüşü, hile tespiti, vergi ya da hukuki görüş değildir. KDV oranları 5 ve 15 uydurma değerlerdir, mevzuattan alınmamıştır; tablo bir beyanname değildir. Her faturada kdv = matrah × oran / 100 tam tutar (girdide hazır; denetim: 1000.00 × 15% = 150.00, 640.00 × 5% = 32.00, 420.00 × 15% = 63.00, 2340.00 × 15% = 351.00, 180.40 × 5% = 9.02, −200.00 × 15% = −30.00, 1260.00 × 15% = 189.00, −180.40 × 5% = −9.02, 95.60 × 5% = 4.78). Matrah ve kdv her satırda 2 kesir basamaklıdır; her grubun iki sütunu aynı kesir basamağıyla yazılır. csv-table-read (ayraç virgül): 9 satır, hücreler metin. table-group-sum keys [tur, kdv_orani], sum_columns [matrah, kdv]: sütunlar tur, kdv_orani, matrah, kdv (fatura düşer); oran anahtarı metin olarak karşılaştırılır, her satırda aynı yazımla (5, 15) verilmiştir. Gruplar ilk görülme sırasıyla: (satis, 15) matrah 1000.00 + 2340.00 + (−200.00) = 3140.00, kdv 150.00 + 351.00 + (−30.00) = 471.00 (F-26 satış iadesi); (satis, 5) matrah 640.00 + 95.60 = 735.60, kdv 32.00 + 4.78 = 36.78; (alis, 15) matrah 420.00 + 1260.00 = 1680.00, kdv 63.00 + 189.00 = 252.00; (alis, 5) matrah 180.40 + (−180.40) = 0.00, kdv 9.02 + (−9.02) = 0.00 (sınır durumu: alış tamamen iade edildi, toplam sıfır; -0 yazılmaz). table-xlsx-write: sayfa KDV ozeti, başlık ve 4 satır; matrah ve kdv sayı hücresi, tur ve kdv_orani metin.",
+  "sayfa": "KDV ozeti",
+  "columns": [
+    "tur",
+    "kdv_orani",
+    "matrah",
+    "kdv"
+  ],
+  "rows": [
+    [
+      "satis",
+      "15",
+      "3140.00",
+      "471.00"
+    ],
+    [
+      "satis",
+      "5",
+      "735.60",
+      "36.78"
+    ],
+    [
+      "alis",
+      "15",
+      "1680.00",
+      "252.00"
+    ],
+    [
+      "alis",
+      "5",
+      "0.00",
+      "0.00"
+    ]
+  ]
+}
