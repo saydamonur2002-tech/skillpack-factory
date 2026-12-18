@@ -36,10 +36,10 @@ sha256sum yedek-*.tar.gz > yedek-$(date -u +%Y%m%d).sha256
 - Kod bugün hiçbir koşu dizinini silmiyor. Elle temizlik, yedek alındıktan sonra:
 
 ```
-find /guvenli/kosular -mindepth 1 -maxdepth 1 -type d -mtime +GUN -print   # önce listele
+find /guvenli/kosular -mindepth 1 -maxdepth 1 -type d -mtime +7 -print   # önce listele
 ```
 
-- **Karar:** saklama süresi (GUN). Silme komutu bu yönergeye karar verildikten sonra yazılır.
+- **Karar (Sydm, 18 Aralık 2026):** koşu dizinleri 7 gün saklanır. Silme komutu henüz yazılmadı.
 
 ## 4. Güncelleme ve bağımlılık yamaları
 
