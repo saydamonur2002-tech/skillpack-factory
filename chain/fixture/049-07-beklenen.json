@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; SKU kodları ve adetler gerçek değer değildir. csv-table-read (ayraç virgül): sistem 6 satır, sayım 6 satır, hücreler metin. table-join left sistem, right sayım, keys [sku], iç birleşim: sütunlar sku, sistem_adet, sayim_adet; satırlar sol (sistem) sırasıyla. SKU-206 (sistemde var, sayılmamış) ve SKU-207 (sayımda var, sistemde yok) eşleşmez, DÜŞER (sınır durumu: eşleşmeyen satır raporda görünmez, sapma 0 ya da %100 yazılmaz). Kalan: SKU-201 120/120, SKU-202 32/33, SKU-203 160/155, SKU-204 75/72, SKU-205 40/44. table-column-subtract fark = sayim_adet − sistem_adet (kesin, kesir basamağı ikisinin büyüğü = 0): SKU-201 120 − 120 = 0 (sıfır fark, -0 yazılmaz); SKU-202 33 − 32 = 1; SKU-203 155 − 160 = -5 (eksi fark); SKU-204 72 − 75 = -3; SKU-205 44 − 40 = 4. table-column-divide sapma_orani = fark / sistem_adet, 4 basamak half_up (tam yarıda sıfırdan uzağa), tam 4 kesir basamağı yazılır; payda hiçbir satırda sıfır değil: SKU-201 0/120 = 0 → 0.0000; SKU-202 1/32 = 0.03125 → tam yarı → 0.0313 (sınır durumu); SKU-203 -5/160 = -0.03125 → tam yarı, sıfırdan uzağa → -0.0313 (sınır durumu); SKU-204 -3/75 = -0.04 → -0.0400; SKU-205 4/40 = 0.1 → 0.1000. table-xlsx-write: sayfa 'Sayim dogrulugu', başlık ve 5 satır; sistem_adet, sayim_adet, fark, sapma_orani sayı hücresi, sku metin.",
+  "sayfa": "Sayim dogrulugu",
+  "columns": [
+    "sku",
+    "sistem_adet",
+    "sayim_adet",
+    "fark",
+    "sapma_orani"
+  ],
+  "rows": [
+    [
+      "SKU-201",
+      "120",
+      "120",
+      "0",
+      "0.0000"
+    ],
+    [
+      "SKU-202",
+      "32",
+      "33",
+      "1",
+      "0.0313"
+    ],
+    [
+      "SKU-203",
+      "160",
+      "155",
+      "-5",
+      "-0.0313"
+    ],
+    [
+      "SKU-204",
+      "75",
+      "72",
+      "-3",
+      "-0.0400"
+    ],
+    [
+      "SKU-205",
+      "40",
+      "44",
+      "4",
+      "0.1000"
+    ]
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; ürün (SKU), lokasyon, raf, toplayıcı, sipariş, dalga, palet, irsaliye ve tedarikçi kodları, adetler, hacimler, süreler, saatler ve tarihler gerçek değer değildir; gerçek bir deponun verisi değildir. csv-table-read: 8 satır, hücreler metin. date-diff-days start gelis_tarihi, end kabul_tarihi, output gun_farki (kabul − geliş, takvim günü): IR-01 11-02→11-03 = 1; IR-02 11-02→11-05 = 3; IR-03 11-09→11-09 = 0 (aynı gün kabul, sınır durumu); IR-04 11-10→11-12 = 2; IR-05 11-16→11-18 = 2; IR-06 11-23→11-25 = 2; IR-07 11-28→12-02 = 4 (ay geçişi: Kasım 30 gün; 2, 3 ve 4 gün sonra 30 Kasım, 1 ve 2 Aralık); IR-08 11-30→12-01 = 1. table-column-stats value_columns [gun_farki], group_column tedarikci, decimals 2 (sözleşmeye göre gruplu; çıkış sütunları tedarikci, column, count, min, max, mean, stdev; irsaliye ve tarih sütunları düşer; gruplar ilk görülme sırasıyla TD-A, TD-B, TD-C): TD-A 1, 0, 2, 1 → n 4, min 0, max 2, μ = 4/4 = 1 → 1.00; V = (0 + 1 + 1 + 0)/3 = 2/3, s = 0.81649658… → 0.82. TD-B 3, 2, 4 → n 3, min 2, max 4, μ = 9/3 = 3 → 3.00; V = (0 + 1 + 1)/2 = 1, s = 1 → 1.00. TD-C tek kayıt 2 → n 1, min 2, max 2, μ 2.00, stdev boş hücre (\"\"; sözleşme gereği hata değil). min ve max en kısa biçimde (0, 2, 4). table-xlsx-write: sayfa Mal kabul, başlık ve 3 satır; count, min, max, mean sayı hücresi; stdev bilerek number_columns dışında bırakıldı (TD-C'nin boş stdev hücresi ondalık metin değildir, sayı sütunu olsa table-xlsx-write INVALID_INPUT verirdi), bu yüzden 0.82 ve 1.00 metin hücresi, TD-C'nin stdev'i boş metin hücresi; tedarikci ve column metin.",
+  "sayfa": "Mal kabul",
+  "columns": [
+    "tedarikci",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev"
+  ],
+  "rows": [
+    [
+      "TD-A",
+      "gun_farki",
+      "4",
+      "0",
+      "2",
+      "1.00",
+      "0.82"
+    ],
+    [
+      "TD-B",
+      "gun_farki",
+      "3",
+      "2",
+      "4",
+      "3.00",
+      "1.00"
+    ],
+    [
+      "TD-C",
+      "gun_farki",
+      "1",
+      "2",
+      "2",
+      "2.00",
+      ""
+    ]
+  ]
+}

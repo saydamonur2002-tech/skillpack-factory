@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; lokasyon ve SKU kodları, adetler ve kg değerleri gerçek değer değildir. csv-table-read (ayraç virgül): sistem 6 satır, sayım 6 satır, hücreler metin. table-join left sistem, right sayım, keys [lokasyon, sku] (sözleşme birden çok anahtara izin verir; eşleşme iki anahtar hücresinin ikisi de birebir eşitse): sütunlar lokasyon, sku, sistem_adet, sayim_adet; satırlar sol sırasıyla. L-A01/SKU-301 ↔ 43 ve L-A02/SKU-301 ↔ 22 (aynı SKU iki lokasyonda; lokasyon anahtarı ayırır, sayım dosyasındaki ters sıra sonucu değiştirmez). L-A03/SKU-302 ↔ 60. L-B01/SKU-303 sayılmamış → DÜŞER. Sayımdaki L-B01/SKU-304 (yanlış lokasyonda bulunan ürün) sistemde bu çift olmadığı için eşleşmez, DÜŞER (sınır durumu: yanlış lokasyonda bulunan ürün eşleşmez; ayrıca yalnız sku anahtar olsaydı sağdaki lokasyon sütunu soldakiyle çakışır ve girdi sözleşmeye göre geçersiz olurdu). L-B02/SKU-304 ↔ 7. L-C01/SKU-305 ↔ 13. table-column-subtract fark = sayim_adet − sistem_adet, kesin, kesir basamağı iki işlenenin büyüğü: L-A01 43 − 40 = 3 (artı fark); L-A02 22 − 25 = -3 (eksi fark); L-A03 60 − 60 = 0; L-B02 7 − 8 = -1; L-C01 13 − 12.50 = 0.50 (iki kesir basamağı, sınır durumu: ölçek büyük olandan). table-xlsx-write: sayfa 'Envanter sayim', başlık ve 5 satır; sistem_adet, sayim_adet, fark sayı hücresi; lokasyon, sku metin.",
+  "sayfa": "Envanter sayim",
+  "columns": [
+    "lokasyon",
+    "sku",
+    "sistem_adet",
+    "sayim_adet",
+    "fark"
+  ],
+  "rows": [
+    [
+      "L-A01",
+      "SKU-301",
+      "40",
+      "43",
+      "3"
+    ],
+    [
+      "L-A02",
+      "SKU-301",
+      "25",
+      "22",
+      "-3"
+    ],
+    [
+      "L-A03",
+      "SKU-302",
+      "60",
+      "60",
+      "0"
+    ],
+    [
+      "L-B02",
+      "SKU-304",
+      "8",
+      "7",
+      "-1"
+    ],
+    [
+      "L-C01",
+      "SKU-305",
+      "12.50",
+      "13",
+      "0.50"
+    ]
+  ]
+}

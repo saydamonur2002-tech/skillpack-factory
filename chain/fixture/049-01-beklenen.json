@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; ürün (SKU), lokasyon, raf, toplayıcı, sipariş, dalga, palet, irsaliye ve tedarikçi kodları, adetler, hacimler, süreler, saatler ve tarihler gerçek değer değildir; gerçek bir deponun verisi değildir. csv-table-read (ayraç virgül): 10 satır, bütün hücreler metin; bütün hacimler tek kesir basamaklı yazıldı (ölçek karışmaz). table-group-sum keys [bolge], sum_columns [kullanilan_m3, kapasite_m3]: sütunlar bolge, kullanilan_m3, kapasite_m3 (lokasyon düşer); gruplar ilk görülme sırasıyla A, B, C, D. A: L-A01 8.0 + L-A02 8.0 + L-A03 4.0 = 20.0 kullanılan, 8.0 + 8.0 + 4.0 = 20.0 kapasite (tam dolu bölge). B: 2.5 + 5.0 + 3.0 = 10.5; 6.0 + 6.0 + 4.0 = 16.0. C: 0.0 (boş lokasyon L-C01) + 1.5 + 2.5 = 4.0; 5.0 + 7.5 + 2.5 = 15.0 (L-C03 kendi başına tam dolu, bölge değil). D: tek lokasyon 9.0; 12.0. table-column-divide doluluk_orani = kullanilan_m3 / kapasite_m3, 4 basamak half_up: A 20.0 / 20.0 = 1 → 1.0000 (tam dolu); B 10.5 / 16.0 = 21/32 = 0.65625 → tam yarı → half_up 0.6563 (sınır durumu; half_even 0.6562 verirdi); C 4.0 / 15.0 = 0.26666… → 0.2667; D 9.0 / 12.0 = 0.75 → 0.7500. table-xlsx-write: sayfa Doluluk, başlık ve 4 satır; kullanilan_m3, kapasite_m3, doluluk_orani sayı hücresi, bolge metin.",
+  "sayfa": "Doluluk",
+  "columns": [
+    "bolge",
+    "kullanilan_m3",
+    "kapasite_m3",
+    "doluluk_orani"
+  ],
+  "rows": [
+    [
+      "A",
+      "20.0",
+      "20.0",
+      "1.0000"
+    ],
+    [
+      "B",
+      "10.5",
+      "16.0",
+      "0.6563"
+    ],
+    [
+      "C",
+      "4.0",
+      "15.0",
+      "0.2667"
+    ],
+    [
+      "D",
+      "9.0",
+      "12.0",
+      "0.7500"
+    ]
+  ]
+}
