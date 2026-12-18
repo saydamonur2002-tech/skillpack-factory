@@ -1,0 +1,72 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler (beyanname, kalem ve GTİP kodları, tutarlar, navlun, sigorta) uydurma örnektir; Gümrük Tarife Cetveli'nden ya da mevzuattan alınmamıştır. Çıktı gümrük kıymeti tespiti, tarife sınıflandırma kararı ya da vergi görüşü değildir. csv-table-read (ayraç virgül): 5 satır, hücreler metin (GTİP noktalı metin olarak kalır). cif-value-calc (id kalem, sigorta sütundan sigorta_bedeli, decimals 2): sigorta = sigorta_bedeli 2 basamağa half_up; cif = fob + navlun + sigorta_bedeli (kesin sigortayla), 2 basamağa half_up; iki sütun sigorta, cif bu sırayla en sona eklenir, girdi sütunları aynen kalır. K-1: sigorta 37.50; CIF 12500.00 + 850.00 + 37.50 = 13387.50. K-2 (sigortası 0, sınır): sigorta 0.00; CIF 4800.00 + 320.00 + 0.00 = 5120.00. K-3 (büyük tutar, 9 tam basamak): sigorta 2664000.00; CIF 875400000.00 + 12600000.00 + 2664000.00 = 890664000.00. K-4 (tam yarı): sigorta 4.125 → 4.13 (half_up); CIF 1530.00 + 95.50 + 4.125 = 1629.625 → 1629.63 (kesin sigortadan; yuvarlanmış sigortayla toplam 1629.63 olurdu, burada aynı). K-5: sigorta 6.80; CIF 2200.00 + 140.25 + 6.80 = 2347.05. table-xlsx-write: sayfa 'Beyanname', başlık ve 5 satır; fob, navlun, sigorta_bedeli, sigorta, cif sayı hücresi (en büyüğü 890664000.00, 11 anlamlı basamak ≤ 15); beyanname, kalem, gtip, para_birimi metin.",
+  "sayfa": "Beyanname",
+  "columns": [
+    "beyanname",
+    "kalem",
+    "gtip",
+    "para_birimi",
+    "fob",
+    "navlun",
+    "sigorta_bedeli",
+    "sigorta",
+    "cif"
+  ],
+  "rows": [
+    [
+      "BYN-01",
+      "K-1",
+      "8471.30.00.00",
+      "USD",
+      "12500.00",
+      "850.00",
+      "37.50",
+      "37.50",
+      "13387.50"
+    ],
+    [
+      "BYN-01",
+      "K-2",
+      "6109.10.00.00",
+      "USD",
+      "4800.00",
+      "320.00",
+      "0.00",
+      "0.00",
+      "5120.00"
+    ],
+    [
+      "BYN-01",
+      "K-3",
+      "8502.39.20.00",
+      "USD",
+      "875400000.00",
+      "12600000.00",
+      "2664000.00",
+      "2664000.00",
+      "890664000.00"
+    ],
+    [
+      "BYN-01",
+      "K-4",
+      "8504.40.30.00",
+      "USD",
+      "1530.00",
+      "95.50",
+      "4.125",
+      "4.13",
+      "1629.63"
+    ],
+    [
+      "BYN-01",
+      "K-5",
+      "3926.90.97.00",
+      "USD",
+      "2200.00",
+      "140.25",
+      "6.80",
+      "6.80",
+      "2347.05"
+    ]
+  ]
+}

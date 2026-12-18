@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; beyanname ve kalem kodları, tutarlar gerçek değer değildir. Sigorta oranı 0.0025 istekte verilen uydurma değerdir, Gümrük Tarife Cetveli'nden ya da mevzuattan alınmamıştır. Hiçbir çıktı gümrük kıymeti tespiti, tarife sınıflandırma kararı ya da vergi görüşü değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. cif-value-calc (insurance_rate 0.0025, decimals 2, half_up; sigorta = 0.0025 × (FOB + navlun), CIF = FOB + navlun + kesin sigorta, ikisi ayrı yuvarlanır): K-1: 12000.00 + 850.40 = 12850.40; sigorta 32.126 → 32.13; CIF 12882.526 → 12882.53. K-2: 4500.00 + 438.00 = 4938.00; sigorta 12.345 → tam yarı → 12.35 (sınır durumu); CIF 4950.345 → tam yarı → 4950.35. K-3: 7350.60 + 420.15 = 7770.75; sigorta 19.426875 → 19.43; CIF 7790.176875 → 7790.18. K-4 (navlun 0.00, sınır durumu): 2000.00; sigorta 5 → 5.00; CIF 2005.00. K-5: 15600.00 + 1275.80 = 16875.80; sigorta 42.1895 → 42.19; CIF 16917.9895 → 16917.99. K-6: 980.00 + 61.20 = 1041.20; sigorta 2.603 → 2.60; CIF 1043.803 → 1043.80. K-7: 3125.00 + 210.00 = 3335.00; sigorta 8.3375 → 8.34; CIF 3343.3375 → 3343.34. K-8: 640.50 + 39.50 = 680.00; sigorta 1.7 → 1.70; CIF 681.70. table-group-sum keys [beyanname, para_birimi], yazılan (yuvarlanmış) değerler kesin toplanır, bütün hücreler 2 kesirli: BYN-01/USD (K-1, K-2, K-4): FOB 12000.00 + 4500.00 + 2000.00 = 18500.00; navlun 850.40 + 438.00 + 0.00 = 1288.40; sigorta 32.13 + 12.35 + 5.00 = 49.48; CIF 12882.53 + 4950.35 + 2005.00 = 19837.88. BYN-02/EUR (K-3, K-6, K-7; K-7 araya BYN-03 girdikten sonra gelir): FOB 7350.60 + 980.00 + 3125.00 = 11455.60; navlun 420.15 + 61.20 + 210.00 = 691.35; sigorta 19.43 + 2.60 + 8.34 = 30.37; CIF 7790.18 + 1043.80 + 3343.34 = 12177.32. BYN-03/USD (K-5, K-8): FOB 16240.50; navlun 1315.30; sigorta 42.19 + 1.70 = 43.89; CIF 16917.99 + 681.70 = 17599.69. Sıra ilk görülme: BYN-01, BYN-02, BYN-03. Para birimleri ayrı toplanır, çevrilmez. table-xlsx-write: sayfa CIF, başlık ve 3 satır; fob, navlun, sigorta, cif sayı hücresi, beyanname ve para_birimi metin.",
+  "sayfa": "CIF",
+  "columns": [
+    "beyanname",
+    "para_birimi",
+    "fob",
+    "navlun",
+    "sigorta",
+    "cif"
+  ],
+  "rows": [
+    [
+      "BYN-01",
+      "USD",
+      "18500.00",
+      "1288.40",
+      "49.48",
+      "19837.88"
+    ],
+    [
+      "BYN-02",
+      "EUR",
+      "11455.60",
+      "691.35",
+      "30.37",
+      "12177.32"
+    ],
+    [
+      "BYN-03",
+      "USD",
+      "16240.50",
+      "1315.30",
+      "43.89",
+      "17599.69"
+    ]
+  ]
+}

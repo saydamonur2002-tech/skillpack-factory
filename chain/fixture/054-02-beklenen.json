@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; beyanname ve kalem kodları, GTİP kodları, matrahlar gerçek değer değildir. KDV oranları (0.20, 0.10, 0.01) istekte verilen uydurma değerlerdir, Gümrük Tarife Cetveli'nden ya da mevzuattan alınmamıştır. KDV matrahı (CIF + gümrük vergisi) başka yerde hesaplanmış olarak tabloda verilmiştir. Hiçbir çıktı gümrük kıymeti tespiti, tarife sınıflandırma kararı ya da vergi görüşü değildir. csv-table-read (ayraç virgül): kalem 9 satır, oran 6 satır, hücreler metin. table-join (keys [gtip], iç birleşim, birebir dizgi eşitliği): sütunlar beyanname, kalem, gtip, para_birimi, kdv_matrahi, kdv_orani; satırlar kalem sırasıyla. Sınır durumu: K-5'in GTİP'i 9503.00.99.00 oran tablosunda yok; sözleşmeye göre eşleşmeyen satır düşer (hata ya da uyarı yok), K-5 sonuçta görünmez ve BYN-12 toplamına girmez. Oran tablosundaki 8703.80.10.00 hiçbir kalemle eşleşmez, sonuca girmez. 8 satır kalır. table-column-multiply kdv = kdv_matrahi × kdv_orani, 2 kesir, half_up: K-1 48250.40 × 0.20 = 9650.08; K-2 12500.00 × 0.10 = 1250.00; K-3 1234.25 × 0.10 = 123.425 → tam yarı → 123.43 (sınır durumu); K-4 96100.80 × 0.20 = 19220.16; K-6 3560.35 × 0.01 = 35.6035 → 35.60; K-7 22075.00 × 0.10 = 2207.50; K-8 860.15 × 0.10 = 86.015 → tam yarı → 86.02; K-9 31999.99 × 0.20 = 6399.998 → 6400.00. table-group-sum keys [beyanname, para_birimi], sum [kdv_matrahi, kdv], bütün hücreler 2 kesirli: BYN-11/TRY (K-1, K-2, K-3, K-9): matrah 48250.40 + 12500.00 + 1234.25 + 31999.99 = 93984.64; KDV 9650.08 + 1250.00 + 123.43 + 6400.00 = 17423.51. BYN-12/TRY (K-4, K-6; K-5 düştü): matrah 96100.80 + 3560.35 = 99661.15; KDV 19220.16 + 35.60 = 19255.76. BYN-13/TRY (K-7, K-8): matrah 22075.00 + 860.15 = 22935.15; KDV 2207.50 + 86.02 = 2293.52. Sıra ilk görülme: BYN-11, BYN-12, BYN-13. table-xlsx-write: sayfa KDV, başlık ve 3 satır; kdv_matrahi ve kdv sayı hücresi.",
+  "sayfa": "KDV",
+  "columns": [
+    "beyanname",
+    "para_birimi",
+    "kdv_matrahi",
+    "kdv"
+  ],
+  "rows": [
+    [
+      "BYN-11",
+      "TRY",
+      "93984.64",
+      "17423.51"
+    ],
+    [
+      "BYN-12",
+      "TRY",
+      "99661.15",
+      "19255.76"
+    ],
+    [
+      "BYN-13",
+      "TRY",
+      "22935.15",
+      "2293.52"
+    ]
+  ]
+}

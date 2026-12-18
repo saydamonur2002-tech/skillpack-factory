@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler (sevkiyat ve tedarikçi kodları, FOB, navlun), sigorta oranı 0.003 ve USD/TRY kuru 34.5250 uydurma örnektir; Gümrük Tarife Cetveli'nden, mevzuattan ya da resmi bir kur kaynağından alınmamıştır. Çıktı gümrük kıymeti tespiti, tarife sınıflandırma kararı ya da vergi görüşü değildir. csv-table-read: 5 satır, hücreler metin. cif-value-calc (id sevkiyat, insurance_rate 0.003, decimals 2): sigorta_kesin = 0.003 × (fob + navlun), cif_kesin = fob + navlun + sigorta_kesin; ikisi ayrı ayrı 2 basamağa half_up; sigorta, cif en sona eklenir. S-1: 8200.00 + 610.00 = 8810.00; sigorta 26.43; CIF 8836.43. S-2: 4120.00 + 85.00 = 4205.00; sigorta 12.615 → 12.62 (TAM YARI, half_up); CIF 4217.615 → 4217.62. S-3: 15600.00 + 1240.00 = 16840.00; sigorta 50.52; CIF 16890.52. S-4: 2350.50 + 199.50 = 2550.00; sigorta 7.65; CIF 2557.65. S-5 (navlun 0): 980.00; sigorta 2.94; CIF 982.94. table-column-multiply maliyet_try = cif (yazılan, 2 basamaklı değer) × sabit 34.5250, 2 kesir, half_up: S-1 8836.43 × 34.5250 = 305077.74575 → 305077.75; S-2 4217.62 × 34.5250 = 145613.3305 → 145613.33; S-3 16890.52 × 34.5250 = 583145.203 → 583145.20; S-4 2557.65 × 34.5250 = 88302.86625 → 88302.87; S-5 982.94 × 34.5250 = 33936.0035 → 33936.00. table-group-sum keys [tedarikci], sum_columns [cif, maliyet_try] (sonuç sütunları tedarikci, cif, maliyet_try; ilk görülme sırası TED-1, TED-2, TED-3, TED-4; toplam kesin): TED-1 8836.43 / 305077.75; TED-2 (iki sevkiyat, S-2 ve S-4, arada S-3) 4217.62 + 2557.65 = 6775.27 ve 145613.33 + 88302.87 = 233916.20; TED-3 16890.52 / 583145.20; TED-4 982.94 / 33936.00. TL toplamı yuvarlanmış sevkiyat maliyetlerinin toplamıdır (TED-2 için toplam CIF × kur = 6775.27 × 34.5250 = 233916.19675 → 233916.20, burada aynı). table-xlsx-write: sayfa 'Ithalat maliyeti', başlık ve 4 satır; cif, maliyet_try sayı hücresi, tedarikci metin.",
+  "sayfa": "Ithalat maliyeti",
+  "columns": [
+    "tedarikci",
+    "cif",
+    "maliyet_try"
+  ],
+  "rows": [
+    [
+      "TED-1",
+      "8836.43",
+      "305077.75"
+    ],
+    [
+      "TED-2",
+      "6775.27",
+      "233916.20"
+    ],
+    [
+      "TED-3",
+      "16890.52",
+      "583145.20"
+    ],
+    [
+      "TED-4",
+      "982.94",
+      "33936.00"
+    ]
+  ]
+}

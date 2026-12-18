@@ -1,0 +1,21 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler (beyanname, kalem ve GTİP kodları, CIF tutarları) ve gümrük vergisi oranları uydurma örnektir; oranlar Gümrük Tarife Cetveli'nden ya da mevzuattan alınmamıştır. Çıktı gümrük kıymeti tespiti, tarife sınıflandırma kararı ya da vergi görüşü değildir. csv-table-read: kalem 8 satır, oran 4 satır, hücreler metin. table-join (keys [gtip], iç birleşim): sütunlar beyanname, kalem, gtip, cif, gv_orani; satırlar kalem sırasıyla. Sınır: 9403.60.10.00 oran tablosunda yok → BYN-02/K-2 ve BYN-03/K-1 düşer; BYN-03'ün tek kalemi düştüğü için BYN-03 sonuçta hiç görünmez (0 olarak yazılmaz). Kalan 6 satır: BYN-01/K-1, BYN-01/K-2, BYN-02/K-1, BYN-01/K-3, BYN-02/K-3, BYN-02/K-4. table-column-multiply gumruk_vergisi = cif × gv_orani, 2 kesir, half_up: BYN-01/K-1 13387.50 × 0 = 0 → 0.00 (oranı 0 olan GTİP, sınır); BYN-01/K-2 5120.00 × 0.12 = 614.40 → 614.40; BYN-02/K-1 4521.00 × 0.065 = 293.865 → 293.87 (TAM YARI, half_up yukarı); BYN-01/K-3 1629.63 × 0.027 = 44.00001 → 44.00; BYN-02/K-3 950.00 × 0 = 0 → 0.00; BYN-02/K-4 2347.05 × 0.12 = 281.646 → 281.65. table-group-sum keys [beyanname], sum_columns [cif, gumruk_vergisi] (sonuç sütunları beyanname, cif, gumruk_vergisi; kalem, gtip, gv_orani düşer; ilk görülme sırası BYN-01, BYN-02; toplam kesin, yuvarlanmaz): BYN-01 cif 13387.50 + 5120.00 + 1629.63 = 20137.13, vergi 0.00 + 614.40 + 44.00 = 658.40; BYN-02 cif 4521.00 + 950.00 + 2347.05 = 7818.05, vergi 293.87 + 0.00 + 281.65 = 575.52. Vergi toplamı yuvarlanmış kalem vergilerinin toplamıdır. table-xlsx-write: sayfa 'Gumruk vergisi', başlık ve 2 satır; cif, gumruk_vergisi sayı hücresi, beyanname metin.",
+  "sayfa": "Gumruk vergisi",
+  "columns": [
+    "beyanname",
+    "cif",
+    "gumruk_vergisi"
+  ],
+  "rows": [
+    [
+      "BYN-01",
+      "20137.13",
+      "658.40"
+    ],
+    [
+      "BYN-02",
+      "7818.05",
+      "575.52"
+    ]
+  ]
+}

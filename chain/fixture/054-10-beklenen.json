@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Vergi kimlik numaraları ve firma kodları elle kurulmuş uydurma örnektir; gerçek bir mükellefe ait olarak seçilmemiştir. Yalnız biçim ve kontrol hanesi aritmetiği denetlenir; GİB kaydı, etkinlik ya da unvan eşleşmesi denetlenmez. Çıktı vergi ya da hukuki görüş değildir. csv-table-read: 7 satır, hücreler metin; FRM-6 alanı tırnaklı ' 1904263583', baştaki boşluk korunur (kırpma yok). tax-id-check (number_column vkn, digits_column rakamlar, valid_column gecerli): biçim ^[0-9]{10}$; i = 1…9 için t = (di + 10 − i) mod 10, t = 9 ise katkı 9, değilse katkı = (t × 2^(10−i)) mod 9; ağırlıklar 512, 256, 128, 64, 32, 16, 8, 4, 2; S = Σ katkı; k = (10 − S mod 10) mod 10; k = d10 ise true. FRM-1 1720493863 (konum: di, t, t×2^(10−i), katkı): i1 1, t 0, 0, 0; i2 7, t 5, 5×256 = 1280, 1280 mod 9 = 2; i3 2, t 9, —, 9; i4 0, t 6, 6×64 = 384, 6; i5 4, t 9, —, 9; i6 9, t 3, 3×16 = 48, 3; i7 3, t 6, 6×8 = 48, 3; i8 8, t 0, 0, 0; i9 6, t 7, 7×2 = 14, 5. S = 0+2+9+6+9+3+3+0+5 = 37; k = (10 − 7) mod 10 = 3 = d10 → true. FRM-2 1583074269: i1 1, t 0, 0, 0; i2 5, t 3, 3×256 = 768, 3; i3 8, t 5, 5×128 = 640, 1; i4 3, t 9, —, 9; i5 0, t 5, 5×32 = 160, 7; i6 7, t 1, 1×16 = 16, 7; i7 4, t 7, 7×8 = 56, 2; i8 2, t 4, 4×4 = 16, 7; i9 6, t 7, 7×2 = 14, 5. S = 0+3+1+9+7+7+2+7+5 = 41; k = (10 − 1) mod 10 = 9 = d10 → true. FRM-7 1904263583: i1 1, t 0, 0, 0; i2 9, t 7, 7×256 = 1792, 1; i3 0, t 7, 7×128 = 896, 5; i4 4, t 0, 0, 0; i5 2, t 7, 7×32 = 224, 8; i6 6, t 0, 0, 0; i7 3, t 6, 6×8 = 48, 3; i8 5, t 7, 7×4 = 28, 1; i9 8, t 9, —, 9. S = 0+1+5+0+8+0+3+1+9 = 27; k = (10 − 7) mod 10 = 3 = d10 → true. FRM-3 1639402758 (kontrol hanesi yanlış): i1 1, t 0, 0; i2 6, t 4, 4×256 = 1024, 7; i3 3, t 0, 0; i4 9, t 5, 5×64 = 320, 5; i5 4, t 9, 9; i6 0, t 4, 4×16 = 64, 1; i7 2, t 5, 5×8 = 40, 4; i8 7, t 9, 9; i9 5, t 6, 6×2 = 12, 3. S = 0+7+0+5+9+1+4+9+3 = 38; k = 2 ≠ 8 → false; rakamlar hücrenin kendisi 1639402758. FRM-4 172049386 (9 hane) → biçim bozuk: rakamlar '', gecerli false. FRM-5 15830A4269 (harf) → biçim bozuk. FRM-6 ' 1904263583' (baştaki boşluk; rakamları FRM-7 ile aynı ve kontrol hanesi tutardı, ama kırpma yapılmaz) → biçim bozuk. Satır sırası ve girdi hücreleri aynen; rakamlar, gecerli en sona. table-xlsx-write: sayfa 'VKN', number_columns verilmez, bütün hücreler metin; FRM-6'nın baştaki boşluğu korunur.",
+  "sayfa": "VKN",
+  "columns": [
+    "firma",
+    "vkn",
+    "rakamlar",
+    "gecerli"
+  ],
+  "rows": [
+    [
+      "FRM-1",
+      "1720493863",
+      "1720493863",
+      "true"
+    ],
+    [
+      "FRM-2",
+      "1583074269",
+      "1583074269",
+      "true"
+    ],
+    [
+      "FRM-3",
+      "1639402758",
+      "1639402758",
+      "false"
+    ],
+    [
+      "FRM-4",
+      "172049386",
+      "",
+      "false"
+    ],
+    [
+      "FRM-5",
+      "15830A4269",
+      "",
+      "false"
+    ],
+    [
+      "FRM-6",
+      " 1904263583",
+      "",
+      "false"
+    ],
+    [
+      "FRM-7",
+      "1904263583",
+      "1904263583",
+      "true"
+    ]
+  ]
+}
