@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı (kesir aritmetiğiyle denetlendi). Bütün poliçe, prim, hasar, araç değeri ve oran değerleri uydurma örnektir; mevzuattan, Teknik Karşılıklar Yönetmeliği'nden, TRAMER'den ya da yayımlanmış tablolardan alınmamıştır. Çıktı aktüer görüşü, rezerv yeterlilik raporu ya da hukuki görüş değildir. csv-table-read iki kez: araç 7 satır, değer 5 satır, hücreler metin. table-join left araç, right değer, keys [model_kodu, yil], iç birleşim, birebir dizgi eşitliği: sütunlar police, model_kodu, yil, ardından değer tablosunun anahtar olmayan sütunu arac_degeri; satırlar araç sırasıyla. P-41 (M-A1, 2022) → 873450; P-42 (M-B2, 2024) → 1150000; P-43 (M-A1, 2023) → 960000; P-44 (M-C3, 2021) → 642380.60; P-46 (M-B2, 2024) → 1150000 (aynı değer satırı iki araca eşleşir); P-47 (M-D4, 2019) değer tablosunda yok, iç birleşimde DÜŞER (sınır durumu; tabloda hiç görünmez); P-48 (M-A1, 2022) → 873450. Değer tablosundaki M-C3/2022 satırı hiçbir araçla eşleşmez, sonuca girmez. table-column-multiply kasko_primi = arac_degeri × 0.0215 (uydurma oran), 2 basamak half_up: 873450 × 0.0215 = 18779.175, tam yarı → 18779.18 (half_even olsaydı 18779.18 de olurdu, 7 tek); 1150000 × 0.0215 = 24725 → 24725.00; 960000 × 0.0215 = 20640 → 20640.00; 642380.60 × 0.0215 = 13811.1829 → 13811.18. Sonuç 6 satır. table-xlsx-write: sayfa 'Kasko deger'; arac_degeri ve kasko_primi sayı hücresi, police, model_kodu, yil metin.",
+  "sayfa": "Kasko deger",
+  "columns": [
+    "police",
+    "model_kodu",
+    "yil",
+    "arac_degeri",
+    "kasko_primi"
+  ],
+  "rows": [
+    [
+      "P-41",
+      "M-A1",
+      "2022",
+      "873450",
+      "18779.18"
+    ],
+    [
+      "P-42",
+      "M-B2",
+      "2024",
+      "1150000",
+      "24725.00"
+    ],
+    [
+      "P-43",
+      "M-A1",
+      "2023",
+      "960000",
+      "20640.00"
+    ],
+    [
+      "P-44",
+      "M-C3",
+      "2021",
+      "642380.60",
+      "13811.18"
+    ],
+    [
+      "P-46",
+      "M-B2",
+      "2024",
+      "1150000",
+      "24725.00"
+    ],
+    [
+      "P-48",
+      "M-A1",
+      "2022",
+      "873450",
+      "18779.18"
+    ]
+  ]
+}

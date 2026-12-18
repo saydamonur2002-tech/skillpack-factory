@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı (kesir aritmetiği ve takvim günü sırasıyla denetlendi). Bütün poliçe, prim, hasar, araç değeri ve oran değerleri uydurma örnektir; mevzuattan, Teknik Karşılıklar Yönetmeliği'nden, TRAMER'den ya da yayımlanmış tablolardan alınmamıştır. Çıktı aktüer görüşü, rezerv yeterlilik raporu ya da hukuki görüş değildir. csv-table-read: 8 satır, hücreler metin. unearned-premium (değerleme 2026-12-31, decimals 2; T = bitiş − başlangıç, K = min(max(bitiş − değerleme, 0), T), U = prim × K / T kesin, half_up 2 basamak, E = prim − U_y; bütün primler 0.01'in katı): P-31 Kasko 2026-03-15→2027-03-15: T 365; K = 31 + 28 + 15 = 74; U = 1825 × 74 / 365 = 370 → 370.00; E 1455.00 (değerleme süre içinde). P-32 Yangin 2025-08-15→2028-08-15: T = 365 + 365 + 366 = 1096 (2028-02-29 içeride, artık yıl); K = 365 + 228 = 593; U = 4500 × 593 / 1096 = 2434.76277… → 2434.76; E = 4500.00 − 2434.76 = 2065.24. P-33 Seyahat 2026-12-02→2027-01-01: T 30; K 1; U = 300.45 / 30 = 10.015, tam yarı → half_up 10.02; E = 300.45 − 10.02 = 290.43 (kazanılmış ayrıca yuvarlanmaz). P-34 Kasko 2027-01-10→2028-01-10 (değerleme başlangıçtan önce): T 365; bitiş − değerleme 375 > T → K 365; U 2400.40; E 0.00. P-36 Yangin 2026-10-01→2027-10-01: T 365; K 274; U = 730 × 274 / 365 = 548 → 548.00; E 182.00. P-37 Kasko 2025-06-01→2026-06-01 (değerleme bitişten sonra): T 365; bitiş − değerleme −213 → K 0; U 0.00; E 960.40. P-38 Seyahat 2026-12-31→2027-01-30 (değerleme tam başlangıçta, sınır): T 30; K 30; U 150.00; E 0.00. P-39 Yangin 2025-12-31→2026-12-31 (değerleme tam bitişte, sınır): T 365; K 0; U 0.00; E 600.00. table-group-sum keys [brans], sum_columns [kazanilmamis_prim, kazanilmis_prim]; police, baslangic, bitis, prim, sure_gun, kalan_gun sonuçta yer almaz; gruplar ilk görülme sırasıyla Kasko, Yangin, Seyahat. Kasko: U 370.00 + 2400.40 + 0.00 = 2770.40; E 1455.00 + 0.00 + 960.40 = 2415.40. Yangin: U 2434.76 + 548.00 + 0.00 = 2982.76; E 2065.24 + 182.00 + 600.00 = 2847.24. Seyahat: U 10.02 + 150.00 = 160.02; E 290.43 + 0.00 = 290.43. Denetim: branş toplamı U + E = prim toplamı (Kasko 5185.80, Yangin 5830.00, Seyahat 450.45). table-xlsx-write: sayfa 'Kazanilmamis prim', başlık ve 3 satır; iki prim sütunu sayı hücresi.",
+  "sayfa": "Kazanilmamis prim",
+  "columns": [
+    "brans",
+    "kazanilmamis_prim",
+    "kazanilmis_prim"
+  ],
+  "rows": [
+    [
+      "Kasko",
+      "2770.40",
+      "2415.40"
+    ],
+    [
+      "Yangin",
+      "2982.76",
+      "2847.24"
+    ],
+    [
+      "Seyahat",
+      "160.02",
+      "290.43"
+    ]
+  ]
+}

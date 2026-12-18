@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler, oranlar ve tablolar uydurma örnektir; mevzuattan, Teknik Karşılıklar Yönetmeliği'nden, TRAMER'den ya da yayımlanmış mortalite tablolarından alınmamıştır. Çıktı aktüer görüşü, rezerv yeterlilik raporu ya da hukuki görüş değildir. csv-table-read: 8 satır, prim hücreleri hep 2 kesir basamaklı. table-column-multiply devredilen = prim × 0.35, 2 kesir, half_up (her satır ayrı yuvarlanır): P-31 18451.10 × 0.35 = 6457.885 → tam yarı → 6457.89 (sınır durumu); P-32 7240.10 × 0.35 = 2534.035 → tam yarı → 2534.04 (sınır durumu); P-33 22310.00 × 0.35 = 7808.5 → 7808.50; P-34 4980.60 × 0.35 = 1743.21; P-36 9875.40 × 0.35 = 3456.39; P-37 −450.40 × 0.35 = −157.64 (ristorno, kesin, yuvarlama yok); P-38 3125.80 × 0.35 = 1094.03; P-39 12640.70 × 0.35 = 4424.245 → tam yarı → 4424.25. table-group-sum keys [brans], sum_columns [prim, devredilen]; sütunlar brans, prim, devredilen (police düşer); sıra ilk görülme Kasko, Yangin, Nakliyat; toplanan iki sütun da 2 kesir basamaklı, toplam 2 basamakla yazılır: Kasko prim 18451.10 + 22310.00 − 450.40 = 40310.70, devredilen 6457.89 + 7808.50 − 157.64 = 14108.75; Yangin prim 7240.10 + 9875.40 + 12640.70 = 29756.20, devredilen 2534.04 + 3456.39 + 4424.25 = 10414.68; Nakliyat prim 4980.60 + 3125.80 = 8106.40, devredilen 1743.21 + 1094.03 = 2837.24. Not: devredilen toplamı yuvarlanmış satır paylarının toplamıdır; Kasko'da kesin %35 = 14108.745, Yangin'de 10414.67 olurdu (satır bazlı yuvarlama farkı, beklenen değer satır toplamıdır). table-xlsx-write: sayfa Kotpar, başlık ve 3 satır; prim ve devredilen sayı hücresi.",
+  "sayfa": "Kotpar",
+  "columns": [
+    "brans",
+    "prim",
+    "devredilen"
+  ],
+  "rows": [
+    [
+      "Kasko",
+      "40310.70",
+      "14108.75"
+    ],
+    [
+      "Yangin",
+      "29756.20",
+      "10414.68"
+    ],
+    [
+      "Nakliyat",
+      "8106.40",
+      "2837.24"
+    ]
+  ]
+}
