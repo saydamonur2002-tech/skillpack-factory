@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 6 satır (yol, deger, kampanya), hücreler metin. attribution-model ayırıcı '>', oran ρ = 0.75 = 3/4, 2 basamak half_up; kampanya sütunu denetlenmez ve çıkışa taşınmaz; dört model tek çağrıda birlikte (kip alanı yok). Yol 1 arama>eposta>arama, v = 120 (aynı kanal iki kez): ilk arama 120, son arama 120; doğrusal her temasa 40 → arama 80, eposta 40; azalan ağırlıklar k = 2, 1, 0 → 9/16, 3/4, 1, Σw = 37/16 → arama 120·(9/16 + 1)/(37/16) = 3000/37, eposta 120·(12/16)/(37/16) = 1440/37. Yol 2 sosyal, v = 80 (tek temas): dört modelde de sosyal 80. Yol 3 eposta>sosyal>arama, v = 0 (değeri 0 olan yol): bütün paylara 0 ekler. Yol 4 sosyal>arama, v = 64: ilk sosyal 64, son arama 64; doğrusal 32 ve 32; azalan ağırlıklar 3/4 ve 1, Σw = 7/4 → sosyal 192/7, arama 256/7. Yol 5 video>eposta>sosyal, v = 100: ilk video 100, son sosyal 100; doğrusal her temasa 100/3; azalan video 900/37, eposta 1200/37, sosyal 1600/37. Yol 6 eposta>arama, v = 45.5: ilk eposta 45.5, son arama 45.5; doğrusal 22.75 ve 22.75; azalan eposta 45.5·(3/7) = 19.5, arama 26. Kanal toplamları (kesin, sonra yuvarlama): arama ilk 120 → 120.00; son 120 + 64 + 45.5 = 229.5 → 229.50; doğrusal 80 + 32 + 22.75 = 134.75 → 134.75; azalan 3000/37 + 256/7 + 26 = 37206/259 = 143.6525… → 143.65. eposta ilk 45.5 → 45.50; son 0 → 0.00; doğrusal 40 + 100/3 + 22.75 = 1153/12 = 96.0833… → 96.08; azalan 1440/37 + 1200/37 + 19.5 = 6723/74 = 90.8513… → 90.85. sosyal ilk 80 + 64 = 144 → 144.00; son 80 + 100 = 180 → 180.00; doğrusal 80 + 32 + 100/3 = 436/3 = 145.333… → 145.33; azalan 80 + 192/7 + 1600/37 = 39024/259 = 150.6718… → 150.67. video ilk 100 → 100.00; son 0 → 0.00; doğrusal 100/3 = 33.333… → 33.33; azalan 900/37 = 24.3243… → 24.32. Satır sırası kod noktası sırası: arama, eposta, sosyal, video. Toplam dönüşüm değeri 409.5; ilk ve son temas yazılı toplamları 409.50, doğrusal ve azalan yazılı toplamları 409.49: yuvarlanmış payların toplamı toplam değere tam eşit değil, beceri düzeltme yapmaz. table-xlsx-write sayfa Atif; dört pay sütunu sayı hücresi, kanal metin. Atıf payları kural tabanlı dağıtım hesabıdır, nedensel etki ölçüsü değildir. Veriler uydurma örnektir (kampanya ve kanal kodları, sayılar gerçek değil). Hiçbir çıktı reklam bütçesi kararı, istatistik danışmanlığı, denetlenmiş kampanya raporu ya da yatırım tavsiyesi değildir.",
+  "sayfa": "Atif",
+  "columns": [
+    "kanal",
+    "ilk_temas",
+    "son_temas",
+    "dogrusal",
+    "zamanla_azalan"
+  ],
+  "rows": [
+    [
+      "arama",
+      "120.00",
+      "229.50",
+      "134.75",
+      "143.65"
+    ],
+    [
+      "eposta",
+      "45.50",
+      "0.00",
+      "96.08",
+      "90.85"
+    ],
+    [
+      "sosyal",
+      "144.00",
+      "180.00",
+      "145.33",
+      "150.67"
+    ],
+    [
+      "video",
+      "100.00",
+      "0.00",
+      "33.33",
+      "24.32"
+    ]
+  ]
+}

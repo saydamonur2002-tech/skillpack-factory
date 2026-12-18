@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 12 olay satırı (tarih, asama, kanal), her satır bir kişinin bir aşamaya ulaşması. table-group-count keys [asama], output_column kisi: tarih ve kanal düşer; gruplar ilk görülme sırasıyla gelir (sıralama yapılmaz; aşama adlarındaki 1-, 2-, 3- önekleri yalnız okumayı kolaylaştırır): 1-ziyaret 8, 2-sepet 3, 3-siparis 1 (8 + 3 + 1 = 12). Aşamaların ilk görülme sırası huni sırasıyla aynıdır; CSV'de aşamalar karışık sırada olsa da ilk görülmeler 1-ziyaret (1. satır), 2-sepet (2. satır), 3-siparis (4. satır). table-column-divide donusum_orani = kisi / 8, payda sabit ({\"constant\": \"8\"}): ilk aşamanın sayısı yalnız ilk satırda durduğundan sütun paydası kurulamaz; sözleşme sabit paydaya izin verir ve 8 bu örnek verinin 1-ziyaret sayısıdır. 2 basamak half_up: 1-ziyaret 8/8 = 1 → 1.00; 2-sepet 3/8 = 0.375 → tam yarı, sıfırdan uzağa → 0.38; 3-siparis 1/8 = 0.125 → tam yarı → 0.13 (half_even olsaydı 0.12). table-xlsx-write sayfa Huni; kisi ve donusum_orani sayı hücresi, asama metin. Veriler uydurma örnektir (kampanya ve kanal kodları, sayılar gerçek değil). Hiçbir çıktı reklam bütçesi kararı, istatistik danışmanlığı, denetlenmiş kampanya raporu ya da yatırım tavsiyesi değildir.",
+  "sayfa": "Huni",
+  "columns": [
+    "asama",
+    "kisi",
+    "donusum_orani"
+  ],
+  "rows": [
+    [
+      "1-ziyaret",
+      "8",
+      "1.00"
+    ],
+    [
+      "2-sepet",
+      "3",
+      "0.38"
+    ],
+    [
+      "3-siparis",
+      "1",
+      "0.13"
+    ]
+  ]
+}

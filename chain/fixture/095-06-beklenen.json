@@ -1,0 +1,76 @@
+{
+  "aciklama": "Elle hesaplandı (tarih, kesir ve sayımlar ayrıca kendi datetime/Fraction betiğimle denetlendi; hiçbir beceri kodu çalıştırılmadı). Veriler uydurma örnektir: kanal, kampanya, gösterim, tıklama, harcama, gelir, dönüşüm, müşteri ve bütçe değerleri gerçek değildir. Hiçbir çıktı reklam bütçesi kararı, istatistik danışmanlığı, denetlenmiş kampanya raporu ya da yatırım tavsiyesi değildir. csv-table-read (ayraç virgül): 12 satır, hücreler metin. rfm-score (as_of 2026-12-15, r_edges [30, 90], f_edges [2, 4], m_edges [300, 1000], decimals 2): MK-A: 2026-11-15 100.00, 2026-10-20 200.00; en geç 2026-11-15 → recency 15 (15 kasım → 30 kasım) + 15 (30 kasım → 15 aralık) = 30 gün; frequency 2; M = 300 → 300.00. r: 30 ≤ 30 (eşit, dahil) ve ≤ 90 → 3; f: 2 ≥ 2 (eşit) → 2; m: 300 ≥ 300 (eşit), < 1000 → 2 → 322 (sınır durumu: üç değer de eşiğe tam eşit). MK-B: 2026-08-12 150.00, 2026-11-15 150.00; en geç 2026-11-15 → recency 30; frequency 2; M = 300 → 300.00 → 322. MK-A ile MK-B tarihleri ve tutarları farklı olduğu hâlde R, F, M ve puanları birebir eşittir (eşit değerli müşteriler); iki ayrı satır olarak, customer sırasıyla yazılır. MK-C: tek satır 2026-09-16 1000 → recency 14 (16 eylül → 30 eylül) + 31 (ekim) + 30 (kasım) + 15 = 90 gün; frequency 1; M = 1000 → 1000.00. r: 90 > 30, 90 ≤ 90 (eşit) → 2; f: 1 < 2 → 1; m: 1000 ≥ 1000 (eşit) → 3 → 213. MK-D: tek satır 2026-09-15 999.995 → recency 91 gün (eşiğin bir gün üstü); frequency 1; M = 999.995 → half_up 1000.00 yazılır ama kesin M < 1000 → m 2 (sınır durumu: yazılan değer eşiğe eşit görünür, eşik geçilmemiştir). r: 91 > 90 → 1; f 1 → 112. MK-E: 2026-12-15 0, 2026-12-01 60.00, 2026-11-02 80.00, 2026-10-01 20.40; en geç 2026-12-15 = as_of → recency 0 (as_of'a eşit tarih geçerli); frequency 4; M = 0 + 60 + 80 + 20.40 = 160.40 (sıfır tutarlı sipariş geçerli, sıklığa katılır). r 3; f: 4 ≥ 2 ve 4 ≥ 4 (eşit) → 3; m: 160.40 < 300 → 1 → 331. MK-F: 2026-08-31 1340.75, 2026-06-30 400; en geç 2026-08-31 → recency 30 (31 ağustos → 30 eylül) + 31 (30 eylül → 31 ekim) + 30 (31 ekim → 30 kasım) + 15 (30 kasım → 15 aralık) = 106 gün; frequency 2; M = 1740.75. r: 106 > 90 → 1; f: 2 ≥ 2 → 2; m: 1740.75 ≥ 1000 → 3 → 123. Satır sırası customer artan (Python dizgi karşılaştırması): MK-A < MK-B < MK-C < MK-D < MK-E < MK-F. siparis sütunu çıkışa taşınmaz; segment adı üretilmez (sözleşmede kapsam dışı). table-xlsx-write: sayfa RFM, başlık ve 6 satır; recency_days, frequency, monetary, r_score, f_score, m_score sayı hücresi; customer ve rfm metin (rfm bir koddur).",
+  "sayfa": "RFM",
+  "columns": [
+    "customer",
+    "recency_days",
+    "frequency",
+    "monetary",
+    "r_score",
+    "f_score",
+    "m_score",
+    "rfm"
+  ],
+  "rows": [
+    [
+      "MK-A",
+      "30",
+      "2",
+      "300.00",
+      "3",
+      "2",
+      "2",
+      "322"
+    ],
+    [
+      "MK-B",
+      "30",
+      "2",
+      "300.00",
+      "3",
+      "2",
+      "2",
+      "322"
+    ],
+    [
+      "MK-C",
+      "90",
+      "1",
+      "1000.00",
+      "2",
+      "1",
+      "3",
+      "213"
+    ],
+    [
+      "MK-D",
+      "91",
+      "1",
+      "1000.00",
+      "1",
+      "1",
+      "2",
+      "112"
+    ],
+    [
+      "MK-E",
+      "0",
+      "4",
+      "160.40",
+      "3",
+      "3",
+      "1",
+      "331"
+    ],
+    [
+      "MK-F",
+      "106",
+      "2",
+      "1740.75",
+      "1",
+      "2",
+      "3",
+      "123"
+    ]
+  ]
+}
