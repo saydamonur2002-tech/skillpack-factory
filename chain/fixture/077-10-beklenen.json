@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 9 satır, hücreler metin. table-threshold-flag column teklif_sayisi, yalnız lower 2 (dahil), output_column bayrak: değer < 2 → low, aksi → ok (upper yok, high yazılmaz). IH-41 1 low; IH-42 4 ok; IH-43 2 = eşik → ok (sınır durumu); IH-44 1 low; IH-45 1 low; IH-46 6 ok; IH-47 3 ok; IH-48 2 = eşik → ok; IH-49 1 low. table-group-count keys [bayrak, idare], output_column ihale_sayisi: çıkış sütunları bayrak, idare, ihale_sayisi (ihale, alim_turu, teklif_sayisi düşer); gruplar ilk görülme sırasıyla: (low, ID-11) IH-41, IH-49 → 2; (ok, ID-12) IH-42, IH-48 → 2; (ok, ID-11) IH-43, IH-46 → 2; (low, ID-13) IH-44 → 1; (low, ID-12) IH-45 → 1; (ok, ID-13) IH-47 → 1. Toplam 9 satır = 4 low + 5 ok. table-xlsx-write: sayfa 'Kırmızı bayrak', ihale_sayisi sayı hücresi. 'low' yalnız uydurma bir inceleme göstergesidir (tek teklif); usulsüzlük tespiti değildir. Veriler uydurma örnektir (idare, ihale, kalem, talep, tutar ve tarih değerleri gerçek değildir); 'teklif sayısı 2'den az' göstergesi ve 2 eşiği uydurmadır, yürürlükteki mevzuatla karşılaştırılmamıştır. Çıktı resmî ihale kararı, hukuki görüş, teklif tavsiyesi ya da usulsüzlük tespiti değildir.",
+  "sayfa": "Kırmızı bayrak",
+  "columns": [
+    "bayrak",
+    "idare",
+    "ihale_sayisi"
+  ],
+  "rows": [
+    [
+      "low",
+      "ID-11",
+      "2"
+    ],
+    [
+      "ok",
+      "ID-12",
+      "2"
+    ],
+    [
+      "ok",
+      "ID-11",
+      "2"
+    ],
+    [
+      "low",
+      "ID-13",
+      "1"
+    ],
+    [
+      "low",
+      "ID-12",
+      "1"
+    ],
+    [
+      "ok",
+      "ID-13",
+      "1"
+    ]
+  ]
+}
