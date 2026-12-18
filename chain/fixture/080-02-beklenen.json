@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır; çıktı resmî fatura, vergi beyanı ya da ticari karar değildir; konaklama vergisi hesaplanmaz. csv-table-read (ayraç virgül): 8 satır. date-diff-days (start giris, end cikis, gece = cikis − giris takvim günü): RZ-21 2026-01-30 → 2026-02-02: ay geçişi, 30, 31 Ocak ve 1 Şubat = 3; RZ-22 2026-12-30 → 2027-01-02: yıl geçişi = 3; RZ-23 2027-02-27 → 2027-03-02: artık olmayan şubat (28 gün) = 3; RZ-24 2028-02-28 → 2028-03-01: artık yıl, 29 Şubat sayılır = 2; RZ-25 2026-03-14 → 2026-03-15: tek gece = 1; RZ-26 2026-07-18 → 2026-07-18: aynı gün (günübirlik, sınır durumu) = 0; RZ-27 2026-08-10 → 2026-08-17 = 7; RZ-28 2026-11-28 → 2026-12-03: ay geçişi, kasım 30 gün = 5. table-group-sum (keys [oda_tipi], sum_columns [gece]): rezervasyon, giris, cikis sütunları düşer; tam sayı toplamlar kesirsiz. STD: 3 + 3 + 1 = 7; DLX: 3 + 0 + 5 = 8; SUI: 2 + 7 = 9. Sıra ilk görülme: STD, DLX, SUI. table-xlsx-write: sayfa Gece sayisi, başlık ve 3 satır; gece sayı hücresi, oda_tipi metin.",
+  "sayfa": "Gece sayisi",
+  "columns": [
+    "oda_tipi",
+    "gece"
+  ],
+  "rows": [
+    [
+      "STD",
+      "7"
+    ],
+    [
+      "DLX",
+      "8"
+    ],
+    [
+      "SUI",
+      "9"
+    ]
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir). Bütün veriler (rezervasyon, oda, misafir, tarih, tutar, oran, maliyet) uydurma örnektir; çıktı resmî fatura, vergi beyanı ya da ticari karar değildir. Maliyetler uydurmadır: boş oda 180, geri çevrilen misafir 420 (aynı birim). csv-table-read: 12 satır. overbooking-level: m = 12, N = 2, 4, 3, 1, 6, 3, 2, 7, 3, 4, 2, 0 (sıralı 0, 1, 2, 2, 2, 3, 3, 3, 4, 4, 6, 7; ΣN = 37). E_bos(b) = Σmax(N−b,0)/12, E_geri(b) = Σmax(b−N,0)/12, C = 180·E_bos + 420·E_geri. b=0: 37/12 = 3.0833… → 3.08; 0 → 0.00; C = 555 → 555.00. b=1: 26/12 = 13/6 = 2.1666… → 2.17; 1/12 = 0.0833… → 0.08; C = 390 + 35 = 425 → 425.00. b=2: 16/12 = 4/3 → 1.33; 3/12 = 1/4 → 0.25; C = 180·4/3 + 420·1/4 = 345 → 345.00. b=3: 9/12 = 3/4 → 0.75; 8/12 = 2/3 → 0.67; C = 135 + 280 = 415 → 415.00. b=4: 5/12 → 0.42; 16/12 = 4/3 → 1.33; C = 75 + 560 = 635 → 635.00. b=5: 3/12 = 1/4 → 0.25; 26/12 = 13/6 → 2.17; C = 45 + 910 = 955 → 955.00. b=6: 1/12 → 0.08; 36/12 = 3 → 3.00; C = 15 + 1260 = 1275 → 1275.00. En küçük kesin C = 345, b = 2 (uçta değil; eşitlik yok). Kritik oran çapraz denetimi: r = 180/(180+420) = 3/10; F(0) = 1/12, F(1) = 2/12 < 3/10; F(2) = 5/12 ≥ 3/10 → b = 2 (uyumlu; min(2, 6) = 2). Sınır durumu: GN-22 gelmeyen 0; GN-18 gelmeyen 7 > max_overbook 6 (geçerli). Çıktı yeni tablo, b = 0…6, 7 satır; en_iyi sütununda b = 2 'EN IYI', diğerleri '-'. table-xlsx-write: sayfa Fazla rezervasyon, başlık ve 7 satır; b ve üç beklenen değer sütunu sayı hücresi, en_iyi metin.",
+  "sayfa": "Fazla rezervasyon",
+  "columns": [
+    "b",
+    "beklenen_bos_oda",
+    "beklenen_geri_cevrilen",
+    "beklenen_maliyet",
+    "en_iyi"
+  ],
+  "rows": [
+    [
+      "0",
+      "3.08",
+      "0.00",
+      "555.00",
+      "-"
+    ],
+    [
+      "1",
+      "2.17",
+      "0.08",
+      "425.00",
+      "-"
+    ],
+    [
+      "2",
+      "1.33",
+      "0.25",
+      "345.00",
+      "EN IYI"
+    ],
+    [
+      "3",
+      "0.75",
+      "0.67",
+      "415.00",
+      "-"
+    ],
+    [
+      "4",
+      "0.42",
+      "1.33",
+      "635.00",
+      "-"
+    ],
+    [
+      "5",
+      "0.25",
+      "2.17",
+      "955.00",
+      "-"
+    ],
+    [
+      "6",
+      "0.08",
+      "3.00",
+      "1275.00",
+      "-"
+    ]
+  ]
+}

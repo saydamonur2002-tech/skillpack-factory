@@ -1,0 +1,325 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261218T182315Z-90306e1e",
+  "plan": {
+    "name": "080-10-fazla-rezervasyon",
+    "version": "0.1.0",
+    "sha256": "a8846df013f0207bcfb5b6ccde65aed78121663e35d819fcbc5103ae1c385bfd"
+  },
+  "inputs": {
+    "csv_text": {
+      "sha256": "2684891445fc06157d01ff513f9cee9790101a78cbb0e4dd00eeaaa94d3b59c1"
+    }
+  },
+  "validation": [],
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {
+        "name": "csv-table-read",
+        "version": "0.1.0",
+        "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696"
+      },
+      "request_bytes": 153,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 239,
+          "wall_ms": 282,
+          "response_sha256": "f2de74321f5fc22bce4375ed81827d615e84247e5c83174af424b2c40e0136c9",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 132,
+          "max_rss_kb": 20636
+        }
+      ],
+      "request_sha256": "ecd67668d6ecce6f20ce8d978321a12a62a8e05dbd34bd37e74df66f0e4dae48",
+      "started_at": "2026-12-18T18:23:15.785Z",
+      "wall_ms": 282,
+      "cpu_ms": 132,
+      "max_rss_kb": 20636,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "f2de74321f5fc22bce4375ed81827d615e84247e5c83174af424b2c40e0136c9",
+      "finished_at": "2026-12-18T18:23:16.067Z"
+    },
+    {
+      "id": "seviye",
+      "skill": {
+        "name": "overbooking-level",
+        "version": "0.1.0",
+        "archive_sha256": "4a6c5fced2ed6b396cd29c063e2443837098c4fad2b6a86bd7cf1c5b8171de45"
+      },
+      "request_bytes": 546,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 367,
+          "wall_ms": 327,
+          "response_sha256": "c6243aebede9808d0153f62619cd01fda1263774f88edea28c92a6bad9a3cd38",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 145,
+          "max_rss_kb": 20680
+        }
+      ],
+      "request_sha256": "9e24f3d2f77563b97a84fdfe55a6af7823c64d2005a3f0f6f7bf0543dc9b227e",
+      "started_at": "2026-12-18T18:23:16.067Z",
+      "wall_ms": 328,
+      "cpu_ms": 145,
+      "max_rss_kb": 20680,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "c6243aebede9808d0153f62619cd01fda1263774f88edea28c92a6bad9a3cd38",
+      "finished_at": "2026-12-18T18:23:16.395Z"
+    },
+    {
+      "id": "yaz",
+      "skill": {
+        "name": "table-xlsx-write",
+        "version": "0.1.0",
+        "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b"
+      },
+      "request_bytes": 464,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 5228,
+          "wall_ms": 335,
+          "response_sha256": "a6c85547335e081bf7607ec794a1bc0ec0b59fe78793adb0f663dd81856b998d",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 154,
+          "max_rss_kb": 20700
+        }
+      ],
+      "request_sha256": "9b42d3002cb9d6b5c1ad4438fa40356fc52fb216f9645ce99db73bc920224eb5",
+      "started_at": "2026-12-18T18:23:16.395Z",
+      "wall_ms": 335,
+      "cpu_ms": 154,
+      "max_rss_kb": 20700,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "a6c85547335e081bf7607ec794a1bc0ec0b59fe78793adb0f663dd81856b998d",
+      "finished_at": "2026-12-18T18:23:16.730Z"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "tablo",
+      "file": "tablo.json",
+      "bytes": 691,
+      "sha256": "6d3d56a873b3de3954dea6e9c71cd2cfb760bf241b54a4a424aa2b48980ef5e8"
+    },
+    {
+      "name": "calisma_kitabi",
+      "file": "fazla-rezervasyon.xlsx",
+      "bytes": 3889,
+      "sha256": "6fcf8051dee473dee9f723fa06aa3055e98fb99f7f6e2ec433f2ced31bd93d4e"
+    }
+  ],
+  "status": "completed",
+  "report": {
+    "total_wall_ms": 971,
+    "counts": {
+      "basarili": 3,
+      "basarisiz": 0,
+      "atlandi": 0,
+      "iptal": 0
+    },
+    "steps": [
+      {
+        "step": "oku",
+        "skill": "csv-table-read 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 282
+      },
+      {
+        "step": "seviye",
+        "skill": "overbooking-level 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 328
+      },
+      {
+        "step": "yaz",
+        "skill": "table-xlsx-write 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 335
+      }
+    ]
+  },
+  "events": [
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 1,
+      "at": "2026-12-18T18:23:15.760Z",
+      "event": "run_started",
+      "plan": "080-10-fazla-rezervasyon",
+      "plan_version": "0.1.0"
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 2,
+      "at": "2026-12-18T18:23:15.785Z",
+      "event": "step_started",
+      "step": "oku",
+      "skill": "csv-table-read",
+      "skill_version": "0.1.0",
+      "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 3,
+      "at": "2026-12-18T18:23:15.785Z",
+      "event": "attempt_started",
+      "step": "oku",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 4,
+      "at": "2026-12-18T18:23:16.067Z",
+      "event": "attempt_finished",
+      "step": "oku",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 5,
+      "at": "2026-12-18T18:23:16.067Z",
+      "event": "step_finished",
+      "step": "oku",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 282
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 6,
+      "at": "2026-12-18T18:23:16.067Z",
+      "event": "step_started",
+      "step": "seviye",
+      "skill": "overbooking-level",
+      "skill_version": "0.1.0",
+      "archive_sha256": "4a6c5fced2ed6b396cd29c063e2443837098c4fad2b6a86bd7cf1c5b8171de45",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 7,
+      "at": "2026-12-18T18:23:16.067Z",
+      "event": "attempt_started",
+      "step": "seviye",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 8,
+      "at": "2026-12-18T18:23:16.395Z",
+      "event": "attempt_finished",
+      "step": "seviye",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 9,
+      "at": "2026-12-18T18:23:16.395Z",
+      "event": "step_finished",
+      "step": "seviye",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 328
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 10,
+      "at": "2026-12-18T18:23:16.395Z",
+      "event": "step_started",
+      "step": "yaz",
+      "skill": "table-xlsx-write",
+      "skill_version": "0.1.0",
+      "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 11,
+      "at": "2026-12-18T18:23:16.395Z",
+      "event": "attempt_started",
+      "step": "yaz",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 12,
+      "at": "2026-12-18T18:23:16.730Z",
+      "event": "attempt_finished",
+      "step": "yaz",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 13,
+      "at": "2026-12-18T18:23:16.730Z",
+      "event": "step_finished",
+      "step": "yaz",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 335
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 14,
+      "at": "2026-12-18T18:23:16.731Z",
+      "event": "output_written",
+      "output": "tablo",
+      "file": "tablo.json"
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 15,
+      "at": "2026-12-18T18:23:16.731Z",
+      "event": "output_written",
+      "output": "calisma_kitabi",
+      "file": "fazla-rezervasyon.xlsx"
+    },
+    {
+      "run_id": "run-20261218T182315Z-90306e1e",
+      "seq": 16,
+      "at": "2026-12-18T18:23:16.731Z",
+      "event": "run_finished",
+      "status": "completed"
+    }
+  ],
+  "worker_starts": 3,
+  "resources": {
+    "workers_cpu_ms": 431,
+    "workers_max_rss_kb": 20700,
+    "executor_cpu_ms": 219,
+    "executor_max_rss_kb": 28616,
+    "output_bytes": 4580,
+    "external_calls": 0
+  }
+}

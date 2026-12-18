@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır (20 odalı uydurma otel: STD, DLX, SUI); çıktı resmî fatura, vergi beyanı ya da ticari karar değildir; konaklama vergisi hesaplanmaz. csv-table-read (ayraç virgül): 12 satır, hücreler metin. table-group-sum (keys [tarih], sum_columns [satilan_oda, oda_geliri]): oda_tipi sütunu düşer; sütunlar tarih, satilan_oda, oda_geliri; sıra ilk görülme (2026-12-18'in DLX satırı en sonda gelse de grup ilk sırada kalır). 2026-12-18: 9 + 1 + 4 = 14 oda; 2880.00 + 1200 + 1960.00 = 6040.00 (kesir basamağı gruptaki en çok basamak 2). 2026-12-19: 12 + 6 + 2 = 20 (tam doluluk, sınır durumu); 4320.00 + 3180.00 + 2640.00 = 10140.00. 2026-12-20: 6 + 2 + 0 = 8 (SUI satılmadı, 0 satırı); 1835.00 + 930.00 + 0 = 2765.00. 2026-12-21: 11 + 5 + 1 = 17; 3520.00 + 2475.75 + 1300 = 7295.75. table-column-divide adr (oda_geliri / satilan_oda, 2 basamak, half_up): 6040.00 / 14 = 431.428… → 431.43; 10140.00 / 20 = 507 → 507.00; 2765.00 / 8 = 345.625 tam yarı → sıfırdan uzağa 345.63 (sınır durumu; half_even 345.62 verirdi); 7295.75 / 17 = 429.161… → 429.16. table-column-divide revpar (oda_geliri / 20): 6040.00 / 20 = 302.00; 10140.00 / 20 = 507.00; 2765.00 / 20 = 138.25; 7295.75 / 20 = 364.7875 → 364.79. table-column-divide doluluk_yuzde (satilan_oda / 0.2, yani satılan / 20 × 100): 14 / 0.2 = 70.00; 20 / 0.2 = 100.00; 8 / 0.2 = 40.00; 17 / 0.2 = 85.00. table-xlsx-write: sayfa Doluluk ADR RevPAR, başlık ve 4 satır; satilan_oda, oda_geliri, adr, revpar, doluluk_yuzde sayı hücresi, tarih metin.",
+  "sayfa": "Doluluk ADR RevPAR",
+  "columns": [
+    "tarih",
+    "satilan_oda",
+    "oda_geliri",
+    "adr",
+    "revpar",
+    "doluluk_yuzde"
+  ],
+  "rows": [
+    [
+      "2026-12-18",
+      "14",
+      "6040.00",
+      "431.43",
+      "302.00",
+      "70.00"
+    ],
+    [
+      "2026-12-19",
+      "20",
+      "10140.00",
+      "507.00",
+      "507.00",
+      "100.00"
+    ],
+    [
+      "2026-12-20",
+      "8",
+      "2765.00",
+      "345.63",
+      "138.25",
+      "40.00"
+    ],
+    [
+      "2026-12-21",
+      "17",
+      "7295.75",
+      "429.16",
+      "364.79",
+      "85.00"
+    ]
+  ]
+}
