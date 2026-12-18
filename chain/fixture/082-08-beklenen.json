@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır; sonuç ticari karar değildir. csv-table-read (ayraç virgül): 10 satır, hücreler metin. table-group-sum (keys [teslim_gunu], sum_columns [adet]): siparis ve menu sütunları düşer; gruplar ilk görülme sırasıyla 2026-12-22, 2026-12-21, 2026-12-23, 2026-12-24 (tarih sırasına dizilmez). 2026-12-22: SP-11 120 + SP-17 90 = 210; 2026-12-21: SP-12 80 + SP-14 70 + SP-19 50 = 200; 2026-12-23: SP-13 60 + SP-18 40 + SP-22 30 = 130; 2026-12-24: SP-16 120 + SP-21 79 = 199. Bütün adetler tam sayı, toplamlar kesir basamaksız. table-filter-rows (adet ge 200, decimal, sayısal karşılaştırma): 210 ≥ 200 kalır; 200 = eşik, ge dahil olduğundan kalır (sınır durumu); 199 eşiğin hemen altında, düşer; 130 düşer. Satırlar girdideki sırasıyla. table-xlsx-write: sayfa Sipariş, başlık ve 2 satır; adet sayı hücresi, teslim_gunu metin.",
+  "sayfa": "Sipariş",
+  "columns": [
+    "teslim_gunu",
+    "adet"
+  ],
+  "rows": [
+    [
+      "2026-12-22",
+      "210"
+    ],
+    [
+      "2026-12-21",
+      "200"
+    ]
+  ]
+}

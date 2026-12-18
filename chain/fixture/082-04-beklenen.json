@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (reçete, porsiyon, miktar, fiyat, tutar ve müşteri kodları gerçek değildir); çıktı resmî gıda etiketi, alerjen beyanı, fatura ya da ticari karar değildir. Eşik 25000 TL uydurmadır. csv-table-read: 10 satır. table-group-sum keys [musteri], sum [tutar_tl] (siparis ve ay düşer), ilk görülme sırası: RC-21 = 12480.40 + 12519.6 = 25000.00 (2 basamak); EK-14 = 8760 + 9480.25 + 7140.4 = 25380.65; MK-36 = 31250.75 + 4210 = 35460.75; TR-48 = 24999.99 (tek satır); AK-07 = 8600 + 9350.8 = 17950.8. table-filter-rows tutar_tl ge 25000, type decimal (sayısal karşılaştırma, 25000.00 = 25000): RC-21 25000.00 eşiğe TAM EŞİT → ge ile kalır (sınır durumu; gt seçilseydi düşerdi, sonuç EK-14 ve MK-36 olurdu); EK-14 ve MK-36 kalır; TR-48 24999.99 < 25000 düşer; AK-07 17950.8 düşer. Satırlar girdideki sırasıyla: RC-21, EK-14, MK-36; hücreler aynen (25000.00 yazımı korunur). table-xlsx-write: sayfa 'Buyuk musteri', tutar_tl sayı hücresi.",
+  "sayfa": "Buyuk musteri",
+  "columns": [
+    "musteri",
+    "tutar_tl"
+  ],
+  "rows": [
+    [
+      "RC-21",
+      "25000.00"
+    ],
+    [
+      "EK-14",
+      "25380.65"
+    ],
+    [
+      "MK-36",
+      "35460.75"
+    ]
+  ]
+}

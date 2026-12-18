@@ -1,0 +1,66 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (reçete, porsiyon, miktar, fiyat, tutar ve müşteri kodları gerçek değildir); çıktı resmî gıda etiketi, alerjen beyanı, fatura ya da ticari karar değildir. csv-table-read: 11 satır, hücreler metin. recipe-scale (base_batch 8, target_batch 30; k = 30/8 = 15/4 = 3.75, kesirli ölçek; x = miktar × 30 / 8, kesin, 8 basamak half_up, en kısa yazım; olcekli_g sona eklenir): kirmizi_mercimek 400×3.75 = 1500 → 1500; sogan 150×3.75 = 562.5 → 563; havuc 120×3.75 = 450 → 450; tereyagi 60×3.75 = 225 → 225; un 30×3.75 = 112.5 → 113; tuz 14×3.75 = 52.5 → 53; karabiber 2×3.75 = 7.5 → 8; kimyon 1.75×3.75 = 6.5625 → 7; pul_biber 1.2×3.75 = 4.5 → 5; su 2000×3.75 = 7500 → 7500; maydanoz 0×3.75 = 0 → 0. Ölçek 15/4 olduğundan bütün çarpımlar sonlu ve 8 basamakta kesin; çift yuvarlama etkisi yok. table-column-round (olcekli_g, decimals 0, half_up, tam 0 kesir, nokta yok): tam yarı sınır durumları sogan 562.5 → 563, un 112.5 → 113, tuz 52.5 → 53, karabiber 7.5 → 8, pul_biber 4.5 → 5 (hepsi yukarı); kimyon 6.5625 → 7; maydanoz 0 (sıfır miktar geçerli) → 0 → 0. miktar_g dokunulmaz (kimyon 1.75, pul_biber 1.2 olduğu gibi kalır). table-xlsx-write: sayfa Porsiyon, başlık ve 11 satır; miktar_g, olcekli_g sayı hücresi, bilesen metin.",
+  "sayfa": "Porsiyon",
+  "columns": [
+    "bilesen",
+    "miktar_g",
+    "olcekli_g"
+  ],
+  "rows": [
+    [
+      "kirmizi_mercimek",
+      "400",
+      "1500"
+    ],
+    [
+      "sogan",
+      "150",
+      "563"
+    ],
+    [
+      "havuc",
+      "120",
+      "450"
+    ],
+    [
+      "tereyagi",
+      "60",
+      "225"
+    ],
+    [
+      "un",
+      "30",
+      "113"
+    ],
+    [
+      "tuz",
+      "14",
+      "53"
+    ],
+    [
+      "karabiber",
+      "2",
+      "8"
+    ],
+    [
+      "kimyon",
+      "1.75",
+      "7"
+    ],
+    [
+      "pul_biber",
+      "1.2",
+      "5"
+    ],
+    [
+      "su",
+      "2000",
+      "7500"
+    ],
+    [
+      "maydanoz",
+      "0",
+      "0"
+    ]
+  ]
+}

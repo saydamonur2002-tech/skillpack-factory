@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (reçete, porsiyon, miktar, fiyat, tutar ve müşteri kodları gerçek değildir); çıktı resmî gıda etiketi, alerjen beyanı, fatura ya da ticari karar değildir. csv-table-read: menü 12, fiyat 10 satır. table-join (keys [kalem], yalnız iç birleşim): sütunlar etkinlik, kalem, adet, birim_fiyat_tl; satırlar menü sırasıyla. Sınır durumu: EV-14 ayran (75 adet) fiyat tablosunda yok, iç birleşimde DÜŞER (teklifte 0 TL olarak değil, hiç görünmez); fiyat tablosundaki tulumba menüde yok, o da düşer; 11 satır kalır. table-column-multiply tutar_tl = adet × birim_fiyat_tl, 2 basamak half_up: EV-12 mercimek_corbasi 150×38.40 = 5760 → 5760.00; EV-12 tavuk_sote 150×96.75 = 14512.5 → 14512.50; EV-14 ezogelin_corbasi 60×36.80 = 2208 → 2208.00; EV-12 pilav 150×27.90 = 4185 → 4185.00; EV-14 kofte 60×112.35 = 6741 → 6741.00; EV-12 sutlac 140×44.60 = 6244 → 6244.00; EV-14 mevsim_salata 60×31.20 = 1872 → 1872.00; EV-21 mercimek_corbasi 40×38.40 = 1536 → 1536.00; EV-14 cay 63×4.125 = 259.875 → 259.88; EV-21 kofte 40×112.35 = 4494 → 4494.00; EV-21 baklava 40×68.90 = 2756 → 2756.00 (cay: 63 × 4.125 = 259.875, tam yarı → 259.88). table-group-sum keys [etkinlik], sum [tutar_tl] (kalem, adet, birim_fiyat_tl düşer), ilk görülme sırası EV-12, EV-14, EV-21: EV-12 = 5760.00 + 14512.50 + 4185.00 + 6244.00 = 30701.50; EV-14 = 2208.00 + 6741.00 + 1872.00 + 259.88 = 11080.88 (ayran yok); EV-21 = 1536.00 + 4494.00 + 2756.00 = 8786.00. table-xlsx-write: sayfa Teklif, tutar_tl sayı hücresi.",
+  "sayfa": "Teklif",
+  "columns": [
+    "etkinlik",
+    "tutar_tl"
+  ],
+  "rows": [
+    [
+      "EV-12",
+      "30701.50"
+    ],
+    [
+      "EV-14",
+      "11080.88"
+    ],
+    [
+      "EV-21",
+      "8786.00"
+    ]
+  ]
+}
