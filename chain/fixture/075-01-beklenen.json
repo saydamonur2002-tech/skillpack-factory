@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 12 satır (kurs, kursiyer, ders), hücreler metin; yoklamada yalnız katılım satırları var. table-group-count keys [kurs, kursiyer], output_column katilim: gruplar ilk görülme sırasıyla (KR-21, K-201) D1, D2, D3, D4, D6, D8 → 6; (KR-21, K-202) D1, D3, D7 → 3; (KR-21, K-203) D1, D4 → 2; (KR-21, K-204) D2 → 1; ders sütunu düşer; 6 + 3 + 2 + 1 = 12. D5'e kimse katılmadı; bu sayımı etkilemez. table-column-divide devam_orani = katilim / sabit 8, 2 basamak half_up: K-201 6/8 = 0.75 → 0.75 (sınıra tam eşit); K-202 3/8 = 0.375 → tam yarı, sıfırdan uzağa → 0.38; K-203 2/8 = 0.25 → 0.25; K-204 1/8 = 0.125 → tam yarı → 0.13. table-threshold-flag column devam_orani, yalnız lower 0.75 (dahil), yazılı yuvarlanmış değerle sayısal karşılaştırma: K-201 0.75 = sınır → ok (sınır durumu); K-202 0.38 < 0.75 → low; K-203 0.25 → low; K-204 0.13 → low (upper yok, high yazılmaz). Hiç katılımı olmayan bir kursiyer yoklamada satır taşımadığından tabloda görünmez (0 oran yazılmaz). Toplam ders sayısı 8 ve 0.75 devam sınırı uydurmadır, yönetmelikten alınmamıştır; veriler uydurma örnektir. Çıktı resmî devam belgesi ya da sertifika kararı değildir. table-xlsx-write: sayfa Devam, başlık ve 4 satır; katilim ve devam_orani sayı hücresi, kurs, kursiyer, durum metin.",
+  "sayfa": "Devam",
+  "columns": [
+    "kurs",
+    "kursiyer",
+    "katilim",
+    "devam_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "KR-21",
+      "K-201",
+      "6",
+      "0.75",
+      "ok"
+    ],
+    [
+      "KR-21",
+      "K-202",
+      "3",
+      "0.38",
+      "low"
+    ],
+    [
+      "KR-21",
+      "K-203",
+      "2",
+      "0.25",
+      "low"
+    ],
+    [
+      "KR-21",
+      "K-204",
+      "1",
+      "0.13",
+      "low"
+    ]
+  ]
+}

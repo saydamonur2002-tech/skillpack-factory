@@ -1,0 +1,27 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: tamamlama 12 satır, kursiyer 4 satır. table-group-count keys [kursiyer] → tamamlanan, ilk görülme sırası K-412, K-411, K-413, K-419: K-412 5 (M1, M2, M3, M4, M6), K-411 4 (M1–M4), K-413 2 (M1, M2), K-419 1 (M1); modul ve tamamlama_tarihi düşer. table-join left kursiyer listesi, right sayım, keys [kursiyer], iç birleşim: sütunlar kursiyer, kurs, donem, tamamlanan; satırlar sol sırasıyla K-411 4, K-412 5, K-413 2. DÜŞENLER: K-414 hiç modül tamamlamadığı için sayımda yok, eşleşmez ve düşer (0 olarak raporlanmaz); K-419 kursiyer listesinde olmadığı için düşer. table-threshold-flag tamamlanan, yalnız lower 4 (dahil): K-411 4 = alt sınır → ok (sınır durumu); K-412 5 → ok; K-413 2 < 4 → low. table-filter-rows durum eq ok (text, birebir): K-411, K-412 kalır, K-413 elenir. table-xlsx-write: sayfa Sertifika, tamamlanan sayı hücresi. 4 modül sınırı uydurma bir sertifika şartıdır, yönetmelikten alınmamıştır; veriler uydurma örnektir. Çıktı sertifika kararı değildir.",
+  "sayfa": "Sertifika",
+  "columns": [
+    "kursiyer",
+    "kurs",
+    "donem",
+    "tamamlanan",
+    "durum"
+  ],
+  "rows": [
+    [
+      "K-411",
+      "KR-21",
+      "2026-G",
+      "4",
+      "ok"
+    ],
+    [
+      "K-412",
+      "KR-21",
+      "2026-G",
+      "5",
+      "ok"
+    ]
+  ]
+}

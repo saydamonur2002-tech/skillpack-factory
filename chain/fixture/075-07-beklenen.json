@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 11 satır (her satır bir kayıt; kampanyanın toplam başvuru sayısı kampanya_basvuru sütununda her satırda aynı metinle yinelenir). table-group-count keys [kampanya, kampanya_basvuru] → kayit; anahtarlar birebir dizgi eşitliğiyle gruplanır, kursiyer ve kayit_tarihi düşer; ilk görülme sırası KMP-A, KMP-B, KMP-C, KMP-D: KMP-A/8 → 3 kayıt (K-311, K-313, K-318); KMP-B/16 → 2 (K-312, K-319); KMP-C/4 → 4 (K-314, K-316, K-321, K-323); KMP-D/6 → 2 (K-317, K-322). table-column-divide donusum_orani = kayit / kampanya_basvuru, 2 basamak half_up: KMP-A 3/8 = 0.375 → tam yarı, sıfırdan uzağa 0.38; KMP-B 2/16 = 0.125 → tam yarı 0.13; KMP-C 4/4 = 1 → 1.00 (sınır: bütün başvurular kayda dönmüş); KMP-D 2/6 = 0.333… → 0.33. Hiç kaydı olmayan bir kampanya bu veri biçiminde tabloda görünmez (kayıt satırı yoktur). table-xlsx-write: sayfa Donusum, kampanya_basvuru, kayit, donusum_orani sayı hücresi. Veriler uydurma örnektir; oran pazarlama ya da mali tavsiye değildir.",
+  "sayfa": "Donusum",
+  "columns": [
+    "kampanya",
+    "kampanya_basvuru",
+    "kayit",
+    "donusum_orani"
+  ],
+  "rows": [
+    [
+      "KMP-A",
+      "8",
+      "3",
+      "0.38"
+    ],
+    [
+      "KMP-B",
+      "16",
+      "2",
+      "0.13"
+    ],
+    [
+      "KMP-C",
+      "4",
+      "4",
+      "1.00"
+    ],
+    [
+      "KMP-D",
+      "6",
+      "2",
+      "0.33"
+    ]
+  ]
+}
