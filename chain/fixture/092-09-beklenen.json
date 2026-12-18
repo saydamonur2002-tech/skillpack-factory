@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; çıktı fatura, muhasebe kaydı, proje onayı, sözleşme ya da resmî maliyet raporu değildir. Kur değerleri uydurmadır, gerçek piyasa kuru değildir. csv-table-read: fatura 7 satır, kur 4 satır; kur_farki kesir basamakları karışık (USD 4, EUR 2, GBP 1, CHF 3). table-join (left fatura, right kur, keys [para_birimi], iç birleşim): sütunlar fatura_no, musteri, para_birimi, tutar, kur_farki; satırlar fatura sırasıyla. Sınır durumu: FT-313 (JPY) kur tablosunda yok, iç birleşimde DÜŞER; 6 satır kalır. table-column-multiply kur_farki_tl = tutar × kur_farki, kesin çarpım, sonra 2 basamak half_up: FT-311: 1250 × 1.2346 = 1543.25 → 1543.25; FT-312: 3400.4 × 0.87 = 2958.348 → 2958.35; FT-314: 812.75 × 2.4 = 1950.6 → 1950.60; FT-316: 271 × 1.135 = 307.585 → 307.59; FT-317: 98.6 × 1.2346 = 121.73156 → 121.73; FT-318: 1260 × 0.87 = 1096.2 → 1096.20. Sınır durumu: FT-316 271 × 1.135 = 307.585 tam yarıda; half_up sıfırdan uzağa 307.59 (half_even olsaydı 307.58). table-xlsx-write: sayfa 'Kur farki', başlık ve 6 satır; tutar, kur_farki, kur_farki_tl sayı hücresi; fatura_no, musteri, para_birimi metin.",
+  "sayfa": "Kur farki",
+  "columns": [
+    "fatura_no",
+    "musteri",
+    "para_birimi",
+    "tutar",
+    "kur_farki",
+    "kur_farki_tl"
+  ],
+  "rows": [
+    [
+      "FT-311",
+      "MS-21",
+      "USD",
+      "1250",
+      "1.2346",
+      "1543.25"
+    ],
+    [
+      "FT-312",
+      "MS-14",
+      "EUR",
+      "3400.4",
+      "0.87",
+      "2958.35"
+    ],
+    [
+      "FT-314",
+      "MS-33",
+      "GBP",
+      "812.75",
+      "2.4",
+      "1950.60"
+    ],
+    [
+      "FT-316",
+      "MS-14",
+      "CHF",
+      "271",
+      "1.135",
+      "307.59"
+    ],
+    [
+      "FT-317",
+      "MS-33",
+      "USD",
+      "98.6",
+      "1.2346",
+      "121.73"
+    ],
+    [
+      "FT-318",
+      "MS-27",
+      "EUR",
+      "1260",
+      "0.87",
+      "1096.20"
+    ]
+  ]
+}

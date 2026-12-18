@@ -1,0 +1,114 @@
+{
+  "aciklama": "Elle hesaplandı. Uydurma görev ağı; süreler gün, proje başlangıcı 0; çıktı proje onayı ya da resmî plan değildir. csv-table-read 8 satır; A ve H satırlarında onculler boş metin (öncülsüz). Satır sırası topolojik değildir: G (Teslim) öncülü F ve H'den önceki satırdadır; sözleşme gereği çıkış girdi sırasıyla yazılır. critical-path-method ileri geçiş: A ES 0, EF 3; B ES 3, EF 7; C ES 3, EF 7 (B ile paralel kol); D öncülleri B;C (birden çok öncül) ES max(7, 7) = 7, EF 13; E öncülü B ES 7, EF 9.5; H öncülsüz ES 0, EF 2; F ES 13, EF 16; G (0 süreli kilometre taşı) öncülleri E;F;H ES max(9.5, 16, 2) = 16, EF 16. T = 16. Geri geçiş: G ardılsız LF 16, LS 16; F ardılı G LF 16, LS 13; H ardılı G LF 16, LS 14; E ardılı G LF 16, LS 13.5; D ardılı F LF 13, LS 7; C ardılı D LF 7, LS 3; B ardılları D (LS 7) ve E (LS 13.5) LF min = 7, LS 3; A ardılları B ve C (LS 3, 3) LF 3, LS 0. Bolluk LS − ES: A 0, B 0, C 0, D 0, E 6.5, G 0, H 14, F 0. Eşit uzunlukta iki kritik yol: A–B–D–F–G ve A–C–D–F–G (ikisi de 16 gün); sözleşme yolları ayrı listelemez, yalnız her görevin critical alanını verir: A, B, C, D, F, G true; E ve H false (bolluk 6.5 ve 14). Yazım en kısa biçim: 9.5, 13.5, 6.5; tam sayılar noktasız; sure_gun hücreleri girdideki gibi. table-xlsx-write: sayfa 'Kritik yol', sure_gun, es, ef, ls, lf, total_float sayı hücresi; gorev, ad, onculler, critical metin (onculler boş hücre metin olarak yazılır).",
+  "sayfa": "Kritik yol",
+  "columns": [
+    "gorev",
+    "ad",
+    "sure_gun",
+    "onculler",
+    "es",
+    "ef",
+    "ls",
+    "lf",
+    "total_float",
+    "critical"
+  ],
+  "rows": [
+    [
+      "A",
+      "Gereksinim analizi",
+      "3",
+      "",
+      "0",
+      "3",
+      "0",
+      "3",
+      "0",
+      "true"
+    ],
+    [
+      "B",
+      "Arayuz tasarimi",
+      "4",
+      "A",
+      "3",
+      "7",
+      "3",
+      "7",
+      "0",
+      "true"
+    ],
+    [
+      "C",
+      "Altyapi kurulumu",
+      "4",
+      "A",
+      "3",
+      "7",
+      "3",
+      "7",
+      "0",
+      "true"
+    ],
+    [
+      "D",
+      "Gelistirme",
+      "6",
+      "B;C",
+      "7",
+      "13",
+      "7",
+      "13",
+      "0",
+      "true"
+    ],
+    [
+      "E",
+      "Kullanici kilavuzu",
+      "2.5",
+      "B",
+      "7",
+      "9.5",
+      "13.5",
+      "16",
+      "6.5",
+      "false"
+    ],
+    [
+      "G",
+      "Teslim toplantisi",
+      "0",
+      "E;F;H",
+      "16",
+      "16",
+      "16",
+      "16",
+      "0",
+      "true"
+    ],
+    [
+      "H",
+      "Egitim plani",
+      "2",
+      "",
+      "0",
+      "2",
+      "14",
+      "16",
+      "14",
+      "false"
+    ],
+    [
+      "F",
+      "Kabul testi",
+      "3",
+      "D",
+      "13",
+      "16",
+      "13",
+      "16",
+      "0",
+      "true"
+    ]
+  ]
+}

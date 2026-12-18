@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; çıktı fatura, muhasebe kaydı, proje onayı, sözleşme ya da resmî maliyet raporu değildir. csv-table-read: 11 satır, hücreler metin. date-to-period (period month, output_column donem, sona eklenir): 2024-01-31 → 2024-01 ve 2024-02-01 → 2024-02 (ay sınırı, iki ayrı dönem); 2024 artık yıl olduğundan 2024-02-29 geçerli → 2024-02 (üç satır); 2024-03-01 → 2024-03 (29 Şubat'tan sonraki gün, ay sınırı). table-group-sum (keys [donem, kategori], sum_columns [tutar]): çıkış sütunları donem, kategori, tutar; harcama_no ve tarih düşer; gruplar ilk görülme sırasıyla; toplam yuvarlanmaz, kesir basamağı gruptaki en çok kesir basamağı kadardır. (2024-01, ulasim): 340.75 + 71.15 = 411.90 (2 basamak, sondaki 0 korunur). (2024-02, ulasim): 128.4 + 62.3 + 44 = 234.7 (1 basamak). (2024-01, konaklama): 2200. (2024-02, konaklama): 1875.25. (2024-02, yemek): 96.125 + 30.2 = 126.325 (3 basamak; karışık basamak). (2024-01, yemek): 214.6. (2024-03, yemek): 88. table-xlsx-write: sayfa Harcama, başlık ve 7 satır; tutar sayı hücresi, donem ve kategori metin.",
+  "sayfa": "Harcama",
+  "columns": [
+    "donem",
+    "kategori",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "2024-01",
+      "ulasim",
+      "411.90"
+    ],
+    [
+      "2024-02",
+      "ulasim",
+      "234.7"
+    ],
+    [
+      "2024-01",
+      "konaklama",
+      "2200"
+    ],
+    [
+      "2024-02",
+      "konaklama",
+      "1875.25"
+    ],
+    [
+      "2024-02",
+      "yemek",
+      "126.325"
+    ],
+    [
+      "2024-01",
+      "yemek",
+      "214.6"
+    ],
+    [
+      "2024-03",
+      "yemek",
+      "88"
+    ]
+  ]
+}

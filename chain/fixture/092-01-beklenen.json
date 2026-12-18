@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; danışman, proje, müşteri, saat, ücret, bütçe ve maliyet değerleri gerçek değildir. Çıktı fatura, muhasebe kaydı ya da resmî belge değildir. csv-table-read: zaman 9 satır, ücret 4 satır, hücreler metin. table-join (keys [danisman], iç birleşim): sütunlar tarih, danisman, proje, saat, saat_ucreti; satırlar zaman sırasıyla. Sınır durumu: DN-07 (2026-12-02, PR-17, 4 saat) ücret tablosunda yok, iç birleşimde DÜŞER; PR-17 toplamına girmez. Ücret tablosunun sırası (DN-03 önce) çıkış sırasını değiştirmez. table-column-multiply tutar = saat × saat_ucreti, kesin çarpım, 2 basamak half_up: DN-01 PR-12 7.5 × 1200 = 9000 → 9000.00; DN-02 PR-12 1.25 × 1234.50 = 1543.125 → tam yarı, half_up → 1543.13 (sınır durumu); DN-03 PR-17 6.75 × 980 = 6615 → 6615.00; DN-04 PR-23 2.25 × 1460.25 = 3285.5625 → 3285.56; DN-01 PR-17 2.75 × 1200 = 3300 → 3300.00; DN-02 PR-23 0.75 × 1234.50 = 925.875 → 925.88 (tam yarı değil, 3. kesir 875); DN-04 PR-12 8 × 1460.25 = 11682 → 11682.00; DN-03 PR-12 0.25 × 980 = 245 → 245.00. Çeyrek saatler: 1.25, 6.75, 2.25, 2.75, 0.75, 0.25. table-group-sum keys [proje], sum_columns [saat, tutar]: tarih, danisman, saat_ucreti düşer; gruplar ilk görülme sırasıyla PR-12, PR-17, PR-23; toplam yuvarlanmaz, kesir basamağı gruptaki en çok kesir basamağı kadar. PR-12 saat 7.5 + 1.25 + 8 + 0.25 = 17 → 2 basamak → 17.00; tutar 9000.00 + 1543.13 + 11682.00 + 245.00 = 22470.13. PR-17 saat 6.75 + 2.75 = 9.5 → 9.50; tutar 6615.00 + 3300.00 = 9915.00. PR-23 saat 2.25 + 0.75 = 3 → 3.00; tutar 3285.56 + 925.88 = 4211.44. Not: proje toplamı yuvarlanmış satır tutarlarının toplamıdır (yuvarlama satırda, toplamda değil). table-xlsx-write: sayfa 'Proje tutari', başlık ve 3 satır; saat ve tutar sayı hücresi, proje metin.",
+  "sayfa": "Proje tutari",
+  "columns": [
+    "proje",
+    "saat",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "PR-12",
+      "17.00",
+      "22470.13"
+    ],
+    [
+      "PR-17",
+      "9.50",
+      "9915.00"
+    ],
+    [
+      "PR-23",
+      "3.00",
+      "4211.44"
+    ]
+  ]
+}
