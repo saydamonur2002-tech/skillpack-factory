@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı (decimal ile kesin denetlendi). Bütün veriler uydurma örnektir: müşteri ve fatura kodları, tutarlar, tarihler, vadeler ve eşikler gerçek değildir. Gecikme faizi hesaplanmaz; zincirde faiz oranı yoktur ve hiçbir değer mevzuattan (ör. 3095 sayılı Kanun, ticari gecikme faizi) alınmamıştır. Hiçbir çıktı hukuki, icra ya da muhasebe görüşü değildir. csv-table-read: 9 satır. table-group-sum (keys [musteri], sum_columns [acik_bakiye]; fatura sütunu düşer; sıra ilk görülme; kesir basamağı gruptaki en çok basamak): M-11 = 3200.00 + 2100.25 + (−300) = 5000.25; M-12 = 1450.50 + (−450.50) = 1000.00; M-13 = 4000 + 1000.00 = 5000.00 (iki basamak, 1000.00'dan); M-14 = 6200.10; M-15 = 750.00. table-filter-rows (decimal, gt 5000): M-11 5000.25 > 5000 kalır; M-12 1000.00 düşer; M-13 5000.00 = 5000, eşiğe tam eşit, gt koşulunu sağlamaz, düşer (sınır durumu); M-14 6200.10 kalır; M-15 750.00 düşer. Sonuç sırası M-11, M-14. table-xlsx-write: sayfa Tahsilat, başlık ve 2 satır; acik_bakiye sayı hücresi.",
+  "sayfa": "Tahsilat",
+  "columns": [
+    "musteri",
+    "acik_bakiye"
+  ],
+  "rows": [
+    [
+      "M-11",
+      "5000.25"
+    ],
+    [
+      "M-14",
+      "6200.10"
+    ]
+  ]
+}

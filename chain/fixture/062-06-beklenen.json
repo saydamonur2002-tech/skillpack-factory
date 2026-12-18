@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı (datetime ile gün farkı denetlendi). Bütün veriler uydurma örnektir: müşteri ve fatura kodları, tutarlar, tarihler, vadeler ve eşikler gerçek değildir. Gecikme faizi hesaplanmaz; zincirde faiz oranı yoktur ve hiçbir değer mevzuattan (ör. 3095 sayılı Kanun, ticari gecikme faizi) alınmamıştır. Hiçbir çıktı hukuki, icra ya da muhasebe görüşü değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. date-diff-days (start vade_tarihi sütunu, end sabit 2026-12-15; fark = bitiş − başlangıç): F-111 2026-12-14 → 1 (alt sınıra tam eşit); F-112 2026-11-15 → kasımın kalan 15 günü + aralığın 15 günü = 30 (üst sınıra tam eşit); F-113 2026-11-14 → 31; F-114 2026-12-15 → 0 (vade günü bugün); F-115 2026-12-20 → −5 yazımı -5 (vadesi gelmemiş); F-116 2026-12-01 → 14; F-117 2026-10-31 → 30 + 15 = 45; F-118 2026-11-30 → 15. gecikme_gun sütunu en sona eklenir. table-filter-rows (decimal, ge 1): F-114 (0) ve F-115 (-5) düşer; kalan F-111, F-112, F-113, F-116, F-117, F-118. table-filter-rows (decimal, le 30): F-113 (31) ve F-117 (45) düşer; kalan F-111 (1), F-112 (30), F-116 (14), F-118 (15), girdi sırasıyla. Sınır durumları: 1 ve 30 tam eşit olduğu için kalır, 0 ve 31 düşer. Hücreler değiştirilmez. table-xlsx-write: sayfa Fatura hatirlatma, başlık ve 4 satır; tutar ve gecikme_gun sayı hücresi, diğerleri metin.",
+  "sayfa": "Fatura hatirlatma",
+  "columns": [
+    "fatura",
+    "musteri",
+    "vade_tarihi",
+    "tutar",
+    "gecikme_gun"
+  ],
+  "rows": [
+    [
+      "F-111",
+      "M-01",
+      "2026-12-14",
+      "1200.00",
+      "1"
+    ],
+    [
+      "F-112",
+      "M-02",
+      "2026-11-15",
+      "860.40",
+      "30"
+    ],
+    [
+      "F-116",
+      "M-02",
+      "2026-12-01",
+      "3120.75",
+      "14"
+    ],
+    [
+      "F-118",
+      "M-04",
+      "2026-11-30",
+      "1785.20",
+      "15"
+    ]
+  ]
+}

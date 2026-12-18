@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir: müşteri, fatura, tutar, tarih, oran ve tahsilat değerleri gerçek değildir; kısa kodlar kullanılmıştır. Çıktı hukuki, icra ya da muhasebe görüşü değildir. Taramadan sapma: gün çarpımı için zincire table-column-multiply eklendi (taramada yok); gün sayısı veride hazır gun_sayisi sütunudur ve table-group-sum'da ikinci anahtar olarak taşınır (toplam dışı sütunlar düşeceği için). csv-table-read: 8 satır. table-group-sum keys [donem, gun_sayisi], sum [alacak_bakiye, satis], ilk görülme sırası; musteri düşer. 2026-09/30: alacak 81200 + 44150.50 + 23649.50 = 149000.00 (en çok 2 kesir); satış 64300 + 31900 + 23800 = 120000. 2026-10/31: alacak 76480 + 39915.25 = 116395.25; satış 70250 + 41600.50 = 111850.50. 2026-11/30: alacak 88340 + 42960.75 + 0 = 131300.75 (M-03 bakiyesi 0: sınır, tamamen tahsil edilmiş); satış 82700 + 38400 + 17900 = 139000. table-column-multiply alacak_gun = alacak × gün, 2 basamak half_up (çarpım kesin, yuvarlama gerekmez): 149000.00 × 30 = 4470000.00; 116395.25 × 31 = 3608252.75; 131300.75 × 30 = 3939022.50. table-column-divide dso_gun = alacak_gun / satis, 1 basamak half_up: 4470000.00 / 120000 = 37.25 tam → tam yarı, half_up sıfırdan uzağa → 37.3 (half_even olsaydı 37.2); 3608252.75 / 111850.50 = 32.2596… → 32.3; 3939022.50 / 139000 = 28.3382… → 28.3. table-xlsx-write: sayfa DSO; gun_sayisi, alacak_bakiye, satis, alacak_gun, dso_gun sayı hücresi; donem metin.",
+  "sayfa": "DSO",
+  "columns": [
+    "donem",
+    "gun_sayisi",
+    "alacak_bakiye",
+    "satis",
+    "alacak_gun",
+    "dso_gun"
+  ],
+  "rows": [
+    [
+      "2026-09",
+      "30",
+      "149000.00",
+      "120000",
+      "4470000.00",
+      "37.3"
+    ],
+    [
+      "2026-10",
+      "31",
+      "116395.25",
+      "111850.50",
+      "3608252.75",
+      "32.3"
+    ],
+    [
+      "2026-11",
+      "30",
+      "131300.75",
+      "139000",
+      "3939022.50",
+      "28.3"
+    ]
+  ]
+}

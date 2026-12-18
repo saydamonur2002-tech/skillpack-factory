@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı (takvim günü datetime ile, toplamlar kesin kesirle denetlendi). Veriler uydurma örnektir: müşteri, fatura, tutar, tarih, oran ve tahsilat değerleri gerçek değildir; kısa kodlar kullanılmıştır. Çıktı hukuki, icra ya da muhasebe görüşü değildir. Bant sınırları uydurmadır. csv-table-read: 9 satır, bütün hücreler metin. date-diff-days: gecikme_gun = 2026-12-15 − vade. F-118 2026-08-09 → 128; F-121 2026-09-15 → 91; F-124 2026-09-16 → 90; F-126 2026-10-15 → 61; F-129 2026-10-16 → 60; F-131 2026-11-14 → 31; F-133 2026-11-15 → 30; F-136 2026-12-14 → 1; F-138 2026-12-30 → −15 (vadesi gelmemiş, negatif fark). table-bucketize breaks [1, 31, 61, 91], alt sınır dahil üst sınır hariç: 128 → 90_ustu; 91 → 90_ustu (sınıra eşit); 90 → 61_90; 61 → 61_90 (sınıra eşit); 60 → 31_60; 31 → 31_60 (sınıra eşit); 30 → 1_30; 1 → 1_30 (sınıra eşit); −15 → vadesi_gelmedi (< 1; 0 gün de bu banda düşerdi, veride yok). table-group-sum keys [yas_bandi], sum [acik_tutar]; sonuç yalnız yas_bandi ve acik_tutar sütunlarını taşır (musteri, fatura, vade, gecikme_gun düşer); sıra ilk görülme (CSV vadeye göre artan olduğundan en eski bant önce): 90_ustu = 4120.50 + 2750 = 6870.50; 61_90 = 8300.25 + 1960 = 10260.25; 31_60 = 3475.40 + 6210 = 9685.40; 1_30 = 980.75 + 12400 = 13380.75; vadesi_gelmedi = 5330 (tek kalem, kesirsiz kalır). Kesir basamağı gruptaki en çok basamak kadar. Genel toplam denetimi: 45526.90 = CSV toplamı. Verisi olmayan bant çıktıda satır üretmez. table-xlsx-write: sayfa Yaslandirma, acik_tutar sayı hücresi, yas_bandi metin.",
+  "sayfa": "Yaslandirma",
+  "columns": [
+    "yas_bandi",
+    "acik_tutar"
+  ],
+  "rows": [
+    [
+      "90_ustu",
+      "6870.50"
+    ],
+    [
+      "61_90",
+      "10260.25"
+    ],
+    [
+      "31_60",
+      "9685.40"
+    ],
+    [
+      "1_30",
+      "13380.75"
+    ],
+    [
+      "vadesi_gelmedi",
+      "5330"
+    ]
+  ]
+}
