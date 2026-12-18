@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; müşteri, hesap, banka ve mevduat kodları, tutarlar, faiz oranları, enflasyon değerleri, bütçe kalemleri, sigorta eşiği ve tarihler gerçek değer değildir; oranlar ve eşikler BDDK/TCMB/TMSF düzenlemelerinden ya da vergi mevzuatından alınmamıştır. Hiçbir çıktı yatırım, vergi ya da hukuki görüş değildir. Sıralama ürün önerisi değildir. csv-table-read (ayraç virgül): 7 satır, hücreler metin. table-sort-rows keys [{yillik_oran, desc, decimal}]: sayısal değerle karşılaştırılır (1.0 = 1 kuralı: 0.45 = 0.4500), kararlı (eşit satırlar desc'te de girdi sırasını korur), hücreler değişmeden kalır. Değerler: B-F 0.5 > B-B 0.4725 = B-E 0.4725 > B-A 0.45 = B-C 0.4500 > B-D 0.41 > B-G 0.395. Sınır durumları: B-B ve B-E aynı yazımla eşit → girdi sırası B-B, B-E; B-A 0.45 ve B-C 0.4500 farklı kesir basamağıyla eşit değer → girdi sırası B-A, B-C ve hücreler yazıldığı gibi (0.4500 0.45'e çevrilmez). Metin sıralamasında (text) desc 0.4500 > 0.45 olurdu ve B-C önce gelirdi; decimal seçildiği için olmaz. 0.5 tek kesirli yazımına rağmen en büyük. table-xlsx-write: sayfa Faiz oranlari, başlık ve 7 satır; vade_gun ve yillik_oran sayı hücresi (0.4500 hücresi sayısal 0.45), banka ve mevduat metin.",
+  "sayfa": "Faiz oranlari",
+  "columns": [
+    "banka",
+    "mevduat",
+    "vade_gun",
+    "yillik_oran"
+  ],
+  "rows": [
+    [
+      "B-F",
+      "MV-32",
+      "32",
+      "0.5"
+    ],
+    [
+      "B-B",
+      "MV-32",
+      "32",
+      "0.4725"
+    ],
+    [
+      "B-E",
+      "MV-32",
+      "32",
+      "0.4725"
+    ],
+    [
+      "B-A",
+      "MV-32",
+      "32",
+      "0.45"
+    ],
+    [
+      "B-C",
+      "MV-32",
+      "32",
+      "0.4500"
+    ],
+    [
+      "B-D",
+      "MV-32",
+      "32",
+      "0.41"
+    ],
+    [
+      "B-G",
+      "MV-32",
+      "32",
+      "0.395"
+    ]
+  ]
+}

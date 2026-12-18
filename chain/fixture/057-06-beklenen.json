@@ -1,0 +1,76 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; müşteri, hesap, banka ve mevduat kodları, tutarlar, faiz oranları, enflasyon değerleri, bütçe kalemleri, sigorta eşiği ve tarihler gerçek değer değildir; oranlar ve eşikler BDDK/TCMB/TMSF düzenlemelerinden ya da vergi mevzuatından alınmamıştır. Hiçbir çıktı yatırım, vergi ya da hukuki görüş değildir. csv-table-read (ayraç virgül): getiri 7 satır, enflasyon 5 satır, hücreler metin. table-join (left getiri, right enflasyon, keys [donem], iç birleşim, birebir dizgi eşitliği): sütunlar mevduat, donem, nominal_oran, nominal_carpan, ardından sağın anahtar olmayan sütunları enflasyon_oran, enflasyon_carpan; satırlar getiri sırasıyla. Sınır durumu: MV-01/2026 satırının dönemi enflasyon tablosunda yok, iç birleşimde DÜŞER (reel getiri 0 ya da boş yazılmaz, satır tabloda hiç görünmez); enflasyondaki 2021 satırı eşleşmez, düşer. Kalan 6 satır. table-column-divide reel_carpan = nominal_carpan / enflasyon_carpan, kesin bölüm, 4 kesir half_up: MV-01/2023 1.45/1.40 = 1.0357142… → 1.0357; MV-02/2022 1.25/1.60 = 0.78125 tam yarı → half_up 0.7813 (half_even 0.7812 olurdu; sınır durumu); MV-03/2024 1.30/1.30 = 1 → 1.0000; MV-04/2025 1.22/1.20 = 1.016666… → 1.0167; MV-05/2023 1.35/1.40 = 0.9642857… → 0.9643; MV-02/2025 1.18/1.20 = 0.98333… → 0.9833. table-column-subtract reel_getiri = reel_carpan − 1 (subtrahend sabit \"1\"; kesir basamağı iki işlenenin büyüğü = 4): 0.0357; 0.7813 − 1 = −0.2187 (negatif reel getiri: nominal %25, enflasyon %60); 1.0000 − 1 = 0.0000 (sıfır reel getiri, -0 değil); 0.0167; 0.9643 − 1 = −0.0357 (negatif); 0.9833 − 1 = −0.0167 (negatif). Reel getiri yuvarlanmış reel çarpandan hesaplanır (kesin (1+n)/(1+e) − 1 değil); fark son basamakta kalır. table-xlsx-write: sayfa Reel getiri, başlık ve 6 satır; nominal_oran, nominal_carpan, enflasyon_oran, enflasyon_carpan, reel_carpan, reel_getiri sayı hücresi (değerler bu metinlerin sayısal karşılığı), mevduat ve donem metin.",
+  "sayfa": "Reel getiri",
+  "columns": [
+    "mevduat",
+    "donem",
+    "nominal_oran",
+    "nominal_carpan",
+    "enflasyon_oran",
+    "enflasyon_carpan",
+    "reel_carpan",
+    "reel_getiri"
+  ],
+  "rows": [
+    [
+      "MV-01",
+      "2023",
+      "0.45",
+      "1.45",
+      "0.40",
+      "1.40",
+      "1.0357",
+      "0.0357"
+    ],
+    [
+      "MV-02",
+      "2022",
+      "0.25",
+      "1.25",
+      "0.60",
+      "1.60",
+      "0.7813",
+      "-0.2187"
+    ],
+    [
+      "MV-03",
+      "2024",
+      "0.30",
+      "1.30",
+      "0.30",
+      "1.30",
+      "1.0000",
+      "0.0000"
+    ],
+    [
+      "MV-04",
+      "2025",
+      "0.22",
+      "1.22",
+      "0.20",
+      "1.20",
+      "1.0167",
+      "0.0167"
+    ],
+    [
+      "MV-05",
+      "2023",
+      "0.35",
+      "1.35",
+      "0.40",
+      "1.40",
+      "0.9643",
+      "-0.0357"
+    ],
+    [
+      "MV-02",
+      "2025",
+      "0.18",
+      "1.18",
+      "0.20",
+      "1.20",
+      "0.9833",
+      "-0.0167"
+    ]
+  ]
+}

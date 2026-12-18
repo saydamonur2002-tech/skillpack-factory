@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir: mevduat/hesap/müşteri/hareket kodları, tutarlar, faiz ve stopaj oranları ile tarihler gerçek değer değildir; oranlar BDDK, TCMB, TMSF kararlarından ya da vergi mevzuatından alınmamıştır. Çıktı yatırım, vergi ya da hukuki görüş değildir. csv-table-read: 5 satır. compound-interest: i = r / m, n = m × y; FV = P × (1 + i)^n + C × ((1 + i)^n − 1) / i (i = 0 ise P + C × n; n = 0 ise P); I = FV − P − C × n kesin FV'den; E = (1 + i)^m − 1; FV ve I 2, E 4 basamağa kesin değerden half_up. compounding 12, katkı sütunu yok (C = 0). MV-11: i = 0.42/12 = 0.035, n = 12; 1.035^12 = 1.51106865…; FV = 75553.43286731… → 75553.43; I = 25553.43286731… → 25553.43; E = 0.51106865… → 0.5111. MV-12: i = 0.38/12 = 0.0316666…, n = 24; (1 + i)^24 = 2.11322416…; FV = 211322.41602158… → 211322.42; I = 111322.41602158… → 111322.42; E = (1 + i)^12 − 1 = 0.45369328… → 0.4537. MV-13 (sınır durumu): oran 0 → i = 0, FV = P + 0 = 25000 → 25000.00; I = 0 → 0.00; E = 0 → 0.0000. MV-14: i = 0.45/12 = 0.0375, n = 12; 1.0375^12 = 1.55545433…; FV = 80000.50 × 1.55545433… = 124437.12423696… → 124437.12; I = 44436.62423696… → 44436.62; E = 0.55545433… → 0.5555 (sözleşme Örnek 1 M2 ile aynı E). MV-15: i = 0.30/12 = 0.025, n = 60; 1.025^60 = 4.39978974…; FV = 43997.89748815… → 43997.90; I = 33997.89748815… → 33997.90; E = 1.025^12 − 1 = 0.34488882… → 0.3449. Girdi hücreleri olduğu gibi (80000.50 kalır); vade_sonu, toplam_faiz, efektif_oran sona eklenir. table-xlsx-write: sayfa Mevduat vade sonu; anapara, oran, yil, vade_sonu, toplam_faiz, efektif_oran sayı hücresi; mevduat metin.",
+  "sayfa": "Mevduat vade sonu",
+  "columns": [
+    "mevduat",
+    "anapara",
+    "oran",
+    "yil",
+    "vade_sonu",
+    "toplam_faiz",
+    "efektif_oran"
+  ],
+  "rows": [
+    [
+      "MV-11",
+      "50000",
+      "0.42",
+      "1",
+      "75553.43",
+      "25553.43",
+      "0.5111"
+    ],
+    [
+      "MV-12",
+      "100000",
+      "0.38",
+      "2",
+      "211322.42",
+      "111322.42",
+      "0.4537"
+    ],
+    [
+      "MV-13",
+      "25000",
+      "0",
+      "3",
+      "25000.00",
+      "0.00",
+      "0.0000"
+    ],
+    [
+      "MV-14",
+      "80000.50",
+      "0.45",
+      "1",
+      "124437.12",
+      "44436.62",
+      "0.5555"
+    ],
+    [
+      "MV-15",
+      "10000",
+      "0.30",
+      "5",
+      "43997.90",
+      "33997.90",
+      "0.3449"
+    ]
+  ]
+}
