@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Haftalık sınır 42 saat bu istekte verilen uydurma örnek değerdir, iş mevzuatından alınmamıştır; fazla mesai katsayısı uygulanmaz (overtime-hours katsayı almaz, zincirde çarpma adımı yoktur). Veriler uydurma örnektir: hat, durak, araç, şoför, vardiya kodları, sayılar, saatler, tarihler ve koordinatlar gerçek değer değildir; gerçek işletme, durak ya da kişiyle ilgisi yoktur. Hiçbir çıktı işletme, iş hukuku ya da ücret görüşü değildir. csv-table-read: 12 satır. haftalik = table-group-sum keys [sofor, hafta], sum_columns [saat] (kesin, kesir basamağı gruptaki en çok kesir basamağı), ilk görülme sırası: (ŞF-1, 2026-W50) 11 + 12.5 + 11.25 + 9.50 = 44.25; (ŞF-2, 2026-W50) 10 + 11 + 10 + 11 = 42; (ŞF-3, 2026-W50) 9; (ŞF-1, 2026-W51) 12 + 12.25 = 24.25; (ŞF-3, 2026-W51) 8. vardiya sütunu düşer. ayir = overtime-hours, weekly_limit 42 (normal = min(h, 42), fazla = max(0, h − 42), en kısa yazım): ŞF-1 W50 44.25 → 42, 2.25; ŞF-2 W50 42 → 42, 0 (sınır durumu: haftalık toplam sınıra tam eşit, fazla mesai 0); ŞF-3 W50 9 → 9, 0; ŞF-1 W51 24.25 → 24.25, 0; ŞF-3 W51 8 → 8, 0. topla = table-group-sum keys [sofor], sum_columns [saat, normal_hours, overtime_hours]: ŞF-1 saat 44.25 + 24.25 = 68.50, normal 42 + 24.25 = 66.25, fazla 2.25 + 0 = 2.25; ŞF-2 saat 42, normal 42, fazla 0; ŞF-3 saat 9 + 8 = 17, normal 9 + 8 = 17, fazla 0 + 0 = 0. Veride her grupta üç sütunun en çok kesir basamağı aynıdır (ŞF-1 2, ŞF-2 0, ŞF-3 0), böylece kesir basamağı sütun başına mı grup başına mı sorusu sonucu değiştirmez. Denetim: normal + fazla = saat (66.25 + 2.25 = 68.50; 42 + 0 = 42; 17 + 0 = 17). Sıra ilk görülme: ŞF-1, ŞF-2, ŞF-3; hafta sütunu düşer. Gece yarısını geçen vardiya konmadı: overtime-hours yalnız ondalık saat toplamı alır, başlangıç/bitiş saati ve gece çalışması hesabı kapsam dışıdır. table-xlsx-write: sayfa Fazla mesai, başlık ve 3 satır; saat, normal_hours, overtime_hours sayı hücresi.",
+  "sayfa": "Fazla mesai",
+  "columns": [
+    "sofor",
+    "saat",
+    "normal_hours",
+    "overtime_hours"
+  ],
+  "rows": [
+    [
+      "ŞF-1",
+      "68.50",
+      "66.25",
+      "2.25"
+    ],
+    [
+      "ŞF-2",
+      "42",
+      "42",
+      "0"
+    ],
+    [
+      "ŞF-3",
+      "17",
+      "17",
+      "0"
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: hat, durak, araç, şoför, vardiya kodları, sayılar, saatler, tarihler ve koordinatlar gerçek değer değildir; gerçek işletme, durak ya da kişiyle ilgisi yoktur. Hiçbir çıktı işletme, iş hukuku ya da ücret görüşü değildir. csv-table-read (ayraç virgül): 12 satır, bütün hücreler metin. table-group-count keys [durak, olay], output_column adet; grup anahtarı iki hücrenin birlikte birebir dizgi eşitliği, gruplar ilk görülme sırasıyla: (D-7, bekleme) K-01, K-03, K-07 → 3; (D-3, aktarma) K-02, K-05, K-09, K-12 → 4; (D-7, arıza) K-04 → 1 (tek kayıtlı grup); (D-3, bekleme) K-06 → 1; (D-12, aktarma) K-08, K-10 → 2; (D-7, Bekleme) K-11 → 1 (sınır durumu: büyük harfli 'Bekleme' birebir eşitlikle 'bekleme' ile aynı değil, ayrı tek kayıtlı grup olur). Toplam 3 + 4 + 1 + 1 + 2 + 1 = 12 kayıt. kayit ve tarih sütunları düşer; çıkış sütunları durak, olay, adet. table-sort-rows adet desc decimal, kararlı: 4 (D-3 aktarma), 3 (D-7 bekleme), 2 (D-12 aktarma), ardından üç tane 1 sayılı grup sayımdaki sıralarını korur: (D-7, arıza), (D-3, bekleme), (D-7, Bekleme). table-xlsx-write: sayfa Durak olaylari, başlık ve 6 satır; adet sayı hücresi, durak ve olay metin.",
+  "sayfa": "Durak olaylari",
+  "columns": [
+    "durak",
+    "olay",
+    "adet"
+  ],
+  "rows": [
+    [
+      "D-3",
+      "aktarma",
+      "4"
+    ],
+    [
+      "D-7",
+      "bekleme",
+      "3"
+    ],
+    [
+      "D-12",
+      "aktarma",
+      "2"
+    ],
+    [
+      "D-7",
+      "arıza",
+      "1"
+    ],
+    [
+      "D-3",
+      "bekleme",
+      "1"
+    ],
+    [
+      "D-7",
+      "Bekleme",
+      "1"
+    ]
+  ]
+}
