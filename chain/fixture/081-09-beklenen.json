@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır; çıktı resmî fatura, vergi belgesi, bordro ya da ticari karar değildir. csv-table-read: 10 satır; zamanlar 'YYYY-MM-DD HH:MM' (saniyesiz; sözleşme saniyeli biçimi kabul etmez). schedule-conflict-check (resource masa, job rezervasyon, start baslangic, end bitis; aralık [başlangıç, bitiş); a.başlangıç < b.bitiş ve b.başlangıç < a.bitiş ise çakışma; uç uca değme çakışma değil; farklı masalar çakışmaz). MS-12: RZ-31 [19:00, 21:00) ile RZ-32 [21:00, 23:00) uç uca değer (21:00 = 21:00) → çakışma değil (sınır); RZ-31 ile RZ-42 [22:30, ertesi gün 00:30) ayrık; RZ-32 ile RZ-42: 21:00 < 2026-12-20 00:30 ve 22:30 < 23:00 → kesişim 2026-12-19 22:30 – 2026-12-19 23:00 = 30 dakika (gece yarısını aşan rezervasyon). MS-14: RZ-33 [18:30, 20:30) ile RZ-34 [20:00, 22:00) → kesişim 20:00 – 20:30 = 30 dakika; RZ-34 bitişi 22:00 = RZ-38 başlangıcı 22:00 → uç uca, çakışma değil (sınır); RZ-33 ile RZ-38 ayrık. MS-16: RZ-41 [20:00, 21:00) RZ-39 [19:30, 22:30) içinde → kesişim büyük başlangıç 20:00, küçük bitiş 21:00 = 60 dakika; RZ-41 tabloda (5. satır) RZ-39'dan (7. satır) önce geldiği için job_a RZ-41, job_b RZ-39 (başlangıcı sonra olsa da). MS-21: RZ-36 2026-12-19 ve RZ-37 2026-12-20 aynı saatler, farklı gün → ayrık. Satır sırası job_a satırının tablo sırası: RZ-33 (2. satır), RZ-32 (3. satır), RZ-41 (5. satır). Çıkış sütunları masa, job_a, job_b, overlap_start, overlap_end, overlap_minutes. table-xlsx-write: sayfa Masa cakismasi, başlık ve 3 satır; overlap_minutes sayı hücresi.",
+  "sayfa": "Masa cakismasi",
+  "columns": [
+    "masa",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "MS-14",
+      "RZ-33",
+      "RZ-34",
+      "2026-12-19 20:00",
+      "2026-12-19 20:30",
+      "30"
+    ],
+    [
+      "MS-12",
+      "RZ-32",
+      "RZ-42",
+      "2026-12-19 22:30",
+      "2026-12-19 23:00",
+      "30"
+    ],
+    [
+      "MS-16",
+      "RZ-41",
+      "RZ-39",
+      "2026-12-19 20:00",
+      "2026-12-19 21:00",
+      "60"
+    ]
+  ]
+}
