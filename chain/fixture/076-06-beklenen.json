@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; mahalle, müdürlük, bütçe kalemi, otopark kodları, tutarlar, ödenekler, kapasiteler, tarihler ve eşikler gerçek değildir, hiçbir kanun, tarife ya da meclis kararından alınmamıştır. Çıktı resmî bütçe raporu, tahakkuk, fatura ya da ruhsat kararı değildir. csv-table-read: 9 satır, bütün hücreler metin. table-group-count keys [mahalle], output_column sikayet_sayisi; diğer sütunlar (sikayet_no, konu, tarih) düşer; gruplar ilk görülme sırasıyla: MH-14 (S-201, S-208) = 2; MH-12 (S-202, S-204, S-207, S-211) = 4; MH-13 (S-203, S-209) = 2; MH-11 (S-206) = 1; toplam 2 + 4 + 2 + 1 = 9 satır. table-sort-rows sikayet_sayisi desc decimal: 4 > 2 = 2 > 1. Sınır durumu: MH-14 ve MH-13 ikisi de 2; sözleşme kararlı (desc için de eşitler girdi sırasını korur), girdide MH-14 önce geldiğinden MH-14, MH-13'ten önce kalır (adına göre sıralansaydı MH-13 önce olurdu). Sonuç sırası MH-12, MH-14, MH-13, MH-11. table-xlsx-write: sayfa 'Mahalle şikâyet', başlık ve 4 satır; sikayet_sayisi sayı hücresi, mahalle metin.",
+  "sayfa": "Mahalle şikâyet",
+  "columns": [
+    "mahalle",
+    "sikayet_sayisi"
+  ],
+  "rows": [
+    [
+      "MH-12",
+      "4"
+    ],
+    [
+      "MH-14",
+      "2"
+    ],
+    [
+      "MH-13",
+      "2"
+    ],
+    [
+      "MH-11",
+      "1"
+    ]
+  ]
+}

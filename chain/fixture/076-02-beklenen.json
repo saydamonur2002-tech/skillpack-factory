@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Uydurma örnek: kademe sınırları ve birim fiyatlar gerçek bir tarife ya da meclis kararından alınmamıştır; sonuç resmî fatura değildir. csv-table-read: 9 satır, hücreler metin. tiered-rate-apply (up_to birikimli, kademe (alt, üst] üst dahil; 0–10 × 6.40, 10–20 × 9.60, 20 üstü × 14.25; kesin hesap, sonda 2 basamak half_up), satırlar ayrı: AB-11 10 → sınırda, tamamı 1. kademe: 10 × 6.40 = 64 → 64.00 (sınır durumu); AB-12 25 → 64 + 10 × 9.60 + 5 × 14.25 = 64 + 96 + 71.25 = 231.25 (üç kademeye yayılır); AB-13 0 → 0.00; AB-14 18 → 64 + 8 × 9.60 = 140.8 → 140.80; AB-15 20 → 2. sınırda: 64 + 96 = 160 → 160.00, 3. kademeye 0 (sınır durumu); AB-16 7.25 × 6.40 = 46.4 → 46.40; AB-17 33 → 160 + 13 × 14.25 = 160 + 185.25 = 345.25; AB-18 12 → 64 + 2 × 9.60 = 83.2 → 83.20; AB-19 20.1 → 160 + 0.1 × 14.25 = 161.425 → tam yarı, half_up → 161.43. table-group-sum keys [mahalle], sum_columns [tuketim_m3, bedel]; sütunlar mahalle, tuketim_m3, bedel (abone, donem düşer); gruplar ilk görülme sırası MH-21, MH-22, MH-23; toplam kesin, yuvarlanmaz, kesir basamağı gruptaki en çok kesir basamağı: MH-21 tüketim 10 + 25 + 7.25 = 42.25, bedel 64.00 + 231.25 + 46.40 = 341.65; MH-22 tüketim 0 + 18 + 12 = 30 (hepsi tam sayı, nokta yok), bedel 0.00 + 140.80 + 83.20 = 224.00; MH-23 tüketim 20 + 33 + 20.1 = 73.1, bedel 160.00 + 345.25 + 161.43 = 666.68. table-xlsx-write: sayfa Su faturası, başlık ve 3 satır; tuketim_m3 ve bedel sayı hücresi.",
+  "sayfa": "Su faturası",
+  "columns": [
+    "mahalle",
+    "tuketim_m3",
+    "bedel"
+  ],
+  "rows": [
+    [
+      "MH-21",
+      "42.25",
+      "341.65"
+    ],
+    [
+      "MH-22",
+      "30",
+      "224.00"
+    ],
+    [
+      "MH-23",
+      "73.1",
+      "666.68"
+    ]
+  ]
+}
