@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır, bütün hücreler metin. date-diff-days (yatis_tarihi → taburcu_tarihi, takvim günü; saat ya da dakika yok, yatış günü yalnız gün çözünürlüğünde): H-101 2026-12-01→12-09 = 8; H-102 2026-12-02→12-02 = 0 (aynı gün taburcu, sınır durumu; 0 yazılır, 1 sayılmaz); H-103 12-03→12-17 = 14; H-104 12-04→12-11 = 7; H-106 2026-11-28→12-03 = 2 (Kasım 30 gün) + 3 = 5 (ay geçişi); H-107 12-10→12-24 = 14; H-108 12-12→12-31 = 19; H-109 12-14→12-20 = 6. table-group-sum keys [servis, kapasite_yatak_gun] (kapasite her servis satırında aynı uydurma değer olduğundan grup servis grubuyla aynıdır; anahtar yapılmasaydı group-sum onu düşürür ve bölen kalmazdı), sum [yatis_gun, yatis_adet]; hasta, yatis_tarihi, taburcu_tarihi düşer; sıra ilk görülme S-01, S-02, S-03: S-01 = 8 + 14 + 14 = 36 gün, 3 yatış; S-02 = 0 + 5 + 6 = 11 gün, 3 yatış; S-03 = 7 + 19 = 26 gün, 2 yatış (tam sayılar, kesir basamağı yok). table-column-divide doluluk_orani = yatis_gun / kapasite_yatak_gun, 4 basamak half_up: 36/124 = 9/31 = 0.290322… → 0.2903; 11/93 = 0.118279… → 0.1183; 26/62 = 13/31 = 0.419354… → 0.4194. table-column-divide ort_yatis_gun = yatis_gun / yatis_adet, 2 basamak half_up: 36/3 = 12 → 12.00; 11/3 = 3.666… → 3.67; 26/2 = 13 → 13.00. Kapasite = uydurma yatak sayısı × 31 gün (S-01 4 yatak → 124, S-02 3 → 93, S-03 2 → 62); kapasite ve dönem uydurmadır, mevzuattan ya da kılavuzdan alınmamıştır; 2026-11-28 ile başlayan yatışın Kasım günleri de toplama girer (dönem kırpması yapılmaz). table-xlsx-write sayfa 'Yatak doluluk'; kapasite_yatak_gun, yatis_gun, yatis_adet, doluluk_orani, ort_yatis_gun sayı hücresi, servis metin. Veriler uydurma örnektir (hasta, servis, oda ve tarih değerleri gerçek değildir); eşik ve kapasite değerleri uydurmadır, mevzuattan ya da klinik kılavuzdan alınmamıştır. Çıktı klinik karar, tanı, kodlama denetimi, geri ödeme ya da kalite raporu değildir.",
+  "sayfa": "Yatak doluluk",
+  "columns": [
+    "servis",
+    "kapasite_yatak_gun",
+    "yatis_gun",
+    "yatis_adet",
+    "doluluk_orani",
+    "ort_yatis_gun"
+  ],
+  "rows": [
+    [
+      "S-01",
+      "124",
+      "36",
+      "3",
+      "0.2903",
+      "12.00"
+    ],
+    [
+      "S-02",
+      "93",
+      "11",
+      "3",
+      "0.1183",
+      "3.67"
+    ],
+    [
+      "S-03",
+      "62",
+      "26",
+      "2",
+      "0.4194",
+      "13.00"
+    ]
+  ]
+}

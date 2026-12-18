@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (hasta, hekim, hemşire, servis, oda ve tarih değerleri gerçek değildir); çıktı klinik karar, tanı, kodlama denetimi, geri ödeme ya da kalite raporu değildir. Bütçe eşiği 120000 uydurmadır, mevzuattan ya da kılavuzdan alınmamıştır. csv-table-read: 8 satır. table-group-sum keys [servis], sum_columns [tutar]: kalem sütunu düşer; gruplar ilk görülme sırası S-01, S-02, S-03, S-04; kesir basamağı gruptaki en çok basamak. S-01: 45000.50 + 70000.25 + 4999.25 = 120000.00; S-02: 30000 + 95000.00 = 125000.00 (2 basamak); S-03: 60000 + 62500.40 = 122500.40; S-04: 12000.75. table-filter-rows tutar gt 120000 (decimal, sayısal karşılaştırma): S-01 120000.00 = 120000 → kesin büyük değil, elenir (sınır); S-02 125000.00 > → kalır; S-03 122500.40 > → kalır; S-04 12000.75 → elenir. Sıra korunur: S-02, S-03. table-xlsx-write: sayfa 'Servis gider', tutar sayı hücresi.",
+  "sayfa": "Servis gider",
+  "columns": [
+    "servis",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "S-02",
+      "125000.00"
+    ],
+    [
+      "S-03",
+      "122500.40"
+    ]
+  ]
+}

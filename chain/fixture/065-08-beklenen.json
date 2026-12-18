@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (hasta, hekim, hemşire, servis, oda ve tarih değerleri gerçek değildir); çıktı klinik karar, tanı, kodlama denetimi, geri ödeme ya da kalite raporu değildir. csv-table-read: 8 satır. schedule-conflict-check (kaynak hemsire, iş vardiya; [başlangıç, bitiş)). N-07 (V-21, V-22, V-26): V-21 04-13 08:00–16:00 ile V-22 04-13 16:00–04-14 00:00 uç uca → çakışma değil (sınır); V-21 ile V-26 04-13 22:00–04-14 06:00: 16:00 ≤ 22:00 → yok; V-22 ile V-26 (gece yarısını aşan): başlangıç max(04-13 16:00, 04-13 22:00) = 04-13 22:00, bitiş min(04-14 00:00, 04-14 06:00) = 04-14 00:00 → 120 dk. N-08 (V-23, V-24, V-29): V-23 04-13 20:00–04-14 08:00 (gece yarısını aşar) ile V-24 04-14 06:00–14:00 kısmi çakışma 04-14 06:00–08:00 → 120 dk; V-23 ile V-29 04-14 13:30–21:00: 08:00 ≤ 13:30 → yok; V-24 ile V-29 kısmi çakışma 13:30–14:00 → 30 dk. N-09 (V-27 04-13 23:00–04-14 07:00, V-28 04-14 07:00–15:00): gece yarısından sonra uç uca → çakışma değil; V-27 saat olarak N-07/N-08 vardiyalarıyla örtüşse de başka kaynak. Sıra job_a satırı: V-22 (2.), V-23 (3.), V-24 (4.). Servis sütunu çıktıya girmez. table-xlsx-write: sayfa 'Vardiya cakisma', overlap_minutes sayı hücresi.",
+  "sayfa": "Vardiya cakisma",
+  "columns": [
+    "hemsire",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "N-07",
+      "V-22",
+      "V-26",
+      "2026-04-13 22:00",
+      "2026-04-14 00:00",
+      "120"
+    ],
+    [
+      "N-08",
+      "V-23",
+      "V-24",
+      "2026-04-14 06:00",
+      "2026-04-14 08:00",
+      "120"
+    ],
+    [
+      "N-08",
+      "V-24",
+      "V-29",
+      "2026-04-14 13:30",
+      "2026-04-14 14:00",
+      "30"
+    ]
+  ]
+}
