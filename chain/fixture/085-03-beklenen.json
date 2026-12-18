@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (kısa kodlar gerçek müze, eser, kurum ya da kişi değildir); çıktı resmî envanter, sigorta değerlemesi, koruma raporu, fatura ya da ticari karar değildir. Taramadan sapma: schedule-conflict-check YYYY-MM-DD HH:MM ister; sergi takvimi gün düzeyinde olduğundan uydurma açılış 10:00 ve kapanış 18:00 saatleri eklendi. csv-table-read (ayraç virgül): 8 satır, 4 sütun, hücreler metin. schedule-conflict-check (resource salon, job sergi, start baslangic, end bitis; aralık [başlangıç, bitiş); aynı salonda a.bas < b.bit ve b.bas < a.bit ise çakışma; farklı salon çakışmaz): S1 satırları 1 SG-07 (03-01 10:00–04-15 18:00), 3 SG-08 (04-15 18:00–06-30 18:00), 4 SG-09 (06-20 10:00–08-31 18:00), 8 SG-10 (08-01 10:00–08-10 18:00). (1,3): SG-07 bitişi 2028-04-15 18:00 = SG-08 başlangıcı → uç uca değme, çakışma DEĞİL (sınır durumu). (1,4), (1,8): başlangıçlar SG-07 bitişinden sonra → yok. (3,4): 06-20 10:00 < 06-30 18:00 ve 04-15 18:00 < 08-31 18:00 → çakışır; overlap_start max = 2028-06-20 10:00, overlap_end min = 2028-06-30 18:00; 10 gün 8 saat = 10 × 1440 + 480 = 14880 dk. (3,8): SG-10 başlangıcı 08-01, SG-08 bitişi 06-30 → yok. (4,8): SG-10 tamamen SG-09 içinde; 2028-08-01 10:00–2028-08-10 18:00 = 9 × 1440 + 480 = 13440 dk. S2 satırları 2 SG-12 (03-01 10:00–03-31 18:00) ve 5 SG-11 (04-01 10:00–04-30 18:00): 04-01 10:00 < 03-31 18:00 değil → yok. SG-12, S1'deki SG-07 ile aynı başlangıç zamanında (2028-03-01 10:00) ama farklı salonda → çakışma değil (sınır durumu). S3 satırları 6 SG-14 (07-01 10:00–09-30 18:00) ve 7 SG-16 (09-30 10:00–10-31 18:00): aynı gün içinde 2028-09-30 10:00–18:00 çakışır, 8 × 60 = 480 dk. Sıra job_a satırının tablo sırası: (3,4), (4,8), (6,7). Çıkış yeni tablodur: salon, job_a, job_b, overlap_start, overlap_end, overlap_minutes. table-xlsx-write: sayfa 'Sergi cakisma', başlık ve 3 satır; overlap_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Sergi cakisma",
+  "columns": [
+    "salon",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "S1",
+      "SG-08",
+      "SG-09",
+      "2028-06-20 10:00",
+      "2028-06-30 18:00",
+      "14880"
+    ],
+    [
+      "S1",
+      "SG-09",
+      "SG-10",
+      "2028-08-01 10:00",
+      "2028-08-10 18:00",
+      "13440"
+    ],
+    [
+      "S3",
+      "SG-14",
+      "SG-16",
+      "2028-09-30 10:00",
+      "2028-09-30 18:00",
+      "480"
+    ]
+  ]
+}

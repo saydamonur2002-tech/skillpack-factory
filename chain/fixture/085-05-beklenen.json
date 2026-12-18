@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (kısa kodlar gerçek müze, eser, kurum ya da kişi değildir); çıktı resmî envanter, sigorta değerlemesi, koruma raporu, fatura ya da ticari karar değildir. 18.0–22.0 °C bandı uydurma örnek eşiktir, koruma standardı değildir. Taramadan sapma: temperature-excursion-duration tek değer sütunu ve tek eşik çifti alır; nem için ikinci bir sapma adımı ve iki özetin birleşmesi (table-join, listede yok) gerekirdi, bu yüzden zincir yalnız sıcaklığı işler. csv-table-read (ayraç virgül): 13 satır, 3 sütun, hücreler metin. temperature-excursion-duration (group vitrin, time zaman, value sicaklik_c, lower 18.0, upper 22.0; bant dışı: değer < 18.0 ya da > 22.0, eşitlik içeride; her ölçüm bir sonraki ölçüme kadar geçerli; son ölçüm 0 dk; olay = ardışık bant dışı ölçüm dizisi): V-1 (satırlar 1, 2, 4, 7, 9, 10): 02-28 22:00 21.4 içeride; 02-28 23:00 22.6 dışarıda → sonraki 02-29 00:30'a 90 dk (gece yarısı ve artık güne geçiş) → olay 1; 00:30 22.0 = üst eşik → içeride (sınır durumu); 02:00 23.1 dışarıda → 02:40'a 40 dk → olay 2; 02:40 22.9 dışarıda, aynı dizi → 03:00'e 20 dk; 03:00 21.8 içeride, son ölçüm. V-1: 2 olay, 90 + 40 + 20 = 150 dk. D-1 (satırlar 3, 6, 8, 12): 02-28 23:00 17.2 dışarıda → 02-29 01:00'e 120 dk → olay 1; 01:00 18.0 = alt eşik → içeride (sınır durumu); 02:00 17.9 dışarıda → 03:30'a 90 dk → olay 2; 03:30 16.8 dışarıda, aynı dizi, son ölçüm → 0 dk. D-1: 2 olay, 120 + 90 = 210 dk. V-2 (satırlar 5, 11, 13): 01:00 19.3 ve 03:00 20.1 içeride; 04:00 22.4 dışarıda, son ölçüm → olay 1, 0 dk (sınır: son ölçümde başlayan dizi 1 olaydır ama süreye 0 katar). Gruplar ilk görülme sırasıyla: V-1, D-1, V-2; gruplar tabloda karışık ama her grubun kendi satırları zamanca kesin artan. Çıkış sütunları vitrin, sapma_sayisi, sapma_dk. table-xlsx-write: sayfa 'Ortam sicaklik', başlık ve 3 satır; sapma_sayisi ve sapma_dk sayı hücresi, vitrin metin.",
+  "sayfa": "Ortam sicaklik",
+  "columns": [
+    "vitrin",
+    "sapma_sayisi",
+    "sapma_dk"
+  ],
+  "rows": [
+    [
+      "V-1",
+      "2",
+      "150"
+    ],
+    [
+      "D-1",
+      "2",
+      "210"
+    ],
+    [
+      "V-2",
+      "1",
+      "0"
+    ]
+  ]
+}
