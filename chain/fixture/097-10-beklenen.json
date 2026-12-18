@@ -1,0 +1,51 @@
+{
+  "aciklama": "Elle hesaplandı. Barkod verileri uydurmadır: 2 ile başlayan uydurma 7 haneli GTIN-8 verileri seçildi; gerçek bir ürünün ya da şirketin numarası değildir. Depo kapısı 10 haneden uzun bitişik sayıya izin vermediği için yalnız GTIN-8 kullanıldı (GTIN-12/13/14 ve SSCC-18 en az 12 hane). Veriler uydurma örnektir; çıktı resmî fiyat teklifi, renk yönetimi (ICC profili) sonucu, prova onayı, sipariş taahhüdü ya da tedarikçi belgesi değildir. csv-table-read: 8 satır. gs1-check-digit verify (uzunluk 8 → GTIN-8; ilk 7 hane veri, son hane kontrol; veri hanelerinde sağdan ağırlık 3, 1, 3, …; beklenen hane = (10 − toplam mod 10) mod 10; son hane eşitse valid, değilse invalid): IS-31 27318461: veri 2731846 → 69 → 1; son hane 1 → valid. IS-32 27318462: aynı veri, hane 1 beklenir, 2 yazılmış → invalid. IS-33 27318720: veri 2731872 → 60 → 0; son hane 0 → valid (sınır: kontrol hanesi 0). IS-34 27318643: veri 2731864 (IS-23'ün 2731884 verisinde bir hane 8 yerine 6) → 4×3 + 6 + 8×3 + 1 + 3×3 + 7 + 2×3 = 12 + 6 + 24 + 1 + 9 + 7 + 6 = 65 → 5; son hane 3 → invalid (veri hanesi yazım hatası). IS-35 29999996: 114 → 6 → valid. IS-36 29999999: 6 beklenir, 9 yazılmış → invalid. IS-37 20000004: 6 → 4 → valid. IS-38 20000000: 4 beklenir, 0 yazılmış → invalid. Satır sırası korunur. table-xlsx-write: sayfa Barkod kontrol; number_columns boş, bütün hücreler metin.",
+  "sayfa": "Barkod kontrol",
+  "columns": [
+    "urun",
+    "barkod",
+    "durum"
+  ],
+  "rows": [
+    [
+      "IS-31",
+      "27318461",
+      "valid"
+    ],
+    [
+      "IS-32",
+      "27318462",
+      "invalid"
+    ],
+    [
+      "IS-33",
+      "27318720",
+      "valid"
+    ],
+    [
+      "IS-34",
+      "27318643",
+      "invalid"
+    ],
+    [
+      "IS-35",
+      "29999996",
+      "valid"
+    ],
+    [
+      "IS-36",
+      "29999999",
+      "invalid"
+    ],
+    [
+      "IS-37",
+      "20000004",
+      "valid"
+    ],
+    [
+      "IS-38",
+      "20000000",
+      "invalid"
+    ]
+  ]
+}
