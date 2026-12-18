@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı (Decimal ve Fraction ile denetlendi). Veriler uydurma örnektir: araç, sürücü kodları, km'ler, litreler, tutarlar, tarihler ve puanlar gerçek değer değildir. csv-table-read (ayraç virgül): 8 satır. table-group-sum keys [arac], sum_columns [tutar, km]; tarih ve kalem düşer; sıra ilk görülme A-7, B-2, C-4: A-7 tutar 2450.00 + 1800.00 + 2380.00 = 6630.00, km 610 + 0 + 590 = 1200 (bakım satırında km 0, sınır: satır km'si sıfır olabilir, toplam sıfır değil); B-2 3120.50 + 4400.00 + 3010.00 = 10530.50, km 980 + 0 + 1020 = 2000; C-4 1275.25 + 1224.75 = 2500.00 (kesir basamağı 2 korunur), km 400 + 350 = 750. table-column-divide km_basi_maliyet = tutar / km, 2 basamak half_up: A-7 6630/1200 = 221/40 = 5.525 TAM YARI → half_up → 5.53 (half_even olsaydı 5.52; sınır durumu); B-2 10530.5/2000 = 5.26525 → 5.27; C-4 2500/750 = 10/3 = 3.3333… → 3.33. Payda sözleşmeye göre sıfır olsaydı (0, 0.0, -0) bütün girdi INVALID_INPUT olurdu; veride toplam km'si sıfır araç yok. table-xlsx-write: sayfa 'Km maliyeti', başlık ve 3 satır; tutar, km, km_basi_maliyet sayı hücresi.",
+  "sayfa": "Km maliyeti",
+  "columns": [
+    "arac",
+    "tutar",
+    "km",
+    "km_basi_maliyet"
+  ],
+  "rows": [
+    [
+      "A-7",
+      "6630.00",
+      "1200",
+      "5.53"
+    ],
+    [
+      "B-2",
+      "10530.50",
+      "2000",
+      "5.27"
+    ],
+    [
+      "C-4",
+      "2500.00",
+      "750",
+      "3.33"
+    ]
+  ]
+}

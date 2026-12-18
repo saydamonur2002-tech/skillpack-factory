@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı (Decimal ve Fraction ile denetlendi). Veriler uydurma örnektir: araç, sürücü kodları, km'ler, litreler, tutarlar, tarihler ve puanlar gerçek değer değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. table-group-sum keys [arac], sum_columns [litre, km]; tarih düşer; sıra ilk görülme A-7, A-9, B-2, C-4; toplam kesin, kesir basamağı gruptaki en çok basamak: A-7 litre 42.50 + 38.75 + 41.00 = 122.25, km 610 + 590 + 600 = 1800; A-9 55.00 + 50.00 = 105.00, km 500 + 480 = 980; B-2 60.10 + 58.40 = 118.50, km 980 + 1010 = 1990; C-4 tek kayıt 24.50, km 400 (tek satırlı grup, sınır). table-column-divide litre_km = litre / km, 4 basamak half_up (sözleşme: bölüm kesin, sonra bir kez yuvarlanır): A-7 122.25/1800 = 163/2400 = 0.0679166… → 0.0679; A-9 105/980 = 3/28 = 0.1071428… → 0.1071; B-2 118.5/1990 = 0.0595477… → 0.0595; C-4 24.5/400 = 0.06125 TAM YARI → half_up sıfırdan uzağa → 0.0613 (half_even olsaydı 0.0612; sınır durumu). table-column-multiply l_100km = litre_km × 100, 2 basamak half_up: dört basamaklı değerin 100 katı tam 2 kesir basamaklıdır, bu adımda yuvarlama olmaz (çift yuvarlama yok): 6.79, 10.71, 5.95, 6.13. Not: kesin L/100 km değerleri 6.791…, 10.714…, 5.954…, 6.125; tek yuvarlama böl adımında yapıldığı için sonuç kesin değerin 2 basamağa half_up yuvarlanmışıyla aynıdır. table-xlsx-write: sayfa 'Yakit tuketimi', başlık ve 4 satır; litre, km, litre_km, l_100km sayı hücresi, arac metin.",
+  "sayfa": "Yakit tuketimi",
+  "columns": [
+    "arac",
+    "litre",
+    "km",
+    "litre_km",
+    "l_100km"
+  ],
+  "rows": [
+    [
+      "A-7",
+      "122.25",
+      "1800",
+      "0.0679",
+      "6.79"
+    ],
+    [
+      "A-9",
+      "105.00",
+      "980",
+      "0.1071",
+      "10.71"
+    ],
+    [
+      "B-2",
+      "118.50",
+      "1990",
+      "0.0595",
+      "5.95"
+    ],
+    [
+      "C-4",
+      "24.50",
+      "400",
+      "0.0613",
+      "6.13"
+    ]
+  ]
+}

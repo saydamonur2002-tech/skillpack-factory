@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; araç, lastik kodları, km, litre, gün, tutar, oran ve katsayılar gerçek değer değildir. Emisyon katsayıları açıkça uydurma yuvarlak değerlerdir (dizel 2.5, benzin 2.0, lpg 1.5 kg CO2/litre); IPCC, DEFRA, EPA ya da başka resmi kaynaktan değildir. csv-table-read 9 satır, hücreler metin. emission-factor-apply activity litre, key yakit, gases [CO2], gwp yok, decimals 2 half_up; sütun CO2_kg en sona eklenir, satır sırası aynı: A-1 120.40 × 2.5 = 301 → 301.00; A-2 45.5 × 2.0 = 91 → 91.00; A-3 41.25 × 2.5 = 103.125 tam yarı → 103.13 (sınır durumu); A-4 60 × 2.5 = 150 → 150.00; A-5 310.8 × 2.5 = 777 → 777.00; A-2 0 × 2.0 = 0 → 0.00 (sıfır litre); A-6 295.15 × 2.5 = 737.875 tam yarı → 737.88; A-1 88 × 2.5 = 220 → 220.00; A-7 38.75 × 2.0 = 77.5 → 77.50. lpg anahtarı hiçbir satırda kullanılmaz ama doğrulanır. table-group-sum keys [arac_turu], sum_columns [litre, CO2_kg] (kesin, yuvarlamasız; kesir basamağı gruptaki en çok basamak), ilk görülme sırası kamyonet, binek, kamyon: kamyonet litre 120.40 + 41.25 + 88 = 249.65, CO2 301.00 + 103.13 + 220.00 = 624.13; binek litre 45.5 + 60 + 0 + 38.75 = 144.25, CO2 91.00 + 150.00 + 0.00 + 77.50 = 318.50; kamyon litre 310.8 + 295.15 = 605.95, CO2 777.00 + 737.88 = 1514.88. Not: toplam, satır başına yuvarlanmış CO2_kg değerlerinin toplamıdır (zincir bu sırayla çalışır). table-xlsx-write: sayfa Filo CO2, başlık ve 3 satır; litre ve CO2_kg sayı hücresi.",
+  "sayfa": "Filo CO2",
+  "columns": [
+    "arac_turu",
+    "litre",
+    "CO2_kg"
+  ],
+  "rows": [
+    [
+      "kamyonet",
+      "249.65",
+      "624.13"
+    ],
+    [
+      "binek",
+      "144.25",
+      "318.50"
+    ],
+    [
+      "kamyon",
+      "605.95",
+      "1514.88"
+    ]
+  ]
+}
