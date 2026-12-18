@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; tur, fiyat, masraf, vize, uçuş, koordinat ve komisyon değerleri gerçek değildir. Hiçbir çıktı resmî uçuş saati, bilet, vize kararı, seyahat belgesi, fatura ya da kredi teklifi değildir. csv-table-read (ayraç virgül): 9 satır, hücreler metin. date-add-days son_basvuru = seyahat_tarihi + gun (proleptik Gregoryen, eksi gün geri gider): RZ-07 2027-01-10 − 15 = 2026-12-26 (yıl değişir); RZ-08 2027-03-02 − 30 = 2027-01-31 (Şubat 2027 28 gün; iki ay geri); RZ-09 2027-02-20 − 45 = 2027-01-06; RZ-10 2027-01-28 − 14 = 2027-01-14; RZ-11 2028-03-14 − 14 = 2028-02-29 (artık yıl, ay değişir); RZ-12 2027-02-03 − 30 = 2027-01-04; RZ-13 2027-01-25 − 21 = 2027-01-04; RZ-14 2027-02-01 − 7 = 2027-01-25; RZ-15 2027-01-17 − 14 = 2027-01-03. son_basvuru en sona eklenir. table-filter-rows son_basvuru ge 2027-01-04 (type date): RZ-07 (2026-12-26) ve RZ-15 (2027-01-03, eşikten bir gün önce) elenir; RZ-12 ve RZ-13 eşiğe tam eşit, ge ile kalır (sınır); 7 satır girdi sırasıyla kalır. table-sort-rows son_basvuru asc, type text: sözleşmede tarih türü yok; YYYY-MM-DD biçimi sabit genişlikli ve 4 haneli yıllı olduğundan Unicode kod noktası (ISO metin) sırası takvim sırasıyla aynıdır. Kararlı sıralama: eşit 2027-01-04 iki satır girdideki sırayla RZ-12, RZ-13. Sonuç sırası RZ-12, RZ-13, RZ-09 (01-06), RZ-10 (01-14), RZ-14 (01-25), RZ-08 (01-31), RZ-11 (2028-02-29). table-xlsx-write: sayfa 'Vize takvimi', başlık ve 7 satır; gun sayı hücresi (eksi değer), tarihler ve diğerleri metin.",
+  "sayfa": "Vize takvimi",
+  "columns": [
+    "basvuru",
+    "sehir",
+    "seyahat_tarihi",
+    "gun",
+    "son_basvuru"
+  ],
+  "rows": [
+    [
+      "RZ-12",
+      "Berlin",
+      "2027-02-03",
+      "-30",
+      "2027-01-04"
+    ],
+    [
+      "RZ-13",
+      "Roma",
+      "2027-01-25",
+      "-21",
+      "2027-01-04"
+    ],
+    [
+      "RZ-09",
+      "Paris",
+      "2027-02-20",
+      "-45",
+      "2027-01-06"
+    ],
+    [
+      "RZ-10",
+      "Dubai",
+      "2027-01-28",
+      "-14",
+      "2027-01-14"
+    ],
+    [
+      "RZ-14",
+      "Atina",
+      "2027-02-01",
+      "-7",
+      "2027-01-25"
+    ],
+    [
+      "RZ-08",
+      "Londra",
+      "2027-03-02",
+      "-30",
+      "2027-01-31"
+    ],
+    [
+      "RZ-11",
+      "New York",
+      "2028-03-14",
+      "-14",
+      "2028-02-29"
+    ]
+  ]
+}

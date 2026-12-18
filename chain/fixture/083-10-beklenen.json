@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı (tamsayı dakika, saat dilimi kütüphanesi yok). Veriler uydurma örnektir; uçuş kodları ve saatleri gerçek değildir; çıktı resmî uçuş saati, bilet ya da seyahat belgesi değildir. csv-table-read: 7 satır. timezone-convert Europe/Istanbul (sabit +180, yaz saati yok) → America/New_York (standart −300, yaz −240; yaz saati 2027'de mart ayının ikinci pazarı 14 Mart 07:00 UTC'de başlar, kasım ayının ilk pazarı 7 Kasım 06:00 UTC'de biter). UTC = İstanbul − 3 saat. ambiguous earlier: İstanbul'da yaz saati olmadığı için her yerel saatin tek adayı vardır; seçim sonucu etkilemez (zorunlu alan olduğu için verildi). UC-31 2027-01-12 03:30 → UTC 2027-01-12 00:30, kış −300 → 2027-01-11 19:30 (gün geri döner). UC-32 2027-03-14 09:59 → UTC 06:59, geçişten 1 dk önce, −300 → 2027-03-14 01:59. UC-33 2027-03-14 10:00 → UTC tam 07:00, başlangıç anı dahil yaz saati, −240 → 2027-03-14 03:00 (New York'ta 02:00–02:59 hiç yaşanmaz; bir dakikalık fark 01:59'dan 03:00'e atlar). UC-34 2027-07-01 02:40 → UTC 2027-06-30 23:40, yaz −240 → 2027-06-30 19:40 (gün geri döner). UC-36 2027-11-07 08:59 → UTC 06:00'dan 1 dk önce, yaz −240 → 2027-11-07 01:59. UC-37 2027-11-07 09:00 → UTC tam 06:00, bitiş anı standart saat, −300 → 2027-11-07 01:00 (New York'ta 01:00–01:59 iki kez yaşanır; UC-36'dan bir dakika sonra kalkan uçuş yerel saatte 59 dakika önce görünür; hedef tarafta belirsizlik yoktur, her UTC anının tek karşılığı vardır). UC-38 2028-01-01 03:10 → UTC 2028-01-01 00:10, −300 → 2027-12-31 19:10 (yıl geri döner, 2017–2099 içinde). new_york_ofset: −300 → -05:00, −240 → -04:00 (ofset metnindeki sıfır dolgulu saat doğal biçimdir). Girdi sütunları aynen, ardından kalkis_new_york, new_york_ofset. table-xlsx-write: sayfa Saat dilimi, bütün hücreler metin (number_columns verilmedi).",
+  "sayfa": "Saat dilimi",
+  "columns": [
+    "ucus",
+    "kalkis_istanbul",
+    "kalkis_new_york",
+    "new_york_ofset"
+  ],
+  "rows": [
+    [
+      "UC-31",
+      "2027-01-12 03:30",
+      "2027-01-11 19:30",
+      "-05:00"
+    ],
+    [
+      "UC-32",
+      "2027-03-14 09:59",
+      "2027-03-14 01:59",
+      "-05:00"
+    ],
+    [
+      "UC-33",
+      "2027-03-14 10:00",
+      "2027-03-14 03:00",
+      "-04:00"
+    ],
+    [
+      "UC-34",
+      "2027-07-01 02:40",
+      "2027-06-30 19:40",
+      "-04:00"
+    ],
+    [
+      "UC-36",
+      "2027-11-07 08:59",
+      "2027-11-07 01:59",
+      "-04:00"
+    ],
+    [
+      "UC-37",
+      "2027-11-07 09:00",
+      "2027-11-07 01:00",
+      "-05:00"
+    ],
+    [
+      "UC-38",
+      "2028-01-01 03:10",
+      "2027-12-31 19:10",
+      "-05:00"
+    ]
+  ]
+}

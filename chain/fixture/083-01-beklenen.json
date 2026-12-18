@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; tur, fiyat, masraf, vize, uçuş, koordinat ve komisyon değerleri gerçek değildir. Hiçbir çıktı resmî uçuş saati, bilet, vize kararı, seyahat belgesi, fatura ya da kredi teklifi değildir. csv-table-read (ayraç virgül): 10 satır, bütün hücreler metin. table-group-sum keys [tur, kisi], sum_columns [tutar]: kalem sütunu düşer (anahtar ve toplam dışı); kisi anahtar olarak taşınır çünkü bölmede payda sütunu gerekir; sıra ilk görülme TR-11, TR-12, TR-13, TR-14; kesir basamağı gruptaki en çok basamak. TR-11: 8400 + 15600.40 + 1800 = 25800.40 (2 basamak). TR-12: 5250 + 9100.25 + 686 = 15036.25. TR-13: 950.75 + 1240 = 2190.75. TR-14: 3200 + 4480.6 = 7680.6 (1 basamak). table-column-divide kisi_basi_maliyet = tutar / kisi, 2 basamak half_up: TR-11 25800.40 / 12 = 64501/30 = 2150.0333… → 2150.03 (tam bölünmez); TR-12 15036.25 / 7 = 60145/28 = 2148.03571… → 2148.04 (tam bölünmez); TR-13 2190.75 / 1 = 2190.75 (tek kişilik tur, sınır); TR-14 7680.6 / 4 = 1920.15 (tam). table-column-multiply kisi_basi_fiyat = kisi_basi_maliyet × 1.18, 2 basamak half_up; çarpan yuvarlanmış maliyettir (zincirde iki ayrı yuvarlama): TR-11 2150.03 × 1.18 = 2537.0354 → 2537.04; TR-12 2148.04 × 1.18 = 2534.6872 → 2534.69; TR-13 2190.75 × 1.18 = 2585.085 → tam yarı → half_up 2585.09 (sınır); TR-14 1920.15 × 1.18 = 2265.777 → 2265.78. table-xlsx-write: sayfa 'Tur fiyati', başlık ve 4 satır; kisi, tutar, kisi_basi_maliyet, kisi_basi_fiyat sayı hücresi, tur metin.",
+  "sayfa": "Tur fiyati",
+  "columns": [
+    "tur",
+    "kisi",
+    "tutar",
+    "kisi_basi_maliyet",
+    "kisi_basi_fiyat"
+  ],
+  "rows": [
+    [
+      "TR-11",
+      "12",
+      "25800.40",
+      "2150.03",
+      "2537.04"
+    ],
+    [
+      "TR-12",
+      "7",
+      "15036.25",
+      "2148.04",
+      "2534.69"
+    ],
+    [
+      "TR-13",
+      "1",
+      "2190.75",
+      "2190.75",
+      "2585.09"
+    ],
+    [
+      "TR-14",
+      "4",
+      "7680.6",
+      "1920.15",
+      "2265.78"
+    ]
+  ]
+}

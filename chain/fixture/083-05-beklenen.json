@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir). Veriler uydurma örnektir; tur, fiyat, masraf, vize, uçuş, koordinat ve komisyon değerleri gerçek değildir. Hiçbir çıktı resmî uçuş saati, bilet, vize kararı, seyahat belgesi, fatura ya da kredi teklifi değildir. csv-table-read 7 satır. tiered-rate-apply dilimler (birikimli üst sınır): 1. dilim (0, 10000] × 0.02, 2. dilim (10000, 40000] × 0.03, 3. dilim 40000 üstü × 0.04; dilime düşen tutar max(0, min(q, üst) − alt); tutar en sonda bir kez 2 basamak half_up. ST-11 q = 0 → 0.00 (sınır). ST-12 q = 10000 dilim sınırına tam eşit, tamamı 1. dilimde: 10000 × 0.02 = 200 → 200.00 (sınır). ST-13 q = 25000.4: 200 + 15000.4 × 0.03 = 200 + 450.012 = 650.012 → 650.01. ST-14 q = 40000 sınıra tam eşit: 200 + 30000 × 0.03 = 200 + 900 = 1100 → 1100.00, 3. dilime 0 (sınır). ST-15 q = 61234.56: 200 + 900 + 21234.56 × 0.04 = 1100 + 849.3824 = 1949.3824 → 1949.38. ST-16 q = 1234.25: 1234.25 × 0.02 = 24.685 → tam yarı, half_up → 24.69. ST-17 q = 10000.01: 200 + 0.01 × 0.03 = 200.0003 → 200.00 (sınırın hemen üstü). Satırlar bağımsız, sıra değişmez; komisyon en sona eklenir. table-xlsx-write: sayfa 'Komisyon', başlık ve 7 satır; satis_tutari ve komisyon sayı hücresi, satici metin.",
+  "sayfa": "Komisyon",
+  "columns": [
+    "satici",
+    "satis_tutari",
+    "komisyon"
+  ],
+  "rows": [
+    [
+      "ST-11",
+      "0",
+      "0.00"
+    ],
+    [
+      "ST-12",
+      "10000",
+      "200.00"
+    ],
+    [
+      "ST-13",
+      "25000.4",
+      "650.01"
+    ],
+    [
+      "ST-14",
+      "40000",
+      "1100.00"
+    ],
+    [
+      "ST-15",
+      "61234.56",
+      "1949.38"
+    ],
+    [
+      "ST-16",
+      "1234.25",
+      "24.69"
+    ],
+    [
+      "ST-17",
+      "10000.01",
+      "200.00"
+    ]
+  ]
+}

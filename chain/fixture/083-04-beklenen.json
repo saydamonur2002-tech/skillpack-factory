@@ -1,0 +1,86 @@
+{
+  "aciklama": "Elle hesaplandı (haversine, Decimal 90 basamak, π Machin formülüyle, sin/cos/atan kendi serimle; kayan nokta yok). Veriler uydurma örnektir; tur, fiyat, masraf, vize, uçuş, koordinat ve komisyon değerleri gerçek değildir. Hiçbir çıktı resmî uçuş saati, bilet, vize kararı, seyahat belgesi, fatura ya da kredi teklifi değildir. Koordinatlar yaklaşık ve uydurmadır; sonuç küresel yaklaşımdır, rota ya da resmî mesafe değildir. csv-table-read 7 satır. great-circle-distance R = 6371.0088 km, decimals 1, km en sona eklenir: a = sin²(Δφ/2) + cos φ1·cos φ2·sin²(Δλ/2), c = 2·atan2(√a, √(1 − a)), d = R·c, sonra 30 basamak half_even ara değer ve 1 basamak half_up. UC-11 (41.0, 28.9)–(39.9, 32.8): a ≈ 0.000762530, d ≈ 351.902123 → 351.9. UC-12 (51.47, −0.45)–(49.01, 2.55), başlangıç meridyenini keser: a ≈ 0.000740766, d ≈ 346.842584 → 346.8. UC-13 (9.01, 7.26)–(−8.86, 13.23), ekvatoru keser: a ≈ 0.026768734, d ≈ 2094.155874 → 2094.2. UC-14 (5.6, −0.17)–(−8.86, 13.23), ekvatoru ve başlangıç meridyenini keser: a ≈ 0.029224346, d ≈ 2189.016157 → 2189.0 (tam 1 kesir basamağıyla). UC-15 aynı nokta (38.29, 27.16): a = 0, d = 0 → 0.0 (sınır). UC-16 (35.55, 139.78)–(25.25, 55.36): a ≈ 0.340217200, d ≈ 7935.252729 → 7935.3. UC-17 (40.64, −73.78)–(41.26, 28.74): a ≈ 0.347068026, d ≈ 8027.156314 → 8027.2. Hiçbir değer yarım noktaya 1e-30'dan yakın değil (en yakını UC-16, 0.027 uzakta); sıfır satırı ızgarada tam değer. table-xlsx-write: sayfa 'Ucus mesafesi', başlık ve 7 satır; e1, b1, e2, b2, km sayı hücresi, ucus, kalkis, varis metin.",
+  "sayfa": "Ucus mesafesi",
+  "columns": [
+    "ucus",
+    "kalkis",
+    "varis",
+    "e1",
+    "b1",
+    "e2",
+    "b2",
+    "km"
+  ],
+  "rows": [
+    [
+      "UC-11",
+      "Istanbul",
+      "Ankara",
+      "41.0",
+      "28.9",
+      "39.9",
+      "32.8",
+      "351.9"
+    ],
+    [
+      "UC-12",
+      "Londra",
+      "Paris",
+      "51.47",
+      "-0.45",
+      "49.01",
+      "2.55",
+      "346.8"
+    ],
+    [
+      "UC-13",
+      "Abuja",
+      "Luanda",
+      "9.01",
+      "7.26",
+      "-8.86",
+      "13.23",
+      "2094.2"
+    ],
+    [
+      "UC-14",
+      "Akra",
+      "Luanda",
+      "5.6",
+      "-0.17",
+      "-8.86",
+      "13.23",
+      "2189.0"
+    ],
+    [
+      "UC-15",
+      "Izmir",
+      "Izmir",
+      "38.29",
+      "27.16",
+      "38.29",
+      "27.16",
+      "0.0"
+    ],
+    [
+      "UC-16",
+      "Tokyo",
+      "Dubai",
+      "35.55",
+      "139.78",
+      "25.25",
+      "55.36",
+      "7935.3"
+    ],
+    [
+      "UC-17",
+      "New York",
+      "Istanbul",
+      "40.64",
+      "-73.78",
+      "41.26",
+      "28.74",
+      "8027.2"
+    ]
+  ]
+}

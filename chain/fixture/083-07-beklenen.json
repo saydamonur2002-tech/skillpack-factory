@@ -1,0 +1,76 @@
+{
+  "aciklama": "Elle hesaplandı (Decimal, 80 basamak, π Machin formülüyle; kayan nokta yok). Veriler uydurma örnektir; koordinatlar yaklaşık ve uydurmadır; sonuç küresel yaklaşımdır (elipsoid jeodezik uzaklık değildir), rota düzeltme çarpanı yoktur; resmî uçuş mesafesi ya da seyahat belgesi değildir. csv-table-read: 6 satır. Rota ardışıktır: her ayağın varışı sonrakinin kalkışıdır (Ankara → İstanbul → Dubai → Nairobi → Nairobi → Cape Town → São Paulo). great-circle-distance: a = sin²(Δφ/2) + cos φ1·cos φ2·sin²(Δλ/2), d = 6371.0088 × 2·asin(√a), 1 basamak half_up. A1 Ankara–İstanbul: sözleşme Örnek 1'in ilk satırıyla aynı nokta çifti, d = 349.454738… → 349.5. A2 İstanbul–Dubai: d = 2997.622141… → 2997.6. A3 Dubai–Nairobi (ekvatorun güneyine geçer, φ2 = −1.29): d = 3562.485020… → ikinci basamak 8 olduğundan 3562.5. A4 Nairobi–Nairobi (aynı nokta, yerinde aktarma; sınır durumu): a = 0, d = 0 → tam 1 basamakla 0.0. A5 Nairobi–Cape Town (iki nokta da güney yarımkürede): d = 4102.327… → 4102.3. A6 Cape Town–São Paulo (güney yarımküre ve batı boylamı, λ2 = −46.63; Δλ eksi işaretli kullanılır, sin² nedeniyle işaret sonucu değiştirmez): d = 6344.128511… → 6344.1. Hiçbir değer yuvarlama yarım noktasına 1e-30'dan yakın değildir. Satır sırası ve girdi sütunları aynen kalır, km en sona eklenir. Toplam rota (bilgi için, çıktıda yok): 349.454738 + 2997.622141 + 3562.485020 + 0 + 4102.327 + 6344.128511 ≈ 17356.0 km. table-xlsx-write: sayfa Rota, e1, b1, e2, b2, km sayı hücresi.",
+  "sayfa": "Rota",
+  "columns": [
+    "ayak",
+    "kalkis",
+    "e1",
+    "b1",
+    "varis",
+    "e2",
+    "b2",
+    "km"
+  ],
+  "rows": [
+    [
+      "A1",
+      "Ankara",
+      "39.93",
+      "32.86",
+      "İstanbul",
+      "41.01",
+      "28.98",
+      "349.5"
+    ],
+    [
+      "A2",
+      "İstanbul",
+      "41.01",
+      "28.98",
+      "Dubai",
+      "25.25",
+      "55.36",
+      "2997.6"
+    ],
+    [
+      "A3",
+      "Dubai",
+      "25.25",
+      "55.36",
+      "Nairobi",
+      "-1.29",
+      "36.82",
+      "3562.5"
+    ],
+    [
+      "A4",
+      "Nairobi",
+      "-1.29",
+      "36.82",
+      "Nairobi",
+      "-1.29",
+      "36.82",
+      "0.0"
+    ],
+    [
+      "A5",
+      "Nairobi",
+      "-1.29",
+      "36.82",
+      "Cape Town",
+      "-33.92",
+      "18.42",
+      "4102.3"
+    ],
+    [
+      "A6",
+      "Cape Town",
+      "-33.92",
+      "18.42",
+      "São Paulo",
+      "-23.55",
+      "-46.63",
+      "6344.1"
+    ]
+  ]
+}
