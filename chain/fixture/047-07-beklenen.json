@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler uydurma örnektir: araç, sefer, sürücü ve nokta kodları, koordinatlar, kilometreler, yakıt litreleri, litre ve km fiyatları, gelir ve maliyetler, tarihler ve sürüş süreleri gerçek değer değildir; gerçek plaka ya da kişi adı yoktur. csv-table-read (ayraç virgül): gelir 7 satır, maliyet 7 satır, hücreler metin. table-join keys [sefer], iç birleşim: sütunlar sefer, arac, gelir, maliyet (sağdan yalnız anahtar olmayan maliyet); satırlar sol (gelir) sırasıyla, her sefer tek maliyet satırıyla eşleşir: SF-201 18500.00/15240.75, SF-202 9200.00/9850.25, SF-203 21000/17980.00, SF-204 6400.00/5100.00, SF-205 8750.50/8120.00, SF-206 5900.00/5050.40. Sınır durumu: SF-207 (A-12, 4300.00) maliyet tablosunda yok, iç birleşimde düşer ve A-12 gelirine girmez; SF-299 maliyeti hiçbir gelirle eşleşmez, sonuca girmez. table-group-sum keys [arac], sum_columns [gelir, maliyet]; sefer sütunu sonuçta yok; gruplar ilk görülme sırasıyla A-12, A-7, A-30; toplam yuvarlanmaz: A-12 gelir 18500.00 + 21000 = 39500.00 (karışık basamak, 2 basamakla), maliyet 15240.75 + 17980.00 = 33220.75; A-7 gelir 9200.00 + 8750.50 = 17950.50, maliyet 9850.25 + 8120.00 = 17970.25; A-30 gelir 6400.00 + 5900.00 = 12300.00, maliyet 5100.00 + 5050.40 = 10150.40. table-column-subtract kar = gelir − maliyet, kesin, kesir basamağı iki işlenenin büyüğü (2): A-12 39500.00 − 33220.75 = 6279.25; A-7 17950.50 − 17970.25 = −19.75 → -19.75 (zarar eden araç); A-30 12300.00 − 10150.40 = 2149.60. table-xlsx-write: sayfa Sefer karliligi, başlık ve 3 satır; gelir, maliyet, kar sayı hücresi, arac metin.",
+  "sayfa": "Sefer karliligi",
+  "columns": [
+    "arac",
+    "gelir",
+    "maliyet",
+    "kar"
+  ],
+  "rows": [
+    [
+      "A-12",
+      "39500.00",
+      "33220.75",
+      "6279.25"
+    ],
+    [
+      "A-7",
+      "17950.50",
+      "17970.25",
+      "-19.75"
+    ],
+    [
+      "A-30",
+      "12300.00",
+      "10150.40",
+      "2149.60"
+    ]
+  ]
+}

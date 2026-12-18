@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler uydurma örnektir: araç, sefer, sürücü ve nokta kodları, koordinatlar, kilometreler, yakıt litreleri, litre ve km fiyatları, gelir ve maliyetler, tarihler ve sürüş süreleri gerçek değer değildir; gerçek plaka ya da kişi adı yoktur. Litre fiyatı 41.35 TL açıkça uydurma sabittir. csv-table-read (ayraç virgül): 6 satır, hücreler metin. table-column-multiply yakit_maliyet = yakit_lt × 41.35, decimals 2, half_up (1 × 2 kesir basamağı → çarpım en çok 3 basamak): SF-101 182.4 × 41.35 = 7542.240 → 7542.24; SF-102 96.5 × 41.35 = 3990.275 → tam yarı, half_up 3990.28 (sınır durumu; yarımda çift 3990.28, aynı); SF-103 210.0 × 41.35 = 8683.500 → 8683.50; SF-104 64.2 × 41.35 = 2654.670 → 2654.67; SF-105 120.3 × 41.35 = 4974.405 → tam yarı, half_up 4974.41 (yarımda çift 4974.40 verirdi); SF-106 75.1 × 41.35 = 3105.385 → tam yarı, half_up 3105.39 (yarımda çift 3105.38 verirdi). table-group-sum keys [arac], sum_columns [yakit_lt, yakit_maliyet, toplam_maliyet]; sefer sütunu sonuçta yok; gruplar ilk görülme sırasıyla A-12, A-7, A-30; toplam yuvarlanmaz, kesir basamağı gruptaki en çok basamak: A-12: 182.4 + 210.0 + 75.1 = 467.5; 7542.24 + 8683.50 + 3105.39 = 19331.13; 21500.00 + 24300.00 + 8800 = 54600.00 (karışık basamak: 8800 iki basamaklılarla 54600.00 yazılır). A-7: 96.5 + 120.3 = 216.8; 3990.28 + 4974.41 = 8964.69; 11250.00 + 13820.50 = 25070.50. A-30: 64.2; 2654.67; 7400.00. table-column-divide yakit_payi = yakit_maliyet / toplam_maliyet, decimals 4, half_up: A-12 19331.13 / 54600.00 = 0.35405 kesin → tam yarı, half_up 0.3541 (sınır durumu; yarımda çift 0.3540 verirdi, bu yanlış olur); A-7 8964.69 / 25070.50 = 0.357579226… → 0.3576; A-30 2654.67 / 7400.00 = 0.358739189… → 0.3587. table-xlsx-write: sayfa Yakit payi, başlık ve 3 satır; yakit_lt, yakit_maliyet, toplam_maliyet, yakit_payi sayı hücresi, arac metin.",
+  "sayfa": "Yakit payi",
+  "columns": [
+    "arac",
+    "yakit_lt",
+    "yakit_maliyet",
+    "toplam_maliyet",
+    "yakit_payi"
+  ],
+  "rows": [
+    [
+      "A-12",
+      "467.5",
+      "19331.13",
+      "54600.00",
+      "0.3541"
+    ],
+    [
+      "A-7",
+      "216.8",
+      "8964.69",
+      "25070.50",
+      "0.3576"
+    ],
+    [
+      "A-30",
+      "64.2",
+      "2654.67",
+      "7400.00",
+      "0.3587"
+    ]
+  ]
+}

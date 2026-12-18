@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler uydurma örnektir: araç, sefer, sürücü ve nokta kodları, koordinatlar, kilometreler, yakıt litreleri, litre ve km fiyatları, gelir ve maliyetler, tarihler ve sürüş süreleri gerçek değer değildir; gerçek plaka ya da kişi adı yoktur. km maliyetleri (TIR 18.75, KAMYON 12.40, PANELVAN 7.85 TL/km) açıkça uydurma tarifedir. csv-table-read (ayraç virgül): 7 satır, hücreler metin. table-column-multiply tasima_maliyeti = km × km_maliyet (aynı satır), decimals 2, half_up: SF-301 412.5 × 18.75 = 7734.375 → tam yarı, half_up 7734.38 (sınır durumu; yarımda çift 7734.38, aynı); SF-302 186.3 × 12.40 = 2310.120 → 2310.12; SF-303 538.7 × 18.75 = 10100.625 → tam yarı, half_up 10100.63 (yarımda çift 10100.62 verirdi); SF-304 64.1 × 7.85 = 503.185 → tam yarı, half_up 503.19 (yarımda çift 503.18 verirdi); SF-305 0 × 12.40 = 0 → 0.00 (iptal sefer, sınır durumu); SF-306 295.2 × 18.75 = 5535.000 → 5535.00; SF-307 221.9 × 12.40 = 2751.560 → 2751.56. table-group-sum keys [arac_turu], sum_columns [km, tasima_maliyeti]; sefer ve km_maliyet sonuçta yok; gruplar ilk görülme sırasıyla TIR, KAMYON, PANELVAN; toplam yuvarlanmaz: TIR km 412.5 + 538.7 + 295.2 = 1246.4, maliyet 7734.38 + 10100.63 + 5535.00 = 23370.01; KAMYON km 186.3 + 0 + 221.9 = 408.2 (karışık basamak: 0 bir basamaklılarla 408.2), maliyet 2310.12 + 0.00 + 2751.56 = 5061.68; PANELVAN km 64.1, maliyet 503.19. table-xlsx-write: sayfa Tasima maliyeti, başlık ve 3 satır; km, tasima_maliyeti sayı hücresi, arac_turu metin.",
+  "sayfa": "Tasima maliyeti",
+  "columns": [
+    "arac_turu",
+    "km",
+    "tasima_maliyeti"
+  ],
+  "rows": [
+    [
+      "TIR",
+      "1246.4",
+      "23370.01"
+    ],
+    [
+      "KAMYON",
+      "408.2",
+      "5061.68"
+    ],
+    [
+      "PANELVAN",
+      "64.1",
+      "503.19"
+    ]
+  ]
+}

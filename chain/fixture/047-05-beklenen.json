@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı (gün farkları datetime ile denetlendi). Veriler uydurma örnektir; kodlar, ölçüler, ağırlıklar, tarihler ve fiyatlar gerçek değer değildir. csv-table-read: 8 satır. date-diff-days gecikme_gun = teslim − taahhüt (takvim günü): T-201 11-27→11-27 = 0 (sınır: tam zamanında); T-202 11-28→12-02 = 4 (ay geçişi: 11-28, 29, 30, 12-01, 12-02); T-203 12-01→11-29 = -2 (erken); T-204 12-03→12-04 = 1; T-205 12-08→12-08 = 0; T-206 12-10→12-09 = -1; T-207 2026-12-30→2027-01-04 = 5 (yıl geçişi: 31 Aralık'a 1, 4 Ocak'a 4 gün daha); T-208 12-15→12-15 = 0. table-threshold-flag gecikme_gun, lower 0, upper 0 (eşikler dahil): değer < 0 → low; > 0 → high; 0 → ok (iki eşiğe de eşit, sınır). T-201 ok, T-202 high, T-203 low, T-204 high, T-205 ok, T-206 low, T-207 high, T-208 ok. table-group-count keys [durum], output adet, ilk görülme sırası ok (T-201), high (T-202), low (T-203); diğer sütunlar düşer: ok 3 (T-201, T-205, T-208), high 3 (T-202, T-204, T-207), low 2 (T-203, T-206). table-xlsx-write: sayfa 'Teslim', adet sayı hücresi.",
+  "sayfa": "Teslim",
+  "columns": [
+    "durum",
+    "adet"
+  ],
+  "rows": [
+    [
+      "ok",
+      "3"
+    ],
+    [
+      "high",
+      "3"
+    ],
+    [
+      "low",
+      "2"
+    ]
+  ]
+}

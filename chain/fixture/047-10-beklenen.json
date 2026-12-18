@@ -1,0 +1,61 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler uydurma örnektir: araç, sefer, sürücü ve nokta kodları, koordinatlar, kilometreler, yakıt litreleri, litre ve km fiyatları, gelir ve maliyetler, tarihler ve sürüş süreleri gerçek değer değildir; gerçek plaka ya da kişi adı yoktur. Sınırlar istekte tam sayı dakika: max_continuous 270, break_full 45, break_split_first 15, break_split_second 30, daily_max 540, daily_ext 600, ext_per_week 2 (561/2006 değerleri); weekly_max 600 ve fortnight_max 1200 gösterim için küçültülmüş uydurma değerlerdir (561/2006'da 3360 ve 5400). Bu beceri bir yorum ya da hukuki değerlendirme aracı değildir, yalnız sözleşmedeki aritmetiği uygular; takvim günü 24 saatlik dönemi yaklaşıklar. csv-table-read (ayraç virgül): 11 satır, tek sürücü S-3; arac sütunu adı geçmediği için denetlenmez ve çıktıya taşınmaz. ISO haftaları: 2026-11-27 cuma ve 2026-11-28 cumartesi → 2026-W48; 2026-11-30 pazartesi ve 2026-12-01 salı → 2026-W49 (hafta geçişi; 2026-11-29 pazar için kayıt yok, satır üretilmez). Mola sayacı (kayıtlar girdi sırasıyla, tarih değişse de kesintisiz): 11-27 drive 250 → c 250; break 15 (< 45, ≥ 15) → ilk parça; drive 20 → c 270 (= 270, ihlal değil, sınır durumu); break 30 (ilk parça var, ≥ 30) → sıfırla; drive 300 → c 300 > 270 → 11-27'ye ihlal, ihlal bayrağı doğru. Arada dinlenme yok: 11-28 drive 40 → c 340, aynı dönem → 11-28'e yeni ihlal yazılmaz (11-28 ok); rest 660 → sıfırla. 11-30 drive 270 → c 270 (ihlal değil); break 45 → sıfırla; drive 330 → c 330 > 270 → 11-30'a ihlal. 12-01 other 30 → değişiklik yok. Günlük sürüş: 11-27 d = 250 + 20 + 300 = 570 (540 < 570 ≤ 600) → W48'in 1. uzatması, ext_per_week 2 → extended; 11-28 d = 40 → ok; 11-30 d = 270 + 330 = 600 (= daily_ext, uzatma sayılır, sınır durumu) → W49'un 1. uzatması (sayım her ISO haftasında sıfırdan) → extended; 12-01 yalnız other → d = 0, ok. Haftalık: W48 w = 570 + 40 = 610 > 600 → over (bütün W48 satırları); W49 w = 600 + 0 = 600 = weekly_max → ok (sınır durumu). İki haftalık: W48'in önceki haftası 2026-W47, veride yok → 610 + 0 = 610 ≤ 1200 → ok; W49'un önceki haftası 2026-W48 → 600 + 610 = 1210 > 1200 → over (yalnız W49 satırlarına yazılır). Çıkış sabit dokuz sütun; satır sırası sürücü ilk görülme, tarih artan. table-xlsx-write: sayfa Takograf, başlık ve 4 satır; drive_minutes ve week_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Takograf",
+  "columns": [
+    "driver",
+    "date",
+    "iso_week",
+    "drive_minutes",
+    "daily_status",
+    "break_status",
+    "week_minutes",
+    "week_status",
+    "fortnight_status"
+  ],
+  "rows": [
+    [
+      "S-3",
+      "2026-11-27",
+      "2026-W48",
+      "570",
+      "extended",
+      "missing",
+      "610",
+      "over",
+      "ok"
+    ],
+    [
+      "S-3",
+      "2026-11-28",
+      "2026-W48",
+      "40",
+      "ok",
+      "ok",
+      "610",
+      "over",
+      "ok"
+    ],
+    [
+      "S-3",
+      "2026-11-30",
+      "2026-W49",
+      "600",
+      "extended",
+      "missing",
+      "600",
+      "ok",
+      "over"
+    ],
+    [
+      "S-3",
+      "2026-12-01",
+      "2026-W49",
+      "0",
+      "ok",
+      "ok",
+      "600",
+      "ok",
+      "over"
+    ]
+  ]
+}
