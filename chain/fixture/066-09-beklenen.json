@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Kalemler, hareketler ve en az stok eşiği 20 uydurma değerdir; kit prospektüsünden, kılavuzdan ya da mevzuattan alınmadı; çıktı akreditasyon denetimi ya da klinik karar değildir. csv-table-read 10 satır. table-group-sum keys [kalem], sum_columns [miktar]: hareket sütunu düşer; sıra ilk görülme K-01, K-02, K-03, K-04. K-01: 40 − 12 − 8 = 20; K-02: 30 − 10 − 4 = 16; K-03: 56 − 9 = 47; K-04: 16 − 16 = 0 (giriş tamamen tüketildi; tam sayı toplamı 0 yazılır). table-threshold-flag miktar, yalnız lower 20 (dahil): K-01 20 = eşik → ok (sınır durumu); K-02 16 < 20 → low; K-03 47 → ok (upper yok, high yazılmaz); K-04 0 < 20 → low. table-xlsx-write: sayfa 'Envanter', başlık ve 4 satır; miktar sayı hücresi, kalem ve stok_durumu metin.",
+  "sayfa": "Envanter",
+  "columns": [
+    "kalem",
+    "miktar",
+    "stok_durumu"
+  ],
+  "rows": [
+    [
+      "K-01",
+      "20",
+      "ok"
+    ],
+    [
+      "K-02",
+      "16",
+      "low"
+    ],
+    [
+      "K-03",
+      "47",
+      "ok"
+    ],
+    [
+      "K-04",
+      "0",
+      "low"
+    ]
+  ]
+}

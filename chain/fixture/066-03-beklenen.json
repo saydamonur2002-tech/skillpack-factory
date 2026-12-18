@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Laboratuvar verileri uydurma örnektir; numuneler, tarihler ve süre dilimleri (0, 1, 2-3, 4 ve üstü gün) uydurma değerdir, kılavuzdan, kit prospektüsünden ya da mevzuattan alınmamıştır. Hiçbir çıktı tıbbi tanı, klinik karar, sonuç onayı, akreditasyon denetimi ya da tedavi önerisi değildir. csv-table-read: 9 satır. date-diff-days gun = sonuc_tarihi − kabul_tarihi (takvim günü): N-021 0; N-022 1; N-023 4; N-024 2; N-026 3; N-027 0; N-028 2 (2026-11-30 → 2026-12-02, ay geçişi: Kasım 30 gün); N-029 14 (2026-11-24 → 2026-12-08: 6 + 8); N-031 1. table-bucketize breaks [1, 2, 4], labels [ayni_gun, 1_gun, 2-3_gun, 4_gun_ve_ustu] (alt sınır dahil, üst hariç): 0 → ayni_gun; 1 → 1_gun (sınır 1'e eşit); 2 → 2-3_gun (sınır 2'ye eşit, sınır durumu); 3 → 2-3_gun; 4 → 4_gun_ve_ustu (sınır 4'e tam eşit, sınır durumu); 14 → 4_gun_ve_ustu. table-group-count keys [dilim], ilk görülme sırası: ayni_gun (N-021, N-027) 2; 1_gun (N-022, N-031) 2; 4_gun_ve_ustu (N-023, N-029) 2; 2-3_gun (N-024, N-026, N-028) 3; toplam 9. numune ve tarih sütunları düşer. table-xlsx-write: sayfa Cikis suresi, başlık ve 4 satır; numune_sayisi sayı hücresi, dilim metin.",
+  "sayfa": "Cikis suresi",
+  "columns": [
+    "dilim",
+    "numune_sayisi"
+  ],
+  "rows": [
+    [
+      "ayni_gun",
+      "2"
+    ],
+    [
+      "1_gun",
+      "2"
+    ],
+    [
+      "4_gun_ve_ustu",
+      "2"
+    ],
+    [
+      "2-3_gun",
+      "3"
+    ]
+  ]
+}
