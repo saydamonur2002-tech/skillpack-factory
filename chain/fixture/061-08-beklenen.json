@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı (Fraction ile kesin; İVO sözleşmedeki kesin ikiye bölme adımlarıyla). Bütün veriler uydurma örnektir: sözleşme, kiracı, ekipman, poliçe kodları, tutarlar, oranlar, tarihler ve vadeler gerçek değildir; oranlar mevzuattan, IFRS 16/TFRS 16 metninden ya da BDDK verilerinden alınmamıştır. Hiçbir çıktı muhasebe, denetim, vergi ya da hukuki görüş değildir. Kira, peşinat, alım bedeli, bakım gideri, ikinci el satış bedeli ve 0.12 yıllık iskonto oranı uydurmadır. Plan iki çalışma kitabı üretir: üst düzey sayfa/columns/rows calisma_kitabi_kiralama (Kiralama) içindir, ek_kitaplar calisma_kitabi_satin_alma (Satin alma) içindir. csv-table-read 5 satır (donem 0–4); aciklama ve diğer seçeneğin sütunu npv-irr-calc çıkışına aktarılmaz. npv-irr-calc (rate 0.12, decimals 4, half_up). KİRALAMA, akışlar −30000, −110000, −110000, −110000, −110000: NBD = −30000 − 110000/1.12 − 110000/1.2544 − 110000/1.404928 − 110000/1.57351936 = −30000 − 98214.2857… − 87691.3265… − 78295.8273… − 69906.9886… = −364108.42812… → -364108.4281. Bütün akışlar eksi → işaret değişimi 0 → irr boş metin \"\" (sınır durumu). Kümülatif hiç ≥ 0 olmaz → payback_period \"\". SATIN ALMA, akışlar −400000, −15000, −15000, −15000, 95000: NBD = −400000 − 13392.8571… − 11957.9081… − 10676.7036… + 95000/1.57351936 (= 60374.2174…) = −375653.25157… → -375653.2516. İşaret değişimi 1 (−, −, −, −, +), σ = +. f(0) = −400000 − 45000 + 95000 = −350000 < 0 → K(0) yanlış, ρ < 0 (eksi İVO dalı). İkiye bölme sonucu m = −3432: f(−0.34325) ≈ +80.22 > 0 (σ işaretli, q < ρ), f(−0.34315) ≈ −192.43 < 0 (q > ρ) → −0.34325 < ρ < −0.34315 → -0.3432. Kümülatif −400000, −415000, −430000, −445000, −350000 hiç ≥ 0 olmaz → payback_period \"\". Sayısal fark (karar değil): kiralama NBD'si − satın alma NBD'si = −364108.4281 − (−375653.2516) = 11544.8235. table-xlsx-write: Kiralama sayfası başlık ve 1 satır, yalnız npv sayı hücresi (irr ve payback_period boş metin olduğundan number_columns dışında); Satin alma sayfası başlık ve 1 satır, npv ve irr sayı hücresi, payback_period boş metin hücresi.",
+  "sayfa": "Kiralama",
+  "columns": [
+    "npv",
+    "irr",
+    "payback_period"
+  ],
+  "rows": [
+    [
+      "-364108.4281",
+      "",
+      ""
+    ]
+  ],
+  "ek_kitaplar": [
+    {
+      "cikti": "calisma_kitabi_satin_alma",
+      "sayfa": "Satin alma",
+      "columns": [
+        "npv",
+        "irr",
+        "payback_period"
+      ],
+      "rows": [
+        [
+          "-375653.2516",
+          "-0.3432",
+          ""
+        ]
+      ]
+    }
+  ]
+}
