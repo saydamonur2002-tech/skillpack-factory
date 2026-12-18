@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 7 satır. table-column-multiply (ucretli_kg × yakit_kg_ucret sütunu, 2 basamak, half_up): 901-37200181 12.5 × 0.85 = 10.625 → tam yarı, half_up 10.63 (half_even 10.62 verirdi; sınır durumu); 902-37200214 100 × 0.70 = 70 → 70.00; 901-37200376 45.5 × 0.85 = 38.675 → tam yarı 38.68; 903-37200402 8 × 1.10 = 8.8 → 8.80; 902-37200564 250.25 × 0.70 = 175.175 → tam yarı 175.18; 901-37200693 300 × 0.85 = 255 → 255.00; 903-37200726 0.5 × 1.10 = 0.55 → 0.55. table-group-sum (keys [onek], sum_columns [ucretli_kg, yakit_tutar]; sonuç sütunları onek, ucretli_kg, yakit_tutar; awb ve yakit_kg_ucret düşer; yuvarlama yok, kesir basamağı gruptaki en uzun kadar; sıra ilk görülme 901, 902, 903): 901: ucretli_kg 12.5 + 45.5 + 300 = 358.0 (en uzun kesir 1 basamak), yakit_tutar 10.63 + 38.68 + 255.00 = 304.31 (kesin çarpımların toplamı 304.30 olurdu; satır başına yuvarlama farkı). 902: 100 + 250.25 = 350.25; 70.00 + 175.18 = 245.18. 903: 8 + 0.5 = 8.5; 8.80 + 0.55 = 9.35. table-xlsx-write: sayfa Yakit ek ucreti, başlık ve 3 satır; ucretli_kg ve yakit_tutar sayı hücresi, onek metin. Veriler uydurma örnektir: konşimento (AWB) numaraları, havayolu önekleri, uçuş, havalimanı ve gönderi kodları, ağırlıklar, ölçüler, ücretler, tarihler ve koordinatlar gerçek değer değildir.",
+  "sayfa": "Yakit ek ucreti",
+  "columns": [
+    "onek",
+    "ucretli_kg",
+    "yakit_tutar"
+  ],
+  "rows": [
+    [
+      "901",
+      "358.0",
+      "304.31"
+    ],
+    [
+      "902",
+      "350.25",
+      "245.18"
+    ],
+    [
+      "903",
+      "8.5",
+      "9.35"
+    ]
+  ]
+}

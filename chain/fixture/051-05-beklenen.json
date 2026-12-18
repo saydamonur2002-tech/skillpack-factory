@@ -1,0 +1,21 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: gönderi, uçuş, havalimanı, plan, müşteri kodları, AWB numaraları ve önekleri, ağırlıklar, ölçüler, kollar ve sınırlar gerçek değer değildir. csv-table-read: 9 satır. table-group-sum keys [musteri], sum_columns [koli, brut_kg] (kesin, yuvarlamasız; kesir basamağı gruptaki en uzun), sıra ilk görülme M-1, M-2, M-3, M-4: M-1 (S-01, S-03, S-07): koli 3+6+4 = 13; brüt 120.5 + 250 + 180.75 = 551.25. M-2 (S-02, S-05): koli 10+5 = 15; brüt 300 + 200.00 = 500.00 (iki basamak, 200.00'dan). M-3 (S-04, S-08): koli 12+1 = 13; brüt 480.25 + 20.5 = 500.75. M-4 (S-06, S-09): koli 2+2 = 4; brüt 75 + 60 = 135. table-filter-rows brut_kg gt 500 (decimal, sayısal): M-1 551.25 > 500 kalır; M-2 500.00 = 500 eşiğe tam eşit, büyük değil → düşer (sınır durumu); M-3 500.75 kalır; M-4 135 düşer. table-xlsx-write: sayfa 'Musteri agirlik', koli ve brut_kg sayı hücresi.",
+  "sayfa": "Musteri agirlik",
+  "columns": [
+    "musteri",
+    "koli",
+    "brut_kg"
+  ],
+  "rows": [
+    [
+      "M-1",
+      "13",
+      "551.25"
+    ],
+    [
+      "M-3",
+      "13",
+      "500.75"
+    ]
+  ]
+}

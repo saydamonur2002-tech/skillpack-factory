@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: gönderi, uçuş, havalimanı, plan, müşteri kodları, AWB numaraları ve önekleri, ağırlıklar, ölçüler, kollar ve sınırlar gerçek değer değildir. csv-table-read: 6 satır, awb metin (baştaki sıfır korunur). awb-check-digit (seri = son 8 hane, n = serinin ilk 7 hanesi, c = 8. hane, n mod 7 = c ise true): K-1 217-61504273 tireli: 6150427 = 7 × 878632 + 3, kalan 3 = 3 → seri 61504273, true. K-2 07118243061 tiresiz 11 hane: önek 071, seri 18243061; 1824306 = 7 × 260615 + 1, kalan 1 = 1 → true. K-3 217-33078154: 3307815 = 7 × 472545 + 0, kalan 0 ≠ 4 → seri 33078154, false (kontrol hanesi yanlış). K-4 309-29081438: 2908143 = 7 × 415449 + 0; son hane 8, kalan 0–6 olabildiğinden her zaman false → seri 29081438, false. K-5 217-4401236: seri 7 hane, biçim bozuk → seri boş metin, false (istek hatası değil). K-6 309-44012360: 4401236 = 7 × 628748 + 0, kalan 0 = 0 → true. table-filter-rows gecerli eq 'false' (text, birebir eşitlik) K-3, K-4, K-5'i girdi sırasıyla bırakır; sütunlar değişmez: gonderi, awb, varis, seri, gecerli. table-xlsx-write: sayfa 'Gecersiz AWB', number_columns yok; bütün hücreler metin (seri baştaki sıfırı koruyabilsin diye), K-5'in seri hücresi boş metin.",
+  "sayfa": "Gecersiz AWB",
+  "columns": [
+    "gonderi",
+    "awb",
+    "varis",
+    "seri",
+    "gecerli"
+  ],
+  "rows": [
+    [
+      "K-3",
+      "217-33078154",
+      "H-FRA",
+      "33078154",
+      "false"
+    ],
+    [
+      "K-4",
+      "309-29081438",
+      "H-AMS",
+      "29081438",
+      "false"
+    ],
+    [
+      "K-5",
+      "217-4401236",
+      "H-IST",
+      "",
+      "false"
+    ]
+  ]
+}

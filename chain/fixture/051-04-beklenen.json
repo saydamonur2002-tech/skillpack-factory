@@ -1,0 +1,51 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: gönderi, uçuş, havalimanı, plan, müşteri kodları, AWB numaraları ve önekleri, ağırlıklar, ölçüler, kollar ve sınırlar gerçek değer değildir. UN kodları (UX-…) ve tehlikeli madde sınıfları (S-…) uydurma kısa kodlardır; gerçek UN listesinden alınmamıştır. csv-table-read: gönderi 7 satır, tehlikeli madde 5 satır. table-join keys [un_kodu], iç birleşim, birebir dizgi eşitliği: sütunlar gonderi, ucus, un_kodu, koli, net_kg, ardından sağın anahtar olmayanları sinif, yolcu_ucagi; satırlar gönderi sırasıyla: G-21 UX-101 → S-3 izinli; G-22 UX-104 → S-5 yasak; G-23 UX-102 → S-2 yasak; G-24 UX-999 tabloda yok → sözleşme gereği eşleşmeyen satır DÜŞER (sınır durumu: hata ya da uyarı verilmez, yasak listesinde görünmez; gerçek işte ayrıca denetlenmesi gerekir); G-25 UX-103 → S-9 izinli; G-26 UX-104 → S-5 yasak (aynı UN kodu ikinci gönderide de eşleşir); G-27 UX-105 → S-4 yasak. Birleşim 6 satır. table-filter-rows yolcu_ucagi eq 'yasak' (text, birebir) G-22, G-23, G-26, G-27'yi sırayla bırakır. table-xlsx-write: sayfa 'Yolcu ucagina yasak', koli ve net_kg sayı hücresi, diğerleri metin.",
+  "sayfa": "Yolcu ucagina yasak",
+  "columns": [
+    "gonderi",
+    "ucus",
+    "un_kodu",
+    "koli",
+    "net_kg",
+    "sinif",
+    "yolcu_ucagi"
+  ],
+  "rows": [
+    [
+      "G-22",
+      "U-201",
+      "UX-104",
+      "1",
+      "25",
+      "S-5",
+      "yasak"
+    ],
+    [
+      "G-23",
+      "U-202",
+      "UX-102",
+      "4",
+      "3.2",
+      "S-2",
+      "yasak"
+    ],
+    [
+      "G-26",
+      "U-203",
+      "UX-104",
+      "2",
+      "8.4",
+      "S-5",
+      "yasak"
+    ],
+    [
+      "G-27",
+      "U-201",
+      "UX-105",
+      "1",
+      "0.5",
+      "S-4",
+      "yasak"
+    ]
+  ]
+}
