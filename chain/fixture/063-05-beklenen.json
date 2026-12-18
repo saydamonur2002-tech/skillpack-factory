@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (virgül): 5 satır. rebalance-trades (contribution 1250, 2 basamak half_up): ağırlık toplamı 0.32 + 0.27 + 0.2 + 0.13 + 0.08 = 1 (tam). Mevcut toplam 9123.40 + 6187.90 + 5395.50 + 2876.40 + 2144.30 = 25727.50; T = 25727.50 + 1250 = 26977.50. HS-01: hedef 0.32 × 26977.50 = 8632.80; işlem 8632.80 − 9123.40 = −490.60 → sat. HS-02: hedef 0.27 × 26977.50 = 7283.925, tam yarı → 7283.93; işlem kesin 7283.925 − 6187.90 = 1096.025, tam yarı → 1096.03 (yuvarlanmış hedeften çıkarılmaz) → al. TH-01 (sınır durumu): hedef 0.2 × 26977.50 = 5395.50 = mevcut değer; işlem 0 → 0.00 → tut. AL-01: hedef 0.13 × 26977.50 = 3507.075, tam yarı → 3507.08; işlem 3507.075 − 2876.40 = 630.675 → 630.68 → al. NK-01: hedef 0.08 × 26977.50 = 2158.20; işlem 2158.20 − 2144.30 = 13.90 → al. Kesin işlemler toplamı −490.60 + 1096.025 + 0 + 630.675 + 13.90 = 1250 = contribution; yazılan işlemler toplamı −490.60 + 1096.03 + 0.00 + 630.68 + 13.90 = 1250.01, contribution'dan 0.01 fazla. Yazılan hedefler toplamı 26977.51, T'den 0.01 fazla. Fark iki tam yarı yuvarlamadan gelir; sözleşmeye göre dağıtılmaz. Sütun sırası: girdi sütunları (sinif olduğu gibi kopyalanır), sonra hedef_deger, islem_tutari, yon. table-xlsx-write: sayfa Dengeleme, başlık ve 5 satır; deger, hedef_agirlik, hedef_deger, islem_tutari sayı hücresi, varlik, sinif, yon metin.",
+  "sayfa": "Dengeleme",
+  "columns": [
+    "varlik",
+    "sinif",
+    "deger",
+    "hedef_agirlik",
+    "hedef_deger",
+    "islem_tutari",
+    "yon"
+  ],
+  "rows": [
+    [
+      "HS-01",
+      "hisse",
+      "9123.40",
+      "0.32",
+      "8632.80",
+      "-490.60",
+      "sat"
+    ],
+    [
+      "HS-02",
+      "hisse",
+      "6187.90",
+      "0.27",
+      "7283.93",
+      "1096.03",
+      "al"
+    ],
+    [
+      "TH-01",
+      "tahvil",
+      "5395.50",
+      "0.2",
+      "5395.50",
+      "0.00",
+      "tut"
+    ],
+    [
+      "AL-01",
+      "altin",
+      "2876.40",
+      "0.13",
+      "3507.08",
+      "630.68",
+      "al"
+    ],
+    [
+      "NK-01",
+      "nakit",
+      "2144.30",
+      "0.08",
+      "2158.20",
+      "13.90",
+      "al"
+    ]
+  ]
+}

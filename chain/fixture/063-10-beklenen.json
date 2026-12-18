@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): portföy 8 satır (2024-Q1 … 2025-Q4), ölçüt 8 satır (2024-Q1 … 2025-Q4, 2025-Q2 yok, 2026-Q1 var); hücreler metin. table-join (left portföy, right ölçüt, keys [donem], iç birleşim; sözleşme: eşleşmeyen satırlar düşer): sütunlar donem, portfoy_getiri, ardından ölçütün anahtar olmayan sütunu olcut_getiri; satırlar portföy sırasıyla. Sınır durumu: portföydeki 2025-Q2'nin ölçütte eşi yok → DÜŞER (fazla getirisi 0 ya da boş yazılmaz, tabloda hiç görünmez); ölçütteki 2026-Q1'in portföyde eşi yok → o da düşer. Sonuç 7 satır. table-column-subtract fazla_getiri = portfoy_getiri − olcut_getiri, kesin, kesir basamağı iki işlenenin büyüğü: 2024-Q1 0.0312 − 0.0275 = 0.0037; 2024-Q2 −0.0145 − (−0.0112) = −0.0033 (eksi fazla getiri); 2024-Q3 0.0228 − 0.0241 = −0.0013 (eksi); 2024-Q4 0.0150 − 0.015 = 0, basamak max(4, 3) = 4 → 0.0000 (sözleşme: negatif sıfır yazılmaz, sınır durumu); 2025-Q1 −0.0087 − (−0.0124) = 0.0037; 2025-Q3 0.0193 − 0.0168 = 0.0025; 2025-Q4 0.0371 − 0.0402 = −0.0031 (eksi). table-xlsx-write: sayfa 'Fazla getiri', portfoy_getiri, olcut_getiri, fazla_getiri sayı hücresi, donem metin.",
+  "sayfa": "Fazla getiri",
+  "columns": [
+    "donem",
+    "portfoy_getiri",
+    "olcut_getiri",
+    "fazla_getiri"
+  ],
+  "rows": [
+    [
+      "2024-Q1",
+      "0.0312",
+      "0.0275",
+      "0.0037"
+    ],
+    [
+      "2024-Q2",
+      "-0.0145",
+      "-0.0112",
+      "-0.0033"
+    ],
+    [
+      "2024-Q3",
+      "0.0228",
+      "0.0241",
+      "-0.0013"
+    ],
+    [
+      "2024-Q4",
+      "0.0150",
+      "0.015",
+      "0.0000"
+    ],
+    [
+      "2025-Q1",
+      "-0.0087",
+      "-0.0124",
+      "0.0037"
+    ],
+    [
+      "2025-Q3",
+      "0.0193",
+      "0.0168",
+      "0.0025"
+    ],
+    [
+      "2025-Q4",
+      "0.0371",
+      "0.0402",
+      "-0.0031"
+    ]
+  ]
+}

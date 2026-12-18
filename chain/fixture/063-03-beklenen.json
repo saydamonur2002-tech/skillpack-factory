@@ -1,0 +1,20 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (virgül): 12 satır. sharpe-ratio (p = 12, rf = 0.0031, d = 4; hesap baz puan biriminde, x' = x × 10^4, kesin kesirle): x' = 124, 87, −213 (eksi ay), 161, 0 (sıfır ay), 98, 142, 31, 176, −42 (eksi ay), 119, 68. n = 12 → 12. Σx' = 751; μ = 751/12 baz puan = 0.0751 / 12 ≈ 0.0062583 → 0.0063. Σx'² = 176489; Σ(x' − μ')² = 176489 − 751²/12 = 1553867/12; V' = (1553867/12) / 11 = 1553867/132 ≈ 11771.72 baz puan² (V = V' × 10^−8). Karekök kuralı N = ⌊(isqrt(Y) + 1) / 2⌋, Y = ⌊4 × X × 10^8⌋: sd: Y = ⌊4 × V'⌋ = ⌊1553867/33⌋ = 47086; isqrt = 216 (216² = 46656, 217² = 47089); N = ⌊217/2⌋ = 108 → 0.0108. Sınır durumu: sd ≈ 0.01084976, 0.01085 yarı noktasının hemen altında (4V' ≈ 47086.87 < 217²); kesin yöntem 0.0108 verir. Yıllık oynaklık: X = 12 × V; Y = ⌊48 × V'⌋ = ⌊6215468/11⌋ = 565042; isqrt = 751 (751² = 564001, 752² = 565504); N = 376 → 0.0376 (≈ 0.0375845). Sharpe: e = μ − rf = 751/120000 − 372/120000 = 379/120000 > 0; X = e² × 12 / V = 143641 × 11 / 1553867 = 1580051/1553867 ≈ 1.0168509; Y = ⌊4 × X × 10^8⌋ = 406740345; isqrt = 20167 (20167² = 406707889, 20168² = 406748224); N = ⌊20168/2⌋ = 10084 → 1.0084 (≈ 1.0083902). Her değer kesin tanımından tek adımda yuvarlanır; Sharpe yuvarlanmış sd'den türetilmez (0.0063 − 0.0031 = 0.0032 ile 0.0032 × √12 / 0.0108 ≈ 1.0264 çıkardı). Çıkış tek satır; ay sütunu aktarılmaz. table-xlsx-write: sayfa Sharpe, başlık ve 1 satır; beş sütun sayı hücresi.",
+  "sayfa": "Sharpe",
+  "columns": [
+    "gozlem",
+    "ortalama",
+    "standart_sapma",
+    "yillik_oynaklik",
+    "sharpe"
+  ],
+  "rows": [
+    [
+      "12",
+      "0.0063",
+      "0.0108",
+      "0.0376",
+      "1.0084"
+    ]
+  ]
+}

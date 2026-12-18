@@ -1,0 +1,56 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir). csv-table-read (ayraç virgül): 4 satır, bütün hücreler metin. bond-duration, frequency 2, decimals 2 (fiyat), factor_decimals 4 (iki süre), half_up. C = kupon × nominal / 2, v = 1/(1 + getiri/2), CF_k = C (k < n), CF_n = C + nominal; P = Σ CF_k v^k; D_mac = Σ (k/2) CF_k v^k / P; D_mod = D_mac / (1 + getiri/2), kesin D_mac'tan. TH-11 (sıfır kuponlu): tek akış 100, k = 8; D_mac = n/f = 8/2 = 4 tam → 4.0000. 1 + 0.048/2 = 1.024 = 128/125, v = 125/128; P = 100 × (125/128)^8 = 82.71806… → 82.72. D_mod = 4 × 125/128 = 3.90625 tam, 4 basamakta tam yarı, sıfırdan uzağa → 3.9063 (sınır durumu). TH-12 (sıfır getirili): v = 1, C = 2, akışlar 2, 2, 2, 102; P = 108 → 108.00. D_mac = (0.5×2 + 1×2 + 1.5×2 + 2×102) / 108 = 210/108 = 35/18 = 1.94444… → 1.9444; D_mod = D_mac / 1 → 1.9444. TH-13 (tek dönem, fiyatta tam yarı): C = 0.0826 × 100 / 2 = 4.13, tek akış 104.13, v = 1/1.04; P = 104.13 / 1.04 = 100.125 tam → 2 basamakta tam yarı, sıfırdan uzağa → 100.13 (sınır durumu). D_mac = 1/2 → 0.5000; D_mod = 0.5 / 1.04 = 0.480769… → 0.4808. TH-14: C = 0.08 × 1000 / 2 = 40, n = 8, v = 1/1.032; P = 1055.686743… → 1055.69. D_mac = 3.5166593… → 3.5167. D_mod kesin D_mac'tan = 3.5166593… / 1.032 = 3.4076156… → 3.4076. Yuvarlanmış D_mac'tan hesaplansaydı 3.5167 / 1.032 = 3.40765503… → 3.4077 çıkardı; sözleşmeye göre yanlıştır, beklenen 3.4076. Sütun sırası: girdi sütunları, sonra fiyat, macaulay, duzeltilmis; satır sırası ve girdi hücreleri değişmez. table-xlsx-write: sayfa 'Tahvil sure', kod dışındaki bütün sütunlar sayı hücresi.",
+  "sayfa": "Tahvil sure",
+  "columns": [
+    "kod",
+    "nominal",
+    "kupon",
+    "getiri",
+    "donem",
+    "fiyat",
+    "macaulay",
+    "duzeltilmis"
+  ],
+  "rows": [
+    [
+      "TH-11",
+      "100",
+      "0",
+      "0.048",
+      "8",
+      "82.72",
+      "4.0000",
+      "3.9063"
+    ],
+    [
+      "TH-12",
+      "100",
+      "0.04",
+      "0",
+      "4",
+      "108.00",
+      "1.9444",
+      "1.9444"
+    ],
+    [
+      "TH-13",
+      "100",
+      "0.0826",
+      "0.08",
+      "1",
+      "100.13",
+      "0.5000",
+      "0.4808"
+    ],
+    [
+      "TH-14",
+      "1000",
+      "0.08",
+      "0.064",
+      "8",
+      "1055.69",
+      "3.5167",
+      "3.4076"
+    ]
+  ]
+}

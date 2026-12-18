@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle işaret testi; ondalık değerler yalnız gösterim için). csv-table-read (ayraç virgül): 4 satır, bütün hücreler metin. bond-ytm, frequency 2, decimals 6 (s = 0.000001), aralık lower -0.5, upper 1. Model: dönem kuponu C = kupon × nominal / 2, P(y) = Σ_{k=1..n} C/(1+y/2)^k + nominal/(1+y/2)^n. Aralık denetimi her satırda P(1) ≤ fiyat ≤ P(-0.5): TH-01 106.2872 ≤ 1000 ≤ 11247.1422; TH-02 12.4280 ≤ 97.8 ≤ 598.8148; TH-03 105.7808 ≤ 1045 ≤ 20774.1174; TH-04 8.7791 ≤ 90 ≤ 561.8656. Her satırda P(0) ≥ fiyat (TH-01 1280, TH-02 112, TH-03 1450, TH-04 100), yani y* ≥ 0, artı kol; yazılan m·s için (m − ½)s ≤ y* < (m + ½)s, yani P((m − ½)s) ≥ fiyat > P((m + ½)s) kesin sınandı. TH-01 (par, sınır durumu): C = 0.07 × 1000 / 2 = 35, n = 8; y = 0.07'de dönemlik getiri 0.035 = C / nominal, her dönem kupon getiriye eşit, P = 1000 = fiyat → y* = 0.07 tam (kök ızgara noktasında); P(0.0699995) = 1000.001718 ≥ 1000 > P(0.0700005) = 999.998282 → m = 70000 → 0.070000 (vkg = kupon). TH-02 (iskontolu, fiyat < nominal): C = 0.04 × 100 / 2 = 2, n = 6; P(0.0479605) = 97.800132 ≥ 97.8 > P(0.0479615) = 97.799859 → 0.047961 (kupon 0.04'ten büyük). TH-03 (primli, fiyat > nominal): C = 0.09 × 1000 / 2 = 45, n = 10; P(0.0789325) = 1045.003167 ≥ 1045 > P(0.0789335) = 1044.998989 → 0.078933 (kupon 0.09'dan küçük). TH-04 (sıfır kuponlu): C = 0, P(y) = 100 / (1 + y/2)^6 = 90 → y* = 2 × ((10/9)^(1/6) − 1) = 0.03543034…; P(0.0354295) = 90.000223 ≥ 90 > P(0.0354305) = 89.999958 → 0.035430. Sütun sırası: girdi sütunları, sonra vkg; satır sırası ve girdi hücreleri değişmez. table-xlsx-write: sayfa 'Tahvil VKG', fiyat, nominal, kupon, donem, vkg sayı hücresi, kod metin. Sözleşmenin sessiz kaldığı davranışa dayanan veri yok (eksi getiri, -0, baştaki sıfır, boş hücre kullanılmadı).",
+  "sayfa": "Tahvil VKG",
+  "columns": [
+    "kod",
+    "fiyat",
+    "nominal",
+    "kupon",
+    "donem",
+    "vkg"
+  ],
+  "rows": [
+    [
+      "TH-01",
+      "1000",
+      "1000",
+      "0.07",
+      "8",
+      "0.070000"
+    ],
+    [
+      "TH-02",
+      "97.8",
+      "100",
+      "0.04",
+      "6",
+      "0.047961"
+    ],
+    [
+      "TH-03",
+      "1045",
+      "1000",
+      "0.09",
+      "10",
+      "0.078933"
+    ],
+    [
+      "TH-04",
+      "90",
+      "100",
+      "0",
+      "6",
+      "0.035430"
+    ]
+  ]
+}

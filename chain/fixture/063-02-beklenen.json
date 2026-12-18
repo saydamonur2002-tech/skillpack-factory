@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 063-02-akis.csv → columns [tarih, tutar, aciklama], 5 satır, bütün hücreler metin, satır sırası dosyadaki gibi (tarihe göre sıralı değil; ilk satır en geç tarih). xirr-calc: en erken tarih 2023-03-15, en geç 2025-03-31. Gün farkları (takvim günü, tablo sırasıyla): 2025-03-31 → 747, 2023-03-15 → 0, 2024-06-20 → 463, 2023-09-01 → 170, 2024-01-10 → 301. Sınır durumu (artık gün): 2024-01-10 ile 2024-06-20 arası 162 gündür ve 2024-02-29'u içerir; bütün aralık 747 gün = 2 × 365 + 17 (29 Şubat dahil). Gün tabanı sabit 365 olduğundan t = 747/365 ≈ 2.0466 alınır, 366 kullanılmaz. f(r) = 11500 × (1 + r)^(−747/365) − 10000 + 3000 × (1 + r)^(−463/365) − 2000 × (1 + r)^(−170/365) − 1500 × (1 + r)^(−301/365). Tek kök: zaman sırasında tutar işaretleri −, −, −, +, + (bir işaret değişimi); Descartes işaret kuralıyla v = 1/(1 + r) > 0 için en çok bir kök vardır, uçlarda işaret değiştiği için tam bir kök vardır. Uçlar: f(−0.5) ≈ +39317.82 > 0 (σ_lo artı), f(1) ≈ −8266.16 < 0 (σ_hi eksi); f(0) = tutarlar toplamı = +1000. İkiye bölme (s = 0.0001): lo = −5000, hi = 10000 ızgara birimi; 14 yarım nokta sınanır: 0.25005 −, −0.12495 +, 0.06255 −, −0.03115 +, 0.01575 +, 0.03915 +, 0.05085 −, 0.04505 −, 0.04215 + (f ≈ +3.46), 0.04365 −, 0.04295 −, 0.04255 −, 0.04235 − (f ≈ −0.9757) → hi = 423, 0.04225 + (f ≈ +1.2428) → lo = 423; lo = hi → n = 423 → 0.0423. Kök denetimi (100 basamaklı kendi ikiye bölme hesabımla): kök ≈ 0.04230602; en yakın yarım noktalar 0.04235 (uzaklık ≈ 4.4 × 10^−5) ve 0.04225 (uzaklık ≈ 5.6 × 10^−5); 60 basamaklı işaret hesabının yanılabileceği 10^−58 mertebesinden çok uzak. Çıkış: flow_count 5, first_date 2023-03-15, last_date 2025-03-31, yillik_getiri 0.0423; aciklama sütunu çıkışa aktarılmaz. table-xlsx-write: sayfa XIRR, başlık ve 1 satır; flow_count ve yillik_getiri sayı hücresi, tarihler metin.",
+  "sayfa": "XIRR",
+  "columns": [
+    "flow_count",
+    "first_date",
+    "last_date",
+    "yillik_getiri"
+  ],
+  "rows": [
+    [
+      "5",
+      "2023-03-15",
+      "2025-03-31",
+      "0.0423"
+    ]
+  ]
+}
