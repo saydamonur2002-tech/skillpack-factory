@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler ve 6 günlük eşik uydurmadır; resmî taşıma süresi ya da SLA değildir. csv-table-read: 7 satır. date-diff-days sure_gun = tasima_tarihi − basvuru_tarihi (takvim günü, işaret bitiş − başlangıç): NT-101 2026-10-27 → 2026-11-02 = 4 (Ekim 31 gün: 28–31) + 2 = 6 (ay değişimi); NT-102 11-09 → 11-09 = 0 (sıfır gün); NT-103 11-11 → 11-14 = 3; NT-104 11-23 → 12-02 = 7 + 2 = 9 (ay değişimi); NT-106 11-16 → 11-23 = 7; NT-107 12-01 → 12-04 = 3; NT-108 12-07 → 12-11 = 4. table-threshold-flag column sure_gun, yalnız upper 6 (lower yok, low yazılamaz); değer > 6 → high, aksi halde ok, eşik dahil: NT-101 6 = eşik → ok (sınır durumu); NT-102 0 → ok; NT-103 3 → ok; NT-104 9 → high; NT-106 7 → high; NT-107 3 → ok; NT-108 4 → ok. Sabit eşik yeterli olduğundan table-column-subtract gerekmedi. table-xlsx-write: sayfa 'Numara tasima'; sure_gun sayı hücresi, diğerleri metin.",
+  "sayfa": "Numara tasima",
+  "columns": [
+    "basvuru_no",
+    "kaynak",
+    "basvuru_tarihi",
+    "tasima_tarihi",
+    "sure_gun",
+    "durum"
+  ],
+  "rows": [
+    [
+      "NT-101",
+      "OP-A",
+      "2026-10-27",
+      "2026-11-02",
+      "6",
+      "ok"
+    ],
+    [
+      "NT-102",
+      "OP-B",
+      "2026-11-09",
+      "2026-11-09",
+      "0",
+      "ok"
+    ],
+    [
+      "NT-103",
+      "OP-A",
+      "2026-11-11",
+      "2026-11-14",
+      "3",
+      "ok"
+    ],
+    [
+      "NT-104",
+      "OP-C",
+      "2026-11-23",
+      "2026-12-02",
+      "9",
+      "high"
+    ],
+    [
+      "NT-106",
+      "OP-B",
+      "2026-11-16",
+      "2026-11-23",
+      "7",
+      "high"
+    ],
+    [
+      "NT-107",
+      "OP-C",
+      "2026-12-01",
+      "2026-12-04",
+      "3",
+      "ok"
+    ],
+    [
+      "NT-108",
+      "OP-A",
+      "2026-12-07",
+      "2026-12-11",
+      "4",
+      "ok"
+    ]
+  ]
+}

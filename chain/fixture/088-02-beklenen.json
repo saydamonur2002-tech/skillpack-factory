@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 9 satır, hücreler metin. cdr-billing-rounding (30/6, decimals 2, ücret = b/60 × dakika ücreti, half_up, her arama ayrı): C-21 (AB-12, yerel): 0 < 12 ≤ 30 → b = 30; 30/60 × 0.25 = 0.125 → 0.13; C-22 (AB-12, yerel): 43 − 30 = 13, ⌈13/6⌉ = 3 → b = 30 + 18 = 48; 48/60 × 0.25 = 0.2 → 0.20; C-23 (AB-12, mobil): 0 < 30 ≤ 30 → b = 30; 30/60 × 0.60 = 0.3 → 0.30; C-24 (BZ-14, mobil): s = 0 → b = 0; 0/60 × 0.60 = 0 → 0.00; C-26 (BZ-14, uluslararasi): 97 − 30 = 67, ⌈67/6⌉ = 12 → b = 30 + 72 = 102; 102/60 × 2.40 = 4.08 → 4.08; C-27 (AB-12, yerel): 31 − 30 = 1, ⌈1/6⌉ = 1 → b = 30 + 6 = 36; 36/60 × 0.25 = 0.15 → 0.15; C-28 (BZ-14, mobil): 66 − 30 = 36, ⌈36/6⌉ = 6 → b = 30 + 36 = 66; 66/60 × 0.60 = 0.66 → 0.66; C-29 (HT-21, uluslararasi): 0 < 30 ≤ 30 → b = 30; 30/60 × 2.40 = 1.2 → 1.20; C-31 (HT-21, mobil): 54 − 30 = 24, ⌈24/6⌉ = 4 → b = 30 + 24 = 54; 54/60 × 0.35 = 0.315 → 0.32. table-group-sum (abone, cagri_turu anahtarı; sure_s, ucretlenen_s, ucret toplanır; arama ve dk_ucret sütunları düşer; toplam yuvarlanmaz, kesir basamağı gruptaki en çok basamak; sıra ilk görülme): AB-12/yerel: sure 12 + 43 + 31 = 86; ücretlenen 30 + 48 + 36 = 114; ücret 0.13 + 0.20 + 0.15 = 0.48; AB-12/mobil: sure 30 = 30; ücretlenen 30 = 30; ücret 0.30 = 0.30; BZ-14/mobil: sure 0 + 66 = 66; ücretlenen 0 + 66 = 66; ücret 0.00 + 0.66 = 0.66; BZ-14/uluslararasi: sure 97 = 97; ücretlenen 102 = 102; ücret 4.08 = 4.08; HT-21/uluslararasi: sure 30 = 30; ücretlenen 30 = 30; ücret 1.20 = 1.20; HT-21/mobil: sure 54 = 54; ücretlenen 54 = 54; ücret 0.32 = 0.32. Yuvarlama her aramada ayrı yapılır, toplam yuvarlanmış ücretlerin toplamıdır. Yarıya denk gelenler: C-21 0.125 → 0.13 ve C-31 0.315 → 0.32 (half_up; half_even olsaydı 0.12 ve 0.32). C-24 sıfır süre, C-23 ve C-29 ilk dilime eşit, C-21 ilk dilimden kısa, C-22/C-26/C-27 artıma bölünmeyen fazla, C-28 ve C-31 tam bölünen fazla. table-xlsx-write: sayfa Fatura ozeti, başlık ve 6 satır; sure_s, ucretlenen_s, ucret sayı hücresi, diğerleri metin. Bu çıktı fatura, tarife taahhüdü, şebeke planlama onayı, cihaz kayıt sorgusu, SLA ya da mühendislik onayı değildir; veriler uydurma örnektir.",
+  "sayfa": "Fatura ozeti",
+  "columns": [
+    "abone",
+    "cagri_turu",
+    "sure_s",
+    "ucretlenen_s",
+    "ucret"
+  ],
+  "rows": [
+    [
+      "AB-12",
+      "yerel",
+      "86",
+      "114",
+      "0.48"
+    ],
+    [
+      "AB-12",
+      "mobil",
+      "30",
+      "30",
+      "0.30"
+    ],
+    [
+      "BZ-14",
+      "mobil",
+      "66",
+      "66",
+      "0.66"
+    ],
+    [
+      "BZ-14",
+      "uluslararasi",
+      "97",
+      "102",
+      "4.08"
+    ],
+    [
+      "HT-21",
+      "uluslararasi",
+      "30",
+      "30",
+      "1.20"
+    ],
+    [
+      "HT-21",
+      "mobil",
+      "54",
+      "54",
+      "0.32"
+    ]
+  ]
+}

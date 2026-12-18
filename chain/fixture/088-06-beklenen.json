@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün IMEI'ler uydurmadır (TAC önekleri 01 ve 99), kart, TC kimlik ve telefon desenlerine (kalite/kapi.py, skillchain/redact.py) karşı taranmıştır; çıktı cihaz kayıt sorgusu değildir, yalnız biçim ve Luhn kontrol hanesi denetimidir. csv-table-read: 7 satır, hücreler metin. imei-luhn-check (normalize: yalnız '-' ve U+0020 silinir; geçerli = tam 15 ASCII rakam ve Luhn; çift sıradaki d2…d14 ×2, 9'dan büyükse −9; tek sıradaki d1…d13 ile toplam S; d15 = (10 − S mod 10) mod 10): AB-12 014827361592645: çift 1 8 7 6 5 2 4 → 2 7 5 3 1 4 8 = 30, tek 0 4 2 3 1 9 6 = 25, S 55 → 5 = d15 → geçerli, TAC 01482736. BZ-14 991736284039178: çift 9 7 6 8 0 9 7 → 9 5 3 7 0 9 5 = 38, tek 9 1 3 2 4 3 1 = 23, S 61 → beklenen 9, yazılan 8 → geçersiz (kontrol hanesi yanlış). HT-21 01-937462-813749-7 (tireli): tireler silinir → 019374628137497; çift 1 3 4 2 1 7 9 → 2 6 8 4 2 5 9 = 36, tek 0 9 7 6 8 3 4 = 37, S 73 → 7 = d15 → geçerli, TAC 01937462. KM-30 99284716382917: 14 hane → geçersiz (kontrol hanesi tamamlanmaz). CD-31 99173628A039179: 15 karakter ama 'A' rakam değil → geçersiz. MN-40 '99362814 7291634' (boşluklu): U+0020 silinir → 993628147291634; çift 9 6 8 4 2 1 3 → 9 3 7 8 4 2 6 = 39, tek 9 3 2 1 7 9 6 = 37, S 76 → 4 = d15 → geçerli, TAC 99362814. ST-62 013682746192830 (sınır: kontrol hanesi 0): çift 1 6 2 4 1 2 3 → 2 3 4 8 2 4 6 = 29, tek 0 3 8 7 6 9 8 = 41, S 70 → (10 − 0) mod 10 = 0 = d15 → geçerli, TAC 01368274. Geçersiz satırlarda imei_norm ve tac boş dizgi. Girdi sütunları değişmeden kalır (imei hücresi tire/boşlukla aynen). table-xlsx-write: sayfa 'IMEI kontrol', number_columns yok; bütün hücreler metin (baştaki sıfır korunur).",
+  "sayfa": "IMEI kontrol",
+  "columns": [
+    "cihaz",
+    "imei",
+    "kontrol",
+    "imei_norm",
+    "tac"
+  ],
+  "rows": [
+    [
+      "AB-12",
+      "014827361592645",
+      "geçerli",
+      "014827361592645",
+      "01482736"
+    ],
+    [
+      "BZ-14",
+      "991736284039178",
+      "geçersiz",
+      "",
+      ""
+    ],
+    [
+      "HT-21",
+      "01-937462-813749-7",
+      "geçerli",
+      "019374628137497",
+      "01937462"
+    ],
+    [
+      "KM-30",
+      "99284716382917",
+      "geçersiz",
+      "",
+      ""
+    ],
+    [
+      "CD-31",
+      "99173628A039179",
+      "geçersiz",
+      "",
+      ""
+    ],
+    [
+      "MN-40",
+      "99362814 7291634",
+      "geçerli",
+      "993628147291634",
+      "99362814"
+    ],
+    [
+      "ST-62",
+      "013682746192830",
+      "geçerli",
+      "013682746192830",
+      "01368274"
+    ]
+  ]
+}
