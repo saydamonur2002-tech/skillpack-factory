@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (temsilci, takım, çağrı, kuyruk, süre ve puan değerleri gerçek değildir); çıktı resmî personel planı, iş sözleşmesi, performans değerlendirmesi ya da hizmet seviyesi taahhüdü değildir. Taramadaki sıra aynen kuruldu. Katalogda iki sütunu toplayan beceri olmadığından planlı ve plan dışı kayıp ayrı sütun değil, ayrı satırdır (kayit_turu); table-group-sum ikisini aynı kayip_dk sütununda toplar, tür ayrımı çıktıda görünmez. csv-table-read 12 satır, hücreler metin. table-group-sum keys [temsilci], sum_columns [planlanan_dk, kayip_dk] (tarih ve kayit_turu düşer; bütün değerler tam sayı, kesir basamağı yok): TM-12 planlanan 480 + 480 = 960, kayıp 60 (planlı) + 30 (planlı) + 36 (plan dışı) = 126; TM-17 planlanan 480, kayıp 30 + 42 = 72; TM-23 planlanan 450 + 450 = 900, kayıp 45 + 18 = 63. Sıra ilk görülme: TM-12, TM-17, TM-23. Her temsilcinin en az bir vardiya satırı var; payda sıfır olmaz. table-column-divide shrinkage_orani = kayip_dk / planlanan_dk, 4 basamak half_up: TM-12 126 / 960 = 21/160 = 0.13125 → tam yarı → 0.1313 (sınır durumu; half_even 0.1312 verirdi); TM-17 72 / 480 = 0.15 → 0.1500; TM-23 63 / 900 = 0.07 → 0.0700. table-xlsx-write sayfa 'Shrinkage', planlanan_dk, kayip_dk, shrinkage_orani sayı hücresi.",
+  "sayfa": "Shrinkage",
+  "columns": [
+    "temsilci",
+    "planlanan_dk",
+    "kayip_dk",
+    "shrinkage_orani"
+  ],
+  "rows": [
+    [
+      "TM-12",
+      "960",
+      "126",
+      "0.1313"
+    ],
+    [
+      "TM-17",
+      "480",
+      "72",
+      "0.1500"
+    ],
+    [
+      "TM-23",
+      "900",
+      "63",
+      "0.0700"
+    ]
+  ]
+}

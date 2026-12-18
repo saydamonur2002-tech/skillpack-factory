@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı (sözleşmenin 1–10. adımları: kesin kesirle A ve Pw, 50 basamaklı Decimal ile e^(−x) ve SL50; SL50 değerleri burada 6 basamağa kısaltıldı). csv-table-read: 6 satır. erlang-c-staffing (aralık 1800 sn, hedef SL ≥ 0.80, T = 20 sn, en çok 30 temsilci, 2 basamak): KY-1 08:00: A = 32 × 130 / 1800 = 104/45 = 2.3111… → 2.31; N0 = 3. N = 3: Pw = 562432/937935, x = 62/585, SL50 = 0.460651 < 0.80. N = 4: Pw = 14623232/56379285, x = 152/585, SL50 = 0.799976 < 0.80 → yetmez (sınır durumu: 2 basamağa yuvarlanmış hali 0.80 olsa da karşılaştırma 50 basamaklı SL50 ile yapılır). N = 5: x = 242/585, SL50 = 0.934088 ≥ 0.80 → N = 5, SL 0.93. KY-1 08:30: A = 62 × 210 / 1800 = 217/30 = 7.2333… → 7.23; N0 = 8. N = 8: x = 23/315, SL50 = 0.337295; N = 9: x = 53/315, SL50 = 0.627789; N = 10: x = 83/315, SL50 = 0.800853 ≥ 0.80 → N = 10, SL 0.80 (sınır durumu: hedefin hemen üstü, yazılan değer hedefe eşit; T > 0 iken e^(−x) irrasyonel olduğundan SL50 hedefe tam eşit olamaz). KY-1 09:00: A = 48 × 300 / 1800 = 8 (tam sayı) → 8.00; N0 = 9. N = 9: Pw = 1048576/1604979, x = 1/15, SL50 = 0.388808; N = 10: x = 2/15, SL50 = 0.641896; N = 11: Pw = 33554432/136980389, x = 1/5, SL50 = 0.799445 < 0.80 → yetmez (yuvarlanmışı 0.80); N = 12: x = 4/15, SL50 = 0.892891 → N = 12, SL 0.89. KY-1 09:30: A = 120 × 180 / 1800 = 12 → 12.00; N0 = 13. N = 13: Pw = 429981696/610433321, x = 1/9, SL50 = 0.369686; N = 14: x = 2/9, SL50 = 0.614280; N = 15: x = 1/3, SL50 = 0.771290; N = 16: x = 4/9, SL50 = 0.868831 → N = 16, SL 0.87. KY-2 09:00: A = 14 × 240 / 1800 = 28/15 = 1.8666… → 1.87; N0 = 2. N = 2: Pw = 392/435, x = 1/90, SL50 = 0.108807; N = 3: x = 17/180, SL50 = 0.650871; N = 4: Pw = 9604/67245, x = 8/45, SL50 = 0.880440 → N = 4, SL 0.88. KY-2 22:30: cagri = 0 → A = 0, N = 0, SL = 1 → 0.00, 0, 1.00 (sınır durumu; ort_sure_sn 240 yine denetlenir). Girdi sütunları aynen kalır, üç yeni sütun sona eklenir; satır sırası girdiyle aynı. table-xlsx-write: sayfa Personel ihtiyacı, başlık ve 6 satır; cagri, ort_sure_sn, trafik, temsilci_sayisi, servis_seviyesi sayı hücresi, kuyruk ve aralik metin. Veriler uydurma örnektir: kuyruk, temsilci, çağrı, süre, vardiya ve hacim değerleri gerçek değildir; kişi adı yerine kısa kodlar kullanılır. Çıktı resmî personel planı, iş sözleşmesi, performans değerlendirmesi ya da hizmet seviyesi taahhüdü değildir.",
+  "sayfa": "Personel ihtiyacı",
+  "columns": [
+    "kuyruk",
+    "aralik",
+    "cagri",
+    "ort_sure_sn",
+    "trafik",
+    "temsilci_sayisi",
+    "servis_seviyesi"
+  ],
+  "rows": [
+    [
+      "KY-1",
+      "08:00",
+      "32",
+      "130",
+      "2.31",
+      "5",
+      "0.93"
+    ],
+    [
+      "KY-1",
+      "08:30",
+      "62",
+      "210",
+      "7.23",
+      "10",
+      "0.80"
+    ],
+    [
+      "KY-1",
+      "09:00",
+      "48",
+      "300",
+      "8.00",
+      "12",
+      "0.89"
+    ],
+    [
+      "KY-1",
+      "09:30",
+      "120",
+      "180",
+      "12.00",
+      "16",
+      "0.87"
+    ],
+    [
+      "KY-2",
+      "09:00",
+      "14",
+      "240",
+      "1.87",
+      "4",
+      "0.88"
+    ],
+    [
+      "KY-2",
+      "22:30",
+      "0",
+      "240",
+      "0.00",
+      "0",
+      "1.00"
+    ]
+  ]
+}

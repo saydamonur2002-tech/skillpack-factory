@@ -42,6 +42,8 @@ Sapma ve veri notları:
 | 094-06 | CL-23 hizmet günü 365 → -365 | tazminat (severance-pay) |
 | 094-02 | CL-32 çıkış tarihi 2026-02-01 → 2026-02-30 | donem (date-to-period) |
 
+Düzeltme (2026-12-18, sektör 96 sırasında): bu tablonun ilk koşusunda bozuk dosya `--input ad=@dosya` yerine `--input ad=dosya` ile verilmişti; zincir dosya içeriğini değil yolun metnini okumuştu ve durma adımı bu yüzden anlamsızdı. Üç koşu `@` ile yeniden yapıldı, aynı adımlarda durdular (oku adımının istek boyutu içeriğe uyuyor). Tablodaki sonuçlar yeniden koşuya aittir.
+
 Kapı: GECTI, orta açık 4 (taban: titration-calc ×2, benford-first-digit ×2), yeni bulgu yok.
 
 ## Açık noktalar (usta kararı)

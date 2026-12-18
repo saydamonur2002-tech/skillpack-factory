@@ -47,6 +47,8 @@ Sapma ve veri notları:
 | 095-03 | deney-a dönüşüm 140 → 1700 (denemeden büyük) | test (ab-test-proportions) |
 | 095-07 | ilk URL'de utm_source=ar%ZZama (bozuk yüzde dizisi) | ayristir (utm-parse) |
 
+Düzeltme (2026-12-18, sektör 96 sırasında): bu tablonun ilk koşusunda bozuk dosya `--input ad=@dosya` yerine `--input ad=dosya` ile verilmişti; zincir dosya içeriğini değil yolun metnini okumuştu ve durma adımı bu yüzden anlamsızdı. Üç koşu `@` ile yeniden yapıldı, aynı adımlarda durdular (oku adımının istek boyutu içeriğe uyuyor). Tablodaki sonuçlar yeniden koşuya aittir.
+
 Kapı: GECTI, orta açık 4 (taban: titration-calc ×2, benford-first-digit ×2), yeni bulgu yok (erken kapı ve son kapı).
 
 ## Açık noktalar (usta kararı)

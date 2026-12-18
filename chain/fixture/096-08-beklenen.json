@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (temsilci, takım, çağrı, kuyruk, süre ve puan değerleri gerçek değildir); çıktı resmî personel planı, iş sözleşmesi, performans değerlendirmesi ya da hizmet seviyesi taahhüdü değildir. Taramadaki sıra aynen kuruldu. csv-table-read 12 satır, hücreler metin. timestamp-to-shift dilimleri S08-12 [08:00, 12:00), S12-16 [12:00, 16:00), S16-20 [16:00, 20:00), S20-08 [20:00, ertesi gün 08:00); dört aralık örtüşmeden 1440 dakikayı kaplar. Satır satır: CG-41 2026-12-14 08:00:00 → S08-12 (başlangıca tam eşit, dahil); CG-42 09:17 → S08-12; CG-43 11:59:59 → S08-12 (saniye karşılaştırmaya girer, 12:00'dan önce); CG-44 12:00 → S12-16 (sınıra tam eşit damga sonraki dilime girer); CG-46 14:32 → S12-16; CG-47 19:48 → S16-20; CG-48 20:00 → S20-08, gün 2026-12-14; CG-49 23:41 → S20-08, gün 2026-12-14; CG-61 2026-12-16 00:00 → S20-08, gece yarısı geçişi: dilim günü bir önceki gün 2026-12-15; CG-62 2026-12-16 07:59:59 → S20-08, gün 2026-12-15; CG-63 2026-12-16 08:00 → S08-12, gün 2026-12-16 (gece dilimi biter); CG-64 13:26 → S12-16, gün 2026-12-16. Dilimler diğer günlerde zaman damgasının tarihini alır. table-group-count keys [dilim_gunu, dilim] → cagri_sayisi, ilk görülme sırası: (2026-12-14, S08-12) 3; (2026-12-14, S12-16) 2; (2026-12-14, S16-20) 1; (2026-12-14, S20-08) 2; (2026-12-15, S20-08) 2 (bu günün tarihini taşıyan hiçbir damga yok, iki çağrı da 2026-12-16 sabahıdır); (2026-12-16, S08-12) 1; (2026-12-16, S12-16) 1. Çağrısı olmayan dilim (ör. 2026-12-16 S16-20) satır olarak yazılmaz; sıfır sayım üretilmez. cagri, baslangic, kuyruk sütunları düşer. table-xlsx-write sayfa 'Saatlik yoğunluk', cagri_sayisi sayı hücresi, gün ve dilim metin.",
+  "sayfa": "Saatlik yoğunluk",
+  "columns": [
+    "dilim_gunu",
+    "dilim",
+    "cagri_sayisi"
+  ],
+  "rows": [
+    [
+      "2026-12-14",
+      "S08-12",
+      "3"
+    ],
+    [
+      "2026-12-14",
+      "S12-16",
+      "2"
+    ],
+    [
+      "2026-12-14",
+      "S16-20",
+      "1"
+    ],
+    [
+      "2026-12-14",
+      "S20-08",
+      "2"
+    ],
+    [
+      "2026-12-15",
+      "S20-08",
+      "2"
+    ],
+    [
+      "2026-12-16",
+      "S08-12",
+      "1"
+    ],
+    [
+      "2026-12-16",
+      "S12-16",
+      "1"
+    ]
+  ]
+}

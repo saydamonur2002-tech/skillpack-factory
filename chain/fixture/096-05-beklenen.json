@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 7 satır. overtime-hours (weekly_limit 45; normal = min(saat, 45), fazla = max(0, saat − 45), kesin, en kısa yazım): TM-12 W49 52.5 → 45, 7.5; TM-14 W49 47.25 → 45, 2.25; TM-17 W49 0 → 0, 0 (izinli hafta); TM-12 W50 38.5 → 38.5, 0; TM-14 W50 41.75 → 41.75, 0; TM-17 W50 44 → 44, 0; TM-12 W51 45 → saat sınıra tam eşit → 45, 0 (sınır durumu). table-group-sum (keys [temsilci], sum_columns [saat, normal_hours, overtime_hours]; hafta düşer; toplam kesin, kesir basamağı gruptaki en çok kesir basamağı; ilk görülme sırası TM-12, TM-14, TM-17): TM-12: saat 52.5 + 38.5 + 45 = 136 → 136.0; normal 45 + 38.5 + 45 = 128.5; fazla 7.5 + 0 + 0 = 7.5. TM-14: saat 47.25 + 41.75 = 89 → 89.00; normal 45 + 41.75 = 86.75; fazla 2.25 + 0 = 2.25. TM-17: saat 0 + 44 = 44; normal 0 + 44 = 44; fazla 0 + 0 = 0. Veri, her grupta üç toplam sütununun en çok kesir basamağı aynı olacak biçimde seçildi (TM-12 1, TM-14 2, TM-17 0); böylece basamak kuralının sütun başına mı grup başına mı uygulandığı sonucu değiştirmez. table-xlsx-write: sayfa Fazla mesai, başlık ve 3 satır; saat, normal_hours, overtime_hours sayı hücresi, temsilci metin. Veriler uydurma örnektir: kuyruk, temsilci, çağrı, süre, vardiya ve hacim değerleri gerçek değildir; kişi adı yerine kısa kodlar kullanılır. Çıktı resmî personel planı, iş sözleşmesi, performans değerlendirmesi ya da hizmet seviyesi taahhüdü değildir.",
+  "sayfa": "Fazla mesai",
+  "columns": [
+    "temsilci",
+    "saat",
+    "normal_hours",
+    "overtime_hours"
+  ],
+  "rows": [
+    [
+      "TM-12",
+      "136.0",
+      "128.5",
+      "7.5"
+    ],
+    [
+      "TM-14",
+      "89.00",
+      "86.75",
+      "2.25"
+    ],
+    [
+      "TM-17",
+      "44",
+      "44",
+      "0"
+    ]
+  ]
+}
