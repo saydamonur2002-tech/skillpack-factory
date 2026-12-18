@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül) 5 satır, hücreler metin. uic-wagon-check-digit (ağırlıklar d1…d11 için 2, 1, 2, 1, …, 2; çarpımın rakamları toplanır; k = (10 − S mod 10) mod 10; biçim ^[0-9]+([ -][0-9]+)*$ ve ayırıcılar atılınca tam 12 rakam). V-1 33 80 4567 012-6 (boşluklu, son grupta tire; karışık ayırıcı sözleşmede geçerli): 3 3 8 0 4 5 6 7 0 1 2 → çarpımlar 6, 3, 16, 0, 8, 5, 12, 7, 0, 1, 4 → rakam toplamları 6 + 3 + 7 + 0 + 8 + 5 + 3 + 7 + 0 + 1 + 4 = 44 → k = 6 = d12 → true. V-2 217524901139 (bitişik): 2 1 7 5 2 4 9 0 1 1 3 → 4, 1, 14, 5, 4, 4, 18, 0, 2, 1, 6 → 4 + 1 + 5 + 5 + 4 + 4 + 9 + 0 + 2 + 1 + 6 = 41 → k = 9 = d12 → true. V-3 11 80 3301 017-7: 1 1 8 0 3 3 0 1 0 1 7 → 2, 1, 16, 0, 6, 3, 0, 1, 0, 1, 14 → 2 + 1 + 7 + 0 + 6 + 3 + 0 + 1 + 0 + 1 + 5 = 26 → k = 4 ≠ 7 → false; biçim geçerli olduğundan rakamlar 118033010177 yazılır. V-4 27 80 6121 30-5: gruplar 2 + 2 + 4 + 2 + 1 = 11 rakam → biçimsiz (12'den az) → rakamlar boş, false; girdi geçersiz olmaz. V-5 27-80-6121-305-6 (tireli): 2 7 8 0 6 1 2 1 3 0 5 → 4, 7, 16, 0, 12, 1, 4, 1, 6, 0, 10 → 4 + 7 + 7 + 0 + 3 + 1 + 4 + 1 + 6 + 0 + 1 = 34 → k = 6 = d12 → true. Girdi sütunları ve sıra aynen; rakamlar, gecerli en sona. table-xlsx-write: sayfa UIC kontrol, başlık ve 5 satır; number_columns verilmez, bütün hücreler metin (rakamlar sayı olsaydı 12 hane kaybolmaz ama baştaki sıfır kaybolabilirdi). Veriler uydurma örnektir: vagon, tren, sefer, hat, istasyon, durak ve bakım kodları, UIC numaraları, ağırlıklar, dingil sayıları, hat sınıfı sınırları, kilometreler, enerji değerleri, tarihler ve saatler gerçek değer değildir; hat sınıfı sınırları EN 15528'den alınmamıştır; gerçek işletme ya da istasyon adı ve kişi adı yoktur.",
+  "sayfa": "UIC kontrol",
+  "columns": [
+    "arac",
+    "numara",
+    "rakamlar",
+    "gecerli"
+  ],
+  "rows": [
+    [
+      "V-1",
+      "33 80 4567 012-6",
+      "338045670126",
+      "true"
+    ],
+    [
+      "V-2",
+      "217524901139",
+      "217524901139",
+      "true"
+    ],
+    [
+      "V-3",
+      "11 80 3301 017-7",
+      "118033010177",
+      "false"
+    ],
+    [
+      "V-4",
+      "27 80 6121 30-5",
+      "",
+      "false"
+    ],
+    [
+      "V-5",
+      "27-80-6121-305-6",
+      "278061213056",
+      "true"
+    ]
+  ]
+}

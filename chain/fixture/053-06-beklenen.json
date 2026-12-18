@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül) 8 satır, hücreler metin. date-add-days (date_column son_bakim, days {column: aralik_gun}, output_column sonraki_bakim; proleptik Gregoryen, sütun en sona): K-01 2026-10-01 + 90 → Eki 31 (+30), Kas 30 (+60), Ara 30 (+90) → 2026-12-30. K-02 2026-11-16 + 60 → Kas 30 (+14), Ara 31 (+45), Oca 15 (+60) → 2027-01-15. K-03 2026-11-17 + 60 → 2027-01-16. K-04 2026-12-20 + 30 → Ara 31 (+11), Oca 19 (+30) → 2027-01-19. K-05 2026-06-15 + 180 → Haz 30 (+15), Tem 31 (+46), Ağu 31 (+77), Eyl 30 (+107), Eki 31 (+138), Kas 30 (+168), Ara 12 (+180) → 2026-12-12. K-06 2026-12-01 + 120 → Ara 31 (+30), Oca 31 (+61), Şub 28 (+89; 2027 artık yıl değil), Mar 31 (+120) → 2027-03-31. K-07 2027-01-15 + 0 → 2027-01-15 (sıfır gün). K-08 2025-12-31 + 365 → 2026-12-31 (2026 artık yıl değil; gecikmiş kesim). table-filter-rows (column sonraki_bakim, operator le, type date, value 2027-01-15; sözleşme date türünü destekler, tarih sırasıyla karşılaştırır, metin karşılaştırması gerekmez): kalan K-01 2026-12-30 ≤; K-02 2027-01-15 = rapor tarihi → kalır (sınır durumu, le dahil); K-03 2027-01-16 bir gün sonra → düşer (sınır durumu); K-04 2027-01-19 düşer; K-05 2026-12-12 kalır; K-06 2027-03-31 düşer; K-07 2027-01-15 = rapor tarihi → kalır; K-08 2026-12-31 kalır. 5 satır, girdi sırasıyla, hücreler değişmeden. table-xlsx-write: sayfa Bakım takibi, başlık ve 5 satır; aralik_gun sayı hücresi, diğerleri metin (tarihler metin). Veriler uydurma örnektir: vagon, tren, sefer, hat, istasyon, durak ve bakım kodları, UIC numaraları, ağırlıklar, dingil sayıları, hat sınıfı sınırları, kilometreler, enerji değerleri, tarihler ve saatler gerçek değer değildir; hat sınıfı sınırları EN 15528'den alınmamıştır; gerçek işletme ya da istasyon adı ve kişi adı yoktur.",
+  "sayfa": "Bakım takibi",
+  "columns": [
+    "kesim",
+    "hat",
+    "son_bakim",
+    "aralik_gun",
+    "sonraki_bakim"
+  ],
+  "rows": [
+    [
+      "K-01",
+      "H-1",
+      "2026-10-01",
+      "90",
+      "2026-12-30"
+    ],
+    [
+      "K-02",
+      "H-1",
+      "2026-11-16",
+      "60",
+      "2027-01-15"
+    ],
+    [
+      "K-05",
+      "H-3",
+      "2026-06-15",
+      "180",
+      "2026-12-12"
+    ],
+    [
+      "K-07",
+      "H-1",
+      "2027-01-15",
+      "0",
+      "2027-01-15"
+    ],
+    [
+      "K-08",
+      "H-4",
+      "2025-12-31",
+      "365",
+      "2026-12-31"
+    ]
+  ]
+}
