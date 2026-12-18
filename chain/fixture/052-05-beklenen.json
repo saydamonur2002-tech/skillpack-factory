@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: gönderi, kurye, bölge, depo, müşteri ve nokta kodları, adresler, koordinatlar, mesafeler, ücretler, tutarlar, tarihler ve saatler gerçek değer değildir; kişi adı, gerçek adres ve telefon yoktur. csv-table-read (ayraç virgül): 10 satır, hücreler metin. table-group-count (keys [neden_kodu], output_column adet; diğer sütunlar düşer; gruplar ilk görülme sırasıyla, birebir dizgi eşitliği): ADRES-YOK (G-501, G-506) = 2; ALICI-YOK (G-502, G-504, G-507, G-509) = 4; HASAR (G-503, G-508) = 2; RED (G-505) = 1; ERTELEME (G-510) = 1. Sıra ADRES-YOK, ALICI-YOK, HASAR, RED, ERTELEME. table-sort-rows (keys [adet desc decimal]; kararlı, desc için de): ALICI-YOK 4; sonra eşit 2'ler girdideki sırasıyla ADRES-YOK, HASAR (sınır durumu); sonra eşit 1'ler girdideki sırasıyla RED, ERTELEME (ERTELEME alfabede önce olsa da sonra kalır; ikinci eşitlik). table-xlsx-write: sayfa Basarisiz teslim, başlık ve 5 satır; adet sayı hücresi, neden_kodu metin.",
+  "sayfa": "Basarisiz teslim",
+  "columns": [
+    "neden_kodu",
+    "adet"
+  ],
+  "rows": [
+    [
+      "ALICI-YOK",
+      "4"
+    ],
+    [
+      "ADRES-YOK",
+      "2"
+    ],
+    [
+      "HASAR",
+      "2"
+    ],
+    [
+      "RED",
+      "1"
+    ],
+    [
+      "ERTELEME",
+      "1"
+    ]
+  ]
+}

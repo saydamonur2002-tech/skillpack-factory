@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read 10 satır. date-diff-days (start alim_tarihi, end teslim_tarihi; takvim günü, teslim − alım): G-301 12-01→12-01 = 0; G-302 12-01→12-03 = 2; G-303 12-02→12-03 = 1; G-304 12-02→12-06 = 4; G-305 12-03→12-04 = 1; G-306 2026-12-29→2027-01-01 = 3 (yıl geçişi: 12-29→12-31 2 gün + 1); G-307 12-04→12-04 = 0; G-308 12-05→12-14 = 9; G-309 2026-12-30→2027-01-02 = 3; G-310 2026-11-28→2026-12-01 = 3 (Kasım 30 gün: 11-28→11-30 2 gün + 1). table-bucketize (gun, breaks [1, 2, 4], labels [0 gün, 1 gün, 2-3 gün, 4+ gün]; 0 gün: x < 1; 1 gün: 1 ≤ x < 2; 2-3 gün: 2 ≤ x < 4; 4+ gün: x ≥ 4): 0 → 0 gün; 2 → 2-3 gün (alt sınıra tam eşit, sınır durumu); 1 → 1 gün (sınıra eşit); 4 → 4+ gün (G-304 sınıra tam eşit, sınır durumu; 2-3 gün'e girmez); 3 → 2-3 gün; 9 → 4+ gün. Sınıf sırasıyla gönderiler: G-301 0 gün, G-302 2-3 gün, G-303 1 gün, G-304 4+ gün, G-305 1 gün, G-306 2-3 gün, G-307 0 gün, G-308 4+ gün, G-309 2-3 gün, G-310 2-3 gün. table-group-count (keys [sinif], output_column adet; diğer sütunlar düşer; gruplar ilk görülme sırasıyla, sınıf sırasıyla değil): 0 gün 2 (G-301, G-307); 2-3 gün 4 (G-302, G-306, G-309, G-310); 1 gün 2 (G-303, G-305); 4+ gün 2 (G-304, G-308); toplam 10. table-xlsx-write: sayfa Teslimat suresi, başlık ve 4 satır; adet sayı hücresi, sinif metin. Veriler uydurma örnektir: gönderi, kurye, bölge, depo, durak ve müşteri kodları, adresler, koordinatlar, mesafeler, ücretler, tutarlar, tarihler ve saatler gerçek değer değildir; kişi adı, gerçek adres ve telefon yoktur.",
+  "sayfa": "Teslimat suresi",
+  "columns": [
+    "sinif",
+    "adet"
+  ],
+  "rows": [
+    [
+      "0 gün",
+      "2"
+    ],
+    [
+      "2-3 gün",
+      "4"
+    ],
+    [
+      "1 gün",
+      "2"
+    ],
+    [
+      "4+ gün",
+      "2"
+    ]
+  ]
+}

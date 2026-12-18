@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle; ışın P'den +x yönüne, yarı açık kural: kenar A–B, (Ay > py) ile (By > py) farklıysa xk = Ax + (py − Ay)(Bx − Ax)/(By − Ay), xk > px ise sayılır; önce kenar üzerinde sınaması). csv-table-read 8 satır. Bölgeler sırayla: B-KAD kare (0,0)-(400,0)-(400,300)-(0,300); B-MOD kare (300,100)-(700,100)-(700,500)-(300,500); B-FEN üçgen (0,400)-(200,400)-(100,600). B-KAD ile B-MOD x 300–400, y 100–300 dikdörtgeninde örtüşür. point-in-polygon: T-01 (120, 80): B-KAD'da y = 80'de ayrışan kenarlar x = 400 (> 120, sayılır) ve x = 0 (sayılmaz); 1, tek → B-KAD. T-02 (350, 200): B-KAD'da xk 400 sayılır, 0 sayılmaz; 1 → içeride; B-MOD'un da içindedir (xk 700 sayılır, 300 sayılmaz) ama B-KAD önce sınanır → B-KAD (örtüşme, ilk bölge kazanır). T-03 (550, 300): B-KAD'da y = 300 yatay üst kenar sayılmaz, (400,0)-(400,300) ve (0,300)-(0,0) kenarlarında Ay > 300 ile By > 300 ikisi de yanlış, ayrışma yok; kenar üzerinde değil (x = 550 > 400); 0 → dışarıda. B-MOD'da xk 700 > 550 sayılır, 300 sayılmaz; 1 → B-MOD. T-04 (150.0, 500): B-KAD ve B-MOD'da y = 500 için kesim yok, B-MOD'un üst kenarı y = 500 ama x 300–700 aralığında değil → dışarıda. B-FEN'in (200,400)–(100,600) eğik kenarı üzerinde: (B − A) × (P − A) = (−100, 200) × (−50, 100) = (−100)(100) − (200)(−50) = 0, 100 ≤ 150 ≤ 200 ve 400 ≤ 500 ≤ 600 → içeride → B-FEN (kenar üzerinde; x hücresi 150.0 birebir aktarılır). T-05 (700, 500): B-KAD dışarıda (y = 500'de kesim yok). B-MOD'un köşesi: (700,100)–(700,500) kenarında (0, 400) × (0, 400) = 0 ve kutu içinde → B-MOD (köşe). T-06 (850, 50): B-KAD'da xk 400 ve 0, ikisi de < 850; 0 → dışarıda; B-MOD y 100–500, B-FEN y 400–600 dışında; → bolge-disi. T-07 (40, 590): B-FEN'in sol eğik kenarının hemen dışı. (200,400)–(100,600) xk = 200 + 190·(−100)/200 = 105 > 40 sayılır; (100,600)–(0,400) xk = 100 + (−10)(−100)/(−200) = 95 > 40 sayılır; yatay (0,400)-(200,400) sayılmaz; 2, çift → dışarıda. Kenar üzerinde değil: (−100, −200) × (−60, −10) = (−100)(−10) − (−200)(−60) = 1000 − 12000 = −11000 ≠ 0. B-KAD, B-MOD y aralığı dışında → bolge-disi. T-08 (100, 450): B-KAD dışarıda; B-MOD'da xk 700 ve 300 ikisi de > 100, 2 → dışarıda; B-FEN'de xk 200 + 50·(−100)/200 = 175 > 100 sayılır, 100 + (−150)(−100)/(−200) = 25 < 100 sayılmaz; 1 → B-FEN. Sütunlar teslimat, x_m, y_m, bolge; satır sırası aynı. table-xlsx-write: sayfa Teslimat bolgesi, başlık ve 8 satır; x_m, y_m sayı hücresi. Veriler uydurma örnektir: gönderi, kurye, bölge, depo, durak ve müşteri kodları, adresler, koordinatlar, mesafeler, ücretler, tutarlar, tarihler ve saatler gerçek değer değildir; kişi adı, gerçek adres ve telefon yoktur.",
+  "sayfa": "Teslimat bolgesi",
+  "columns": [
+    "teslimat",
+    "x_m",
+    "y_m",
+    "bolge"
+  ],
+  "rows": [
+    [
+      "T-01",
+      "120",
+      "80",
+      "B-KAD"
+    ],
+    [
+      "T-02",
+      "350",
+      "200",
+      "B-KAD"
+    ],
+    [
+      "T-03",
+      "550",
+      "300",
+      "B-MOD"
+    ],
+    [
+      "T-04",
+      "150.0",
+      "500",
+      "B-FEN"
+    ],
+    [
+      "T-05",
+      "700",
+      "500",
+      "B-MOD"
+    ],
+    [
+      "T-06",
+      "850",
+      "50",
+      "bolge-disi"
+    ],
+    [
+      "T-07",
+      "40",
+      "590",
+      "bolge-disi"
+    ],
+    [
+      "T-08",
+      "100",
+      "450",
+      "B-FEN"
+    ]
+  ]
+}
