@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: araç, stok, müşteri, satıcı ve galeri kodları, VIN'ler, tarihler, kilometreler, fiyatlar, komisyon oranları ve düzeltme yüzdeleri gerçek değer değildir; gerçek bir aracın, kişinin ya da galerinin verisinden alınmamıştır. csv-table-read (virgül): 6 satır, hücreler metin. vin-check-digit (vin_column vin; yeni sütunlar durum, kontrol, model_yili en sona). Harf değerleri A=1 B=2 C=3 D=4 E=5 F=6 G=7 H=8 J=1 K=2 L=3 M=4 N=5 P=7 R=9 S=2 T=3 U=4 V=5 W=6 X=7 Y=8 Z=9; ağırlıklar 8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2; kalan 10 ise X. A-1 9ZKSB1LA5RA102345: değerler 9,9,2,2,2,1,3,1,5,9,1,1,0,2,3,4,5; çarpımlar 72,63,12,10,8,3,6,10,0,81,8,7,0,10,12,12,10; toplam 324 = 11×29 + 5 → hane 5; 9. konum 5 → ok. 10. konum R (k = 14), 7. konum L harf → 2010 + 14 = 2024 (harf model yılı kodu). A-2 9ZKSC2MB4SA102346: değerler 9,9,2,2,3,2,4,2,(4),2,1,1,0,2,3,4,6; çarpımlar 72,63,12,10,12,6,8,20,0,18,8,7,0,10,12,12,12; toplam 282 = 11×25 + 7 → hane 7; 9. konumda 4 → check, kontrol 7. 10. konum S (k = 15), 7. konum M harf → 2025. A-3 9ZKSA34C27B204417: değerler 9,9,2,2,1,3,4,3,2,7,2,2,0,4,4,1,7; çarpımlar 72,63,12,10,4,9,8,30,0,63,16,14,0,20,16,3,14; toplam 354 = 11×32 + 2 → hane 2 → ok. 10. konum 7 (k = 27), 7. konum 4 rakam → 1980 + 27 = 2007 (rakam model yılı kodu). A-4 9ZKTD5NDXPA102397 (sınır: kalan 10): değerler 9,9,2,3,4,5,5,4,(X),7,1,1,0,2,3,9,7; çarpımlar 72,63,12,15,16,15,10,40,0,63,8,7,0,10,12,27,14; toplam 384 = 11×34 + 10 → hane X; 9. konum X → ok. 10. konum P (k = 13), 7. konum N harf → 2023. A-5 9ZKSB1LA5RA10234: 16 karakter → format, kontrol ve model_yili boş. A-6 9ZKSA34C27B2O4417: 17 karakter ama 13. konumda O harfi (I/O/Q yasak) → format, kontrol ve model_yili boş. table-xlsx-write: sayfa 'VIN denetimi', number_columns verilmez; bütün hücreler metin (model_yili format satırlarında boş olduğundan sayı sütunu yapılamaz).",
+  "sayfa": "VIN denetimi",
+  "columns": [
+    "stok",
+    "vin",
+    "sinif",
+    "durum",
+    "kontrol",
+    "model_yili"
+  ],
+  "rows": [
+    [
+      "A-1",
+      "9ZKSB1LA5RA102345",
+      "sinif-B",
+      "ok",
+      "5",
+      "2024"
+    ],
+    [
+      "A-2",
+      "9ZKSC2MB4SA102346",
+      "sinif-C",
+      "check",
+      "7",
+      "2025"
+    ],
+    [
+      "A-3",
+      "9ZKSA34C27B204417",
+      "sinif-A",
+      "ok",
+      "2",
+      "2007"
+    ],
+    [
+      "A-4",
+      "9ZKTD5NDXPA102397",
+      "sinif-B",
+      "ok",
+      "X",
+      "2023"
+    ],
+    [
+      "A-5",
+      "9ZKSB1LA5RA10234",
+      "sinif-C",
+      "format",
+      "",
+      ""
+    ],
+    [
+      "A-6",
+      "9ZKSA34C27B2O4417",
+      "sinif-A",
+      "format",
+      "",
+      ""
+    ]
+  ]
+}

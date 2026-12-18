@@ -1,0 +1,21 @@
+{
+  "aciklama": "Elle hesaplandı. Galeri verileri uydurma örnektir: araç, stok, şube ve demirbaş kodları, sınıf adları, tarihler, fiyatlar, faiz oranları ve tutarlar gerçek değer değildir. csv-table-read: 9 satır. table-group-sum (keys [sinif], sum_columns [adet, stok_degeri]; kesin toplam; bütün değerler tam sayı, kesir basamağı 0; sube sütunu düşer; sıra ilk görülme): sinif-A: adet 3 + 2 + 1 = 6; değer 1245000 + 755000 + 1000000 = 3000000. sinif-B: adet 2 + 1 + 1 = 4; değer 1830000 + 1170000 + 640000 = 3640000. sinif-C: adet 4 + 1 = 5; değer 2780000 + 695000 = 3475000. sinif-D: adet 5; değer 2400000. table-filter-rows (stok_degeri gt 3000000, decimal, sayısal karşılaştırma): sinif-A 3000000 eşiğe tam eşit, gt sağlanmaz → düşer (sınır durumu); sinif-B 3640000 > → kalır; sinif-C 3475000 > → kalır; sinif-D 2400000 < → düşer. Kalan sıra girdi sırası: sinif-B, sinif-C. table-xlsx-write: sayfa Galeri stok, başlık ve 2 satır; adet ve stok_degeri sayı hücresi; sinif metin.",
+  "sayfa": "Galeri stok",
+  "columns": [
+    "sinif",
+    "adet",
+    "stok_degeri"
+  ],
+  "rows": [
+    [
+      "sinif-B",
+      "4",
+      "3640000"
+    ],
+    [
+      "sinif-C",
+      "5",
+      "3475000"
+    ]
+  ]
+}

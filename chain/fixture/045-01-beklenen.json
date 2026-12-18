@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Galeri verileri uydurma örnektir: araç, stok, şube ve demirbaş kodları, sınıf adları, tarihler, fiyatlar, faiz oranları ve tutarlar gerçek değer değildir. csv-table-read (ayraç virgül): 10 satır, hücreler metin. date-diff-days (start giris_tarihi sütunu, end sabit 2026-12-15, fark = bitiş − başlangıç takvim günü): A-3 2026-11-14 → 16 (Kasım kalanı) + 15 = 31; A-1 2026-12-15 → 0 (aynı gün, sınır); A-7 2026-06-17 → 181; A-4 2026-09-16 → 14 + 31 + 30 + 15 = 90; A-5 2026-09-15 → 91; A-2 2026-11-15 → 15 + 15 = 30; A-6 2026-06-18 → 12 + 31 + 31 + 30 + 31 + 30 + 15 = 180; A-9 2025-11-20 → 2025-12-15 = 10 + 15 = 25, + 365 (2025-12-15 → 2026-12-15) = 390; A-8 2026-10-02 → 29 + 30 + 15 = 74; A-10 2026-08-03 → 28 + 30 + 31 + 30 + 15 = 134. table-bucketize (breaks 31, 91, 181; alt sınır dahil, üst hariç; etiketler 0-30: x < 31, 31-90: 31 ≤ x < 91, 91-180: 91 ≤ x < 181, 181+: x ≥ 181): 31 → 31-90, 0 → 0-30, 181 → 181+, 90 → 31-90, 91 → 91-180, 30 → 0-30, 180 → 91-180, 390 → 181+, 74 → 31-90, 134 → 91-180. Sınıra tam eşit günler: 30/31, 90/91, 180/181. table-group-count (keys [yas_grubu], ilk görülme sırası): 31-90: A-3, A-4, A-8 = 3; 0-30: A-1, A-2 = 2; 181+: A-7, A-9 = 2; 91-180: A-5, A-6, A-10 = 3; toplam 10. Diğer sütunlar düşer. table-xlsx-write: sayfa Stok yaşlandırma, başlık ve 4 satır; arac_sayisi sayı hücresi, yas_grubu metin.",
+  "sayfa": "Stok yaşlandırma",
+  "columns": [
+    "yas_grubu",
+    "arac_sayisi"
+  ],
+  "rows": [
+    [
+      "31-90",
+      "3"
+    ],
+    [
+      "0-30",
+      "2"
+    ],
+    [
+      "181+",
+      "2"
+    ],
+    [
+      "91-180",
+      "3"
+    ]
+  ]
+}

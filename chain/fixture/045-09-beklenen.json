@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: araç, stok, müşteri, satıcı ve galeri kodları, VIN'ler, tarihler, kilometreler, fiyatlar, komisyon oranları ve düzeltme yüzdeleri gerçek değer değildir; gerçek bir aracın, kişinin ya da galerinin verisinden alınmamıştır. csv-table-read (virgül): 8 satış. tiered-rate-apply (quantity_column satis_tutari; tiers up_to birikimli: 250000 → 0.05, 750000 → 0.03, null → 0.02; kademe (alt hariç, üst dahil]; tutar = Σ dilim × oran, kesin, sonda 2 basamak half_up). 1. kademe tam dolu = 250000 × 0.05 = 12500; 2. kademe tam dolu = 500000 × 0.03 = 15000. K-1 180000 × 0.05 = 9000 → 9000.00. K-2 250000 (sınıra tam eşit): tamamı 1. kademe, 2. kademeye 0 → 12500.00. K-3 250000.01: 12500 + 0.01 × 0.03 = 12500.0003 → 12500.00. K-4 600000: 12500 + 350000 × 0.03 = 12500 + 10500 = 23000 → 23000.00. K-5 750000 (2. sınıra tam eşit): 12500 + 15000 = 27500, 3. kademeye 0 → 27500.00. K-6 1125000: 27500 + 375000 × 0.02 = 27500 + 7500 = 35000 → 35000.00. K-7 486350.50: 12500 + 236350.50 × 0.03 = 12500 + 7090.515 = 19590.515 → tam yarı, half_up 19590.52. K-8 95999.90 × 0.05 = 4799.995 → tam yarı, half_up 4800.00. Satır sırası ve girdi sütunları korunur, komisyon en sona. table-xlsx-write: sayfa 'Konsinye komisyon', satis_tutari ve komisyon sayı hücresi.",
+  "sayfa": "Konsinye komisyon",
+  "columns": [
+    "konsinye_no",
+    "sahip",
+    "sinif",
+    "satis_tutari",
+    "komisyon"
+  ],
+  "rows": [
+    [
+      "K-1",
+      "M-3",
+      "sinif-B",
+      "180000",
+      "9000.00"
+    ],
+    [
+      "K-2",
+      "M-7",
+      "sinif-A",
+      "250000",
+      "12500.00"
+    ],
+    [
+      "K-3",
+      "M-3",
+      "sinif-B",
+      "250000.01",
+      "12500.00"
+    ],
+    [
+      "K-4",
+      "M-5",
+      "sinif-C",
+      "600000",
+      "23000.00"
+    ],
+    [
+      "K-5",
+      "M-2",
+      "sinif-C",
+      "750000",
+      "27500.00"
+    ],
+    [
+      "K-6",
+      "M-8",
+      "sinif-D",
+      "1125000",
+      "35000.00"
+    ],
+    [
+      "K-7",
+      "M-5",
+      "sinif-B",
+      "486350.50",
+      "19590.52"
+    ],
+    [
+      "K-8",
+      "M-1",
+      "sinif-A",
+      "95999.90",
+      "4800.00"
+    ]
+  ]
+}
