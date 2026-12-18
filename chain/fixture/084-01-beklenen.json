@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (etkinlik ET-12, ET-14; bilet BL-11…BL-22); çıktı fatura ya da ticari karar değildir. csv-table-read (ayraç virgül): 11 satır, hücreler metin. Taramadan sapma: table-group-count yalnız anahtarları ve sayı sütununu bırakır (diğer sütunlar düşer), tutar sütunu kalmadığı için ardından table-group-sum bağlanamaz; bu yüzden say (group-count) ve topla (group-sum) aynı okunan tablodan iki ayrı dal olarak çalışır ve table-join (keys [etkinlik, bilet_turu], iç birleşim) ile birleşir. table-group-count keys [etkinlik, bilet_turu] → bilet_adet, ilk görülme sırası: (ET-12, tam) BL-11, BL-14, BL-20 → 3; (ET-12, ogrenci) BL-12, BL-22 → 2; (ET-14, tam) BL-13, BL-18 → 2; (ET-14, davetiye) BL-16, BL-21 → 2; (ET-12, Ogrenci) BL-17 → 1 (sınır: birebir dizgi eşitliği, 'Ogrenci' ile 'ogrenci' ayrı grup; harf katlaması yok); (ET-14, ogrenci) BL-19 → 1. table-group-sum aynı anahtarlar, sum_columns [tutar], kesin toplam, kesir basamağı gruptaki en çok kesir basamağı: (ET-12, tam) 450.00 + 450 + 450.00 = 1350.00 (sınır: karışık kesir basamağı, en uzun 2 basamak); (ET-12, ogrenci) 225.00 + 225.00 = 450.00; (ET-14, tam) 380.00 + 380.00 = 760.00; (ET-14, davetiye) 0.00 + 0.00 = 0.00 (sınır: ücretsiz davetiye, sıfır toplam eksi işaretsiz); (ET-12, Ogrenci) 225.00; (ET-14, ogrenci) 190.00. Bütün tutarlar 2 kesir basamaklıdır, yalnız BL-14 '450' tam sayıdır; bu yüzden kesir basamağı grup ya da sütun düzeyinde okunsa da sonuç 2 basamaktır. table-join left say, right topla: iki tablo aynı satırlardan aynı anahtarlarla üretildiği için her grup tam bir eşle eşleşir, satır düşmez; sütunlar etkinlik, bilet_turu, bilet_adet, ardından sağın anahtar olmayanı tutar; sıra sol (ilk görülme) sırası. Toplam bilet 11, toplam tutar 2975.00. table-xlsx-write: sayfa 'Bilet satis', başlık ve 6 satır; bilet_adet ve tutar sayı hücresi, etkinlik ve bilet_turu metin.",
+  "sayfa": "Bilet satis",
+  "columns": [
+    "etkinlik",
+    "bilet_turu",
+    "bilet_adet",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "ET-12",
+      "tam",
+      "3",
+      "1350.00"
+    ],
+    [
+      "ET-12",
+      "ogrenci",
+      "2",
+      "450.00"
+    ],
+    [
+      "ET-14",
+      "tam",
+      "2",
+      "760.00"
+    ],
+    [
+      "ET-14",
+      "davetiye",
+      "2",
+      "0.00"
+    ],
+    [
+      "ET-12",
+      "Ogrenci",
+      "1",
+      "225.00"
+    ],
+    [
+      "ET-14",
+      "ogrenci",
+      "1",
+      "190.00"
+    ]
+  ]
+}

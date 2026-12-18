@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 7 satır (hepsi kapı; tek katsayı tek çağrı). egress-width-calc (width_per_person_mm 6.4, min_width_mm 800; computed = yük × 6.4 kesin; egress = max(computed, 800); yuvarlama yok; en kısa ondalık yazım): K-11 125 × 6.4 = 800 → max(800, 800) = 800 (eşitlik sınırı: 800 / 6.4 = 125). K-12 124 × 6.4 = 793.6 → 800 (sınırın bir kişi altı). K-13 310 × 6.4 = 1984 → 1984. K-14 0 × 6.4 = 0 → 800 (sıfır yük geçerli, en küçük genişlik seçilir). K-16 '126.0' tam sayı değerli → 126 × 6.4 = 806.4 → 806.4 (sınırın bir kişi üstü); yük hücresi '126.0' olarak aynen taşınır. K-17 87 × 6.4 = 556.8 → 800. K-18 215 × 6.4 = 1376 → 1376. Bütün girdi sütunları ve satır sırası aynen kalır, sona computed_width_mm, egress_width_mm eklenir. table-xlsx-write: sayfa Çıkış genişliği; yuk, computed_width_mm, egress_width_mm sayı hücresi. Katsayı 6.4 mm/kişi ve en küçük genişlik 800 mm uydurma örnek değerlerdir, yönetmelik değeri değildir; çıktı yangın güvenliği, çıkış ya da kapasite onayı değildir.",
+  "sayfa": "Çıkış genişliği",
+  "columns": [
+    "cikis",
+    "konum",
+    "yuk",
+    "computed_width_mm",
+    "egress_width_mm"
+  ],
+  "rows": [
+    [
+      "K-11",
+      "SL-14 kuzey",
+      "125",
+      "800",
+      "800"
+    ],
+    [
+      "K-12",
+      "SL-14 guney",
+      "124",
+      "793.6",
+      "800"
+    ],
+    [
+      "K-13",
+      "SL-21 ana",
+      "310",
+      "1984",
+      "1984"
+    ],
+    [
+      "K-14",
+      "depo",
+      "0",
+      "0",
+      "800"
+    ],
+    [
+      "K-16",
+      "fuaye",
+      "126.0",
+      "806.4",
+      "806.4"
+    ],
+    [
+      "K-17",
+      "SL-22",
+      "87",
+      "556.8",
+      "800"
+    ],
+    [
+      "K-18",
+      "SL-31",
+      "215",
+      "1376",
+      "1376"
+    ]
+  ]
+}

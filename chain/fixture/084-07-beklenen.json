@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 12 satır. timestamp-to-shift (vardiyalar [start, end): D1 08:00–16:00 = 480 dk, D2 16:00–22:00 = 360 dk, D3 22:00–08:00 = 600 dk, gece yarısını aşar; toplam 1440 dk, örtüşme yok; saniye karşılaştırmaya girer; vardiya günü = vardiyanın başladığı takvim günü): 1 G1 2027-04-12 07:59:59 → 08:00'dan önce → D3, gece yarısından sonraki kısım → gün 2027-04-11 (sınır: saniyeli, bir önceki güne yazılır). 2 08:00 → D1 başlangıcı dahil → D1, 2027-04-12 (sınır). 3 09:20 → D1, 04-12. 4 15:59 → D1, 04-12. 5 16:00 → D1 bitişi hariç, D2 başlangıcı → D2, 04-12 (sınır). 6 21:59:59 → D2, 04-12. 7 22:00 → D3, başladığı gün 04-12. 8 23:40 → D3, 04-12. 9 2027-04-13 00:00 → 04-12 22:00'da başlayan D3'ün içinde → D3, gün 2027-04-12 (gece yarısı sınırı). 10 2027-04-13 02:15 → D3, 04-12. 11 2027-04-13 07:59 → D3, 04-12. 12 2027-04-13 08:00 → D1, 2027-04-13. dilim ve gun sütunları sona eklenir. table-group-count keys [gun, dilim], output giris_sayisi; gruplar ilk görülme sırası: (2027-04-11, D3) satır 1 → 1; (2027-04-12, D1) satır 2, 3, 4 → 3; (2027-04-12, D2) satır 5, 6 → 2; (2027-04-12, D3) satır 7, 8, 9, 10, 11 → 5; (2027-04-13, D1) satır 12 → 1. Toplam 12. kapi ve giris_zamani sütunları düşer. table-xlsx-write: sayfa Kapı yoğunluğu, giris_sayisi sayı hücresi. Veriler uydurma örnektir; çıktı resmî onay ya da ticari karar değildir.",
+  "sayfa": "Kapı yoğunluğu",
+  "columns": [
+    "gun",
+    "dilim",
+    "giris_sayisi"
+  ],
+  "rows": [
+    [
+      "2027-04-11",
+      "D3",
+      "1"
+    ],
+    [
+      "2027-04-12",
+      "D1",
+      "3"
+    ],
+    [
+      "2027-04-12",
+      "D2",
+      "2"
+    ],
+    [
+      "2027-04-12",
+      "D3",
+      "5"
+    ],
+    [
+      "2027-04-13",
+      "D1",
+      "1"
+    ]
+  ]
+}

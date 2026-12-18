@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 8 satır, 4 sütun, hücreler metin. schedule-conflict-check (resource alan, job is_kodu, start baslangic, end bitis; aralık [başlangıç, bitiş); aynı alanda a.bas < b.bit ve b.bas < a.bit ise çakışma; farklı alan çakışmaz): SL-A satırları 1, 2, 3, 8. (1 TD-07-SES 08:00–11:30, 2 TD-12-ISIK 10:15–13:00): 10:15 < 11:30 ve 08:00 < 13:00 → çakışır; overlap_start max(08:00, 10:15) = 10:15, overlap_end min(11:30, 13:00) = 11:30, 75 dk. (1, 3 TD-21-SAHNE 13:00–16:00): 13:00 < 11:30 değil → yok. (1, 8 TD-31-MASA 11:00–12:00): 11:00–11:30 = 30 dk. (2, 3): 2.bitiş 13:00 = 3.başlangıç 13:00 → uç uca değme, çakışma DEĞİL (sınır durumu). (2, 8): 8 tamamen 2'nin içinde, 11:00–12:00 = 60 dk. (3, 8): 13:00 < 12:00 değil → yok. SL-B satırları 4 TD-07-KABLO 10:15–13:00 ve 7 TD-21-PERDE 07:30–09:45: 10:15 < 09:45 değil → yok. Satır 4 ile satır 2 aynı saatlerde (10:15–13:00) ama farklı alanda (SL-B / SL-A) → çakışma değil (sınır durumu). FY-1 satırları 5 TD-31-STANT 2027-04-12 22:00–2027-04-13 02:30 (gece yarısını aşar, tarih karşılaştırmaya girer) ve 6 TD-12-PANO 2027-04-13 01:00–03:00: çakışır, 2027-04-13 01:00–2027-04-13 02:30 = 90 dk. Sıra: job_a satırının tablo sırası, eşitlikte job_b satırının sırası → (1,2), (1,8), (2,8), (5,6). Çıkış yeni tablodur, sütunlar alan, job_a, job_b, overlap_start, overlap_end, overlap_minutes. table-xlsx-write: sayfa Çakışma, başlık ve 4 satır; overlap_minutes sayı hücresi, diğerleri metin. Veriler uydurma örnektir; çıktı resmî onay ya da ticari karar değildir.",
+  "sayfa": "Çakışma",
+  "columns": [
+    "alan",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "SL-A",
+      "TD-07-SES",
+      "TD-12-ISIK",
+      "2027-04-12 10:15",
+      "2027-04-12 11:30",
+      "75"
+    ],
+    [
+      "SL-A",
+      "TD-07-SES",
+      "TD-31-MASA",
+      "2027-04-12 11:00",
+      "2027-04-12 11:30",
+      "30"
+    ],
+    [
+      "SL-A",
+      "TD-12-ISIK",
+      "TD-31-MASA",
+      "2027-04-12 11:00",
+      "2027-04-12 12:00",
+      "60"
+    ],
+    [
+      "FY-1",
+      "TD-31-STANT",
+      "TD-12-PANO",
+      "2027-04-13 01:00",
+      "2027-04-13 02:30",
+      "90"
+    ]
+  ]
+}
