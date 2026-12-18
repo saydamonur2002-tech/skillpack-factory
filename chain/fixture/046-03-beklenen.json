@@ -1,0 +1,76 @@
+{
+  "aciklama": "Elle hesaplandı. Kuyumculuk verileri uydurma örnektir: ürün, parti, müşteri ve tedarikçi kodları, gramlar, milyemler, has gram fiyatları ve tutarlar gerçek değer değildir; gerçek piyasa fiyatı ya da kur yoktur. csv-table-read: 6 satır, hücreler metin. gold-fineness-value (pure_price \"3000.00\", weight_decimals 3, value_decimals 2; V kesin P'den): H-01: 25.40 × 585 / 1000 = 14.859 → 14.859; V = 44577 → 44577.00. H-02: 10.00 × 916 / 1000 = 9.16 → 9.160; V = 27480 → 27480.00. H-03: 7.35 × 750 / 1000 = 5.5125 → 5.513 (tam yarı); V = 16537.5 → 16537.50 (yazılı has gramdan 16539.00 olurdu). H-04: 3.20 × 333 / 1000 = 1.0656 → 1.066; V = 3196.8 → 3196.80. H-05: 50.00 × 995.5 / 1000 = 49.775 → 49.775; V = 149325 → 149325.00. H-06: 1.15 × 585 / 1000 = 0.67275 → 0.673; V = 2018.25 → 2018.25 (yazılıdan 2019.00 olurdu). table-column-subtract marj = has_deger − alis_bedeli; işlenen yazılı (yuvarlanmış) has_deger metnidir, sonuç yuvarlamasız ve iki işlenenin yazılı kesir basamağının büyüğü kadar basamakla yazılır: H-01: 44577.00 − 42000.00 = 2577.00. H-02: 27480.00 − 26500 = 980.00 (0 ve 2 basamak → 2). H-03 (eksi marj): 16537.50 − 17000.00 = −462.50 → -462.50. H-04: 3196.80 − 3000.00 = 196.80. H-05 (sınır: sıfır marj, -0 yazılmaz): 149325.00 − 149325.00 = 0.00. H-06: 2018.25 − 2000.5 = 17.75 (2 ve 1 basamak → 2). Sütunlar: parti, tedarikci, brut_g, milyem, alis_bedeli, has_g, has_deger, marj; satır sırası aynı. table-xlsx-write: sayfa 'Hurda marj', başlık ve 6 satır; brut_g, milyem, alis_bedeli, has_g, has_deger, marj sayı hücresi, parti ve tedarikci metin.",
+  "sayfa": "Hurda marj",
+  "columns": [
+    "parti",
+    "tedarikci",
+    "brut_g",
+    "milyem",
+    "alis_bedeli",
+    "has_g",
+    "has_deger",
+    "marj"
+  ],
+  "rows": [
+    [
+      "H-01",
+      "T-1",
+      "25.40",
+      "585",
+      "42000.00",
+      "14.859",
+      "44577.00",
+      "2577.00"
+    ],
+    [
+      "H-02",
+      "T-2",
+      "10.00",
+      "916",
+      "26500",
+      "9.160",
+      "27480.00",
+      "980.00"
+    ],
+    [
+      "H-03",
+      "T-1",
+      "7.35",
+      "750",
+      "17000.00",
+      "5.513",
+      "16537.50",
+      "-462.50"
+    ],
+    [
+      "H-04",
+      "T-3",
+      "3.20",
+      "333",
+      "3000.00",
+      "1.066",
+      "3196.80",
+      "196.80"
+    ],
+    [
+      "H-05",
+      "T-2",
+      "50.00",
+      "995.5",
+      "149325.00",
+      "49.775",
+      "149325.00",
+      "0.00"
+    ],
+    [
+      "H-06",
+      "T-3",
+      "1.15",
+      "585",
+      "2000.5",
+      "0.673",
+      "2018.25",
+      "17.75"
+    ]
+  ]
+}

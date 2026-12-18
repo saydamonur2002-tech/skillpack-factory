@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler uydurma örnektir: ürün, kasa ve para birimi kodları, gramlar, has gram fiyatları, döviz kurları, işçilik ve tutarlar gerçek değer değildir; gerçek piyasa fiyatı ya da kur değildir. Kurlar açıkça uydurma yuvarlak değerlerdir (USD 10.2500, EUR 20.5000, GBP 30.1200, TRY 1.0000, AUD 5.0000). csv-table-read: ürün 6 satır, kur 5 satır, hücreler metin. table-join keys [para_birimi], iç birleşim: sütunlar urun_kodu, para_birimi, tutar, kur_tl; satırlar sol sırasıyla. Sınır durumu: U-4 CHF kur tablosunda yok, iç birleşimde düşer; AUD kuru hiçbir ürünle eşleşmez, sonuca girmez. table-column-multiply tl_tutar = tutar × kur_tl, decimals 8 half_up: tutar 2, kur 4 kesir basamağı olduğundan çarpım en çok 6 basamaklıdır, 8 basamakta yuvarlama olmaz, yalnız sıfırla doldurulur: U-1 100.00 × 10.2500 = 1025 → 1025.00000000; U-2 250.50 × 20.5000 = 5135.25 → 5135.25000000; U-3 10.10 × 10.2500 = 103.525 → 103.52500000; U-5 1500.00 × 1.0000 = 1500 → 1500.00000000; U-6 7.77 × 30.1200 = 234.0324 → 234.03240000. table-column-round [tl_tutar] decimals 2 (half_up, sabit): 1025.00; 5135.25; 103.525 tam yarı → 103.53 (sınır durumu; yarımda çift 103.52 verirdi); 1500.00; 234.0324 → 234.03 (yarıdan küçük, atılır). tutar ve kur_tl hücreleri değişmez. table-xlsx-write: sayfa Doviz TL cevrim, başlık ve 5 satır; tutar, kur_tl, tl_tutar sayı hücresi, urun_kodu ve para_birimi metin.",
+  "sayfa": "Doviz TL cevrim",
+  "columns": [
+    "urun_kodu",
+    "para_birimi",
+    "tutar",
+    "kur_tl",
+    "tl_tutar"
+  ],
+  "rows": [
+    [
+      "U-1",
+      "USD",
+      "100.00",
+      "10.2500",
+      "1025.00"
+    ],
+    [
+      "U-2",
+      "EUR",
+      "250.50",
+      "20.5000",
+      "5135.25"
+    ],
+    [
+      "U-3",
+      "USD",
+      "10.10",
+      "10.2500",
+      "103.53"
+    ],
+    [
+      "U-5",
+      "TRY",
+      "1500.00",
+      "1.0000",
+      "1500.00"
+    ],
+    [
+      "U-6",
+      "GBP",
+      "7.77",
+      "30.1200",
+      "234.03"
+    ]
+  ]
+}

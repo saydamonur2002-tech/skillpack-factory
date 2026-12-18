@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler uydurma örnektir: ürün, kasa ve para birimi kodları, gramlar, has gram fiyatları, döviz kurları, işçilik ve tutarlar gerçek değer değildir; gerçek piyasa fiyatı ya da kur değildir. csv-table-read: 10 satır, hücreler metin. table-group-sum keys [urun_kodu], sum_columns [gram]: çıkış sütunları urun_kodu, gram (tarih ve hareket düşer); gruplar ilk görülme sırasıyla B-22, K-14, Y-08, C-03; kesir basamağı gruptaki en çok basamak. B-22: 120.50 − 35.25 − 40.00 = 45.25. K-14: 80.0 − 30.00 = 50.00 (karışık basamak, 2 basamakla yazılır). Y-08: 60.00 + 15.5 − 10.75 = 64.75. C-03: 25.00 − 25.00 = 0.00 (−0 yazılmaz). table-threshold-flag gram, yalnız lower 50 (dahil), output durum: B-22 45.25 < 50 → low; K-14 50.00 = eşik → ok (sınır durumu, sayısal karşılaştırma 50.00 = 50); Y-08 64.75 → ok; C-03 0.00 < 50 → low. upper verilmediği için high yazılmaz. table-xlsx-write: sayfa Stok durumu, başlık ve 4 satır; gram sayı hücresi, urun_kodu ve durum metin.",
+  "sayfa": "Stok durumu",
+  "columns": [
+    "urun_kodu",
+    "gram",
+    "durum"
+  ],
+  "rows": [
+    [
+      "B-22",
+      "45.25",
+      "low"
+    ],
+    [
+      "K-14",
+      "50.00",
+      "ok"
+    ],
+    [
+      "Y-08",
+      "64.75",
+      "ok"
+    ],
+    [
+      "C-03",
+      "0.00",
+      "low"
+    ]
+  ]
+}
