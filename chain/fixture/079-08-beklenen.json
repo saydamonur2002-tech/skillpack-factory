@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: görüşme 9 satır, kota 4 satır; hücreler metin. table-group-count keys [bolge] → tamamlanan, ilk görülme sırası Kuzey, Dogu, Guney: Kuzey 4 (AN-21, AN-23, AN-27, AN-31), Dogu 3 (AN-22, AN-26, AN-29), Guney 2 (AN-24, AN-28); kod ve anketor sütunları düşer. table-join left say, right kota, keys [bolge], iç birleşim: sütunlar bolge, tamamlanan, kota; satırlar sol sırasıyla Kuzey (kota 4), Dogu (kota 2), Guney (kota 3). Sınır durumu: Bati'nin kotası 6 ama hiç görüşmesi yok; sayım tablosunda Bati satırı oluşmaz, iç birleşimde eşi olmadığı için DÜŞER (gerçekleşme 0 olarak raporlanmaz, tabloda hiç görünmez). table-column-divide gerceklesme = tamamlanan / kota, 4 basamak half_up: Kuzey 4/4 = 1 → 1.0000; Dogu 3/2 = 1.5 → 1.5000; Guney 2/3 = 0.66666… → 0.6667. table-threshold-flag gerceklesme, lower 1, upper 1 (eşitler; lower ≤ upper sağlanır, eşikler dahil): Kuzey 1.0000 = 1 → ok (kota tam dolu, sınır); Dogu 1.5000 > 1 → high (kota üstü); Guney 0.6667 < 1 → low (kota altı). table-xlsx-write: sayfa Saha kotasi, başlık ve 3 satır; tamamlanan, kota, gerceklesme sayı hücresi, bolge ve durum metin. Veriler uydurma örnektir; sonuç bilimsel ya da resmî bir sonuç, karar veya tavsiye değildir, yalnız tanımlanan hesaptır.",
+  "sayfa": "Saha kotasi",
+  "columns": [
+    "bolge",
+    "tamamlanan",
+    "kota",
+    "gerceklesme",
+    "durum"
+  ],
+  "rows": [
+    [
+      "Kuzey",
+      "4",
+      "4",
+      "1.0000",
+      "ok"
+    ],
+    [
+      "Dogu",
+      "3",
+      "2",
+      "1.5000",
+      "high"
+    ],
+    [
+      "Guney",
+      "2",
+      "3",
+      "0.6667",
+      "low"
+    ]
+  ]
+}
