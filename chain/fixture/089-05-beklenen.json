@@ -1,0 +1,94 @@
+{
+  "aciklama": "Elle hesaplandı. Uydurma örnek veridir; çıktı SLA sözleşmesi, fatura, garanti belgesi, güvenlik denetimi, kapasite planlama onayı ya da ağ yapılandırma onayı değildir, yalnız aritmetik hesaptır. Adresler yalnız RFC 5737 belgeleme ve RFC 1918 özel aralıklarındandır; siteler uydurmadır. csv-table-read: 7 satır. subnet-calc cidr_column cidr (M = 2^32 − 2^(32−n), N = A AND M, L = N + 2^(32−n) − 1); girdi sütunları aynen kalır, sona network, broadcast, netmask, first_host, last_host, host_count eklenir. AB-11 /24: maske 255.255.255.0, N 192.168.10.0, L 192.168.10.255, ilk .1, son .254, konak 256 − 2 = 254. AB-12 /24 konak bitleri dolu: 77 AND 0 = 0 → AB-11 ile aynı sonuç, girdi hücresi 192.168.10.77/24 olarak kalır. AB-13 /26: son sekizli maskesi 256 − 64 = 192; 64 AND 192 = 64 → N 10.20.30.64, L 64 + 63 = 127, ilk .65, son .126, konak 64 − 2 = 62. AB-14 /30: maske son sekizlisi 252; 9 AND 252 = 8 → N 203.0.113.8, L .11, ilk .9, son .10, konak 2. AB-15 /31 (RFC 3021): maske .254; 7 AND 254 = 6 → N 198.51.100.6, broadcast boş, ilk = N = .6, son = N + 1 = .7, konak 2. AB-16 /32: maske 255.255.255.255, N = 192.0.2.44, broadcast boş, ilk = son = 192.0.2.44, konak 1. AB-17 /20 (sekizli sınırını keser): üçüncü sekizli maskesi 256 − 16 = 240; 37 = 00100101, 240 = 11110000, VE = 00100000 = 32 → N 172.20.32.0; blok 2^12 = 4096 adres, üçüncü sekizlide 16 → L 172.20.47.255 (32 + 15 = 47); maske 255.255.240.0; ilk 172.20.32.1, son 172.20.47.254; konak 4096 − 2 = 4094. table-xlsx-write: sayfa Alt ağ, başlık ve 7 satır; yalnız host_count sayı hücresi, adresler ve boş broadcast hücreleri metin (boş hücre ondalık olmadığından broadcast sayı sütunu yapılamaz).",
+  "sayfa": "Alt ağ",
+  "columns": [
+    "site",
+    "cidr",
+    "aciklama",
+    "network",
+    "broadcast",
+    "netmask",
+    "first_host",
+    "last_host",
+    "host_count"
+  ],
+  "rows": [
+    [
+      "AB-11",
+      "192.168.10.0/24",
+      "ofis kablolu ag",
+      "192.168.10.0",
+      "192.168.10.255",
+      "255.255.255.0",
+      "192.168.10.1",
+      "192.168.10.254",
+      "254"
+    ],
+    [
+      "AB-12",
+      "192.168.10.77/24",
+      "ofis yazici arayuzu",
+      "192.168.10.0",
+      "192.168.10.255",
+      "255.255.255.0",
+      "192.168.10.1",
+      "192.168.10.254",
+      "254"
+    ],
+    [
+      "AB-13",
+      "10.20.30.64/26",
+      "sunucu dilimi",
+      "10.20.30.64",
+      "10.20.30.127",
+      "255.255.255.192",
+      "10.20.30.65",
+      "10.20.30.126",
+      "62"
+    ],
+    [
+      "AB-14",
+      "203.0.113.9/30",
+      "cikis baglantisi",
+      "203.0.113.8",
+      "203.0.113.11",
+      "255.255.255.252",
+      "203.0.113.9",
+      "203.0.113.10",
+      "2"
+    ],
+    [
+      "AB-15",
+      "198.51.100.7/31",
+      "noktadan noktaya hat",
+      "198.51.100.6",
+      "",
+      "255.255.255.254",
+      "198.51.100.6",
+      "198.51.100.7",
+      "2"
+    ],
+    [
+      "AB-16",
+      "192.0.2.44/32",
+      "yonetim adresi",
+      "192.0.2.44",
+      "",
+      "255.255.255.255",
+      "192.0.2.44",
+      "192.0.2.44",
+      "1"
+    ],
+    [
+      "AB-17",
+      "172.20.37.9/20",
+      "kampus kablosuz",
+      "172.20.32.0",
+      "172.20.47.255",
+      "255.255.240.0",
+      "172.20.32.1",
+      "172.20.47.254",
+      "4094"
+    ]
+  ]
+}

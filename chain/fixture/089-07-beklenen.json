@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read 12 satır. table-group-count keys [sistem] → toplam, ilk görülme sırası YS-11, YS-12, YS-13, YS-14: YS-11 4, YS-12 3, YS-13 3, YS-14 2. table-filter-rows sonuc eq 'basarili' (text, birebir; 'basarisiz' eşit değil) 8 satır bırakır; ilk başarılı satır YS-12 (2. satır), sonra YS-11 (5. satır), YS-13 (7. satır): say_basarili sırası YS-12 3, YS-11 3, YS-13 2; YS-14'ün başarılı yedeklemesi yok, grubu hiç oluşmaz. table-join left say_tum, right say_basarili, keys [sistem], iç birleşim: sütunlar sistem, toplam, basarili; satırlar sol sırasıyla YS-11, YS-12, YS-13; YS-14 sağda eşleşmediği için DÜŞER (oranı 0 olarak raporlanmaz, tabloda hiç görünmez; sözleşme gereği eşi olmayan satır düşer). table-column-divide basari_orani = basarili / toplam, 4 basamak half_up: YS-11 3/4 = 0.75 → 0.7500; YS-12 3/3 = 1 → 1.0000 (hiç başarısız yok); YS-13 2/3 = 0.6666… → 0.6667. table-threshold-flag basari_orani, yalnız lower 0.75 (dahil, sayısal karşılaştırma): YS-11 0.7500 = eşik → ok (sınır); YS-12 1.0000 → ok (upper yok, high yazılmaz); YS-13 0.6667 < 0.75 → low. table-xlsx-write sayfa Yedekleme; toplam, basarili, basari_orani sayı hücresi, sistem ve durum metin. Uydurma örnek veridir; SLA sözleşmesi ya da güvenlik denetimi değildir.",
+  "sayfa": "Yedekleme",
+  "columns": [
+    "sistem",
+    "toplam",
+    "basarili",
+    "basari_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "YS-11",
+      "4",
+      "3",
+      "0.7500",
+      "ok"
+    ],
+    [
+      "YS-12",
+      "3",
+      "3",
+      "1.0000",
+      "ok"
+    ],
+    [
+      "YS-13",
+      "3",
+      "2",
+      "0.6667",
+      "low"
+    ]
+  ]
+}

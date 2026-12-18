@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read 8 satır. date-diff-days start alim_tarihi sütunu, end sabit 2026-12-18 (bugün), yas_gun = bitiş − başlangıç takvim günü: VR-31 2022-12-18 → dört yıl, arada 2024-02-29 artık günü var: 4·365 + 1 = 1461; VR-32 2022-12-19 → 1460; VR-33 2024-02-29 (artık gün, geçerli tarih) → 2024'te 306 (Mart–Aralık) + 2025'te 365 + 2026'da 352 (yılın 352. günü) = 1023; VR-34 2021-03-11 → 2026-03-11'e 5·365 + 1 = 1826, sonra 20 + 244 + 18 = 282, toplam 2108; VR-35 2023-12-18 → 366 + 365 + 365 = 1096; VR-36 2019-09-27 → 2026-09-27'ye 7·365 + 2 = 2557, sonra 3 + 31 + 30 + 18 = 82, toplam 2639; VR-37 2022-11-30 → 1461 + 18 = 1479; VR-38 2025-07-14 → 365 + 17 + 31 + 30 + 31 + 30 + 18 = 522. table-filter-rows yas_gun ge 1461 (decimal, sayısal): eşiğe tam eşit VR-31 kalır (sınır; 4·365 = 1460 ile sayılsaydı düşerdi), bir gün genç VR-32 (1460) düşer; kalanlar VR-31, VR-34, VR-36, VR-37, girdi sırası korunur, sütunlar değişmez. table-xlsx-write sayfa Varlik yasi; yas_gun sayı hücresi, diğerleri metin. Uydurma örnek veridir; garanti belgesi ya da envanter denetimi değildir.",
+  "sayfa": "Varlik yasi",
+  "columns": [
+    "varlik",
+    "tur",
+    "alim_tarihi",
+    "yas_gun"
+  ],
+  "rows": [
+    [
+      "VR-31",
+      "dizustu",
+      "2022-12-18",
+      "1461"
+    ],
+    [
+      "VR-34",
+      "anahtar",
+      "2021-03-11",
+      "2108"
+    ],
+    [
+      "VR-36",
+      "sunucu",
+      "2019-09-27",
+      "2639"
+    ],
+    [
+      "VR-37",
+      "depolama",
+      "2022-11-30",
+      "1479"
+    ]
+  ]
+}
