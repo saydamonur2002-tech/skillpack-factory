@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; gemi kodları, tarihler, saatler, tonajlar, hızlar, tüketimler, mesafeler, koordinatlar, ücretler, katsayılar ve sınırlar gerçek değer değildir. İstekteki uydurma tarife: up_to 5000 → 0.40, up_to 20000 → 0.30, sınırsız → 0.225 (birikimli üst sınır, marjinal blok: her kademeye düşen GT o kademenin fiyatıyla; alt sınır hariç, üst sınır dahil), decimals 2, tek seferde half_up. csv-table-read: 7 satır. tiered-rate-apply: G-1 3200 → 3200 × 0.40 = 1280 → 1280.00; G-2 5000 (kademe sınırına tam eşit): tamamı 1. kademede 5000 × 0.40 = 2000, 2. kademeye 0 → 2000.00; G-3 12750 → 2000 + 7750 × 0.30 = 2000 + 2325 = 4325 → 4325.00; G-4 20000 (ikinci sınıra tam eşit) → 2000 + 15000 × 0.30 = 2000 + 4500 = 6500, 3. kademeye 0 → 6500.00; G-5 38420 → 6500 + 18420 × 0.225 = 6500 + 4144.5 = 10644.5 → 10644.50; G-6 20001 (sınırın hemen üstü, tam yarı) → 6500 + 1 × 0.225 = 6500.225 → half_up 6500.23 (half_even 6500.22 verirdi); G-7 860 → 860 × 0.40 = 344 → 344.00. Yeni sütun en sonda: liman_ucreti. table-xlsx-write: sayfa 'Liman ucreti', gt ve liman_ucreti sayı hücresi; gemi ve cagri metin.",
+  "sayfa": "Liman ucreti",
+  "columns": [
+    "gemi",
+    "cagri",
+    "gt",
+    "liman_ucreti"
+  ],
+  "rows": [
+    [
+      "G-1",
+      "C-01",
+      "3200",
+      "1280.00"
+    ],
+    [
+      "G-2",
+      "C-02",
+      "5000",
+      "2000.00"
+    ],
+    [
+      "G-3",
+      "C-03",
+      "12750",
+      "4325.00"
+    ],
+    [
+      "G-4",
+      "C-04",
+      "20000",
+      "6500.00"
+    ],
+    [
+      "G-5",
+      "C-05",
+      "38420",
+      "10644.50"
+    ],
+    [
+      "G-6",
+      "C-06",
+      "20001",
+      "6500.23"
+    ],
+    [
+      "G-7",
+      "C-07",
+      "860",
+      "344.00"
+    ]
+  ]
+}

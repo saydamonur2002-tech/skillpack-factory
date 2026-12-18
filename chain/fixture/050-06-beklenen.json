@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veri uydurmadır. csv-table-read (ayraç virgül): 7 satır, hücreler metin. date-diff-days gun = ayrilma − yanasma (takvim günü; bitiş günü sayılmaz, işgal gecesi): V-11 B-1 11-01→11-15 = 14; V-12 B-2 11-02→11-09 = 7; V-13 B-3 11-03→11-03 = 0 (aynı gün, sınır durumu); V-14 B-1 11-15→12-11 = 15 + 11 = 26 (ay geçişi); V-15 B-3 11-10→11-30 = 20; V-16 B-2 11-20→11-26 = 6; V-17 B-4 11-28→12-01 = 3. table-group-sum keys [rihtim], sum_columns [gun]: sütunlar rihtim, gun (gemi, tarih sütunları düşer); ilk görülme sırası B-1, B-2, B-3, B-4: B-1 14 + 26 = 40; B-2 7 + 6 = 13; B-3 0 + 20 = 20; B-4 3. Tam sayılar, kesir basamağı yok. Dönem gün sayısı: table-group-sum yalnız anahtar ve toplam sütunlarını bıraktığından dönem günü veride sütun olarak taşınamaz; table-column-divide denominator {constant: \"40\"} ile istekte sabit verilir (dönem 2026-11-01 dahil – 2026-12-11 hariç = 40 gün). table-column-divide doluluk = gun / 40, 2 basamak half_up: B-1 40/40 = 1 → 1.00 (tam dolu rıhtım); B-2 13/40 = 0.325 → tam yarı → 0.33 (half_up; half_even olsaydı 0.32, sınır durumu); B-3 20/40 = 0.5 → 0.50; B-4 3/40 = 0.075 → tam yarı → 0.08. table-xlsx-write: sayfa 'Rihtim doluluk', başlık ve 4 satır; gun ve doluluk sayı hücresi, rihtim metin.",
+  "sayfa": "Rihtim doluluk",
+  "columns": [
+    "rihtim",
+    "gun",
+    "doluluk"
+  ],
+  "rows": [
+    [
+      "B-1",
+      "40",
+      "1.00"
+    ],
+    [
+      "B-2",
+      "13",
+      "0.33"
+    ],
+    [
+      "B-3",
+      "20",
+      "0.50"
+    ],
+    [
+      "B-4",
+      "3",
+      "0.08"
+    ]
+  ]
+}
