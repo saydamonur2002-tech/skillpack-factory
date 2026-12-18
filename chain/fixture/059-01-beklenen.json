@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle kendi betiğimle denetlendi). Bütün oran, tavan, dilim, damga oranı, kıdem tavanı, asgari gün, ihbar bandı ve haftalık sınır değerleri uydurma örnek değerdir; İş Kanunu, SGK ya da Gelir Vergisi mevzuatından alınmamıştır. Çalışan, sicil, departman kodları, ücretler ve tarihler uydurmadır. Hiçbir çıktı hukuki, vergi ya da SGK görüşü değildir. Uydurma parametreler: sgk_isci oranı 0.14 ve issizlik_isci oranı 0.01, ikisi de 140000 tavanlı; gelir vergisi dilimleri kümülatif matraha 120000'e kadar 0.15, 260000'e kadar 0.20, 900000'e kadar 0.27, üstü 0.35; damga oranı 0.00759 (brüt üzerinden); 2 kesir basamağı, half_up. csv-table-read: 7 satır, hücreler metin. payroll-gross-to-net (her kesinti ayrı yuvarlanır; GV = y(V(KM) − V(P)), fark bir kez yuvarlanır; N = B − ΣK − GV − DV, yuvarlanmış kalemlerden): P-01 (D-10, yılın ilk ayı, P = 0): K 0.14 × 32000 = 4480.00, 0.01 × 32000 = 320.00; M = 27200.00; KM = 27200.00; GV = 0.15 × 27200 = 4080.00; DV = 32000 × 0.00759 = 242.88; N = 32000 − 4480 − 320 − 4080 − 242.88 = 22877.12. P-02 (D-10, dilim geçişi): K 5390.00, 385.00; M = 32725.00; KM = 96000 + 32725 = 128725.00; V(128725) = 18000 + 0.20 × 8725 = 19745; V(96000) = 14400; GV = 5345.00 (24000'i %15, 8725'i %20); DV = 292.215 → tam yarı → 292.22; N = 38500 − 5390 − 385 − 5345 − 292.22 = 27087.78. P-03 (D-20, tavan bağlıyor, ay içinde dilim geçişi): min(165000, 140000) = 140000; K 19600.00, 1400.00; M = 144000.00; KM = 144000.00; GV = 18000 + 0.20 × 24000 = 22800.00; DV = 1252.35; N = 165000 − 21000 − 22800 − 1252.35 = 119947.65. P-04 (D-20, tam yarı kesinti): K 0.14 × 31250.25 = 4375.035 → 4375.04, 0.01 × 31250.25 = 312.5025 → 312.50; M = 31250.25 − 4687.54 = 26562.71; KM = 53125.50 + 26562.71 = 79688.21; GV = 0.15 × 26562.71 = 3984.4065 → 3984.41; DV = 237.1893975 → 237.19; N = 31250.25 − 4375.04 − 312.50 − 3984.41 − 237.19 = 22341.11. P-05 (D-30, üçüncü dilimde): K 8120.00, 580.00; M = 49300.00; KM = 346300.00; GV = 0.27 × 49300 = 13311.00; DV = 440.22; N = 58000 − 8700 − 13311 − 440.22 = 35548.78. P-06 (D-10, ilk ay): K 3843.00, 274.50; M = 23332.50; GV = 0.15 × 23332.5 = 3499.875 → tam yarı → 3499.88; DV = 208.3455 → 208.35; N = 27450 − 3843 − 274.50 − 3499.88 − 208.35 = 19624.27. P-07 (D-30): K 6440.00, 460.00; M = 39100.00; KM = 39100 + 39100 = 78200.00; GV = 0.15 × 39100 = 5865.00; DV = 349.14; N = 46000 − 6900 − 5865 − 349.14 = 32885.86. table-group-sum (keys [departman]; brut girdide 2 kesir basamaklı yazıldığı için bütün toplam sütunları 2 basamaklı; gruplar ilk görülme sırasıyla D-10, D-20, D-30; diğer sütunlar düşer): D-10 (P-01, P-02, P-06): brut 32000.00 + 38500.00 + 27450.00 = 97950.00; sgk_isci 4480 + 5390 + 3843 = 13713.00; issizlik_isci 320 + 385 + 274.50 = 979.50; gelir_vergisi 4080 + 5345 + 3499.88 = 12924.88; damga 242.88 + 292.22 + 208.35 = 743.45; net 22877.12 + 27087.78 + 19624.27 = 69589.17. D-20 (P-03, P-04): brut 196250.25; sgk 23975.04; issizlik 1712.50; gv 26784.41; damga 1489.54; net 142288.76. D-30 (P-05, P-07): brut 104000.00; sgk 14560.00; issizlik 1040.00; gv 19176.00; damga 789.36; net 68434.64. Denetim: her grupta brut = sgk + issizlik + gv + damga + net tam tutar. table-xlsx-write: sayfa Brütten nete, başlık ve 3 satır; altı toplam sütunu sayı hücresi, departman metin.",
+  "sayfa": "Brütten nete",
+  "columns": [
+    "departman",
+    "brut",
+    "sgk_isci",
+    "issizlik_isci",
+    "gelir_vergisi",
+    "damga_vergisi",
+    "net"
+  ],
+  "rows": [
+    [
+      "D-10",
+      "97950.00",
+      "13713.00",
+      "979.50",
+      "12924.88",
+      "743.45",
+      "69589.17"
+    ],
+    [
+      "D-20",
+      "196250.25",
+      "23975.04",
+      "1712.50",
+      "26784.41",
+      "1489.54",
+      "142288.76"
+    ],
+    [
+      "D-30",
+      "104000.00",
+      "14560.00",
+      "1040.00",
+      "19176.00",
+      "789.36",
+      "68434.64"
+    ]
+  ]
+}

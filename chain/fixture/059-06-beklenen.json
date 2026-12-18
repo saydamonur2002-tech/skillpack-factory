@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Örnek veridir: sicil ve departman kodları, tarihler ve bütün sınır, bant, eşik, oran, tavan ve dilimler uydurmadır; İş Kanunu, SGK ya da Gelir Vergisi mevzuatından alınmamıştır. Çıktı hukuki, vergi ya da SGK görüşü değildir. Bantlar yasal izin süresi değildir. csv-table-read: 9 satır, hücreler metin. date-diff-days (bitiş sabit 2026-12-31 − işe giriş, takvim günü; giriş yılının kalanı + aradaki tam yıllar, artık yıllar 366): P-01 2026-03-15 → 291; P-02 2025-12-31 → 365 (2026 artık yıl değil); P-03 2024-02-29 → 306 (2024 kalanı) + 365 + 365 = 1036; P-04 2018-06-01 → 213 + 8 × 365 + 2 (2020, 2024) = 3135; P-05 2022-01-26 → 339 + 4 × 365 + 1 (2024) = 1800; P-06 2009-09-01 → 121 + 17 × 365 + 4 (2012, 2016, 2020, 2024) = 6330; P-07 2026-12-31 → 0 (aynı gün); P-08 2012-03-20 → 286 + 14 × 365 + 3 (2016, 2020, 2024) = 5399; P-09 2012-03-19 → 287 + 5113 = 5400. table-bucketize (breaks 365, 1800, 5400; alt sınır dahil, üst hariç): 291 → hak_yok; 365 → 14_gun (sınıra tam eşit, alt sınır dahil); 1036 → 14_gun; 3135 → 20_gun; 1800 → 20_gun (sınıra tam eşit); 6330 → 26_gun; 0 → hak_yok; 5399 → 20_gun (sınırın bir gün altı); 5400 → 26_gun (sınıra tam eşit). table-group-count (anahtar izin_bandi, ilk görülme sırası): hak_yok (P-01, P-07) 2; 14_gun (P-02, P-03) 2; 20_gun (P-04, P-05, P-08) 3; 26_gun (P-06, P-09) 2; toplam 9. Diğer sütunlar düşer. table-xlsx-write: sayfa İzin bantları, başlık ve 4 satır; calisan_sayisi sayı hücresi, izin_bandi metin.",
+  "sayfa": "İzin bantları",
+  "columns": [
+    "izin_bandi",
+    "calisan_sayisi"
+  ],
+  "rows": [
+    [
+      "hak_yok",
+      "2"
+    ],
+    [
+      "14_gun",
+      "2"
+    ],
+    [
+      "20_gun",
+      "3"
+    ],
+    [
+      "26_gun",
+      "2"
+    ]
+  ]
+}
