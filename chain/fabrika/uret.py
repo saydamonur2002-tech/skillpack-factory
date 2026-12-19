@@ -96,6 +96,11 @@ def vektorler(t, ref, ref_sha):
         kehanet = v["oracle"]
         if kehanet == "sozlesme":
             oracle = {"kind": "contract", "reference": f"{t.AD}@{t.SURUM}:SKILL.md", "sha256": None}
+        elif kehanet.startswith("upstream:"):
+            # Kaynak kıyası: beklenen, sabit commit'teki upstream sembolünün ayrı süreçte doğrudan çağrısından
+            # beceri koşusundan önce alındı; betik references/upstream-oracle.py (standart §7.1).
+            oracle = {"kind": "upstream", "reference": f"{t.AD}@{t.SURUM}:references/upstream-oracle.py#"
+                      f"{kehanet.split(':', 1)[1]}", "sha256": hashlib.sha256(t.ORACLE_BETIK.encode("utf-8")).hexdigest()}
         else:
             oracle = {"kind": "independent", "reference": f"{ref}#{kehanet}", "sha256": ref_sha}
         hata = v["case"] == "invalid"
@@ -120,7 +125,10 @@ def denetle_tanim(t, girdi, cikti, vekt):
             assert gecerli_mi(girdi, v["input"]), f"{v['id']}: girdi şemaya uymuyor"
     for kimlik in kimlikler:
         assert any(kimlik in v["covers"] for v in vekt), f"{kimlik}: vektör yok"
-    assert any(v["oracle"]["kind"] == "independent" and v["expected_exit"] == 0 for v in vekt), "bağımsız başarı yok"
+    if getattr(t, "UPSTREAM", None) is None:  # §7.2.3: özgün işlevde en az bir bağımsız başarı vektörü
+        assert any(v["oracle"]["kind"] == "independent" and v["expected_exit"] == 0 for v in vekt), "bağımsız başarı yok"
+    else:
+        assert any(v["oracle"]["kind"] == "upstream" for v in vekt), "kaynak kıyası yok"
 
 
 def skill_md(t, vekt):
@@ -209,7 +217,33 @@ def files(ad):
         "name": t.AD, "version": t.SURUM, "input_partitions": sorted(t.BOLUMLER), "boundaries": sorted(t.SINIRLAR),
         "known_edge_cases": sorted(t.UCLAR), "truth_level": t.DOGRULUK, "source": None, "usta_onayi": "pending",
         "denetim": {"producer_version": URETICI_SURUMU, "validator_version": manifest["denetim"]["validator_version"]},
-        "files_sha256": {k: hashlib.sha256(v).hexdigest() for k, v in sorted(out.items())}})
+        "files_sha256": None})
+    up = getattr(t, "UPSTREAM", None)
+    if up is not None:
+        kok = HERE / up["yerel_kok"]
+        kayitlar = []
+        for f in up["files"]:
+            veri = (kok / f["upstream_path"]).read_bytes()
+            paket_yolu = f.get("package_path") or f"references/upstream/{f['upstream_path']}"
+            if paket_yolu in out:
+                assert out[paket_yolu] == veri, f"{paket_yolu}: kanıt baytları farklı"
+            out[paket_yolu] = veri
+            kayitlar.append({"package_path": paket_yolu, "role": f["role"], "sha256": hashlib.sha256(veri).hexdigest(),
+                             "upstream_path": f["upstream_path"]})
+        out["references/upstream-oracle.py"] = t.ORACLE_BETIK.encode("utf-8")
+        manifest["implementation"] = {"kind": "upstream_adapted", "path": "tool/main.py", "symbol": "perform"}
+        manifest["source"] = {"repository": up["repository"], "commit": up["commit"], "entry_path": up["entry_path"],
+                              "symbol": up["symbol"], "files": sorted(kayitlar, key=lambda k: k["package_path"])}
+        out["SOURCE.md"] = (
+            f"# Kaynak\n\nUyarlanmış Skillpack uygulaması (`upstream_adapted`). Çalışan sembol: perform, tool/main.py. "
+            f"Upstream: {up['repository']} commit `{up['commit']}`, giriş `{up['entry_path']}`, sembol `{up['symbol']}`; "
+            f"aynı commit'ten dağıtılan wheel çalışma zamanı bağımlılığı olarak kurulur.\n\n"
+            f"Eşleme ve değişiklikler: {up['esleme']}\n\n"
+            "Doğruluk referansı: kaynak kıyası. Başarı vektörlerinin beklenenleri beceri koşusundan önce "
+            "references/upstream-oracle.py ile, upstream sembolü ayrı bir süreçte doğrudan çağrılarak alındı. "
+            "Yeniden çalıştırma: `python references/upstream-oracle.py` (pypdf kurulu ortamda).\n\n"
+            f"{t.KAYNAK}\n").encode("utf-8")
+    manifest["files_sha256"] = {k: hashlib.sha256(v).hexdigest() for k, v in sorted(out.items())}
     out["manifest.json"] = jfile(manifest)
     return t, {f"{t.AD}/{k}": v for k, v in out.items()}
 

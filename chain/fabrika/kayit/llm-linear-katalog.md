@@ -61,3 +61,20 @@ Tasarım kararları (belge karar vermediği için yürütücü verdi, usta onay�
 - pdf-metin-cikar yorumları: boş kullanıcı parolalı RC4 belgeyi pypdf kendisi çözüyor ama is_encrypted doğru olduğu için sözleşmeye göre geçersiz; ` %PDF` ve `%pdf-` başlığını pypdf açıyor, sözleşme reddediyor; strict=False ile onarılabilen bozuk xref geçerli sayılıyor.
 - Kalan PDF işlevleri PDF yazıyor (birleştir, sayfa seç, döndür, sayfa no, filigran, kırp, form, sıkıştır, onar, böl). Çıktı baytları pypdf'in yazıcısına bağlı; elle bağımsız beklenti kurmak pypdf yazıcısını yeniden yazmak demek. Doğrulama yöntemi usta kararı bekliyor.
 - Kapı GECTI ama yeni açık bulgular var (istisna eklenmedi, usta kararı): orta 4 = pypdf LICENSE metnindeki telif sahibi e-posta adresleri (depo kopyası ve pdf-metin-cikar ZIP'i; xlsxwriter için aynı türde istisna kayıtlı, lisans metni değiştirilemez); düşük 1 = K-BAGIMLI, pypdf requirements-runtime.txt'de değil (ayrı requirements-pdf.txt'de). Önceki taban: orta 4 açık (benford-first-digit, titration-calc telefon deseni).
+
+## PDF yazan işlevler, ilk dört (kaynak kıyası, usta kararı 2026-12-19 "pypdf ile kıyas")
+
+- Üreticiye kaynak kıyası eklendi: tanim.py'de `UPSTREAM` (depo, commit, giriş, sembol, kanıt dosyaları) ve `ORACLE_BETIK` varsa künyede implementation `upstream_adapted`, source kaydı (https://github.com/py-pdf/pypdf, commit c76eed7bdd6c6a6f05dbcfea147bd41d6d21e598 = etiket 6.17.0; kurulu wheel ile bayt bayt aynı), references/upstream/ altında pypdf/_writer.py, _page.py, _reader.py, references/upstream-oracle.py ve oracle türü `upstream`. Bu becerilerde §7.2.3 gereği bağımsız başarı vektörü aranmaz; kaynak kıyası aranır. Kanıt kopyaları chain/fabrika/kaynaklar/ altında.
+- Beklenenler KUDÜS'ün oracle betiğiyle, pypdf ayrı süreçte doğrudan çağrılarak, beceri koşusundan önce alındı; üç koşuda (iki farklı PYTHONHASHSEED/TZ) bayt bayt aynı.
+
+| İşlev | Beceri | Vektör | Hakem (gerçek CLI + pytest) |
+|---|---|---|---|
+| 1 PDF birleştir | pdf-birlestir | 28 | PASS ilk koşu |
+| 4 (3, 5) sayfa seç | pdf-sayfa-sec | 31 | ilk koşu FAIL 1, düzeltme sonrası PASS |
+| 20 döndür | pdf-dondur | 33 | ilk koşu FAIL 1, düzeltme sonrası PASS |
+| 23 kırp | pdf-kirp | 41 | ilk koşu FAIL 1, düzeltme sonrası PASS |
+
+- FAIL nedeni test tarafı: `page-float` ([1.0]) ve `angle-float` (90.0) vektörleri. JCS 1.0'ı 1 yazdığı için CLI'ye geçerli girdi gidiyor; vektör temsil edilemez. Üç vektör çıkarıldı, yeni kilit; eski hükümler hukum-1-FAIL.json.
+- Doğruluk düzeyi `sozlesme`. ZIP'ler büyük (725–970 KB), çünkü 1000 sayfalık sınır vektörlerinin beklenen PDF'leri vectors.json içinde.
+- Ajan yorumları (usta kararı): pdf-kirp MediaBox karşılaştırması pypdf float'ından (kod en kısa ondalık yazımıyla, oracle tam ikili değerle; vektörlerde yalnız tam gösterilebilen değerler var, ayrışma sınanmadı); pypdf FloatObject 8 anlamlı basamak yazar (CropBox 0.0001'e kadar sapabilir); pdf-dondur toplamı 360'a indirgemez (450 gibi); MediaBox'ı olmayan sayfayı pypdf hatasız yazar; strict=False ile kesik belge kurtarılabiliyor.
+- Kalan PDF işlevleri: 2 böl (çok çıktı), 7 sıkıştır (zlib sürümüne bağlı, bayt aynılığı riski), 8 onar, 21 sayfa numarası, 22 filigran, 25 form doldur, 33 PDF'den Markdown (yalnız metin).
