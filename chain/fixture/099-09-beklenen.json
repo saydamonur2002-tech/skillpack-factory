@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (kodlar, miktarlar, tarihler gerçek değildir); çıktı resmî fiyat teklifi, iş sözleşmesi, hijyen sertifikası, iş güvenliği değerlendirmesi ya da müşteri taahhüdü değildir. csv-table-read: 7 satır. date-add-days (takvim günü, days sütunu aralik_gun): EK-7 2026-11-18 + 30 = 2026-12-18 (Kasım 30 gün: 12 gün Kasım sonuna, 18 gün Aralık); EK-13 2026-12-11 + 7 = 2026-12-18; EK-9 2026-10-20 + 90 = 2027-01-18 (11 + 30 + 31 + 18; yıl geçişi); EK-8 2026-12-01 + 14 = 2026-12-15; EK-11 2026-11-19 + 30 = 2026-12-19; EK-12 2026-09-10 + 60 = 2026-11-09 (20 + 31 + 9); EK-14 2026-06-30 + 180 = 2026-12-27 (31 + 31 + 30 + 31 + 30 + 27). table-filter-rows (sonraki_bakim le 2026-12-18, tür date): kalan EK-7 (= bugün, sınır durumu), EK-13 (= bugün), EK-8, EK-12 (gecikmiş); EK-11 (bugünden bir gün sonra, sınır durumu), EK-9, EK-14 düşer. table-sort-rows (sonraki_bakim asc, tür text; hepsi aynı YYYY-MM-DD biçiminde olduğundan kod noktası sırası tarih sırasıdır; kararlı): 2026-11-09 EK-12, 2026-12-15 EK-8, 2026-12-18 EK-7 ve EK-13 girdi sırasıyla (metin sırası EK-13 < EK-7 olurdu; kararlılık sınır durumu). table-xlsx-write: sayfa Bakım, başlık ve 4 satır; aralik_gun sayı hücresi, tarihler ve diğerleri metin.",
+  "sayfa": "Bakım",
+  "columns": [
+    "ekipman",
+    "tur",
+    "son_bakim",
+    "aralik_gun",
+    "sonraki_bakim"
+  ],
+  "rows": [
+    [
+      "EK-12",
+      "basınçlı yıkayıcı",
+      "2026-09-10",
+      "60",
+      "2026-11-09"
+    ],
+    [
+      "EK-8",
+      "endüstriyel süpürge",
+      "2026-12-01",
+      "14",
+      "2026-12-15"
+    ],
+    [
+      "EK-7",
+      "zemin makinesi",
+      "2026-11-18",
+      "30",
+      "2026-12-18"
+    ],
+    [
+      "EK-13",
+      "buharlı temizleyici",
+      "2026-12-11",
+      "7",
+      "2026-12-18"
+    ]
+  ]
+}

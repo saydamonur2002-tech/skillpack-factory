@@ -1,0 +1,56 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). csv-table-read: 9 satır. table-column-stats value_columns [puan], group_column alan, decimals 2; denetci sütunu düşer; gruplar ilk görülme sırasıyla AL-21, AL-22, AL-23, AL-24. AL-21: 82, 78, 86; n 3; min 78, max 86; μ = 246/3 = 82 → 82.00; V = (0 + 16 + 16)/2 = 16; s = 4 → 4.00. AL-22: 74, 80, 79; n 3; min 74, max 80; μ = 233/3 = 77.666… → 77.67; V = (121/9 + 49/9 + 16/9)/2 = 31/3 = 10.333…; s = 3.2145… → 3.21. AL-23: 76, 84; n 2; μ = 80 → 80.00; V = (16 + 16)/1 = 32; s = √32 = 5.6568… → 5.66. AL-24: tek denetim (sınır durumu), n 1; min ve max 91; μ → 91.00; stdev boş hücre \"\" (hata değil). table-threshold-flag column mean, yalnız lower 80 (dahil), output_column durum: AL-21 82.00 → ok; AL-22 77.67 < 80 → low; AL-23 80.00 = eşik → ok (sınır durumu); AL-24 91.00 → ok (upper yok, high yazılmaz). Eşik yuvarlanmış ortalamadan önce kesin ortalamada da aynı sonucu verir (80 tam). table-xlsx-write sayfa 'Kalite denetim'; count, min, max, mean sayı hücresi; stdev boş hücre taşıdığı için metin bırakıldı; alan, column, durum metin. Veriler uydurma örnektir (alan, m², verim, personel, rota, puan ve fiyat değerleri gerçek değildir); bu çıktı resmî fiyat teklifi, iş sözleşmesi, hijyen sertifikası, iş güvenliği değerlendirmesi ya da müşteri taahhüdü değildir.",
+  "sayfa": "Kalite denetim",
+  "columns": [
+    "alan",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev",
+    "durum"
+  ],
+  "rows": [
+    [
+      "AL-21",
+      "puan",
+      "3",
+      "78",
+      "86",
+      "82.00",
+      "4.00",
+      "ok"
+    ],
+    [
+      "AL-22",
+      "puan",
+      "3",
+      "74",
+      "80",
+      "77.67",
+      "3.21",
+      "low"
+    ],
+    [
+      "AL-23",
+      "puan",
+      "2",
+      "76",
+      "84",
+      "80.00",
+      "5.66",
+      "ok"
+    ],
+    [
+      "AL-24",
+      "puan",
+      "1",
+      "91",
+      "91",
+      "91.00",
+      "",
+      "ok"
+    ]
+  ]
+}

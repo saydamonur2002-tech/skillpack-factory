@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). csv-table-read: 8 satır, bütün hücreler metin. table-column-divide adam_saat = alan_m2 / verim_m2_saat, 2 kesir, half_up: AL-11 120/40 = 3 → 3.00; AL-12 125/40 = 3.125 → tam yarı, half_up → 3.13 (half_even 3.12 verirdi; sınır durumu); AL-13 310/60 = 31/6 = 5.1666… → 5.17; AL-14 87.5/25 = 3.5 → 3.50; AL-16 200/32 = 6.25 → 6.25; AL-17 46/16 = 2.875 → tam yarı → 2.88; AL-18 150/45 = 10/3 = 3.333… → 3.33; AL-19 93/30 = 3.1 → 3.10. Payda sıfır yok. table-group-sum keys [bina], sum_columns [alan_m2, adam_saat]; alan_kodu ve verim_m2_saat düşer; sütunlar bina, alan_m2, adam_saat; gruplar ilk görülme sırasıyla B-1, B-2, B-3; kesir basamağı gruptaki en çok kesir basamağı kadar: B-1 alan 120 + 125 + 87.5 = 332.5 (1 kesir), adam-saat 3.00 + 3.13 + 3.50 = 9.63; B-2 alan 310 + 200 + 150 = 660, adam-saat 5.17 + 6.25 + 3.33 = 14.75; B-3 alan 46 + 93 = 139, adam-saat 2.88 + 3.10 toplamı 5.98. Toplam yuvarlanmış adam-saatlerin toplamıdır (yuvarlama bölme adımında satır başına). table-xlsx-write sayfa 'Adam-saat', başlık ve 3 satır; alan_m2 ve adam_saat sayı hücresi, bina metin. Veriler uydurma örnektir (alan, m², verim, personel, rota, puan ve fiyat değerleri gerçek değildir); bu çıktı resmî fiyat teklifi, iş sözleşmesi, hijyen sertifikası, iş güvenliği değerlendirmesi ya da müşteri taahhüdü değildir.",
+  "sayfa": "Adam-saat",
+  "columns": [
+    "bina",
+    "alan_m2",
+    "adam_saat"
+  ],
+  "rows": [
+    [
+      "B-1",
+      "332.5",
+      "9.63"
+    ],
+    [
+      "B-2",
+      "660",
+      "14.75"
+    ],
+    [
+      "B-3",
+      "139",
+      "5.98"
+    ]
+  ]
+}
