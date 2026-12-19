@@ -1,0 +1,53 @@
+# LLM standardına ek: Linear beceri kataloğu (PDF siteleri ve arşiv uygulamaları)
+
+- Tarih: 2026-12-19
+- Dal: llm-standart (main'e birleştirilmedi)
+- Kaynak belge: Linear, "Beceri kataloğu — açık küçük LLM'ler, PDF siteleri ve arşiv uygulamaları (19 Ara 2026)", proje "Yerel LLM ile Uygulamasız Linux — Beceri Kataloğu ve Deney".
+- Belgedeki işlev tablosu 50 satır; ayrıca 25 açık küçük LLM listesi.
+
+## Eşleme
+
+- 300 paketlik katalogda (main) PDF ya da arşiv işlevi yok: örtüşme 0.
+- LLM standardının 17 kategorisiyle örtüşen: 31 Yapay zekâ özeti (kategori 12), 32 PDF çevir (kategori 11), 30 PDF karşılaştır (pdf-metin-cikar + kategori 3 text-diff-lines zinciri), 33 PDF'den Markdown (yalnız metin, pdf-metin-cikar ile aynı iş).
+- Açık küçük LLM'ler: belgeye göre function profiline uymuyor (model ağırlığı Python işlevi değil); paketlenmedi.
+
+## Bu dalda paketlenenler (kurulum gerektirmeyen, lisansı uygun işlevler)
+
+| Belge # | İşlev | Beceri | Vektör | Hakem (gerçek CLI) |
+|---|---|---|---|---|
+| 35 | ZIP oluştur | zip-arsivi-olustur | 43 | PASS |
+| 36 | ZIP aç | zip-arsivi-ac | 45 | PASS |
+| 37 | Arşiv denetle | zip-butunluk-denetimi | 35 | PASS |
+| 38 | TAR oluştur | tar-arsivi-olustur | 40 | PASS (kismi) |
+| 38 | TAR aç | tar-arsivi-ac | 41 | PASS (kismi) |
+| 10 | JPEG'den PDF | jpeg-pdf-donustur | 39 | PASS |
+| 49 | UUE kodla | uue-kodla | 32 | PASS |
+| 49 | UUE çöz | uue-coz | 36 | PASS |
+| 50 | Arşiv yorumu oku | zip-yorumu-oku | 27 | PASS |
+| 50 | Arşiv yorumu yaz | zip-yorumu-yaz | 26 | PASS |
+| 41 | Çok parçalı arşiv: böl | arsiv-parcala | 33 | PASS |
+| 41 | Çok parçalı arşiv: birleştir | arsiv-parca-birlestir | 24 | PASS |
+
+Hepsi ilk koşuda PASS; `uret.py --denetle` ayni; kapı GECTI. pytest koşmadı: ortamda pytest yok (onaylı 8 paket arasında değil).
+
+Tasarım kararları (belge karar vermediği için yürütücü verdi, usta onayına açık):
+- ZIP yalnız sıkıştırmasız (stored) yazılır; deflate çıktısı zlib sürümüne göre değişebildiği için bayt bayt aynılık bozulurdu. Açarken deflate okunur.
+- Kodla/çöz, oku/yaz, böl/birleştir ikişer ayrı paket (standart §3 tek iş). Belge TAR için zaten iki paket diyordu.
+- Ad kuralları (zip-slip) üye adına uygulanır.
+
+## Paketlenmeyenler
+
+- pypdf 6.17.0 (BSD-3-Clause) isteyen PDF işlevleri: 1, 2, 3/4/5 (sayfa seç, eş anlamlı), 7 (kısmen), 8, 20, 21, 22, 23, 25, 33 (kısmen), 34. pypdf kurulumu ayrı onay ister ve fabrikanın tek runtime profili (sales-csv-read künyesi) pypdf içermediği için yeni bir runtime profili gerekir.
+- 39 GZ/BZ2/XZ: belge "algoritma parametre mi ayrı paket mi kararı senin" diyor; ayrıca sıkıştırma çıktısı kütüphane sürümüne bağlı olabilir. Usta kararı bekliyor.
+- 42 kurtarma kaydı (özgün Reed-Solomon, "büyük iş"): sıraya alınmadı.
+- 40 şifreli ZIP: belgede "inceleme" (pycryptodomex lisansı okunmadı).
+- Belgede "dışarıda" olan 21 işlev ve "mimari katmanı" olan 2 işlev.
+
+## Ajanların raporladığı yorumlar (sözleşmeye kural eklenmedi)
+
+- Çıktı sınırı 524.288 bayt; perform bunu denetlemez, sarmalayıcı/runner sınırıdır. 1000 üyeli TAR ve 1 MiB'lık ZIP açma sınırına bu yüzden tam ulaşılamıyor (tar-arsivi-* kismi).
+- tar-arsivi-olustur ad bölmede en soldaki uygun `/` (Python tarfile en sağdakini seçer; bayt farkı olabilir); devmajor/devminor `0000000\0` (tarfile NUL yazar).
+- tar-arsivi-ac: GNU `ustar ` magic v7 gibi okunur; rakamsız sayı alanı geçersiz (tarfile 0 sayar).
+- zip-yorumu-oku/yaz: yorumun içinde sona oturan sahte EOCD varsa "son kayıt" kuralı onu seçer.
+- uue-coz: uzunluğu aşan grup kuyruğu atılır (binascii reddeder).
+- kalite/kapi.py e-posta deseni uzun Base64 metinlerde yavaş (5–10 sn).
