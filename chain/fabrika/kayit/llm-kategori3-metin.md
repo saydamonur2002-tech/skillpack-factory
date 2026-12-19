@@ -22,3 +22,13 @@ Hepsi özgün uygulama, doğruluk düzeyi bağımsız, yalnız Python standart k
 - text-diff-lines: 2000 × 2000 ortak satırsız vektör süre sınırına takılmadan geçti.
 - template-fill: `values` anahtarı `"a\n"` geçersiz (tam eşleşme). Yer tutucu oluşturmayan `{{x-y}}` eksik sayılmaz. `error` kipinde `missing` hep boş liste.
 - Eşi olmayan vekil karakterler JSON katmanında (INVALID_JSON) kalır; vektöre konmadı.
+
+## Usta kararı sonrası text-slugify (2026-12-19)
+
+- Karar: "Yazıyı direkt aktar" (çözülemeyen harfler silinmesin). Sözleşme değişti: işaret silme yalnız ASCII harfin ardındaki Mn için, sonra NFC; U+007F üstünde L, M, N kategorisi tutulur, kalan her dizi ayırıcı olur (`Москва — 日本 Ölçü` → `Москва_日本_olcu`, `a—b` → `a-b`). Sürüm 0.1.0 kaldı (dal birleşmedi, paket yayımlanmadı).
+- KUDÜS testi, BABİL kodu ayrı ayrı yeniden yazdı; yeni kilit, hakem 85/85 PASS (gerçek CLI + pytest), yeniden üretim ayni. Eski hüküm `hukum-1-PASS-eski-sozlesme.json`.
+- Ajanların belirsiz bulduğu yerler: ǣ, ǿ gibi NFKD tabanı æ/ø olan harfler ve ħ, ŧ gibi ayrışmayan Latin harfler olduğu gibi kalır; ASCII harf dışındakinden sonra gelen Mn kalır (`a¨b` → `a-` + U+0308 + `b`, emoji varyasyon seçicisi U+FE0F tek başına kalabilir); kod noktasıyla kesme harfi işaretinden ayırabilir; çıktı şeması ASCII dışını kategoriye göre denetleyemiyor.
+
+## Usta kararları (2026-12-19)
+
+- pdf-form-doldur: "Pde sıkıntısı yok"; olduğu gibi kalıyor.

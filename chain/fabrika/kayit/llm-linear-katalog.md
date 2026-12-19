@@ -95,3 +95,15 @@ Tasarım kararları (belge karar vermediği için yürütücü verdi, usta onay�
 - pdf-sikistir: akış sıkıştırma (zlib) kapsam dışı bırakıldı, çünkü zlib sürümüne göre bayt değişebilir; çıktı girdiden büyük olabilir.
 - **Belirlenimlilik açığı, pdf-form-doldur:** pypdf'in görünüm üreticisi (generic/_appearance_stream.py) WinAnsi dışı metin için kodlamayı bir Python kümesinden seçiyor; seçim PYTHONHASHSEED'e bağlı. Örnek: "ş" ya da "Ayşe" değeri tohuma göre cp1250 ya da cp1254 ile yazılıyor, çıktı baytı değişiyor. "ğ", "ı" (yalnız cp1254'e sığar) ve ASCII değerler belirlenimli. Vektörlerde belirlenimsiz değer yok. Runner işçiyi PYTHONHASHSEED=0 ile koşturduğu için runner içinde sonuç sabit, ama standart §7.2.4 farklı tohumla aynılık istiyor. Usta kararı gerekiyor (değer karakter kümesini daraltmak, auto_regenerate ya da başka tarif, ya da paketi geri çekmek).
 - Ajan yorumları: filigranda damga kullanıcı uzayında (0,0)'a basılır (MediaBox kökü 0 olmayan sayfada sayfa köşesiyle çakışmaz) ve damganın CropBox'ına kırpılır; sayfa numarası katmanı create_blank_page kutusuna kırpılır, kökü 0 olmayan sayfada numara görünmeyebilir; pypdf içerik akışını yeniden yazar (sözleşmedeki baytlar çıktıda satır sonlarıyla); form doldurmada pypdf /NeedAppearances false yazar, başlık %PDF-1.3 olur; pdf-bol aralık dışındaki bozuk sayfayı denetlemez.
+
+## İşlev 39: GZ, BZ2, XZ (usta kararı 2026-12-19: üç ayrı paket)
+
+| Paket | Vektör | Doğruluk | Hakem (gerçek CLI + pytest) |
+|---|---|---|---|
+| gz-sikistir-ac | 62 | bagimsiz (compress gövdesi GNU gzip 1.12 ile aynı; açma vektörleri elle kurulmuş akışlar ve GNU gzip) | PASS ilk koşu |
+| bz2-sikistir-ac | 59 | kismi (boş olmayan compress beklenenleri libbzip2 1.0.8 çıktısı) | PASS ilk koşu |
+| xz-sikistir-ac | 62 | kismi (boş olmayan compress beklenenleri liblzma 5.4.5 çıktısı) | PASS ilk koşu |
+
+- Her paket `compress` ve `decompress` kipli; veri en çok 32.768 bayt; son akıştan sonra hiçbir bayt kabul edilmez (Python'un hazır işlevleri bunu yutar, uygulama ayrıca denetler); açma sınırı aşıldığı anda durur. pdf-form-doldur kararı: olduğu gibi kalıyor.
+- Belirlenimlilik notu: `decompress` her ortamda aynı. `compress` baytları sıkıştırma kitaplığına bağlı (gz başlığı sabit, OS baytı 255; gövde zlib 1.3; bzip2 1.0.8; liblzma 5.4.5). Başka bir zlib (ör. zlib-ng) ya da liblzma sürümünde compress baytları değişebilir; macOS/Windows'ta denenmedi.
+- Ajanların belirsiz bulduğu yerler: gz başlığındaki FHCRC (BABİL denetliyor, sözleşme "atlanır" diyor; vektörde yanlış FHCRC yok); xz sağlamasız akış ve LZMA2 dışı süzgeç; bzip2 "randomised" bloğu; xz bellek sınırı yok.
