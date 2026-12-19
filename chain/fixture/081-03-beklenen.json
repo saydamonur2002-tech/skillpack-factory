@@ -1,0 +1,21 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (masa, sipariş, tutar ve kişi değerleri gerçek değil); çıktı resmî fatura, vergi belgesi ya da ticari karar değildir. csv-table-read: 11 satır, hücreler metin. table-group-sum keys [tarih], sum_columns [tutar, kisi] (masa ve kategori sütunları düşer; sütun sırası tarih, tutar, kisi; gruplar ilk görülme sırasıyla 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-04; kesir basamağı gruptaki en çok kesir basamağı): 2026-12-01 tutar 1240.00 + 186.50 + 342 = 1768.50 (2 basamak), kisi 4 + 4 + 2 = 10; 2026-12-02 tutar 2380 + 620 + 148 = 3148 (gruptaki bütün tutarlar tam sayı, kesir yok), kisi 6 + 3 + 2 = 11; 2026-12-03 tutar 1960.75 + 1039.25 = 3000.00 (2 basamak), kisi 5 + 3 = 8; 2026-12-04 tutar 2210 + 1290 + 96 = 3596, kisi 7 + 5 + 1 = 13. table-filter-rows tutar gt 3000, type decimal (sayısal karşılaştırma, 3000.00 = 3000): seçim gt, yani eşiğin kesin üstü; eşiğe eşit gün tutulmaz. 2026-12-01 1768.50 > 3000 hayır → düşer; 2026-12-02 3148 > 3000 → kalır; 2026-12-03 3000.00 eşiğe tam eşit (sınır durumu) → gt ile düşer (ge seçilseydi kalırdı); 2026-12-04 3596 → kalır. Hücreler değişmeden döner. table-xlsx-write: sayfa Gunluk satis, başlık ve 2 satır; tutar ve kisi sayı hücresi, tarih metin.",
+  "sayfa": "Gunluk satis",
+  "columns": [
+    "tarih",
+    "tutar",
+    "kisi"
+  ],
+  "rows": [
+    [
+      "2026-12-02",
+      "3148",
+      "11"
+    ],
+    [
+      "2026-12-04",
+      "3596",
+      "13"
+    ]
+  ]
+}

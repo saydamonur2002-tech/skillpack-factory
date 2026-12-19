@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): teklif 10 satır, kalem 4 satır, hücreler metin. table-join (keys [kalem], yalnız iç birleşim): sütunlar istekli, kalem, tutar, ardından kalem tablosunun anahtar olmayan sütunları birim, miktar; satırlar teklif sırasıyla. Sınır durumu: IS-22'nin KL-09 satırı (1800) kalem listesinde yok, iç birleşimde düşer; düşmeseydi IS-22 toplamı 363800.80 olur ve sıralamada sona geçerdi. KL-04 kalem listesinde var ama hiçbir teklifte yok; eşi olmayan sağ satır olarak düşer, sonuca etkisi yok. 9 satır kalır. table-group-sum (keys [istekli], sum_columns [tutar]): anahtar ve toplam dışı sütunlar (kalem, birim, miktar) düşer; gruplar ilk görülme sırasıyla IS-23, IS-21, IS-22. IS-23 = 94000 + 141000.40 + 128000 = 363000.40 (kesir basamağı gruptaki en çok, 2); IS-21 = 96000.15 + 139000.25 + 128000.00 = 363000.40; IS-22 = 92000 + 144000 + 126000.80 = 362000.80. table-sort-rows (tutar, asc, decimal): IS-22 362000.80 < IS-23 = IS-21 363000.40; eşitlikte sözleşme kararlılığı (girdideki sıra) uygulanır: IS-23 grup tablosunda IS-21'den önce geldiği için önce kalır (istekli adına göre sıralansaydı IS-21 önce gelirdi; bu ayrım sınanır). table-xlsx-write: sayfa Teklif degerlendirme, başlık ve 3 satır; tutar sayı hücresi. Not: kalem tutarı CSV'de hazır verildi, birim fiyat × miktar çarpımı (table-column-multiply) zincirde yok; miktar yalnız birleşimde taşınır ve toplamada düşer. Bütün idare, istekli, ihale, kalem, teklif, tutar, puan ve tarih değerleri uydurmadır; katsayılar, eşikler ve süreler uydurma ya da bellekten alınmıştır ve yürürlükteki mevzuatla karşılaştırılmamıştır. Çıktı resmî ihale kararı, hukuki görüş, teklif tavsiyesi ya da usulsüzlük tespiti değildir.",
+  "sayfa": "Teklif degerlendirme",
+  "columns": [
+    "istekli",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "IS-22",
+      "362000.80"
+    ],
+    [
+      "IS-23",
+      "363000.40"
+    ],
+    [
+      "IS-21",
+      "363000.40"
+    ]
+  ]
+}

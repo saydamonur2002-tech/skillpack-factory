@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir, yalnız sonda 2 basamak half_up). Veriler uydurma örnektir; tonajlar, birim değerler, kapasiteler, C/N değerleri ve eşikler gerçek değer değildir. csv-table-read (ayraç virgül): 7 satır. cn-ratio-mix (mix_column karisim, decimals 2); kuru kütle d = kg · (1 − nem/100); karışımlar ilk görülme sırasıyla K1, K2, K3 (K1 ve K2 satırları iç içe); bilesen sütunu çıkışa taşınmaz. K1: çim d = 200 · 0.20 = 40, d·C = 1800, d·N = 140, m·w = 16000; talaş d = 50 · 0.85 = 42.5, d·C = 2125, d·N = 8.5, m·w = 750. Σm = 250 → 250.00; nem = 16750/250 = 67 → 67.00; C/N = 3925/148.5 = 26.4309… → 26.43. K2: mutfak atığı d = 120 · 0.25 = 30, d·C = 1200, d·N = 75, m·w = 9000; saman d = 40 · 0.885 = 35.4, d·C = 1593, d·N = 28.32, m·w = 460; yaprak kg 0 → katkı yok (sınır durumu: sıfır kütleli bileşen geçerli, karışımın toplamı sıfır değil). Σm = 160 → 160.00; nem = 9460/160 = 59.125 → tam yarı, half_up → 59.13 (sınır durumu; half_even olsaydı 59.12); C/N = 2793/103.32 = 27.0325… → 27.03. K3: gübre d = 300 · 0.30 = 90, d·C = 3150, d·N = 180, m·w = 21000; karton d = 25 · 0.92 = 23, d·C = 1012, d·N = 6.9, m·w = 200. Σm = 325 → 325.00; nem = 21200/325 = 65.2307… → 65.23; C/N = 4162/186.9 = 22.2685… → 22.27. table-xlsx-write: sayfa 'Kompost C-N', başlık ve 3 satır; wet_mass_kg, moisture_pct, cn_ratio sayı hücresi, karisim metin.",
+  "sayfa": "Kompost C-N",
+  "columns": [
+    "karisim",
+    "wet_mass_kg",
+    "moisture_pct",
+    "cn_ratio"
+  ],
+  "rows": [
+    [
+      "K1",
+      "250.00",
+      "67.00",
+      "26.43"
+    ],
+    [
+      "K2",
+      "160.00",
+      "59.13",
+      "27.03"
+    ],
+    [
+      "K3",
+      "325.00",
+      "65.23",
+      "22.27"
+    ]
+  ]
+}

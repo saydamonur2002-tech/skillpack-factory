@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır. Pay (kullanilabilir_saat, SCADA sayacından) ve bölen (donem_saat, günlük 24 h) girdi CSV'sinde hazır taşınır; listede çıkarma ya da çarpma adımı olmadığı için duruş saatinden türetilmez. T3 2026-06-02'de devreye alındı, yalnız 2 günü var. table-group-sum keys [turbin], sum [kullanilabilir_saat, donem_saat]; sütunlar turbin, kullanilabilir_saat, donem_saat (tarih düşer); sıra T1, T2, T3. T1: 24 + 24 + 24 = 72; 72. T2: 21.5 + 0 + 23.75 = 45.25 (2 haziran tam gün bakım, 0 saat; sınır durumu); 72. T3: 23.4 + 22.5 = 45.9; 24 + 24 = 48. table-column-divide kullanilabilir_saat / donem_saat, 4 basamak half_up: T1 72/72 = 1 → 1.0000 (tam kullanılabilirlik, üst sınır); T2 45.25/72 = 181/288 = 0.628472… → 0.6285; T3 45.9/48 = 0.95625 tam yarı → 0.9563 (half_even 0.9562 verirdi; sınır durumu). table-xlsx-write: sayfa Kullanilabilirlik; kullanilabilir_saat, donem_saat, kullanilabilirlik sayı hücresi, turbin metin.",
+  "sayfa": "Kullanilabilirlik",
+  "columns": [
+    "turbin",
+    "kullanilabilir_saat",
+    "donem_saat",
+    "kullanilabilirlik"
+  ],
+  "rows": [
+    [
+      "T1",
+      "72",
+      "72",
+      "1.0000"
+    ],
+    [
+      "T2",
+      "45.25",
+      "72",
+      "0.6285"
+    ],
+    [
+      "T3",
+      "45.9",
+      "48",
+      "0.9563"
+    ]
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "aciklama": "Elle hesaplandı. Faaliyet miktarları, emisyon faktörleri, GWP değerleri, şebeke faktörü, karbon fiyatları, birim çarpanları ve koordinatlar uydurma örnek değerlerdir; IPCC/DEFRA/EPA/AB tablolarından alınmamıştır, gerçek değer değildir. csv-table-read: 6 satır. table-column-multiply (co2e_ton × fiyat_eur_ton, 2 basamak half_up): Gebze Q1 1250.4 × 68.50 = 85652.4 → 85652.40; Manisa Q1 842.75 × 68.50 = 57728.375 tam yarı → 57728.38; Gebze Q2 1310.125 × 71.20 = 93280.9 → 93280.90; Manisa Q2 0 × 71.20 = 0 → 0.00 (sınır durumu: sıfır emisyon); Gebze Q3 1198.333 × 74.05 = 88736.55865 → 88736.56; Manisa Q3 905.3 × 74.05 = 67037.465 tam yarı → half_up 67037.47 (half_even olsaydı 67037.46). table-group-sum (keys [tesis], sıra ilk görülme Gebze, Manisa; donem ve fiyat sütunları düşer): Gebze co2e 1250.4 + 1310.125 + 1198.333 = 3758.858, maliyet 85652.40 + 93280.90 + 88736.56 = 267669.86; Manisa co2e 842.75 + 0 + 905.3 = 1748.05, maliyet 57728.38 + 0.00 + 67037.47 = 124765.85. table-xlsx-write: sayfa Karbon maliyeti, başlık ve 2 satır; co2e_ton ve maliyet_eur sayı hücresi.",
+  "sayfa": "Karbon maliyeti",
+  "columns": [
+    "tesis",
+    "co2e_ton",
+    "maliyet_eur"
+  ],
+  "rows": [
+    [
+      "Gebze",
+      "3758.858",
+      "267669.86"
+    ],
+    [
+      "Manisa",
+      "1748.05",
+      "124765.85"
+    ]
+  ]
+}

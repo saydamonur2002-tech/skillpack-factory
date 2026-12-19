@@ -1,0 +1,51 @@
+{
+  "aciklama": "Elle hesaplandı (datetime ile denetlendi). Veriler uydurma örnektir: araç, sürücü kodları, km'ler, litreler, tutarlar, tarihler ve puanlar gerçek değer değildir. csv-table-read (ayraç virgül): bakım 5 satır, km 5 satır. date-add-days date_column son_bakim, days column aralik_gun, output_column sonraki_bakim (en sona): A-7 2026-09-10 + 180 = Eylül'de 20 gün (30 Eylül), Ekim 31, Kasım 30, Aralık 31, Ocak 31, Şubat 28 (2027 artık yıl değil) → 2027-03-09; B-2 2026-10-01 + 90 → 2026-12-30; C-4 2026-12-15 + 75 → 16 gün 31 Aralık'a, 31 gün 31 Ocak'a, 28 gün 28 Şubat'a → 2027-02-28 (yıl ve ay devri, artık olmayan Şubat sonu; sınır durumu); D-1 2026-06-30 + 365 → 2027-06-30 (arada 29 Şubat yok); E-5 2026-11-20 + 120 → 2027-03-20. table-join left tarih tablosu, right km tablosu, keys [arac], iç birleşim: sütunlar arac, son_bakim, aralik_gun, sonraki_bakim, ardından guncel_km, kalan_km; satırlar sol sırasıyla A-7, B-2, C-4, D-1; E-5 km tablosunda yok → düşer; F-3 bakım tablosunda yok → düşer (sınır durumu). Sağ tablonun sırası (B-2 önce) çıktıyı etkilemez. table-threshold-flag column kalan_km, yalnız lower 1000 (eşik dahil), output_column km_durumu: A-7 4200 ≥ 1000 → ok; B-2 650 < 1000 → low; C-4 1000 = eşik → ok (sınır durumu); D-1 -350 < 1000 → low (bakım km'si geçmiş). upper verilmediği için high yazılmaz. table-xlsx-write: sayfa 'Bakim plani', başlık ve 4 satır; aralik_gun, guncel_km, kalan_km sayı hücresi; tarihler ve km_durumu metin.",
+  "sayfa": "Bakim plani",
+  "columns": [
+    "arac",
+    "son_bakim",
+    "aralik_gun",
+    "sonraki_bakim",
+    "guncel_km",
+    "kalan_km",
+    "km_durumu"
+  ],
+  "rows": [
+    [
+      "A-7",
+      "2026-09-10",
+      "180",
+      "2027-03-09",
+      "61300",
+      "4200",
+      "ok"
+    ],
+    [
+      "B-2",
+      "2026-10-01",
+      "90",
+      "2026-12-30",
+      "84210",
+      "650",
+      "low"
+    ],
+    [
+      "C-4",
+      "2026-12-15",
+      "75",
+      "2027-02-28",
+      "40015",
+      "1000",
+      "ok"
+    ],
+    [
+      "D-1",
+      "2026-06-30",
+      "365",
+      "2027-06-30",
+      "152900",
+      "-350",
+      "low"
+    ]
+  ]
+}

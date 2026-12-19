@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı: haversine yüksek kesinlikli Decimal ile (80 anlamlı basamak, π Machin formülüyle hesaplandı, float yok), diğer adımlar Decimal ile. Faaliyet miktarları, emisyon faktörleri, GWP değerleri, şebeke faktörü, karbon fiyatları, birim çarpanları ve koordinatlar uydurma örnek değerlerdir; IPCC/DEFRA/EPA/AB tablolarından alınmamıştır, gerçek değer değildir. csv-table-read: 7 satır. great-circle-distance (R 6371.0088 km, 3 basamak; hiçbir uzaklık yarım noktaya 1e-5 km'den yakın değil): IST-FRA d = 1862.402217758329… → 1862.402; ANK-IST d = 343.569588044481… → 343.570; ADB-ESB d = 542.230261231738… → 542.230; IST-BUR d = 92.604116807392… → 92.604; IST-LHR d = 2488.226610511974… → 2488.227; IZM-IZM d = 0.000000000000… → 0.000; ESK-ANK d = 199.664998046130… → 199.665. IZM-IZM aynı nokta (sınır durumu): a = 0, d = 0 → 0.000. emission-factor-apply (faaliyet km sütunu, yani yuvarlanmış 3 basamaklı uzaklık metni; anahtar ulasim; kg/km faktörler ucak 0.142 / 0.00001 / 0.0000045, tren 0.037 / 0.000002 / 0.000001, otomobil 0.171 / 0.00003 / 0.000004; GWP CO2 1, CH4 26, N2O 280; 3 basamak half_up; CO2e yuvarlanmamış gazlardan): IST-FRA (ucak, 1862.402 km): CO2 264.461084 → 264.461, CH4 0.01862402 → 0.019, N2O 0.0083808090 → 0.008, CO2e 267.29193504 → 267.292; ANK-IST (tren, 343.570 km): CO2 12.712090 → 12.712, CH4 0.000687140 → 0.001, N2O 0.000343570 → 0.000, CO2e 12.82615524 → 12.826; ADB-ESB (ucak, 542.230 km): CO2 76.996660 → 76.997, CH4 0.00542230 → 0.005, N2O 0.0024400350 → 0.002, CO2e 77.8208496 → 77.821; IST-BUR (otomobil, 92.604 km): CO2 15.835284 → 15.835, CH4 0.00277812 → 0.003, N2O 0.000370416 → 0.000, CO2e 16.0112316 → 16.011; IST-LHR (ucak, 2488.227 km): CO2 353.328234 → 353.328, CH4 0.02488227 → 0.025, N2O 0.0111970215 → 0.011, CO2e 357.11033904 → 357.110; IZM-IZM (otomobil, 0.000 km): CO2 0.000000 → 0.000, CH4 0 → 0.000, N2O 0 → 0.000, CO2e 0 → 0.000; ESK-ANK (tren, 199.665 km): CO2 7.387605 → 7.388, CH4 0.000399330 → 0.000, N2O 0.000199665 → 0.000, CO2e 7.45389378 → 7.454. table-group-sum (keys [bolum], sıra ilk görülme Satis, Muhendislik, Finans): Satis km 1862.402 + 343.570 + 92.604 = 2298.576, CO2 264.461 + 12.712 + 15.835 = 293.008, CH4 0.019 + 0.001 + 0.003 = 0.023, N2O 0.008 + 0.000 + 0.000 = 0.008, CO2e 267.292 + 12.826 + 16.011 = 296.129; Muhendislik km 542.230 + 2488.227 + 0.000 = 3030.457, CO2 76.997 + 353.328 + 0.000 = 430.325, CH4 0.005 + 0.025 + 0.000 = 0.030, N2O 0.002 + 0.011 + 0.000 = 0.013, CO2e 77.821 + 357.110 + 0.000 = 434.931; Finans tek satır: km 199.665, CO2 7.388, CH4 0.000, N2O 0.000, CO2e 7.454. table-xlsx-write: sayfa Is seyahati, başlık ve 3 satır; bolum dışındaki sütunlar sayı hücresi.",
+  "sayfa": "Is seyahati",
+  "columns": [
+    "bolum",
+    "km",
+    "CO2_kg",
+    "CH4_kg",
+    "N2O_kg",
+    "co2e_kg"
+  ],
+  "rows": [
+    [
+      "Satis",
+      "2298.576",
+      "293.008",
+      "0.023",
+      "0.008",
+      "296.129"
+    ],
+    [
+      "Muhendislik",
+      "3030.457",
+      "430.325",
+      "0.030",
+      "0.013",
+      "434.931"
+    ],
+    [
+      "Finans",
+      "199.665",
+      "7.388",
+      "0.000",
+      "0.000",
+      "7.454"
+    ]
+  ]
+}

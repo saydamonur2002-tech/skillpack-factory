@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: depo, ürün ve lot kodları, tarihler, miktarlar, maliyetler, talep ve z değerleri gerçek değer değildir; gerçek bir firmanın verisinden ya da resmî bir tablodan alınmamıştır. csv-table-read: 6 satır, hücreler metin. safety-stock-service-level (decimals 2; r = K.sqrt(L) 50 basamak yarımda çift; a = z·σ kesin; SS50 = K.multiply(a, r); yalnız son adımda half_up): U-21: L = 4 tam kare → r = 2; a = 1.6·12 = 19.2; SS50 = 38.4 → 38.40. U-22: L = 9 tam kare → r = 3; a = 1.7·3.15 = 5.355; SS50 = 16.065 kesin (tam yarı) → half_up 16.07 (yarımda çift 16.06 verirdi; sınır durumu). U-23: L = 0 → r = 0 → SS50 = 0 → 0.00 (sınır durumu). U-24: r = 2.6457513110645905905016157536392604257102591830825; a = 1.3·20 = 26.0; SS50 = 68.789534087679355353042009594620771068466738760145 → 68.79. U-25: L = 2.5 kesirli → r = 1.5811388300841896659994467722163592668597775696626; a = 2.1·6.4 = 13.44; SS50 = 21.250505876331509111032564618587868546595410536265 → 21.25 (yarının hemen üstü değil, 3. basamak 0). U-26: r = 1.7320508075688772935274463415058723669428052538104; a = 1.9·9.5 = 18.05; SS50 = 31.263517076618235148170406464180996223317634831278 → 31.26. Çıkış: girdi sütunları aynen ve sonda emniyet_stoku; satır sırası aynı. Denetim: kendi Decimal hesabımla sözleşmedeki sırayla aynı değerler bulundu. table-xlsx-write: sayfa Emniyet stoku, başlık ve 6 satır; sigma_gunluk, tedarik_gun, z, emniyet_stoku sayı hücresi, urun metin.",
+  "sayfa": "Emniyet stoku",
+  "columns": [
+    "urun",
+    "sigma_gunluk",
+    "tedarik_gun",
+    "z",
+    "emniyet_stoku"
+  ],
+  "rows": [
+    [
+      "U-21",
+      "12",
+      "4",
+      "1.6",
+      "38.40"
+    ],
+    [
+      "U-22",
+      "3.15",
+      "9",
+      "1.7",
+      "16.07"
+    ],
+    [
+      "U-23",
+      "15",
+      "0",
+      "1.7",
+      "0.00"
+    ],
+    [
+      "U-24",
+      "20",
+      "7",
+      "1.3",
+      "68.79"
+    ],
+    [
+      "U-25",
+      "6.4",
+      "2.5",
+      "2.1",
+      "21.25"
+    ],
+    [
+      "U-26",
+      "9.5",
+      "3",
+      "1.9",
+      "31.26"
+    ]
+  ]
+}

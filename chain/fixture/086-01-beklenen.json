@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (kısa kodlar gerçek kitap, yazar, yayınevi, matbaa ya da kişi değildir); çıktı telif sözleşmesi, telif hesap bildirimi, fatura ya da ticari karar değildir; dilim oranları örnek değerdir. csv-table-read (ayraç virgül): 9 satır, 3 sütun, hücreler metin. table-group-sum (keys [kitap], sum_columns [satis_tutari]; kesin toplam, kesir basamağı gruptaki en çok kesir basamağı; ilk görülme sırası): KT-12 = 4200.40 + 3799.60 = 8000.00; KT-14 = 12000 + 8600.25 = 20600.25; KT-17 = 6000 + 4000.00 = 10000.00 (kesir basamağı 2, çünkü 4000.00 iki basamaklı); KT-21 = 30000 + 1234.56 = 31234.56; KT-23 = 0 (tek satır, kesir basamağı 0). donem sütunu düşer (anahtar ve toplam dışı). Sıra KT-12, KT-14, KT-17, KT-21, KT-23. tiered-rate-apply (quantity_column satis_tutari; up_to birikimli: 1. dilim (0, 10000] × 0.08, 2. dilim (10000, 25000] × 0.1, 3. dilim 25000 üstü × 0.12; kesin kesir, sonda 2 basamak half_up; satır başına bağımsız): KT-12: 8000 × 0.08 = 640 → 640.00. KT-14: 10000 × 0.08 = 800; 10600.25 × 0.1 = 1060.025; toplam 1860.025, tam yarı → half_up 1860.03 (sınır durumu: yuvarlama). KT-17: 10000.00 tam dilim sınırında (sınır durumu): tamamı 1. dilimde, 10000 × 0.08 = 800, 2. dilime 0 düşer → 800.00. KT-21: 800 + 15000 × 0.1 = 1500 + 6234.56 × 0.12 = 748.1472; toplam 3048.1472 → 3048.15. KT-23: 0 → 0.00 (satışı olmayan kitap). table-xlsx-write: sayfa Telif, başlık ve 5 satır; satis_tutari ve telif sayı hücresi, kitap metin.",
+  "sayfa": "Telif",
+  "columns": [
+    "kitap",
+    "satis_tutari",
+    "telif"
+  ],
+  "rows": [
+    [
+      "KT-12",
+      "8000.00",
+      "640.00"
+    ],
+    [
+      "KT-14",
+      "20600.25",
+      "1860.03"
+    ],
+    [
+      "KT-17",
+      "10000.00",
+      "800.00"
+    ],
+    [
+      "KT-21",
+      "31234.56",
+      "3048.15"
+    ],
+    [
+      "KT-23",
+      "0",
+      "0.00"
+    ]
+  ]
+}

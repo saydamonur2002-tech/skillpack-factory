@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 11 satır, hücreler metin. overtime-hours (hours_column saat, weekly_limit 45; normal = min(h, 45), fazla = max(0, h − 45), en kısa yazım, yuvarlama yok): GV-12/W47 48.25 → 45, 3.25; GV-17/W47 0 → 0, 0 (sıfır saatlik hafta); GV-23/W47 45 → 45, 0 (sınıra tam eşit, fazla mesai yok); GV-12/W48 38.75 → 38.75, 0; GV-17/W48 52.75 → 45, 7.75; GV-23/W48 46.25 → 45, 1.25; GV-31/W48 47.75 → 45, 2.75; GV-12/W49 45 → 45, 0 (sınır); GV-17/W49 41.25 → 41.25, 0; GV-23/W49 44.75 → 44.75, 0; GV-31/W49 36.25 → 36.25, 0. table-group-sum (keys [gorevli], sum_columns [saat, normal_hours, overtime_hours]; hafta düşer; toplam kesin, kesir basamağı gruptaki en çok kesir basamağı): GV-12 saat 48.25 + 38.75 + 45 = 132 → 132.00; normal 45 + 38.75 + 45 = 128.75; fazla 3.25 + 0 + 0 = 3.25. GV-17 saat 0 + 52.75 + 41.25 = 94 → 94.00; normal 0 + 45 + 41.25 = 86.25; fazla 0 + 7.75 + 0 = 7.75. GV-23 saat 45 + 46.25 + 44.75 = 136 → 136.00; normal 45 + 45 + 44.75 = 134.75; fazla 0 + 1.25 + 0 = 1.25. GV-31 saat 47.75 + 36.25 = 84 → 84.00; normal 45 + 36.25 = 81.25; fazla 2.75 + 0 = 2.75. Veri, her grupta üç toplam sütununun da en az bir iki basamaklı değer taşıyacağı biçimde seçildi; böylece kesir basamağı kuralı sütun başına da grup başına da okunsa sonuç aynıdır. Her satırda normal + fazla = saat denetimi: 128.75 + 3.25 = 132.00, 86.25 + 7.75 = 94.00, 134.75 + 1.25 = 136.00, 81.25 + 2.75 = 84.00. Sıra ilk görülme: GV-12, GV-17, GV-23, GV-31. table-xlsx-write: sayfa Fazla mesai, başlık ve 4 satır; saat, normal_hours, overtime_hours sayı hücresi, gorevli metin. Veriler uydurma örnektir (kısa kodlar; gerçek kişi, tesis ya da olay değildir). Çıktı resmî puantaj, bordro, olay tutanağı, kolluk bildirimi ya da hukuki görüş değildir.",
+  "sayfa": "Fazla mesai",
+  "columns": [
+    "gorevli",
+    "saat",
+    "normal_hours",
+    "overtime_hours"
+  ],
+  "rows": [
+    [
+      "GV-12",
+      "132.00",
+      "128.75",
+      "3.25"
+    ],
+    [
+      "GV-17",
+      "94.00",
+      "86.25",
+      "7.75"
+    ],
+    [
+      "GV-23",
+      "136.00",
+      "134.75",
+      "1.25"
+    ],
+    [
+      "GV-31",
+      "84.00",
+      "81.25",
+      "2.75"
+    ]
+  ]
+}

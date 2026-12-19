@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle yazıldı. Veriler uydurma örnektir; müşteri kodları, talepler, bütçeler ve temas tarihleri gerçek kişi ya da kayıt değildir. csv-table-read (ayraç virgül): 10 satır, hücreler metin; K-08'in durum alanı tırnaklı \"aktif \" (sonda boşluk) ve boşluk dönüştürmesi yapılmadığı için olduğu gibi kalır. table-filter-rows (durum eq aktif, type text, birebir dizgi eşitliği): K-01, K-03, K-06, K-07, K-09 kalır (5 satır, girdi sırasıyla). Elenen: K-02 ve K-10 pasif, K-04 kapandi; K-05 'Aktif' (harf duyarlı, eşit değil; sınır durumu); K-08 'aktif ' (sondaki boşluk, kırpma yok, eşit değil; sınır durumu). table-sort-rows (keys [son_temas asc text]; Unicode kod noktası sırası, sabit genişlikli YYYY-MM-DD'de tarih sırasıyla aynı; kararlı): K-06 2025-12-30 (önceki yıl, en eski) < K-01 2026-11-28 = K-07 2026-11-28 < K-03 2026-12-05 < K-09 2026-12-12. K-01 ile K-07 eşit; kararlılık gereği girdideki sıraları korunur: K-01 önce, K-07 sonra (sınır durumu). Sütunlar ve hücreler değişmez. table-xlsx-write: sayfa Aktif musteriler, başlık ve 5 satır; butce_tl sayı hücresi, diğerleri metin (son_temas metin olarak kalır).",
+  "sayfa": "Aktif musteriler",
+  "columns": [
+    "kayit",
+    "musteri",
+    "durum",
+    "talep",
+    "butce_tl",
+    "son_temas"
+  ],
+  "rows": [
+    [
+      "K-06",
+      "MUS-106",
+      "aktif",
+      "satilik",
+      "6100000",
+      "2025-12-30"
+    ],
+    [
+      "K-01",
+      "MUS-101",
+      "aktif",
+      "satilik",
+      "4500000",
+      "2026-11-28"
+    ],
+    [
+      "K-07",
+      "MUS-107",
+      "aktif",
+      "kiralik",
+      "28500",
+      "2026-11-28"
+    ],
+    [
+      "K-03",
+      "MUS-103",
+      "aktif",
+      "kiralik",
+      "32000",
+      "2026-12-05"
+    ],
+    [
+      "K-09",
+      "MUS-109",
+      "aktif",
+      "satilik",
+      "9250000",
+      "2026-12-12"
+    ]
+  ]
+}

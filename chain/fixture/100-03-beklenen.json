@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı; proje kodları, tutarlar ve 0.35 teşvik oranı uydurmadır, gerçek mevzuat oranı ya da vergi indirimi değildir; çıktı teşvik başvurusu, resmî rapor ya da vergi görüşü değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. table-group-sum (keys [proje], sum_columns [tutar_tl]; kalem sütunu düşer; toplam kesin, kesir basamağı gruptaki en çok kesir basamağı; ilk görülme sırası PJ-21, PJ-22, PJ-23, PJ-24): PJ-21 84000 + 16000.60 + 2400.40 = 102401.00; PJ-22 12400.10 + 46000 = 58400.10; PJ-23 7200; PJ-24 3600 + (−3600) = 0 (düzeltme kaydıyla sıfırlanan proje, sınır durumu; kesir basamağı 0, negatif sıfır yazılmaz). table-column-multiply (tesvik_tl = tutar_tl × sabit 0.35, kesin çarpım, sonda 2 basamağa half_up): PJ-21 102401.00 × 0.35 = 35840.35 → 35840.35; PJ-22 58400.10 × 0.35 = 20440.035 → tam yarı, yukarı → 20440.04; PJ-23 7200 × 0.35 = 2520 → 2520.00; PJ-24 0 × 0.35 = 0 → 0.00. table-xlsx-write: sayfa Tesvik, başlık ve 4 satır; tutar_tl ve tesvik_tl sayı hücresi, proje metin.",
+  "sayfa": "Tesvik",
+  "columns": [
+    "proje",
+    "tutar_tl",
+    "tesvik_tl"
+  ],
+  "rows": [
+    [
+      "PJ-21",
+      "102401.00",
+      "35840.35"
+    ],
+    [
+      "PJ-22",
+      "58400.10",
+      "20440.04"
+    ],
+    [
+      "PJ-23",
+      "7200",
+      "2520.00"
+    ],
+    [
+      "PJ-24",
+      "0",
+      "0.00"
+    ]
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır, hücreler metin. table-group-sum keys [birim], sum_columns [tutar]: sütunlar birim, tutar (talep ve kalem düşer); ilk görülme sırası BR-11, BR-12, BR-13, BR-14. BR-11: 18000.00 + 7000 = 25000.00 (2 basamak). BR-12: 9400.4 + 12600.35 + 3100.25 = 25101.00 (2 basamak). BR-13: 31250.75 + (-1250.75) = 30000.00 (eksi düzeltme satırı; 2 basamak). BR-14: 4800. table-filter-rows tutar gt 25000 decimal (sayısal): BR-11 25000.00 = 25000, büyük değil → düşer (eşiğe tam eşit sınır durumu); BR-12 25101.00 > 25000 kalır; BR-13 30000.00 > 25000 kalır; BR-14 4800 düşer. Kalan sıra BR-12, BR-13; hücreler aynen. table-xlsx-write: sayfa 'Eşik üstü birimler', tutar sayı hücresi, birim metin. Veriler uydurma örnektir (idare, ihale, kalem, talep, tutar ve tarih değerleri gerçek değildir); 25000 eşiği ve tutarlar uydurmadır, yürürlükteki mevzuatla karşılaştırılmamıştır. Çıktı resmî ihale kararı, hukuki görüş, teklif tavsiyesi ya da usulsüzlük tespiti değildir.",
+  "sayfa": "Eşik üstü birimler",
+  "columns": [
+    "birim",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "BR-12",
+      "25101.00"
+    ],
+    [
+      "BR-13",
+      "30000.00"
+    ]
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün sayılar (parsel ve kat alanları, TAKS/KAKS sınırları, otopark ölçütleri, kat yükseklikleri, Blondel aralığı, koordinatlar) uydurma örnektir; imar ya da yangın yönetmeliğinden kopyalanmış gerçek değer değildir. csv-table-read: 6 satır. stair-dimension-check (blondel_min 59, blondel_max 63, uçlar dahil; r ve b kesin, yazım 2 basamak half_up): M1: r = 300/18 = 16.666… → 16.67; b = 2 × 16.666… + 28 = 61.333… → 61.33; aralık içinde → true. M2: r = 288/16 = 18 → 18.00; b = 36 + 27 = 63 → 63.00; tam üst uç (dahil) → true. M3: r = 270/18 = 15 → 15.00; b = 30 + 29 = 59 → 59.00; tam alt uç (dahil) → true. M4: r = 306/17 = 18 → 18.00; b = 36 + 32 = 68 → 68.00 > 63 → false (dışında, üstte). M5: r = 255/17 = 15 → 15.00; b = 30 + 26 = 56 → 56.00 < 59 → false (dışında, altta). M6: r = 315.03/18 = 17.501666… → 17.50; b = 35.003333… + 28 = 63.003333… → 63.00 görünür ama kesin b > 63 → false (sınır durumu). Girdi sütunları aynen kalır, sona riser_height, blondel_value, blondel_ok eklenir. table-xlsx-write: sayfa Merdiven, başlık ve 6 satır; H_cm, n, g_cm, riser_height, blondel_value sayı hücresi; merdiven ve blondel_ok metin.",
+  "sayfa": "Merdiven",
+  "columns": [
+    "merdiven",
+    "H_cm",
+    "n",
+    "g_cm",
+    "riser_height",
+    "blondel_value",
+    "blondel_ok"
+  ],
+  "rows": [
+    [
+      "M1",
+      "300",
+      "18",
+      "28",
+      "16.67",
+      "61.33",
+      "true"
+    ],
+    [
+      "M2",
+      "288",
+      "16",
+      "27",
+      "18.00",
+      "63.00",
+      "true"
+    ],
+    [
+      "M3",
+      "270",
+      "18",
+      "29",
+      "15.00",
+      "59.00",
+      "true"
+    ],
+    [
+      "M4",
+      "306",
+      "17",
+      "32",
+      "18.00",
+      "68.00",
+      "false"
+    ],
+    [
+      "M5",
+      "255",
+      "17",
+      "26",
+      "15.00",
+      "56.00",
+      "false"
+    ],
+    [
+      "M6",
+      "315.03",
+      "18",
+      "28",
+      "17.50",
+      "63.00",
+      "false"
+    ]
+  ]
+}

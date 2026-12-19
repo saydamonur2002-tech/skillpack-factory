@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; hasta, personel ve ilaç kodları gerçek kişi, kurum ya da ürün değildir. Hiçbir çıktı tıbbi tanı, bakım planı, ilaç dozu önerisi ya da klinik karar değildir. csv-table-read: 8 satır. schedule-conflict-check (kaynak bakici, iş ziyaret; aralık [başlangıç, bitiş); a ile b çakışır ⇔ a.baş < b.bit ve b.baş < a.bit). Tablo sırası: 1 Z-11, 2 Z-12, 3 Z-15, 4 Z-13, 5 Z-16, 6 Z-14, 7 Z-17, 8 Z-18. B-1 (Z-11 09:00–10:00, Z-12 10:00–11:00, Z-13 10:30–12:00, Z-17 11:30–13:00): Z-11/Z-12 uç uca değer (10:00 = 10:00), çakışma değil (sınır durumu); Z-11/Z-13 10:00 ≤ 10:30, değil; Z-11/Z-17 değil; Z-12/Z-13 kısmi: baş max(10:00, 10:30) = 10:30, bit min(11:00, 12:00) = 11:00 → 30 dk; Z-12/Z-17 11:00 ≤ 11:30, değil; Z-13/Z-17 kısmi: 11:30–12:00 → 30 dk. B-2 (Z-15 14:00–15:00, Z-14 13:00–16:00, Z-18 ertesi gün 13:00–14:00): Z-15 Z-14'ün içinde tam içerilir; Z-15 tabloda önce geldiği için job_a Z-15, job_b Z-14; baş max(14:00, 13:00) = 14:00, bit min(15:00, 16:00) = 15:00 → 60 dk. Z-18 aynı saat ama 2026-12-17, çakışmaz. B-3: tek ziyaret Z-16; Z-11 ile aynı saat ama bakıcı farklı, çakışmaz. Sıra job_a satırının tablo sırası: Z-12 (2), Z-15 (3), Z-13 (4). hasta sütunu çıkışta yok (çıkış yeni tablo: bakici, job_a, job_b, overlap_start, overlap_end, overlap_minutes). table-xlsx-write: sayfa 'Ziyaret cakismalari', overlap_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Ziyaret cakismalari",
+  "columns": [
+    "bakici",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "B-1",
+      "Z-12",
+      "Z-13",
+      "2026-12-16 10:30",
+      "2026-12-16 11:00",
+      "30"
+    ],
+    [
+      "B-2",
+      "Z-15",
+      "Z-14",
+      "2026-12-16 14:00",
+      "2026-12-16 15:00",
+      "60"
+    ],
+    [
+      "B-1",
+      "Z-13",
+      "Z-17",
+      "2026-12-16 11:30",
+      "2026-12-16 12:00",
+      "30"
+    ]
+  ]
+}

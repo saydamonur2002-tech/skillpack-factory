@@ -1,0 +1,24 @@
+{
+  "aciklama": "Elle hesaplandı (kesir denetimi kendi betiğimle). Veriler uydurma örnektir; çıktı tıbbi değerlendirme, egzersiz reçetesi, antrenman programı, diyet ya da sağlık tavsiyesi değildir. csv-table-read (ayraç virgül): 12 satır, hücreler metin. date-to-period (month, YYYY-MM): 2026-01-03, -31, -12, -20, -08, -17, -24, -28 → 2026-01 (8 üye); 2025-12-31 ve 2025-12-14 → 2025-12 (yıl sınırı); 2026-02-01 (ay sınırı; 2026-01-31 ocakta kalır) ve 2026-02-27 → 2026-02. table-group-count keys [donem], output toplam, ilk görülme sırası: 2026-01 8, 2025-12 2, 2026-02 2. table-filter-rows yeniledi eq 'hayir' (text, birebir) 3 satır bırakır: U-012 (2025-12), U-016 (2026-01), U-018 (2025-12). table-group-count output kayip, ilk görülme: 2025-12 2, 2026-01 1; 2026-02'de kayıp yok, grubu hiç oluşmaz. table-join left say_tum, right say_kayip, keys [donem], iç birleşim: sütunlar donem, toplam, kayip; satırlar sol sırasıyla 2026-01, 2025-12; 2026-02 (kaybı olmayan dönem) sağda eşleşmediği için DÜŞER, tabloda 0.00 oranla görünmez, hiç görünmez. table-column-divide kayip_orani = kayip / toplam, 2 basamak half_up: 2026-01: 1/8 = 0.125 → tam yarı → sıfırdan uzağa 0.13 (half_even olsaydı 0.12; sınır durumu); 2025-12: 2/2 = 1 → 1.00. table-xlsx-write sayfa 'Kayip orani', başlık ve 2 satır; toplam, kayip, kayip_orani sayı hücresi, donem metin.",
+  "sayfa": "Kayip orani",
+  "columns": [
+    "donem",
+    "toplam",
+    "kayip",
+    "kayip_orani"
+  ],
+  "rows": [
+    [
+      "2026-01",
+      "8",
+      "1",
+      "0.13"
+    ],
+    [
+      "2025-12",
+      "2",
+      "2",
+      "1.00"
+    ]
+  ]
+}

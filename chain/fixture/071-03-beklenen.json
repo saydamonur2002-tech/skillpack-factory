@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı (datetime denetimi kendi betiğimle). Rapor günü 2027-01-10 uydurma değerdir. Veriler uydurma örnektir; çıktı tıbbi değerlendirme, egzersiz reçetesi, antrenman programı, diyet ya da sağlık tavsiyesi değildir. csv-table-read: 9 satır. date-add-days (days sütunu sure_gun, output bitis): U-031 2026-12-01 + 30 = 2026-12-31; U-032 2026-10-12 + 90 (ekimde 19, kasımda 30, aralıkta 31 = 80, ocakta 10) = 2027-01-10; U-033 2026-12-11 + 30 (aralıkta 20, ocakta 10) = 2027-01-10 (yıl geçişi, rapor gününe eşit); U-034 2026-11-20 + 30 (kasımda 10, aralıkta 20) = 2026-12-20 (ay geçişi); U-036 2026-07-01 + 180 (temmuz 30, ağustos 31, eylül 30, ekim 31, kasım 30 = 152, aralıkta 28) = 2026-12-28; U-037 2026-12-15 + 90 = 2027-03-15; U-038 2026-01-31 + 365 = 2027-01-31 (2026 artık değil); U-039 2026-11-30 + 60 = 2027-01-29; U-040 2026-12-20 + 21 = 2027-01-10 (rapor gününe eşit). table-filter-rows bitis le 2027-01-10 (date): U-031, U-032, U-033, U-034, U-036, U-040 kalır (üçü rapor gününe tam eşit, le dahil); U-037, U-038, U-039 elenir. table-sort-rows bitis asc text (sabit genişlikli YYYY-MM-DD'de kod noktası sırası tarih sırasıdır; beceride date türü yok), kararlı: 2026-12-20 U-034, 2026-12-28 U-036, 2026-12-31 U-031, ardından 2027-01-10 eşitleri girdi sırasıyla U-032, U-033, U-040. table-xlsx-write sayfa 'Bitis hatirlatma', sure_gun sayı hücresi, tarihler metin.",
+  "sayfa": "Bitis hatirlatma",
+  "columns": [
+    "uye",
+    "baslangic",
+    "sure_gun",
+    "bitis"
+  ],
+  "rows": [
+    [
+      "U-034",
+      "2026-11-20",
+      "30",
+      "2026-12-20"
+    ],
+    [
+      "U-036",
+      "2026-07-01",
+      "180",
+      "2026-12-28"
+    ],
+    [
+      "U-031",
+      "2026-12-01",
+      "30",
+      "2026-12-31"
+    ],
+    [
+      "U-032",
+      "2026-10-12",
+      "90",
+      "2027-01-10"
+    ],
+    [
+      "U-033",
+      "2026-12-11",
+      "30",
+      "2027-01-10"
+    ],
+    [
+      "U-040",
+      "2026-12-20",
+      "21",
+      "2027-01-10"
+    ]
+  ]
+}

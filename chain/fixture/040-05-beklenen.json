@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: depo, ürün ve lot kodları, tarihler, miktarlar, maliyetler, talep ve z değerleri gerçek değer değildir; gerçek bir firmanın verisinden ya da resmî bir tablodan alınmamıştır. csv-table-read: 8 satır, hücreler metin. date-diff-days start son_hareket sütunu, end sabit 2026-12-15, gun = bitiş − başlangıç takvim günü: U-51 2026-11-20 → Kasım sonuna 10 + 15 = 25; U-52 2026-06-18 → Haziran sonuna 12 + Temmuz-Kasım 31+31+30+31+30 = 153 + 15 = 180; U-53 2025-09-30 → 2025 Ekim-Aralık 31+30+31 = 92, 2026-01-01'e 93 + 2026-01-01 → 2026-12-15 (Ocak-Kasım 334 + 14) 348 = 441; U-54 2026-03-01 → Mart sonuna 30 + Nisan-Kasım 30+31+30+31+31+30+31+30 = 244 + 15 = 289; U-55 2024-02-29 (artık gün, geçerli) → 2025-02-28 = 365, → 2026-02-28 = 730, 2026-02-28 → 2026-12-15 = 1 + 289 = 290 → 1020; U-56 2026-06-17 → 181; U-57 2026-03-01 → 289; U-58 2026-12-15 → 0. table-filter-rows gun gt 180 (decimal; sözleşme: gt '>' kesin büyük): U-51 25 ve U-58 0 düşer; U-52 180 eşiğe tam eşit, 180 > 180 yanlış, DÜŞER (sınır durumu); kalanlar girdi sırasıyla U-53 441, U-54 289, U-55 1020, U-56 181, U-57 289. table-sort-rows gun desc decimal, kararlı: 1020 (U-55), 441 (U-53), 289 (U-54), 289 (U-57; eşit, girdideki sıra korunur), 181 (U-56). Sütunlar depo, urun, lot, miktar, son_hareket, gun. table-xlsx-write: sayfa Hareketsiz stok, başlık ve 5 satır; miktar ve gun sayı hücresi, diğerleri metin. Denetim: gün farkları Python datetime.date ile ayrıca hesaplandı.",
+  "sayfa": "Hareketsiz stok",
+  "columns": [
+    "depo",
+    "urun",
+    "lot",
+    "miktar",
+    "son_hareket",
+    "gun"
+  ],
+  "rows": [
+    [
+      "D-1",
+      "U-55",
+      "L-031",
+      "8",
+      "2024-02-29",
+      "1020"
+    ],
+    [
+      "D-2",
+      "U-53",
+      "L-021",
+      "15.5",
+      "2025-09-30",
+      "441"
+    ],
+    [
+      "D-2",
+      "U-54",
+      "L-022",
+      "300",
+      "2026-03-01",
+      "289"
+    ],
+    [
+      "D-3",
+      "U-57",
+      "L-041",
+      "22",
+      "2026-03-01",
+      "289"
+    ],
+    [
+      "D-3",
+      "U-56",
+      "L-040",
+      "60",
+      "2026-06-17",
+      "181"
+    ]
+  ]
+}

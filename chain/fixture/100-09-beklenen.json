@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı (datetime ile denetlendi). Veri uydurmadır; gün sayıları gerçek koruma süresi ya da yıllık ücret süresi değildir; bu çıktı patent görüşü değildir. csv-table-read: 8 satır, hücreler metin. date-add-days (basvuru_tarihi + gun, takvim günü, proleptik Gregoryen): PT-21 2024-02-29 (artık yıl günü) + 1036 = 2026-12-31; PT-22 2026-11-16 + 60 = 2027-01-15 (yıl geçişi: kasımda 14, aralıkta 31, ocakta 15 gün); PT-23 2025-12-19 + 365 = 2026-12-19; PT-24 2024-03-19 + 1095 = 2027-03-19 (2024-02-29 aralığın dışında, 3 × 365); PT-25 2023-12-18 + 1096 = 2026-12-18 (2024-02-29'u kapsar, 1095 + 1); PT-26 2024-06-20 + 1003 = 2027-03-20; PT-27 2026-10-27 + 80 = 2027-01-15; PT-28 2024-02-28 + 365 = 2025-02-27 (artık yıl: 365 takvim günü bir yıl sonraki aynı güne değil bir gün öncesine düşer). table-filter-rows (son_tarih ge 2026-12-19, type date): PT-25 (2026-12-18, bir gün önce) ve PT-28 (2025-02-27) düşer; PT-23 bugüne eşit, kalır (sınır). table-filter-rows (son_tarih le 2027-03-19, type date): PT-26 (2027-03-20, ufuktan bir gün sonra) düşer; PT-24 ufka eşit, kalır (sınır). Sapma: taramada tek süzme vardı; 'yaklaşan' = bugünden ufka kadar olduğu ve beceri tek koşul aldığı için table-filter-rows iki kez kullanıldı. table-sort-rows (son_tarih asc, type text; becerinin tarih türü yok, ISO YYYY-MM-DD metin sırası tarih sırasıyla aynı): 2026-12-19 PT-23, 2026-12-31 PT-21, 2027-01-15 PT-22 ve PT-27 (eşit; kararlı sıralama girdi sırasını korur, PT-22 önce), 2027-03-19 PT-24. table-xlsx-write: sayfa Patent sureleri, başlık ve 5 satır; gun sayı hücresi; patent, basvuru_tarihi, son_tarih metin.",
+  "sayfa": "Patent sureleri",
+  "columns": [
+    "patent",
+    "basvuru_tarihi",
+    "gun",
+    "son_tarih"
+  ],
+  "rows": [
+    [
+      "PT-23",
+      "2025-12-19",
+      "365",
+      "2026-12-19"
+    ],
+    [
+      "PT-21",
+      "2024-02-29",
+      "1036",
+      "2026-12-31"
+    ],
+    [
+      "PT-22",
+      "2026-11-16",
+      "60",
+      "2027-01-15"
+    ],
+    [
+      "PT-27",
+      "2026-10-27",
+      "80",
+      "2027-01-15"
+    ],
+    [
+      "PT-24",
+      "2024-03-19",
+      "1095",
+      "2027-03-19"
+    ]
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Salon kodları ve alanlar uydurmadır; kişi başı normlar (tiyatro 0.8, sınıf 1.4, ziyafet 1.2, kokteyl 0.6 m²/kişi) uydurma, ders kitabı yaklaşığıdır, yönetmelik değeri değildir; çıktı resmî yangın, güvenlik ya da kapasite onayı değildir, çıkış genişliği denetlenmez. csv-table-read: 6 satır, hücreler metin (SL-11 ve SL-16'da kullanilamaz_m2 boş). seating-capacity, net = alan − kullanılamayan (boş hücre 0), kapasite = ⌊net / norm⌋ kesin kesirle, net ve norm en kısa ondalık biçimde: SL-11 240 − 0 (boş) = 240, 240 / 0.8 = 300 tam bölünür → 300; SL-12 100 − 0 = 100, 100 / 1.2 = 83 1/3 → 83 (aşağı yuvarlanan); SL-13 180 − 12.4 = 167.6, 167.6 / 1.4 = 119 5/7 → 119 (kullanılamayan alanlı, aşağı yuvarlanır, yukarı değil); SL-14 6 − 4.9 = 1.1, 1.1 < 1.4 → ⌊11/14⌋ = 0 (net alan normdan küçük, geçerli sonuç 0); SL-16 90.60 − 0 (boş) = 90.6 (en kısa biçim, sondaki sıfır atılır), 90.6 / 0.6 = 151 tam; SL-17 312 − 36.8 = 275.2, 275.2 / 0.8 = 344 tam. Bütün düzen tipleri norms anahtarlarıyla birebir eşleşir; hiçbir net alan ≤ 0 değildir. Çıktı: girdi sütunları aynen (boş hücreler boş kalır), ardından net_alan_m2, norm_m2, kapasite. table-xlsx-write: sayfa 'Oturma plani'; alan_m2, net_alan_m2, norm_m2, kapasite sayı hücresi; kullanilamaz_m2 boş hücre taşıdığı için number_columns dışında, metin hücresi; salon ve duzen metin.",
+  "sayfa": "Oturma plani",
+  "columns": [
+    "salon",
+    "alan_m2",
+    "duzen",
+    "kullanilamaz_m2",
+    "net_alan_m2",
+    "norm_m2",
+    "kapasite"
+  ],
+  "rows": [
+    [
+      "SL-11",
+      "240",
+      "tiyatro",
+      "",
+      "240",
+      "0.8",
+      "300"
+    ],
+    [
+      "SL-12",
+      "100",
+      "ziyafet",
+      "0",
+      "100",
+      "1.2",
+      "83"
+    ],
+    [
+      "SL-13",
+      "180",
+      "sınıf",
+      "12.4",
+      "167.6",
+      "1.4",
+      "119"
+    ],
+    [
+      "SL-14",
+      "6",
+      "sınıf",
+      "4.9",
+      "1.1",
+      "1.4",
+      "0"
+    ],
+    [
+      "SL-16",
+      "90.60",
+      "kokteyl",
+      "",
+      "90.6",
+      "0.6",
+      "151"
+    ],
+    [
+      "SL-17",
+      "312",
+      "tiyatro",
+      "36.8",
+      "275.2",
+      "0.8",
+      "344"
+    ]
+  ]
+}

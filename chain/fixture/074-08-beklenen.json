@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): tahakkuk 7 satır, ödeme 6 satır; hücreler metin. table-join left tahakkuk, right ödeme, keys [ogrenci], iç birleşim: sütunlar ogrenci, bolum, harc, odenen; satırlar tahakkuk sırasıyla. Sınır durumu: OG-206 (FIZ, 7200) ödeme tablosunda yok, eşleşmediği için DÜŞER; 7200 borcu hiçbir toplamda görünmez (OG-207 ise ödeme tablosunda 0 ile var, kalır). Birleşimden 6 satır: OG-201, OG-202, OG-203, OG-204, OG-207, OG-208. table-column-subtract kalan = harc − odenen, kesin, kesir basamağı satırdaki iki işlenenin büyüğü: OG-201 8750.00 − 8750.00 = 0.00 (tam ödemiş; iki eşit pozitif sayının farkı, eksi sıfır söz konusu değil); OG-202 8750.00 − 4000 = 4750.00; OG-203 6400 − 6900.40 = -500.40 (fazla ödemiş, eksi kalan); OG-204 6400 − 3200.20 = 3199.80; OG-207 8750.00 − 0 = 8750.00; OG-208 7200 − 7000 = 200. table-group-sum keys [bolum], sum_columns [harc, odenen, kalan]: ogrenci düşer; sıra ilk görülme BLM, MAT, FIZ. BLM (OG-201, OG-202, OG-207): harc 8750.00 × 3 = 26250.00; odenen 8750.00 + 4000 + 0 = 12750.00; kalan 0.00 + 4750.00 + 8750.00 = 13500.00 (denetim 26250.00 − 12750.00 = 13500.00). MAT (OG-203, OG-204): harc 6400 + 6400 = 12800 (kesir basamağı yok); odenen 6900.40 + 3200.20 = 10100.60; kalan -500.40 + 3199.80 = 2699.40 (OG-203'ün 500.40 fazla ödemesi OG-204'ün 3199.80 borcundan düşülür; denetim 12800 − 10100.60 = 2699.40). FIZ (yalnız OG-208): 7200, 7000, 200. Harç tutarları uydurmadır, yönetmelikten alınmamıştır; veriler uydurma örnektir. Çıktı resmî mali tahakkuk ya da borç bildirimi değildir. table-xlsx-write: sayfa Harc borcu, başlık satırı ve 3 satır; harc, odenen, kalan sayı hücresi, bolum metin.",
+  "sayfa": "Harc borcu",
+  "columns": [
+    "bolum",
+    "harc",
+    "odenen",
+    "kalan"
+  ],
+  "rows": [
+    [
+      "BLM",
+      "26250.00",
+      "12750.00",
+      "13500.00"
+    ],
+    [
+      "MAT",
+      "12800",
+      "10100.60",
+      "2699.40"
+    ],
+    [
+      "FIZ",
+      "7200",
+      "7000",
+      "200"
+    ]
+  ]
+}

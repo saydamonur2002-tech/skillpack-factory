@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. Uydurma örnek: oranlar ve rayiç değerler kanun, tarife ya da meclis kararından alınmamıştır; sonuç resmî tahakkuk değildir. csv-table-read (ayraç virgül): taşınmaz 8 satır, oran 4 satır, bütün hücreler metin. table-join (keys [tur], yalnız iç birleşim): sütunlar tasinmaz, mahalle, tur, rayic_deger, ardından sağın anahtar olmayan sütunu oran; satırlar sol sırasıyla. Sınır durumu: TS-14 (tur depo) oran tablosunda yok, eşi olmadığı için DÜŞER (vergisi 0 yazılmaz, tabloda görünmez); 7 satır kalır. Oran tablosundaki her tür en az bir kez eşleşir, sağda yinelenen tür yok (çoğa çok yok). table-column-multiply vergi = rayic_deger × oran, decimals 8, half_up: rayiç en çok 2, oran en çok 4 kesir basamaklı olduğundan çarpım en çok 6 basamaklıdır ve 8 basamakta kesindir, bu adımda yuvarlama olmaz; değer 8 kesir basamağıyla yazılır: TS-11 2345675 × 0.001 = 2345.675 → 2345.67500000; TS-12 987654.32 × 0.002 = 1975.30864 → 1975.30864000; TS-13 1500000.40 × 0.003 = 4500.0012 → 4500.00120000; TS-15 3120400.80 × 0.001 = 3120.4008 → 3120.40080000; TS-16 333333 × 0.0015 = 499.9995 → 499.99950000; TS-17 1874320.75 × 0.002 = 3748.6415 → 3748.64150000; TS-18 812345.67 × 0.003 = 2437.03701 → 2437.03701000. table-column-round vergi, decimals 2, half_up (tam yarıda sıfırdan uzağa), aynı hücreye: 2345.675 → tam yarı → 2345.68 (sınır durumu); 1975.30864 → 1975.31; 4500.0012 → 4500.00; 3120.4008 → 3120.40; 499.9995 → 500.00; 3748.6415 → 3748.64; 2437.03701 → 2437.04. İki adımın etkisi: çarpım 8 basamakta kesin olduğundan tek gerçek yuvarlama round adımındadır; doğrudan 2 basamakta tek yuvarlama ile aynı sonuç (çift yuvarlama farkı yok). table-xlsx-write: sayfa Emlak vergisi, başlık ve 7 satır; rayic_deger, oran, vergi sayı hücresi, diğerleri metin.",
+  "sayfa": "Emlak vergisi",
+  "columns": [
+    "tasinmaz",
+    "mahalle",
+    "tur",
+    "rayic_deger",
+    "oran",
+    "vergi"
+  ],
+  "rows": [
+    [
+      "TS-11",
+      "MH-12",
+      "konut",
+      "2345675",
+      "0.001",
+      "2345.68"
+    ],
+    [
+      "TS-12",
+      "MH-12",
+      "isyeri",
+      "987654.32",
+      "0.002",
+      "1975.31"
+    ],
+    [
+      "TS-13",
+      "MH-13",
+      "arsa",
+      "1500000.40",
+      "0.003",
+      "4500.00"
+    ],
+    [
+      "TS-15",
+      "MH-13",
+      "konut",
+      "3120400.80",
+      "0.001",
+      "3120.40"
+    ],
+    [
+      "TS-16",
+      "MH-14",
+      "arazi",
+      "333333",
+      "0.0015",
+      "500.00"
+    ],
+    [
+      "TS-17",
+      "MH-12",
+      "isyeri",
+      "1874320.75",
+      "0.002",
+      "3748.64"
+    ],
+    [
+      "TS-18",
+      "MH-13",
+      "arsa",
+      "812345.67",
+      "0.003",
+      "2437.04"
+    ]
+  ]
+}

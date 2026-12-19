@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read 12 satır (W-105 açıklaması tırnaklı ve virgül içerir; hücreler metin). table-group-count keys [inverter, alarm_kodu, aciklama], output adet; zaman sütunu düşer; gruplar ilk görülme sırasıyla: (INV-02, E-302) 3 [satır 1, 3, 6]; (INV-01, W-105) 2 [2, 5]; (INV-03, E-201) 2 [4, 7]; (INV-03, W-110) 2 [8, 10]; (INV-01, E-201) 2 [9, 12]; (INV-02, W-110) 1 [11]. Aynı kod E-201 iki eviricide ayrı gruptur. table-sort-rows: adet desc (decimal), sonra inverter asc (text, kod noktası): 3 → INV-02/E-302; 2'ler inverter'e göre INV-01, INV-01, INV-03, INV-03; iki anahtarda da eşit satırlar girdi sırasını korur (kararlı sıralama, sınır durumu): INV-01'de W-105 (ilk görülme 2.) E-201'den (5.) önce kalır, alarm_kodu anahtar olmadığı için E < W sırası uygulanmaz; INV-03'te E-201 (3.) W-110'dan (4.) önce; 1 → INV-02/W-110. table-xlsx-write: sayfa 'Alarm özeti'; adet sayı hücresi, diğerleri metin.",
+  "sayfa": "Alarm özeti",
+  "columns": [
+    "inverter",
+    "alarm_kodu",
+    "aciklama",
+    "adet"
+  ],
+  "rows": [
+    [
+      "INV-02",
+      "E-302",
+      "DC izolasyon direnci düşük",
+      "3"
+    ],
+    [
+      "INV-01",
+      "W-105",
+      "Şebeke frekansı sınırda, izleniyor",
+      "2"
+    ],
+    [
+      "INV-01",
+      "E-201",
+      "Şebeke aşırı gerilim",
+      "2"
+    ],
+    [
+      "INV-03",
+      "E-201",
+      "Şebeke aşırı gerilim",
+      "2"
+    ],
+    [
+      "INV-03",
+      "W-110",
+      "Fan hızı düşük",
+      "2"
+    ],
+    [
+      "INV-02",
+      "W-110",
+      "Fan hızı düşük",
+      "1"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; hasta, personel ve ilaç kodları gerçek kişi, kurum ya da ürün değildir. Hiçbir çıktı tıbbi tanı, bakım planı, ilaç dozu önerisi ya da klinik karar değildir. csv-table-read (ayraç virgül): 9 satır, bütün hücreler metin. table-group-count keys [hasta, ilac], output_column uygulama_sayisi: grup anahtarı iki hücrenin birebir dizgi eşitliği; tarih, saat ve uygulayan sütunları düşer; gruplar ilk görülme sırasıyla. (H-012, ILAC-A): satır 1, 4, 6, 9 → 4. (H-017, ILAC-B): satır 2, 5, 8 → 3. (H-012, ILAC-C): yalnız satır 3 → 1 (tek kayıtlı grup, sınır durumu). (H-023, ILAC-A): yalnız satır 7 → 1 (aynı ilaç kodu H-012'de de var, ama hasta farklı olduğu için ayrı grup). Toplam 4+3+1+1 = 9 satırla tutar. table-xlsx-write: sayfa 'Ilac uygulama', başlık ve 4 satır; uygulama_sayisi sayı hücresi, hasta ve ilac metin.",
+  "sayfa": "Ilac uygulama",
+  "columns": [
+    "hasta",
+    "ilac",
+    "uygulama_sayisi"
+  ],
+  "rows": [
+    [
+      "H-012",
+      "ILAC-A",
+      "4"
+    ],
+    [
+      "H-017",
+      "ILAC-B",
+      "3"
+    ],
+    [
+      "H-012",
+      "ILAC-C",
+      "1"
+    ],
+    [
+      "H-023",
+      "ILAC-A",
+      "1"
+    ]
+  ]
+}

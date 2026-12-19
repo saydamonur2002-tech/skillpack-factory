@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 7 satır. date-diff-days (baslangic_tarihi → bitis_tarihi, takvim günü): R-11 2028-02-01→02-03 = 2; R-12 02-02→02-06 = 4; R-13 02-09→02-12 = 3; R-14 02-10→02-11 = 1; R-16 02-14→02-17 = 3; R-17 02-20→02-20 = 0 (aynı gün); R-18 2028-02-28→2028-03-01 = 2 (2028 artık yıl: 02-29 var; artık olmayan yılda 1 olurdu). Sapma: ameliyathane kullanımı gerçekte saat ve dakikayla ölçülür; date-diff-days yalnız gün farkı verir, saat kısmı geçersizdir; bu yüzden bitiş − başlangıç günü sayılır, aynı gün içindeki rezervasyon 0 gün görünür. table-group-sum keys [ameliyathane, kullanilabilir_gun] (kullanılabilir gün her ameliyathane satırında aynı uydurma değer; anahtar yapılmasaydı group-sum onu düşürürdü), sum [rezervasyon_gun]; rezervasyon ve tarih sütunları düşer; sıra ilk görülme A-01, A-02, A-03: A-01 = 2 + 1 + 2 = 5; A-02 = 4 + 3 = 7; A-03 = 3 + 0 = 3. table-column-divide kullanim_orani = rezervasyon_gun / kullanilabilir_gun, 2 basamak half_up: A-01 5/8 = 0.625 tam yarı → sıfırdan uzağa 0.63 (half_even olsaydı 0.62); A-02 7/20 = 0.35 → 0.35; A-03 3/16 = 0.1875 → 0.19 (yarıdan büyük). Kullanılabilir gün değerleri (8, 20, 16) uydurmadır, mevzuattan ya da kılavuzdan alınmamıştır. table-xlsx-write sayfa 'Ameliyathane'; kullanilabilir_gun, rezervasyon_gun, kullanim_orani sayı hücresi, ameliyathane metin. Veriler uydurma örnektir (hasta, servis, oda ve tarih değerleri gerçek değildir); eşik ve kapasite değerleri uydurmadır, mevzuattan ya da klinik kılavuzdan alınmamıştır. Çıktı klinik karar, tanı, kodlama denetimi, geri ödeme ya da kalite raporu değildir.",
+  "sayfa": "Ameliyathane",
+  "columns": [
+    "ameliyathane",
+    "kullanilabilir_gun",
+    "rezervasyon_gun",
+    "kullanim_orani"
+  ],
+  "rows": [
+    [
+      "A-01",
+      "8",
+      "5",
+      "0.63"
+    ],
+    [
+      "A-02",
+      "20",
+      "7",
+      "0.35"
+    ],
+    [
+      "A-03",
+      "16",
+      "3",
+      "0.19"
+    ]
+  ]
+}

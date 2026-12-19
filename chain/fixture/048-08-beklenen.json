@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı (Fraction ile kesin; İVO sözleşmedeki kesin ikiye bölme adımlarıyla). Veriler uydurma örnektir; araç, lastik kodları, km, litre, gün, tutar, oran ve katsayılar gerçek değer değildir. Kira, alım bedeli, bakım-sigorta gideri, ikinci el satış bedeli ve 0.10 iskonto oranı uydurmadır. Plan iki çalışma kitabı üretir: üst düzey sayfa/columns/rows calisma_kitabi_kiralama (Kiralama) içindir, ek_kitaplar calisma_kitabi_satin_alma (Satin alma) içindir. csv-table-read 5 satır (donem 0–4); aciklama ve diğer seçeneğin sütunu npv-irr-calc çıkışına aktarılmaz. npv-irr-calc (donem 0…4 sırayla, rate 0.10, decimals 4, half_up). KİRALAMA, akışlar −60000, −240000, −240000, −240000, 0: NBD = −60000 − 240000/1.1 − 240000/1.21 − 240000/1.331 + 0 = −60000 − 218181.8181… − 198347.1074… − 180315.5522… = −874260000/1331 = −656844.47783… → -656844.4778. İşaret değişimi: sıfır atılır, kalan hepsi eksi → 0 değişim → irr boş metin \"\" (kök yok; sınır durumu). Kümülatif −60000, −300000, −540000, −780000, −780000 hiç ≥ 0 olmaz → payback_period \"\". SATIN ALMA, akışlar −850000, −40000, −45000, −50000, 420000: NBD = −850000 − 36363.6363… − 37190.0826… − 37565.7400… + 420000/1.4641 (= 286865.6512…) = −987175 × 10⁴ / 14641 = −674253.80780… → -674253.8078. İşaret değişimi 1 (−, −, −, −, +), σ = + → İVO hesaplanır. f(0) = −850000 − 135000 + 420000 = −565000 < 0, işareti σ değil → K(0) yanlış, ρ < 0 (eksi İVO dalı). İkiye bölme sonucu m = −2091: f(−0.20915) ≈ +62.31 > 0 (σ işaretli, q < ρ) ve f(−0.20905) ≈ −417.65 < 0 (q > ρ) → −0.20915 < ρ < −0.20905 (ρ ≈ −0.209137) → -0.2091. Kümülatif −850000, −890000, −935000, −985000, −565000 hiç ≥ 0 olmaz → payback_period \"\". Karşılaştırma: kiralama NBD'si (−656844.4778) satın almanınkinden (−674253.8078) 17409.33 TL yüksek, yani bu uydurma veride kiralama daha ucuz. table-xlsx-write: Kiralama sayfası başlık ve 1 satır; yalnız npv sayı hücresi (irr ve payback_period boş metin, ondalık metin olmadığından number_columns dışında, boş metin hücresi). Satin alma sayfası başlık ve 1 satır; npv ve irr sayı hücresi, payback_period boş metin hücresi.",
+  "sayfa": "Kiralama",
+  "columns": [
+    "npv",
+    "irr",
+    "payback_period"
+  ],
+  "rows": [
+    [
+      "-656844.4778",
+      "",
+      ""
+    ]
+  ],
+  "ek_kitaplar": [
+    {
+      "cikti": "calisma_kitabi_satin_alma",
+      "sayfa": "Satin alma",
+      "columns": [
+        "npv",
+        "irr",
+        "payback_period"
+      ],
+      "rows": [
+        [
+          "-674253.8078",
+          "-0.2091",
+          ""
+        ]
+      ]
+    }
+  ]
+}

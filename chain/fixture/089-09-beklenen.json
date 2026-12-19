@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: kullanım 8 satır, fiyat 4 satır. table-join (keys [hizmet], iç birleşim): sütunlar musteri, hizmet, miktar, birim_fiyat; satırlar kullanım sırasıyla. MS-24/HZ-14 fiyat tablosunda yok, düşer; MS-24'ün başka satırı olmadığı için müşteri sonuçta hiç görünmez (sınır durumu). Kullanılmayan HZ-16 fiyatı da düşer. table-column-multiply tutar = miktar × birim_fiyat, kesin çarpım, 2 basamak half_up: MS-21 HZ-11 12 × 14.75 = 177 → 177.00; MS-21 HZ-12 3.5 × 2.45 = 8.575 → tam yarı → 8.58 (sınır); MS-22 HZ-11 4.25 × 14.75 = 62.6875 → 62.69; MS-23 HZ-13 2 × 120 = 240 → 240.00; MS-21 HZ-13 1.25 × 120 = 150 → 150.00; MS-23 HZ-12 10 × 2.45 = 24.5 → 24.50; MS-22 HZ-12 0.75 × 2.45 = 1.8375 → 1.84. Girdilerde kesir basamağı karışık (miktar 0, 1, 2; fiyat 0, 1, 2 basamak); çarpım her satırı tam 2 basamakla yazar. table-group-sum keys [musteri], sum_columns [tutar]: hizmet, miktar, birim_fiyat düşer; yuvarlanmış satır tutarları kesin toplanır, kesir basamağı gruptaki en çok (2): MS-21 177.00 + 8.58 + 150.00 = 335.58; MS-22 62.69 + 1.84 = 64.53; MS-23 240.00 + 24.50 = 264.50. Sıra ilk görülme: MS-21, MS-22, MS-23. table-xlsx-write sayfa Hizmet tutari; tutar sayı hücresi. Uydurma örnek veridir; fatura değildir.",
+  "sayfa": "Hizmet tutari",
+  "columns": [
+    "musteri",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "MS-21",
+      "335.58"
+    ],
+    [
+      "MS-22",
+      "64.53"
+    ],
+    [
+      "MS-23",
+      "264.50"
+    ]
+  ]
+}

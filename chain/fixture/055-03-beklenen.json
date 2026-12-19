@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; hat, sefer, durak, araç kodları, yolcu sayıları, kapasiteler, süreler, saatler ve tarihler gerçek değer değildir. Hiçbir çıktı işletme, iş hukuku ya da ücret görüşü değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. date-diff-days (start planlanan_tarih, end gerceklesen_tarih; takvim günü, bitiş − başlangıç) → gecikme_gun; yalnız tarih farkıdır, kaba bir gün-gecikmesidir (dakika gecikmesi değildir): S-101 12-01→12-01 = 0; S-102 12-01→12-02 = 1; S-103 12-02→12-05 = 3; S-104 2026-12-31→2027-01-01 = 1 (yıl geçişi); S-105 12-04→12-03 = -1 (önceki güne kaymış, negatif); S-106 2027-02-28→2027-03-02 = 2 (2027 artık yıl değil); S-107 12-05→12-05 = 0; S-108 2028-02-28→2028-03-01 = 2 (2028 artık yıl, 29 Şubat sayılır). table-threshold-flag gecikme_gun, lower 0, upper 1 (eşikler dahil): < 0 → low, > 1 → high, değilse ok: S-101, S-107 (0 = alt eşik) ok; S-102, S-104 (1 = üst eşik) ok (sınır durumları); S-103 (3), S-106 (2), S-108 (2) high; S-105 (-1) low. table-group-count keys [durum] → sefer_sayisi; öteki sütunlar düşer; gruplar ilk görülme sırasıyla ok (S-101), high (S-103), low (S-105): ok 4, high 3, low 1; toplam 8. table-column-divide oran = sefer_sayisi / sabit 8 (toplam sefer sayısı; sözleşmede bölen ya sütun ya sabit ondalık metindir, toplam veriden hesaplanmaz, plana sabit 8 yazılır), 4 kesir half_up: 4/8 = 0.5 → 0.5000; 3/8 = 0.375 → 0.3750; 1/8 = 0.125 → 0.1250; 4 kesirde yuvarlama gerekmez, sıfırla doldurulur; oranlar toplamı 1.0000. table-xlsx-write: sayfa 'Dakiklik', başlık ve 3 satır; sefer_sayisi ve oran sayı hücresi, durum metin.",
+  "sayfa": "Dakiklik",
+  "columns": [
+    "durum",
+    "sefer_sayisi",
+    "oran"
+  ],
+  "rows": [
+    [
+      "ok",
+      "4",
+      "0.5000"
+    ],
+    [
+      "high",
+      "3",
+      "0.3750"
+    ],
+    [
+      "low",
+      "1",
+      "0.1250"
+    ]
+  ]
+}

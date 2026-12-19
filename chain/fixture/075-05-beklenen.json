@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle). csv-table-read: 6 satır, hücreler metin. exam-net-score: wrong_per_correct 4 (JSON tam sayı), question_count 40, base_score 100, points_per_net 2.5, net_decimals 1, score_decimals 2, half_up; puan kesin netten. Hiçbir satırda dogru + yanlis 40'ı aşmaz. KS-11: 30 + 10 = 40 = soru sayısı (eşitlik geçerli, sınır durumu); net = 30 − 10/4 = 27.5 → 27.5; puan = 100 + 27.5 × 2.5 = 168.75. KS-12 (DN-1): net = 21 − 7/4 = 19.25 → tam yarı, sıfırdan uzağa → 19.3; puan = 100 + 19.25 × 2.5 = 148.125 → tam yarı → 148.13 (yuvarlanmış 19.3'ten hesaplansaydı 148.25 olurdu). KS-13: net = 2 − 11/4 = −0.75 (eksi net, kırpılmaz) → tam yarı, sıfırdan uzağa → -0.8; puan = 100 − 0.75 × 2.5 = 98.125 → 98.13 (yuvarlanmış netten 98.00 olurdu). KS-14: 0 doğru 0 yanlış → net 0 → 0.0; puan 100 → 100.00. KS-16: net = 35 − 4/4 = 34 → 34.0; puan = 185 → 185.00. KS-12 (DN-2, aynı kursiyer ikinci satır, birleştirme yok): net = 17 − 12/4 = 14 → 14.0; puan = 135 → 135.00. Sütunlar girdi sütunları aynen, ardından net, puan; satır sırası korunur. Yanlış götürü 4, soru sayısı 40, taban 100 ve net başına 2.5 uydurmadır, ÖSYM'den ya da yönetmelikten alınmamıştır; veriler uydurma örnektir. Çıktı resmî sınav sonucu ya da yerleştirme puanı değildir. table-xlsx-write: sayfa Deneme net, başlık ve 6 satır; dogru, yanlis, net, puan sayı hücresi, diğerleri metin.",
+  "sayfa": "Deneme net",
+  "columns": [
+    "kursiyer",
+    "deneme",
+    "test",
+    "dogru",
+    "yanlis",
+    "net",
+    "puan"
+  ],
+  "rows": [
+    [
+      "KS-11",
+      "DN-1",
+      "T1",
+      "30",
+      "10",
+      "27.5",
+      "168.75"
+    ],
+    [
+      "KS-12",
+      "DN-1",
+      "T1",
+      "21",
+      "7",
+      "19.3",
+      "148.13"
+    ],
+    [
+      "KS-13",
+      "DN-1",
+      "T1",
+      "2",
+      "11",
+      "-0.8",
+      "98.13"
+    ],
+    [
+      "KS-14",
+      "DN-1",
+      "T1",
+      "0",
+      "0",
+      "0.0",
+      "100.00"
+    ],
+    [
+      "KS-16",
+      "DN-1",
+      "T1",
+      "35",
+      "4",
+      "34.0",
+      "185.00"
+    ],
+    [
+      "KS-12",
+      "DN-2",
+      "T1",
+      "17",
+      "12",
+      "14.0",
+      "135.00"
+    ]
+  ]
+}

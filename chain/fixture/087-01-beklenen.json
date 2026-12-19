@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır; 5 günlük eşik uydurma bir iç hedeftir, çıktı bir SLA sözleşmesi, taahhüt ya da ticari karar değildir. csv-table-read (ayraç virgül): 9 satır, hücreler metin. date-diff-days (gun = kapanis − acilis, takvim günü): HK-11 02→04 Kasım = 2; HK-12 02→09 Kasım = 7; HK-13 03→08 Kasım = 5; HK-14 10→10 Kasım = 0 (aynı gün kapanan kayıt, sınır durumu); HK-15 11→20 Kasım = 9; HK-16 12→14 Kasım = 2; HK-17 24 Kasım→1 Aralık = 6 + 1 = 7 (Kasım 30 gün, ay geçişi); HK-18 26 Kasım→3 Aralık = 4 + 3 = 7; HK-19 27 Kasım→2 Aralık = 3 + 2 = 5. table-threshold-flag (column gun, yalnız upper 5, eşik dahil: değer > 5 → high, aksi ok): 2 ok, 7 high, 5 ok (eşiğe tam eşit, sınır durumu), 0 ok, 9 high, 2 ok, 7 high, 7 high, 5 ok (eşiğe tam eşit). table-group-count (keys [onem, sla_durum], birebir dizgi eşitliği, ilk görülme sırası; diğer sütunlar düşer): (Kritik, ok) HK-11, HK-13 = 2; (Yuksek, high) HK-12 = 1; (Orta, ok) HK-14 = 1; (kritik, high) HK-15 = 1 — küçük harfli 'kritik' 'Kritik'ten ayrı gruptur (harf büyüklüğü farklı iki anahtar); (Yuksek, ok) HK-16, HK-19 = 2; (Kritik, high) HK-17 = 1; (Orta, high) HK-18 = 1. Toplam 9. table-xlsx-write: sayfa Hata SLA, başlık ve 7 satır; adet sayı hücresi, onem ve sla_durum metin.",
+  "sayfa": "Hata SLA",
+  "columns": [
+    "onem",
+    "sla_durum",
+    "adet"
+  ],
+  "rows": [
+    [
+      "Kritik",
+      "ok",
+      "2"
+    ],
+    [
+      "Yuksek",
+      "high",
+      "1"
+    ],
+    [
+      "Orta",
+      "ok",
+      "1"
+    ],
+    [
+      "kritik",
+      "high",
+      "1"
+    ],
+    [
+      "Yuksek",
+      "ok",
+      "2"
+    ],
+    [
+      "Kritik",
+      "high",
+      "1"
+    ],
+    [
+      "Orta",
+      "high",
+      "1"
+    ]
+  ]
+}

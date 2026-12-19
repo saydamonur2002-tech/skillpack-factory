@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı (fractions ile denetlendi). Madencilik verileri uydurma örnektir; tenörler ve tonajlar gerçek değer değildir. csv-table-read: 8 satır, bütün hücreler metin. table-column-multiply metal_g = tenor_g_t × tonaj_t, 2 kesir, half_up: B01 2.35×12500 = 29375 → 29375.00; B02 1.80×9800.5 = 17640.9 → 17640.90; B03 3.12×7400 = 23088 → 23088.00; B04 0.00×3200 = 0 → 0.00 (sınır: sıfır tenörlü pasa kesiti, satır düşmez, -0 yazılmaz); B05 1.25×5250.5 = 6563.125 → 6563.13 (sınır: tam yarı, half_up yukarı; half_even olsaydı 6563.12); B06 4.05×2150 = 8707.5 → 8707.50; B07 2.60×8100 = 21060 → 21060.00; B08 1.95×6025 = 11748.75 → 11748.75. table-group-sum keys [bolge], sum [tonaj_t, metal_g], ilk görülme sırası Kuzey, Guney, Dogu; blok ve tenor_g_t sütunları düşer. Kuzey tonaj 12500 + 9800.5 + 3200 = 25500.5 (en çok 1 kesir), metal 29375.00 + 17640.90 + 0.00 = 47015.90; Guney tonaj 7400 + 5250.5 + 8100 = 20750.5, metal 23088.00 + 6563.13 + 21060.00 = 50711.13; Dogu tonaj 2150 + 6025 = 8175 (iki tam sayı, kesirsiz), metal 8707.50 + 11748.75 = 20456.25. table-column-divide ort_tenor_g_t = metal_g / tonaj_t, 3 kesir, half_up: Kuzey 47015.90 / 25500.5 = 1.843724… → 1.844; Guney 50711.13 / 20750.5 = 2.443850… → 2.444; Dogu 20456.25 / 8175 = 2.502293… → 2.502. Ortalama, yuvarlanmış metal_g değerlerinden hesaplanır (B05'in 0.005 g'lık yuvarlaması Guney'e girer, 3. basamağı değiştirmez). table-xlsx-write sayfa 'Tenör', başlık + 3 satır; tonaj_t, metal_g, ort_tenor_g_t sayı hücresi, bolge metin.",
+  "sayfa": "Tenör",
+  "columns": [
+    "bolge",
+    "tonaj_t",
+    "metal_g",
+    "ort_tenor_g_t"
+  ],
+  "rows": [
+    [
+      "Kuzey",
+      "25500.5",
+      "47015.90",
+      "1.844"
+    ],
+    [
+      "Guney",
+      "20750.5",
+      "50711.13",
+      "2.444"
+    ],
+    [
+      "Dogu",
+      "8175",
+      "20456.25",
+      "2.502"
+    ]
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır, hücreler metin. table-group-sum keys [muvekkil], sum_columns [tahsil_edilen, bekleyen]: sonuç sütunları muvekkil, tahsil_edilen, bekleyen; dosya sütunu düşer. Toplam kesin, yuvarlanmaz, kesir basamağı gruptaki en çok kesir basamağı. MV-07: tahsil 12000.25 + 4000 = 16000.25; bekleyen 9000 + 16000.75 = 25000.75. MV-12: tahsil 7500.4 + 2500 = 10000.4; bekleyen 15000.20 + 9999.8 = 25000.00 (karışık basamak, yazılan 15000.20 iki basamak taşır). MV-14: tahsil 3000 + 800.6 = 3800.6; bekleyen 1200 + 2400.4 = 3600.4. MV-19: tahsil 0 + 1250.75 = 1250.75; bekleyen 30000.12 + 0 = 30000.12. Sıra ilk görülme: MV-07, MV-12, MV-14, MV-19. table-filter-rows bekleyen gt 25000, decimal (sayısal karşılaştırma): MV-07 25000.75 > 25000 → kalır; MV-12 25000.00 = 25000, büyük değil → düşer (eşiğe tam eşit sınır durumu); MV-14 3600.4 → düşer; MV-19 30000.12 → kalır. Kalan satırlarda tahsil_edilen ve bekleyen sütunlarının en çok kesir basamağı aynı (2), sonuç basamak kuralının sütun başına mı grup başına mı olduğundan etkilenmez. 25000 eşiği uydurmadır. table-xlsx-write: sayfa 'Bekleyen alacak', başlık ve 2 satır; tahsil_edilen ve bekleyen sayı hücresi. Bütün veriler uydurma örnektir (avukat, dosya, müvekkil kodları, tarihler, saatler, ücretler, tutarlar ve oranlar gerçek değildir). Bu çıktı hukuki görüş, avukatlık hizmeti, mahkeme kararı, bilirkişi raporu, resmî süre tespiti, resmî faiz ya da harç hesabı değildir; sonucu yetkili kişinin denetlemesi gerekir.",
+  "sayfa": "Bekleyen alacak",
+  "columns": [
+    "muvekkil",
+    "tahsil_edilen",
+    "bekleyen"
+  ],
+  "rows": [
+    [
+      "MV-07",
+      "16000.25",
+      "25000.75"
+    ],
+    [
+      "MV-19",
+      "1250.75",
+      "30000.12"
+    ]
+  ]
+}

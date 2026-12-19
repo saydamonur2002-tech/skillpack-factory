@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 8 satır, hücreler metin. table-column-divide birim_fiyat_tl = fiyat_tl / net_m2, 2 basamak half_up: I-01 3250000/100 = 32500 → 32500.00; I-02 4800000/120 = 40000 → 40000.00; I-03 2900000/95 = 30526.3157… → 30526.32; I-04 1850000/90 = 20555.555… → 20555.56; I-05 6172833/200 = 30864.165 → tam yarı → half_up 30864.17 (half_even 30864.16 verirdi; sınır durumu); I-06 3600000/110 = 32727.2727… → 32727.27; I-07 1665000/81 = 20555.555… → 20555.56 (I-04 ile farklı girdi, aynı yuvarlanmış değer); I-08 3150000/85.5 = 36842.1052… → 36842.11 (kesirli payda). table-column-stats value_columns [birim_fiyat_tl], group_column bolge, decimals 2; gruplar ilk görülme sırasıyla Merkez, Sahil, Kuzey; hesap yuvarlanmış birim fiyatlar üzerinden. Merkez (32500.00, 30526.32, 32727.27): n 3; min 30526.32; max 32727.27; μ = 95753.59/3 = 31917.8633… → 31917.86; sapmalar 582.1367, −1391.5433, 809.4067; V = 2930415.1/2 = 1465207.5496…; s = 1210.4576… → 1210.46. Sahil (40000.00, 30864.17, 36842.11): n 3; min 30864.17; max 40000.00 en kısa biçimde 40000 (sondaki sıfırlar ve nokta atılır; sınır durumu); μ = 107706.28/3 = 35902.0933… → 35902.09; sapmalar 4097.9067, −5037.9233, 940.0167; V = 43057141.89/2 = 21528570.947…; s = 4639.8891… → 4639.89. Kuzey (20555.56, 20555.56): n 2 (en az 2 koşulu); min = max = 20555.56; μ 20555.56; bütün değerler eşit → V 0, stdev 0.00 (sınır durumu). column hücresi birim_fiyat_tl. Çıkış yeni tablo: bolge, column, count, min, max, mean, stdev; ilan_no, fiyat_tl, net_m2 düşer. table-xlsx-write: sayfa 'm2 birim fiyat', başlık ve 3 satır; count, min, max, mean, stdev sayı hücresi, bolge ve column metin. Veriler uydurma örnektir: fiyat, metrekare, kira, faiz oranı, vade, harç ve komisyon oranları gerçek değer değildir; banka, resmi harç ya da tapu tablosundan kopyalanmamıştır.",
+  "sayfa": "m2 birim fiyat",
+  "columns": [
+    "bolge",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev"
+  ],
+  "rows": [
+    [
+      "Merkez",
+      "birim_fiyat_tl",
+      "3",
+      "30526.32",
+      "32727.27",
+      "31917.86",
+      "1210.46"
+    ],
+    [
+      "Sahil",
+      "birim_fiyat_tl",
+      "3",
+      "30864.17",
+      "40000",
+      "35902.09",
+      "4639.89"
+    ],
+    [
+      "Kuzey",
+      "birim_fiyat_tl",
+      "2",
+      "20555.56",
+      "20555.56",
+      "20555.56",
+      "0.00"
+    ]
+  ]
+}

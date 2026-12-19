@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; çıktı fatura, muhasebe kaydı, proje onayı, sözleşme ya da resmî maliyet raporu değildir. csv-table-read (ayraç virgül): 11 satır, hücreler metin. Zincir sapması: taramadaki csv-table-read → table-group-count → table-column-divide → table-xlsx-write tek sayım verir, kazanılan sayısı için ikinci bir sayım gerekir; en küçük sapma olarak table-filter-rows (sonuc eq 'kazanildi', text) ile süzülmüş ikinci dal, ikinci table-group-count ve table-join eklendi. say_tum (keys [hat], output_column toplam), ilk görülme sırası strateji, dijital, operasyon, ik: strateji 3 (TK-211, TK-213, TK-218), dijital 4 (TK-212, TK-216, TK-221, TK-223), operasyon 2 (TK-214, TK-219), ik 2 (TK-217, TK-222). suz: 5 satır kalır (TK-211, TK-214, TK-216, TK-218, TK-219); 'kaybedildi' birebir eşit değil. say_kazanilan, ilk görülme sırası strateji, operasyon, dijital: strateji 2, operasyon 2, dijital 1; ik'in kazanılan teklifi yok, grubu hiç oluşmaz. table-join (left say_tum, right say_kazanilan, keys [hat], iç birleşim): sütunlar hat, toplam, kazanilan; satırlar sol sırasıyla strateji, dijital, operasyon. Sınır durumu: ik sağda eşleşmediği için DÜŞER; kazanma oranı 0 olarak raporlanmaz, tabloda hiç görünmez. table-column-divide kazanma_orani = kazanilan / toplam, 4 basamak half_up: strateji 2/3 = 0.66666… → 0.6667; dijital 1/4 = 0.25 → 0.2500; operasyon 2/2 = 1 → 1.0000 (hepsini kazanan hat, sınır durumu). Payda 0 olamaz: her grup en az bir satırdan oluşur. table-xlsx-write: sayfa Teklif, başlık ve 3 satır; toplam, kazanilan, kazanma_orani sayı hücresi, hat metin.",
+  "sayfa": "Teklif",
+  "columns": [
+    "hat",
+    "toplam",
+    "kazanilan",
+    "kazanma_orani"
+  ],
+  "rows": [
+    [
+      "strateji",
+      "3",
+      "2",
+      "0.6667"
+    ],
+    [
+      "dijital",
+      "4",
+      "1",
+      "0.2500"
+    ],
+    [
+      "operasyon",
+      "2",
+      "2",
+      "1.0000"
+    ]
+  ]
+}

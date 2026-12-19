@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; ölçüler, oranlar ve tarihler gerçek değer değildir, resmi birim fiyat tablosundan alınmamıştır. csv-table-read (ayraç virgül): 9 satır, hücreler metin. table-column-multiply 1 (alan_m2 = en_m × boy_m, 4 kesir half_up; iki kesirli iki sayının çarpımı en çok 4 kesir taşır, yuvarlama olmaz): K101 0.40×0.60 = 0.2400; K102 0.25×0.25 = 0.0625; KR201 0.30×5.40 = 1.6200; D301 6.20×4.85 = 30.0700; K103 0.50×0.50 = 0.2500; KR202 0.25×4.15 = 1.0375; D302 5.00×3.60 = 18.0000; T401 1.80×1.80 = 3.2400; KR203 0.30×6.00 = 1.8000. table-column-multiply 2 (hacim_m3 = alan_m2 × yukseklik_m, kesin çarpım sonra 3 kesir half_up): K101 0.2400×3.00 = 0.72 → 0.720; K102 0.0625×3.00 = 0.1875 → tam yarı → 0.188 (sınır durumu); KR201 1.6200×0.50 = 0.81 → 0.810; D301 30.0700×0.15 = 4.5105 → tam yarı → 4.511 (sınır durumu); K103 0.2500×2.80 = 0.7 → 0.700; KR202 1.0375×0.45 = 0.466875 → 0.467; D302 18.0000×0.12 = 2.16 → 2.160; T401 3.2400×0.60 = 1.944 → 1.944; KR203 1.8000×0.60 = 1.08 → 1.080. table-group-sum keys [eleman], sum_columns [hacim_m3]: sütunlar eleman, hacim_m3 (öteki sütunlar düşer); gruplar ilk görülme sırasıyla Kolon, Kiriş, Döşeme, Temel; toplam yuvarlanmaz, kesir basamağı gruptaki en çok basamak (3): Kolon 0.720 + 0.188 + 0.700 = 1.608; Kiriş 0.810 + 0.467 + 1.080 = 2.357; Döşeme 4.511 + 2.160 = 6.671; Temel 1.944 (tek satırlı grup). Satır başı yuvarlamadan sonra toplandığı için Kolon kesin toplamı 1.6075 değil 1.608'dir. table-xlsx-write: sayfa 'Beton hacmi', başlık ve 4 satır; hacim_m3 sayı hücresi, eleman metin.",
+  "sayfa": "Beton hacmi",
+  "columns": [
+    "eleman",
+    "hacim_m3"
+  ],
+  "rows": [
+    [
+      "Kolon",
+      "1.608"
+    ],
+    [
+      "Kiriş",
+      "2.357"
+    ],
+    [
+      "Döşeme",
+      "6.671"
+    ],
+    [
+      "Temel",
+      "1.944"
+    ]
+  ]
+}

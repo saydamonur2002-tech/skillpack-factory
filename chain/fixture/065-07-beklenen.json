@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (hasta, hekim, hemşire, servis, oda ve tarih değerleri gerçek değildir); çıktı klinik karar, tanı, kodlama denetimi, geri ödeme ya da kalite raporu değildir. csv-table-read: 7 satır. schedule-conflict-check (kaynak hekim, iş randevu; aralık [başlangıç, bitiş); a.baş < b.bit ve b.baş < a.bit). D-01 (R-11, R-12, R-17): R-11 09:00–09:30 ile R-12 09:30–10:00 uç uca değer (09:30 = 09:30) → çakışma değil (sınır); R-11 ile R-17 09:50–10:20: 09:30 ≤ 09:50 → yok; R-12 ile R-17: 09:30 < 10:20 ve 09:50 < 10:00 → çakışma, başlangıç max(09:30, 09:50) = 09:50, bitiş min(10:00, 10:20) = 10:00, 10 dk. D-02 (R-13, R-14, R-16): R-13 09:00–09:30, R-11 ile aynı saat ama farklı hekim → çakışma yazılmaz; R-13 diğer ikisiyle örtüşmez; R-16 10:15–10:45 R-14 10:00–11:00 içinde tam içerilir → başlangıç 10:15, bitiş 10:45, 30 dk. D-03 (R-18) tek randevu. Çıktı yeni tablodur, hasta sütunu düşer; sıra job_a satırının tablo sırası: R-12 (2. satır), R-14 (4. satır). table-xlsx-write: sayfa 'Randevu cakisma', overlap_minutes sayı hücresi.",
+  "sayfa": "Randevu cakisma",
+  "columns": [
+    "hekim",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "D-01",
+      "R-12",
+      "R-17",
+      "2026-03-09 09:50",
+      "2026-03-09 10:00",
+      "10"
+    ],
+    [
+      "D-02",
+      "R-14",
+      "R-16",
+      "2026-03-09 10:15",
+      "2026-03-09 10:45",
+      "30"
+    ]
+  ]
+}

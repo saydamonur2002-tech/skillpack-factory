@@ -1,0 +1,66 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 9 satır, hücreler metin. table-sort-rows keys [puan desc decimal] (sayısal değer; kararlı, eşitler girdi sırasını korur): 100 (BS-20), 91.75 (BS-16), 88.00 (BS-12) ve 88 (BS-17) sayısal olarak eşit (1.0 = 1 kuralı) → girdide BS-12 (satır 2) BS-17'den (satır 6) önce olduğundan BS-12, BS-17 (sınır durumu: eşit puan); 85 (BS-14), 72.40 (BS-11), 70 (BS-18), 69.99 (BS-13), 64.30 (BS-19). Hücreler değişmez (88.00 ve 88 olduğu gibi). table-bucketize puan, breaks [70, 85], labels [burs-yok, kismi-burs, tam-burs], alt sınır dahil üst sınır hariç: 100, 91.75, 88.00, 88 ≥ 85 → tam-burs; 85 = 85 → tam-burs (sınır durumu: banda tam eşit puan üst banda düşer); 72.40 → kismi-burs; 70 = 70 → kismi-burs (sınır durumu); 69.99 < 70 → burs-yok; 64.30 → burs-yok. Sütunlar basvuran, bolum, puan, bant. Bant sınırları uydurmadır, yönetmelikten alınmamıştır; veriler uydurma örnektir. Çıktı resmî burs kararı değildir. table-xlsx-write: sayfa Burs siralama, başlık satırı ve 9 satır; puan sayı hücresi (88.00 ve 88 aynı sayı değerini taşır), diğerleri metin.",
+  "sayfa": "Burs siralama",
+  "columns": [
+    "basvuran",
+    "bolum",
+    "puan",
+    "bant"
+  ],
+  "rows": [
+    [
+      "BS-20",
+      "ELK",
+      "100",
+      "tam-burs"
+    ],
+    [
+      "BS-16",
+      "KIM",
+      "91.75",
+      "tam-burs"
+    ],
+    [
+      "BS-12",
+      "MAT",
+      "88.00",
+      "tam-burs"
+    ],
+    [
+      "BS-17",
+      "MAT",
+      "88",
+      "tam-burs"
+    ],
+    [
+      "BS-14",
+      "BLM",
+      "85",
+      "tam-burs"
+    ],
+    [
+      "BS-11",
+      "BLM",
+      "72.40",
+      "kismi-burs"
+    ],
+    [
+      "BS-18",
+      "BLM",
+      "70",
+      "kismi-burs"
+    ],
+    [
+      "BS-13",
+      "FIZ",
+      "69.99",
+      "burs-yok"
+    ],
+    [
+      "BS-19",
+      "FIZ",
+      "64.30",
+      "burs-yok"
+    ]
+  ]
+}

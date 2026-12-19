@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Uydurma örnek: süre aralıkları bir kanun, yönetmelik ya da meclis kararından alınmamıştır; sonuç resmî ruhsat kararı ya da performans raporu değildir. csv-table-read: 11 satır, tarihler metin. date-diff-days sure_gun = sonuc_tarihi − basvuru_tarihi (takvim günü, bitiş sonra ise pozitif): R-11 2026-03-02 → 2026-03-02 = 0 (aynı gün); R-12 2026-01-20 → 2026-02-04 = 11 + 4 = 15 (ay geçişi); R-13 2025-12-21 → 2026-01-06 = 10 + 6 = 16 (yıl geçişi); R-14 2026-02-10 → 2026-03-12 = 18 + 12 = 30 (2026 artık değil, şubat 28 gün); R-15 2026-06-01 → 2026-07-01 = 30; R-16 2026-06-01 → 2026-07-02 = 31; R-17 2026-07-11 → 2026-09-09 = 20 + 31 + 9 = 60; R-18 2026-08-01 → 2026-10-01 = 30 + 30 + 1 = 61; R-19 2026-09-16 → 2026-09-17 = 1; R-20 2026-10-07 → 2026-12-28 = 24 + 30 + 28 = 82; R-21 2024-02-20 → 2024-03-01 = 9 + 1 = 10 (2024 artık yıl, şubat 29 gün). Negatif fark yok. table-bucketize breaks [1, 16, 31, 61], labels [ayni-gun, 1-15, 16-30, 31-60, 61+]; x < 1 → ayni-gun, 1 ≤ x < 16 → 1-15, 16 ≤ x < 31 → 16-30, 31 ≤ x < 61 → 31-60, x ≥ 61 → 61+ (alt sınır dahil, üst hariç). Sınıra tam eşit günler: R-19 1 → 1-15, R-13 16 → 16-30, R-16 31 → 31-60, R-18 61 → 61+; hemen altları R-11 0 → ayni-gun, R-12 15 → 1-15, R-14 ve R-15 30 → 16-30, R-17 60 → 31-60. Diğerleri: R-20 82 → 61+, R-21 10 → 1-15. table-group-count keys [sure_kovasi], output basvuru_sayisi; diğer sütunlar düşer; gruplar ilk görülme sırasıyla: ayni-gun (R-11) 1; 1-15 (R-12, R-19, R-21) 3; 16-30 (R-13, R-14, R-15) 3; 31-60 (R-16, R-17) 2; 61+ (R-18, R-20) 2; toplam 11. table-xlsx-write: sayfa Ruhsat süreleri, başlık ve 5 satır; basvuru_sayisi sayı hücresi, sure_kovasi metin.",
+  "sayfa": "Ruhsat süreleri",
+  "columns": [
+    "sure_kovasi",
+    "basvuru_sayisi"
+  ],
+  "rows": [
+    [
+      "ayni-gun",
+      "1"
+    ],
+    [
+      "1-15",
+      "3"
+    ],
+    [
+      "16-30",
+      "3"
+    ],
+    [
+      "31-60",
+      "2"
+    ],
+    [
+      "61+",
+      "2"
+    ]
+  ]
+}

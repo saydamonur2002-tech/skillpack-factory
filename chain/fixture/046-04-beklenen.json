@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Kuyumculuk verileri uydurma örnektir: ürün, parti, müşteri ve tedarikçi kodları, gramlar, milyemler, has gram fiyatları ve tutarlar gerçek değer değildir; gerçek piyasa fiyatı ya da kur yoktur. csv-table-read: portföy 9 satır, fiyat 3 satır, hücreler metin. table-join (left portföy, right fiyat, keys [metal], iç birleşim, birebir dizgi eşitliği): sütunlar musteri, metal, miktar_g, gram_fiyat; satırlar portföy sırasıyla. Sınır durumları: M-2/PT fiyat tablosunda yok, düşer; M-3/au küçük harf olduğu için AU ile eşleşmez, düşer; fiyat tablosundaki PD eşleşmez, sonuçta yok. Kalan 7 satır. table-column-multiply deger = miktar_g × gram_fiyat, 2 basamak half_up: M-1 AU 50 × 3000.00 = 150000 → 150000.00; M-1 AG 1000 × 37.25 = 37250 → 37250.00; M-2 AU 12.5 × 3000.00 = 37500 → 37500.00; M-3 AG 250.5 × 37.25 = 9331.125 → 9331.13 (tam yarı, half_up); M-1 AU 7.25 × 3000.00 = 21750 → 21750.00; M-4 AG 0.4 × 37.25 = 14.9 → 14.90; M-2 AG 300 × 37.25 = 11175 → 11175.00. table-group-sum keys [musteri], sum_columns [deger] (yuvarlanmış satır değerleri toplanır; sonuç sütunları musteri, deger): M-1: 150000.00 + 37250.00 + 21750.00 = 209000.00; M-2: 37500.00 + 11175.00 = 48675.00 (PT satırı yok); M-3: 9331.13 (au satırı yok); M-4: 14.90. Sıra ilk görülme M-1, M-2, M-3, M-4. table-xlsx-write: sayfa 'Portfoy', başlık ve 4 satır; deger sayı hücresi, musteri metin.",
+  "sayfa": "Portfoy",
+  "columns": [
+    "musteri",
+    "deger"
+  ],
+  "rows": [
+    [
+      "M-1",
+      "209000.00"
+    ],
+    [
+      "M-2",
+      "48675.00"
+    ],
+    [
+      "M-3",
+      "9331.13"
+    ],
+    [
+      "M-4",
+      "14.90"
+    ]
+  ]
+}

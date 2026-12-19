@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: parsel ve gübre/ilaç kodları, verimler, içerik oranları, hedef besin miktarları, dozlar, tank hacmi ve tarihler gerçek değer değildir; resmî gübre tavsiye tablosu, ilaç etiketi ya da laboratuvar yorum tablosundan alınmamıştır; çiftçi adı yerine parsel kodu kullanılmıştır. csv-table-read (virgül): 8 satır. table-group-sum (keys parsel, urun; sum alan_da, hasat_kg; ilk görülme sırası, bolum sütunu düşer, kesir basamağı gruptaki en çok basamak): P-12 Mısır: 12.5 + 8 = 20.5 da, 15100 + 9650 = 24750 kg; P-11 Buğday: 20 + 15 = 35, 10450 + 8120 = 18570; P-13 Domates: 4 + 2 = 6, 33150 + 14853 = 48003; P-14 Arpa (tek kayıt): 25, 11250; P-15 Ayçiçeği (dolu zararı, hasat 0; sınır durumu): 10, 0. table-column-divide hasat_kg / sabit 1000 → hasat_ton (decimals 3, tam sayı kg'da kesin, yuvarlama yok): 24.750, 18.570, 48.003, 11.250, 0.000. table-column-divide hasat_ton / alan_da sütunu → verim_ton_da (decimals 3, half_up): 24.75 / 20.5 = 99/82 = 1.20731… → 1.207; 18.57 / 35 = 1857/3500 = 0.530571… → 0.531; 48.003 / 6 = 8.0005 tam yarı → half_up 8.001 (half_even olsaydı 8.000; sınır durumu); 11.25 / 25 = 0.45 → 0.450; 0.000 / 10 = 0 → 0.000. table-xlsx-write: sayfa 'Parsel verimi', başlık ve 5 satır; alan_da, hasat_kg, hasat_ton, verim_ton_da sayı hücresi.",
+  "sayfa": "Parsel verimi",
+  "columns": [
+    "parsel",
+    "urun",
+    "alan_da",
+    "hasat_kg",
+    "hasat_ton",
+    "verim_ton_da"
+  ],
+  "rows": [
+    [
+      "P-12",
+      "Mısır",
+      "20.5",
+      "24750",
+      "24.750",
+      "1.207"
+    ],
+    [
+      "P-11",
+      "Buğday",
+      "35",
+      "18570",
+      "18.570",
+      "0.531"
+    ],
+    [
+      "P-13",
+      "Domates",
+      "6",
+      "48003",
+      "48.003",
+      "8.001"
+    ],
+    [
+      "P-14",
+      "Arpa",
+      "25",
+      "11250",
+      "11.250",
+      "0.450"
+    ],
+    [
+      "P-15",
+      "Ayçiçeği",
+      "10",
+      "0",
+      "0.000",
+      "0.000"
+    ]
+  ]
+}

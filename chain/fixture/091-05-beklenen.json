@@ -1,0 +1,66 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır: dosya ve müvekkil kodları, dava değerleri ve oran tablosu gerçek değildir; tablo avukatlık asgari ücret tarifesi değildir. csv-table-read: 9 satır, hücreler metin. tiered-rate-apply (quantity_column dava_degeri, decimals 2): up_to birikimli üst sınır; dilim (alt, üst] alt hariç üst dahil; dilim 1 0–60000 × 0.16 (en çok 9600), dilim 2 60000–200000 × 0.12 (en çok 16800), dilim 3 200000–600000 × 0.09 (en çok 36000), dilim 4 600000 üstü × 0.06; ücret = Σ dilim miktarı × dilim oranı kesin, sonda bir kez half_up. DV-21: 42000 ilk sınırın altında → 42000 × 0.16 = 6720.00. DV-22: 60000 ilk sınıra tam eşit, tamamı dilim 1 → 9600.00. DV-23: 60000.01 → 9600 + 0.01 × 0.12 = 9600.0012 → 9600.00. DV-24: 125000 → 9600 + 65000 × 0.12 = 9600 + 7800 = 17400.00. DV-26: 200000 ikinci sınıra tam eşit → 9600 + 16800 = 26400.00. DV-27: 230002.50 → 26400 + 30002.50 × 0.09 = 26400 + 2700.225 = 29100.225 kesin (tam yarı) → half_up 29100.23 (half_even olsaydı 29100.22). DV-28: 480000 → 26400 + 280000 × 0.09 = 26400 + 25200 = 51600.00. DV-29: 600000 üçüncü sınıra tam eşit, dilim 4'e 0 → 26400 + 36000 = 62400.00. DV-31: 1250000 en üst sınırı aşar → 62400 + 650000 × 0.06 = 62400 + 39000 = 101400.00. Satır sırası girdiyle aynı; sona ucret eklenir. table-xlsx-write: sayfa Ücret, başlık ve 9 satır; dava_degeri ve ucret sayı hücresi. Bu sonuç hukuki görüş, avukatlık hizmeti, mahkeme kararı, bilirkişi raporu, resmî süre tespiti, resmî faiz ya da harç hesabı değildir; yalnız sözleşmedeki kuralların uydurma girdiye mekanik uygulamasıdır ve yetkili kişinin (dosyadan sorumlu avukatın) denetlemesi gerekir.",
+  "sayfa": "Ücret",
+  "columns": [
+    "dosya",
+    "muvekkil",
+    "dava_degeri",
+    "ucret"
+  ],
+  "rows": [
+    [
+      "DV-21",
+      "MV-02",
+      "42000",
+      "6720.00"
+    ],
+    [
+      "DV-22",
+      "MV-09",
+      "60000",
+      "9600.00"
+    ],
+    [
+      "DV-23",
+      "MV-02",
+      "60000.01",
+      "9600.00"
+    ],
+    [
+      "DV-24",
+      "MV-13",
+      "125000",
+      "17400.00"
+    ],
+    [
+      "DV-26",
+      "MV-09",
+      "200000",
+      "26400.00"
+    ],
+    [
+      "DV-27",
+      "MV-16",
+      "230002.50",
+      "29100.23"
+    ],
+    [
+      "DV-28",
+      "MV-13",
+      "480000",
+      "51600.00"
+    ],
+    [
+      "DV-29",
+      "MV-02",
+      "600000",
+      "62400.00"
+    ],
+    [
+      "DV-31",
+      "MV-16",
+      "1250000",
+      "101400.00"
+    ]
+  ]
+}

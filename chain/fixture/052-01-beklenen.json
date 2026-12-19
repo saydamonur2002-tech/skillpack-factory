@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: gönderi, kurye, bölge, depo, müşteri ve nokta kodları, adresler, koordinatlar, mesafeler, ücretler, tutarlar, tarihler ve saatler gerçek değer değildir; kişi adı, gerçek adres ve telefon yoktur. csv-table-read (ayraç virgül): 8 satır, hücreler metin. date-diff-days (start siparis_tarihi, end teslim_tarihi, takvim günü, bitiş − başlangıç): G-101 12-01→12-02 = 1; G-102 12-01→12-03 = 2; G-103 12-02→12-05 = 3; G-104 aynı gün 12-03 = 0; G-105 2026-11-29→2026-12-02 ay geçişi (kasım 30 gün: 30, 1, 2) = 3; G-106 12-04→12-10 = 6; G-107 2026-12-30→2027-01-01 yıl geçişi (31, 1) = 2; G-108 12-05→12-06 = 1. Yeni sütun teslim_gun en sonda. table-threshold-flag (column teslim_gun, yalnız upper 2; değer > 2 → high, aksi halde ok; eşik dahil, lower yok olduğundan low çıkmaz): G-102 ve G-107 tam 2 gün, eşiğe eşit → ok (sınır durumu); G-104 0 gün → ok; G-103 3, G-105 3, G-106 6 → high; G-101, G-108 1 → ok. table-group-count (keys [sla_durum], output_column adet; gruplar ilk görülme sırasıyla, diğer sütunlar düşer): ok ilk G-101'de → ok = G-101, G-102, G-104, G-107, G-108 = 5; high ilk G-103'te → high = G-103, G-105, G-106 = 3. SLA başarı oranı (zincirde hesaplanmaz) 5 / 8 = 0.625. table-xlsx-write: sayfa SLA, başlık ve 2 satır; adet sayı hücresi, sla_durum metin.",
+  "sayfa": "SLA",
+  "columns": [
+    "sla_durum",
+    "adet"
+  ],
+  "rows": [
+    [
+      "ok",
+      "5"
+    ],
+    [
+      "high",
+      "3"
+    ]
+  ]
+}

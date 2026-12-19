@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; gemi kodları, tarihler, saatler, tonajlar, hızlar, tüketimler, mesafeler, koordinatlar, ücretler, katsayılar ve sınırlar gerçek değer değildir. İstekteki değerler: radius 3440.065 (deniz mili; sonuç da deniz mili), decimals 1. csv-table-read: 6 satır. great-circle-distance (haversine, a = sin²(Δφ/2) + cos φ1 · cos φ2 · sin²(Δλ/2), d = R · 2 · asin(√a)); kendi Decimal hesabımla 120 basamak (π Machin formülüyle), hesap yöntemi sözleşme Örnek 1'in iki satırında 12 basamak doğrulandı (349.454738492653, 5540.018970166088); burada 6 kesir basamağına kısaltıldı: V-21 (40.85, 28.90)→(40.62, 27.55) a = 0.0000837132…, d = 62.950585… → 63.0 (half_up ondalık sınırını aşıyor; yarım noktadan 0.0005 uzak); V-22 aynı nokta (sınır) a = 0, d = 0 → 0.0; V-23 ±180 meridyenini geçen gemi (35.50, 179.80)→(35.90, −179.60): Δλ = −359.4° indirgenmez, sin² periyodik olduğundan 0.6°'lik farkla aynı; a = 0.0000302641…, d = 37.849760… → 37.8; V-24 ekvatoru geçen gemi (1.20, 103.90)→(−1.50, 105.20) a = 0.000683685…, d = 179.917887… → 179.9; V-25 (48.30, −6.10)→(44.90, −9.70) a = 0.001344997…, d = 252.379946… → 252.4; V-26 güney yarıküre (−34.40, 18.10)→(−35.20, 22.60) a = 0.001087962…, d = 226.977256… → 227.0. Hiçbir değer yarım noktaya 1e-30'dan yakın değil. Yeni sütun en sonda: mesafe_nm. table-xlsx-write: sayfa 'Gemi takip', dört koordinat sütunu ve mesafe_nm sayı hücresi; gemi ve onceki_kayit metin.",
+  "sayfa": "Gemi takip",
+  "columns": [
+    "gemi",
+    "onceki_kayit",
+    "onceki_enlem",
+    "onceki_boylam",
+    "sonraki_enlem",
+    "sonraki_boylam",
+    "mesafe_nm"
+  ],
+  "rows": [
+    [
+      "V-21",
+      "2026-09-14T06:00",
+      "40.85",
+      "28.90",
+      "40.62",
+      "27.55",
+      "63.0"
+    ],
+    [
+      "V-22",
+      "2026-09-14T06:00",
+      "36.80",
+      "27.60",
+      "36.80",
+      "27.60",
+      "0.0"
+    ],
+    [
+      "V-23",
+      "2026-09-14T06:00",
+      "35.50",
+      "179.80",
+      "35.90",
+      "-179.60",
+      "37.8"
+    ],
+    [
+      "V-24",
+      "2026-09-14T06:00",
+      "1.20",
+      "103.90",
+      "-1.50",
+      "105.20",
+      "179.9"
+    ],
+    [
+      "V-25",
+      "2026-09-14T06:00",
+      "48.30",
+      "-6.10",
+      "44.90",
+      "-9.70",
+      "252.4"
+    ],
+    [
+      "V-26",
+      "2026-09-14T06:00",
+      "-34.40",
+      "18.10",
+      "-35.20",
+      "22.60",
+      "227.0"
+    ]
+  ]
+}

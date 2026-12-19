@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 9 satır. table-group-sum keys [paket], sum_columns [tutar]; sponsor sütunu düşer; gruplar ilk görülme sırası ALTIN, GUMUS, BRONZ, DESTEK; toplam kesin, kesir basamağı gruptaki en çok kesir basamağı: ALTIN 18000 + 18000 = 36000; GUMUS 6170.25 + 6169.75 = 12340.00 (iki kesir basamağı korunur, sınır durumu); BRONZ 7220 × 3 = 21660; DESTEK 4000 + 6000 = 10000. Genel toplam 80000; sabit payda bilerek buna eşit seçildi (uydurma toplam gelir). table-column-divide pay = tutar / 80000, 4 basamak half_up: ALTIN 36000/80000 = 9/20 = 0.45 → 0.4500; GUMUS 12340/80000 = 617/4000 = 0.15425 → tam yarı → half_up 0.1543 (half_even olsaydı 0.1542; sınır durumu); BRONZ 21660/80000 = 1083/4000 = 0.27075 → tam yarı → 0.2708; DESTEK 10000/80000 = 1/8 = 0.125 → 0.1250. Payların toplamı: 0.4500 + 0.1543 + 0.2708 + 0.1250 = 1.0001; kesin paylar toplamı 1, iki tam yarı yukarı yuvarlandığı için yazılan toplam 1'den 0.0001 sapar. table-xlsx-write: sayfa Sponsor payları; tutar ve pay sayı hücresi. Veriler uydurma örnektir; çıktı resmî onay ya da ticari karar değildir.",
+  "sayfa": "Sponsor payları",
+  "columns": [
+    "paket",
+    "tutar",
+    "pay"
+  ],
+  "rows": [
+    [
+      "ALTIN",
+      "36000",
+      "0.4500"
+    ],
+    [
+      "GUMUS",
+      "12340.00",
+      "0.1543"
+    ],
+    [
+      "BRONZ",
+      "21660",
+      "0.2708"
+    ],
+    [
+      "DESTEK",
+      "10000",
+      "0.1250"
+    ]
+  ]
+}

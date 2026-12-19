@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: mağaza, kasa, fiş, ürün, personel ve müşteri kodları, tarihler, tutarlar, prim ve puan dilimleri gerçek değer değildir; gerçek bir zincirin verisi ya da resmî oran tablosu değildir. csv-table-read: satış 12 satır, iade 4 satır, hücreler metin. table-group-count (keys [magaza]; fis ve tarih düşer; ilk görülme sırası): satış → satis_adet M-01 5, M-02 4, M-03 2, M-04 1 (sıra M-01, M-02, M-03, M-04); iade → iade_adet M-02 1, M-01 1, M-06 1, M-03 1 (sıra M-02, M-01, M-06, M-03). table-join (left satış sayımı, right iade sayımı, keys [magaza], iç birleşim): sütunlar magaza, satis_adet, iade_adet; satırlar sol sırasıyla M-01, M-02, M-03. Sınır durumu: M-04'ün iadesi yok, sağda eşleşmez ve DÜŞER (iade oranı 0 olarak raporlanmaz); M-06'nın dönemde satışı yok (başka dönemin satışının iadesi), solda eşleşmez ve düşer. table-column-divide iade_orani = iade_adet / satis_adet, 4 basamak half_up: M-01 1/5 = 0.2 → 0.2000; M-02 1/4 = 0.25 → 0.2500; M-03 1/2 = 0.5 → 0.5000 (bölümler tam, yalnız 4 basamağa sıfırla doldurulur; payda en çok 12 olduğundan 4 basamakta tam yarı mümkün değil). table-threshold-flag iade_orani, yalnız upper 0.25 (dahil): M-01 0.2000 → ok; M-02 0.2500 = üst eşik → ok (sınır); M-03 0.5000 > 0.25 → high (lower yok, low yazılmaz). table-xlsx-write: sayfa 'İade oranı', başlık ve 3 satır; satis_adet, iade_adet, iade_orani sayı hücresi.",
+  "sayfa": "İade oranı",
+  "columns": [
+    "magaza",
+    "satis_adet",
+    "iade_adet",
+    "iade_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "M-01",
+      "5",
+      "1",
+      "0.2000",
+      "ok"
+    ],
+    [
+      "M-02",
+      "4",
+      "1",
+      "0.2500",
+      "ok"
+    ],
+    [
+      "M-03",
+      "2",
+      "1",
+      "0.5000",
+      "high"
+    ]
+  ]
+}

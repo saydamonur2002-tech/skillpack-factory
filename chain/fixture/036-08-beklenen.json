@@ -1,0 +1,66 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kafes kodları ve oksijen ölçümleri gerçek değer değildir; 5 mg/L örnek alarm eşiğidir, tür kılavuzu değeri değildir. csv-table-read: 12 satır; olcum_zamani adı geçmeyen sütundur, denetlenmez ve düşer. table-column-stats value_columns [oksijen_mg_l], group_column kafes, decimals 2; çıkış sütunları kafes, column, count, min, max, mean, stdev; gruplar ilk görülme sırası K-01, K-02, K-03, K-04, K-05; min/max yuvarlamasız en kısa yazım; mean kesin kesirden half_up 2 basamak; stdev V = Σ(x − μ)²/(n − 1), prec 50 bölme ve karekök, sonra half_up 2 basamak. K-01 7.2, 6.8: n 2, μ 7 → 7.00; V = (0.04 + 0.04)/1 = 0.08, s = 0.28284… → 0.28. K-02 5.0, 5.6, 6.1: min 5.0 → en kısa 5; μ = 16.7/3 = 5.5666… → 5.57; V = 91/300 = 0.30333…, s = 0.55075… → 0.55. K-03 4.8, 5.9, 6.2: μ = 16.9/3 = 5.6333… → 5.63; V = 163/300 = 0.54333…, s = 0.73711… → 0.74. K-04 6.40, 6.40: min ve max en kısa 6.4; μ 6.4 → 6.40; bütün değerler eşit → stdev 0.00 (sınır). K-05 7.05, 7.20: max 7.20 → 7.2; μ = 7.125 tam yarı → half_up 7.13 (half_even 7.12 verirdi; sınır); V = 0.01125, s = 0.10606… → 0.11. Her grupta n ≥ 2, stdev boş değil. table-threshold-flag column min, yalnız lower 5 (dahil), sayısal karşılaştırma: K-01 6.8 → ok; K-02 5 = alt eşik → ok (sınır); K-03 4.8 < 5 → low; K-04 6.4 → ok; K-05 7.05 → ok; upper verilmediği için high yazılmaz. table-xlsx-write: sayfa Kafes izleme, başlık + 5 satır; count, min, max, mean, stdev sayı hücresi; kafes, column, durum metin.",
+  "sayfa": "Kafes izleme",
+  "columns": [
+    "kafes",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev",
+    "durum"
+  ],
+  "rows": [
+    [
+      "K-01",
+      "oksijen_mg_l",
+      "2",
+      "6.8",
+      "7.2",
+      "7.00",
+      "0.28",
+      "ok"
+    ],
+    [
+      "K-02",
+      "oksijen_mg_l",
+      "3",
+      "5",
+      "6.1",
+      "5.57",
+      "0.55",
+      "ok"
+    ],
+    [
+      "K-03",
+      "oksijen_mg_l",
+      "3",
+      "4.8",
+      "6.2",
+      "5.63",
+      "0.74",
+      "low"
+    ],
+    [
+      "K-04",
+      "oksijen_mg_l",
+      "2",
+      "6.4",
+      "6.4",
+      "6.40",
+      "0.00",
+      "ok"
+    ],
+    [
+      "K-05",
+      "oksijen_mg_l",
+      "2",
+      "7.05",
+      "7.2",
+      "7.13",
+      "0.11",
+      "ok"
+    ]
+  ]
+}

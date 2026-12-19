@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 10 satır. timestamp-to-shift (time_column baslangic; D [06:00, 22:00), G [22:00, 06:00) gece yarısını aşar; iki dilim günün 1440 dakikasını boşluksuz kaplar; vardiya_gunu = dilimin başladığı gün): GV-12 2026-12-14 22:00 → G (dilim başına tam eşit), gün 14; GV-17 2026-12-15 02:00 → G, gün 2026-12-14 (gece yarısından sonra önceki güne); GV-12 2026-12-15 06:00 → D (06:00 G'ye dahil değil, D'nin başı; sınır); GV-23 09:00 → D; GV-17 21:59 → D (22:00'dan bir dakika önce); GV-12 2026-12-16 23:30 → G; GV-31 22:30 → G; GV-17 08:00 → D; GV-23 13:30 → D; GV-12 2026-12-17 00:00 → G, gün 2026-12-16 (gece yarısına tam eşit). table-column-divide (kopya: saat / sabit 1, decimals 2, half_up → toplam_saat): 8 → 8.00, 6 → 6.00, 7.5 → 7.50, 7.25 → 7.25, 7.75 → 7.75 (girdide en çok 2 kesir basamağı olduğundan kayıpsız). table-group-sum (keys [gorevli, vardiya], sum [saat]; baslangic, vardiya_gunu, toplam_saat düşer; ilk görülme sırası): (GV-12, G) 8 + 7.5 + 6 = 21.5; (GV-17, G) 6; (GV-12, D) 8; (GV-23, D) 8 + 7.75 = 15.75; (GV-17, D) 8 + 8 = 16; (GV-31, G) 7.25. table-group-sum (keys [gorevli], sum [toplam_saat]): GV-12 8.00 + 8.00 + 7.50 + 6.00 = 29.50; GV-17 6.00 + 8.00 + 8.00 = 22.00; GV-23 8.00 + 7.75 = 15.75; GV-31 7.25. table-join (keys [gorevli], iç birleşim, sol dilim toplamları): sütunlar gorevli, vardiya, saat, toplam_saat; her sol satır tek sağ satırla eşleşir, sıra sol sırası. table-column-divide (oran = saat / toplam_saat, 4 basamak, half_up): (GV-12, G) 21.5 / 29.50 = 43/59 = 0.72881… → 0.7288; (GV-17, G) 6 / 22 = 3/11 = 0.27272… → 0.2727; (GV-12, D) 8 / 29.50 = 16/59 = 0.27118… → 0.2712; (GV-23, D) 15.75 / 15.75 = 1 → 1.0000; (GV-17, D) 16 / 22 = 8/11 = 0.72727… → 0.7273; (GV-31, G) 7.25 / 7.25 = 1 → 1.0000. Tam yarı yok. Payda hiçbir satırda sıfır değil (her görevlinin toplamı en az bir pozitif kayıttır). Gece oranı G satırlarıdır: GV-12 0.7288, GV-17 0.2727, GV-31 1.0000; GV-23'ün gece kaydı yok, G satırı oluşmaz (0 olarak yazılmaz). Satır başına dilim payları görevli başına toplanınca 1 eder: 43/59 + 16/59 = 1, 3/11 + 8/11 = 1. table-xlsx-write: sayfa Gece orani, başlık ve 6 satır; saat, toplam_saat, oran sayı hücresi. Veriler uydurma örnektir (kısa kodlar; gerçek kişi, tesis ya da olay değildir). Çıktı resmî puantaj, bordro, olay tutanağı, kolluk bildirimi ya da hukuki görüş değildir.",
+  "sayfa": "Gece orani",
+  "columns": [
+    "gorevli",
+    "vardiya",
+    "saat",
+    "toplam_saat",
+    "oran"
+  ],
+  "rows": [
+    [
+      "GV-12",
+      "G",
+      "21.5",
+      "29.50",
+      "0.7288"
+    ],
+    [
+      "GV-17",
+      "G",
+      "6",
+      "22.00",
+      "0.2727"
+    ],
+    [
+      "GV-12",
+      "D",
+      "8",
+      "29.50",
+      "0.2712"
+    ],
+    [
+      "GV-23",
+      "D",
+      "15.75",
+      "15.75",
+      "1.0000"
+    ],
+    [
+      "GV-17",
+      "D",
+      "16",
+      "22.00",
+      "0.7273"
+    ],
+    [
+      "GV-31",
+      "G",
+      "7.25",
+      "7.25",
+      "1.0000"
+    ]
+  ]
+}

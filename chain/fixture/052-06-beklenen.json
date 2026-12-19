@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): tahsilat 10 satır, teslim 4 satır, bütün hücreler metin. table-group-sum (keys [kurye], sum_columns [kapida_tl]; sonuç sütunları kurye, kapida_tl; gonderi düşer; toplam kesin, kesir basamağı gruptaki en uzun kadar; sıra ilk görülme K-1, K-2, K-3, K-4, K-9): K-1 245.50 + 89.90 + 130 = 465.40 (130 kesirsiz, en uzun 2 basamak); K-2 120.00 + 75.25 = 195.25; K-3 310.00 + 42.50 = 352.50; K-4 560.00 + 18.75 = 578.75; K-9 150.00. table-join (left toplam, right teslim, keys [kurye], iç birleşim): sütunlar kurye, kapida_tl, teslim_tl; satırlar sol sırasıyla K-1 (455.40), K-2 (195.25), K-3 (364.50), K-4 (553.25); K-9'un teslim kaydı yok, iç birleşimde DÜŞER (sınır durumu: 150.00 TL'lik teslim edilmemiş tahsilat tabloda hiç görünmez, açık olarak raporlanmaz). table-column-subtract fark_tl = kapida_tl − teslim_tl, kesin, kesir basamağı iki işlenenin büyüğü: K-1 465.40 − 455.40 = 10.00; K-2 195.25 − 195.25 = 0.00 (sıfır fark, -0.00 yazılmaz); K-3 352.50 − 364.50 = -12.00; K-4 578.75 − 553.25 = 25.50. table-threshold-flag fark_tl, lower -10, upper 10, eşikler dahil, sayısal karşılaştırma: K-1 10.00 = üst eşik → ok (sınır durumu); K-2 0.00 → ok; K-3 -12.00 < -10 → low (fazla teslim); K-4 25.50 > 10 → high (eksik teslim). table-xlsx-write: sayfa Kapida odeme, başlık ve 4 satır; kapida_tl, teslim_tl, fark_tl sayı hücresi, kurye ve durum metin. Veriler uydurma örnektir: gönderi, kurye, bölge, depo, durak ve müşteri kodları, adresler, koordinatlar, mesafeler, ücretler, tutarlar, tarihler ve saatler gerçek değer değildir; kişi adı, gerçek adres ve telefon yoktur.",
+  "sayfa": "Kapida odeme",
+  "columns": [
+    "kurye",
+    "kapida_tl",
+    "teslim_tl",
+    "fark_tl",
+    "durum"
+  ],
+  "rows": [
+    [
+      "K-1",
+      "465.40",
+      "455.40",
+      "10.00",
+      "ok"
+    ],
+    [
+      "K-2",
+      "195.25",
+      "195.25",
+      "0.00",
+      "ok"
+    ],
+    [
+      "K-3",
+      "352.50",
+      "364.50",
+      "-12.00",
+      "low"
+    ],
+    [
+      "K-4",
+      "578.75",
+      "553.25",
+      "25.50",
+      "high"
+    ]
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı (gün farkı datetime ile, ortalama ve standart sapma Fraction ve sözleşmedeki 50 basamaklı decimal bağlamıyla kendi betiğimle denetlendi). İnsan kaynakları verileri uydurma örnektir: çalışan, aday, departman ve pozisyon kodları, tarihler, ücretler, hizmet günleri ve eğitim saatleri gerçek değildir; gerçek kişi ya da kurum yoktur. Hiçbir çıktı bordro, resmî izin hesabı, kıdem tazminatı hesabı, işe alım kararı ya da hukuki görüş değildir. csv-table-read: 7 satır. date-diff-days (kabul − ilan, takvim günü): AD-21 2026-01-12 → 2026-02-09 = 28; AD-22 2026-03-02 → 2026-03-02 = 0; AD-23 2026-02-16 → 2026-03-27 = 39; AD-31 2025-12-08 → 2026-01-19 = 42; AD-32 2026-06-01 → 2026-07-16 = 45; AD-41 2026-08-24 → 2026-09-21 = 28; AD-42 2026-09-03 → 2026-11-03 = 61. Sınır durumları: AD-22 aynı gün kabul → 0; AD-21 ve AD-23 ay geçişi (2026 artık yıl değil, şubat 28 gün); AD-31 yıl geçişi; AD-42 iki ay geçişi. table-column-stats (value_columns [gun], group_column departman, decimals 2; gruplar ilk görülme sırasıyla; her grupta n ≥ 2, boş stdev yok): DP-07: gün 28, 0, 39; n = 3; μ = 67/3 = 22.333333… → 22.33; V = Σ(x−μ)²/2 = 1213/3 = 404.333333…; s = √V = 20.108041… → 20.11; min 0, max 39; DP-03: gün 42, 45; n = 2; μ = 87/2 = 43.500000… → 43.50; V = Σ(x−μ)²/1 = 9/2 = 4.500000…; s = √V = 2.1213203… → 2.12; min 42, max 45; DP-11: gün 28, 61; n = 2; μ = 89/2 = 44.500000… → 44.50; V = Σ(x−μ)²/1 = 1089/2 = 544.500000…; s = √V = 23.334523… → 23.33; min 28, max 61. min ve max en kısa biçimde yuvarlamasız; column hücresi gun. Çıkış sütunları departman, column, count, min, max, mean, stdev; aday ve tarih sütunları düşer. table-xlsx-write: sayfa Ise alim suresi, başlık ve 3 satır; count, min, max, mean, stdev sayı hücresi.",
+  "sayfa": "Ise alim suresi",
+  "columns": [
+    "departman",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev"
+  ],
+  "rows": [
+    [
+      "DP-07",
+      "gun",
+      "3",
+      "0",
+      "39",
+      "22.33",
+      "20.11"
+    ],
+    [
+      "DP-03",
+      "gun",
+      "2",
+      "42",
+      "45",
+      "43.50",
+      "2.12"
+    ],
+    [
+      "DP-11",
+      "gun",
+      "2",
+      "28",
+      "61",
+      "44.50",
+      "23.33"
+    ]
+  ]
+}

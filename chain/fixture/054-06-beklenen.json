@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kurlar gerçek kur değildir, resmi bir kaynaktan alınmamıştır; çıktı gümrük kıymeti tespiti ya da vergi görüşü değildir. csv-table-read (ayraç virgül): fatura 8 satır, kur 4 satır, hücreler metin. table-join (keys [para_birimi], iç birleşim): sütunlar kalem, para_birimi, tutar, kur; satırlar fatura sırasıyla. Sınır: F-5 JPY kur tablosunda yok → düşer; GBP kuru hiçbir kalemle eşleşmez, sonuca girmez; 7 satır kalır. table-column-multiply tutar_try = tutar × kur, 6 kesir, half_up (tutar en çok 2, kur en çok 4 kesir basamaklı olduğundan çarpım en çok 6 kesirlidir; bu adımda yuvarlama olmaz, sıfırla 6 basamağa doldurulur): F-1 1250.00 × 34.5250 = 43156.25 → 43156.250000; F-2 980.40 × 36.1840 = 35474.7936 → 35474.793600; F-3 2500.50 × 1 = 2500.50 → 2500.500000 (TRY, kur 1); F-4 13.00 × 34.5250 = 448.825 → 448.825000; F-6 0.50 × 36.1840 = 18.092 → 18.092000; F-7 100.10 × 34.5250 = 3455.9525 → 3455.952500; F-8 2750.25 × 36.1840 = 99515.046 → 99515.046000. table-column-round tutar_try, 2 kesir, half_up (tam yarıda sıfırdan uzağa), yerinde: 43156.250000 → 43156.25; 35474.793600 → 35474.79 (atılan 0.0036 < 0.005); 2500.500000 → 2500.50; 448.825000 → 448.83 (TAM YARI: atılan 0.005; half_up yukarı, half_even olsaydı 448.82); 18.092000 → 18.09; 3455.952500 → 3455.95 (atılan 0.0025 < 0.005); 99515.046000 → 99515.05 (atılan 0.006 ≥ 0.005). Diğer sütunlar ve sıra değişmez. table-xlsx-write: sayfa 'Doviz cevrimi', başlık ve 7 satır; tutar, kur, tutar_try sayı hücresi (en çok 7 anlamlı basamak), kalem ve para_birimi metin.",
+  "sayfa": "Doviz cevrimi",
+  "columns": [
+    "kalem",
+    "para_birimi",
+    "tutar",
+    "kur",
+    "tutar_try"
+  ],
+  "rows": [
+    [
+      "F-1",
+      "USD",
+      "1250.00",
+      "34.5250",
+      "43156.25"
+    ],
+    [
+      "F-2",
+      "EUR",
+      "980.40",
+      "36.1840",
+      "35474.79"
+    ],
+    [
+      "F-3",
+      "TRY",
+      "2500.50",
+      "1",
+      "2500.50"
+    ],
+    [
+      "F-4",
+      "USD",
+      "13.00",
+      "34.5250",
+      "448.83"
+    ],
+    [
+      "F-6",
+      "EUR",
+      "0.50",
+      "36.1840",
+      "18.09"
+    ],
+    [
+      "F-7",
+      "USD",
+      "100.10",
+      "34.5250",
+      "3455.95"
+    ],
+    [
+      "F-8",
+      "EUR",
+      "2750.25",
+      "36.1840",
+      "99515.05"
+    ]
+  ]
+}

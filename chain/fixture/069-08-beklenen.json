@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; hasta, personel ve ilaç kodları gerçek kişi, kurum ya da ürün değildir. Hiçbir çıktı tıbbi tanı, bakım planı, ilaç dozu önerisi ya da klinik karar değildir. 45 saatlik haftalık sınır uydurma örnek değerdir, mevzuattan alınmamıştır. csv-table-read: 12 satır. table-group-sum keys [personel, hafta], sum [saat] (tarih düşer; kesir basamağı gruptaki en çok kesir basamağı; ilk görülme sırası): (P-03, 2026-W50) 16 + 16 + 13.0 = 45.0 → '45.0'; (P-07, 2026-W50) 12 + 12 + 12.25 = 36.25; (P-11, 2026-W51) 16 + 16 + 16 = 48; (P-03, 2026-W51) 16 + 16 + 16.5 = 48.5. overtime-hours (weekly_limit '45'; normal = min(h, 45), fazla = max(0, h − 45); kesin, en kısa yazım): P-03 W50 45.0 sınıra tam eşit (sayısal karşılaştırma, 45.0 = 45) → normal '45', fazla '0' (sınır durumu; girdi hücresi '45.0' aynen kalır); P-07 W50 36.25 < 45 → '36.25', '0'; P-11 W51 48 → '45', 48 − 45 = '3'; P-03 W51 48.5 → '45', '3.5'. table-group-sum keys [personel], sum [saat, normal_hours, overtime_hours] (hafta düşer; sıra P-03, P-07, P-11): P-03 saat 45.0 + 48.5 = 93.5, normal 45 + 45 = 90, fazla 0 + 3.5 = 3.5; P-07 tek hafta: 36.25, 36.25, 0 (fazla mesaisi sıfır olan personel); P-11 tek hafta: 48, 45, 3. Denetim: her satırda normal + fazla = saat (90 + 3.5 = 93.5). table-xlsx-write: sayfa 'Fazla mesai'; saat, normal_hours, overtime_hours sayı hücresi.",
+  "sayfa": "Fazla mesai",
+  "columns": [
+    "personel",
+    "saat",
+    "normal_hours",
+    "overtime_hours"
+  ],
+  "rows": [
+    [
+      "P-03",
+      "93.5",
+      "90",
+      "3.5"
+    ],
+    [
+      "P-07",
+      "36.25",
+      "36.25",
+      "0"
+    ],
+    [
+      "P-11",
+      "48",
+      "45",
+      "3"
+    ]
+  ]
+}

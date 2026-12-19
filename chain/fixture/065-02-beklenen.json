@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır. date-diff-days (gelis_tarihi → muayene_tarihi, takvim günü): H-201 0; H-202 1; H-203 2; H-204 2026-12-03→12-06 = 3; H-206 0; H-207 12-07→12-11 = 4; H-208 1; H-209 2026-12-31→2027-01-01 = 1 (yıl geçişi). Sapma: acil bekleme gerçekte saat ve dakikayla ölçülür; date-diff-days yalnız tarih (YYYY-MM-DD) alır ve gün farkı verir, saat kısmı geçersizdir; bu yüzden aynı gün içindeki bekleme 0 gün görünür ve saat düzeyindeki fark ölçülemez. table-bucketize breaks [1, 3], labels [aynı gün, 1-2 gün, 3+ gün]; alt sınır dahil, üst sınır hariç: x < 1 → aynı gün; 1 ≤ x < 3 → 1-2 gün; x ≥ 3 → 3+ gün. Sınıra tam eşit değerler: H-202, H-208, H-209 bekleme 1 = b1 → 1-2 gün (aynı gün değil); H-204 bekleme 3 = b2 → 3+ gün (1-2 gün değil). Etiketler: H-201 aynı gün, H-202 1-2 gün, H-203 1-2 gün, H-204 3+ gün, H-206 aynı gün, H-207 3+ gün, H-208 1-2 gün, H-209 1-2 gün. table-group-count keys [bekleme_dilimi], output hasta_sayisi; diğer sütunlar düşer; sıra ilk görülme: aynı gün 2 (H-201, H-206), 1-2 gün 4 (H-202, H-203, H-208, H-209), 3+ gün 2 (H-204, H-207); toplam 8. Dilim sınırları uydurmadır, triyaj ya da bekleme süresi için mevzuattan veya kılavuzdan alınmamıştır. table-xlsx-write sayfa 'Acil bekleme', hasta_sayisi sayı hücresi, bekleme_dilimi metin. Veriler uydurma örnektir (hasta, servis, oda ve tarih değerleri gerçek değildir); eşik ve kapasite değerleri uydurmadır, mevzuattan ya da klinik kılavuzdan alınmamıştır. Çıktı klinik karar, tanı, kodlama denetimi, geri ödeme ya da kalite raporu değildir.",
+  "sayfa": "Acil bekleme",
+  "columns": [
+    "bekleme_dilimi",
+    "hasta_sayisi"
+  ],
+  "rows": [
+    [
+      "aynı gün",
+      "2"
+    ],
+    [
+      "1-2 gün",
+      "4"
+    ],
+    [
+      "3+ gün",
+      "2"
+    ]
+  ]
+}

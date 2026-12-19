@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır; çıktı resmî fatura, vergi beyanı ya da ticari karar değildir. csv-table-read (ayraç virgül): 7 satır. schedule-conflict-check (resource oda, job atama, start baslangic, end bitis; aralık [başlangıç, bitiş)): OD-21: AT-1 ve AT-3 aynı aralık [12-20 14:00, 12-23 12:00) → tam çakışma, kesişim 2026-12-20 14:00 – 2026-12-23 12:00 = 70 saat = 4200 dakika; AT-7 [12-22 14:00, 12-24 12:00) AT-1 ile ve AT-3 ile ayrı ayrı çakışır: kesişim 2026-12-22 14:00 – 2026-12-23 12:00 = 22 saat = 1320 dakika (her biri). OD-22: AT-4 [12-21 14:00, 12-23 12:00) AT-2 [12-19 14:00, 12-26 12:00) içinde (iç içe aralık) → kesişim AT-4'ün kendisi, 46 saat = 2760 dakika; AT-6 başlangıcı 2026-12-26 12:00 = AT-2 bitişi → uç uca değme, çakışma değil (sınır durumu); AT-4 ile AT-6 ayrık. OD-23: AT-5 tek; AT-1 ile aynı saatler ama farklı oda, çakışma yok. Her çift bir kez; job_a tabloda önce gelen satır. Sıra job_a satır sırası, eşitlikte job_b satır sırası: (AT-1, AT-3), (AT-1, AT-7), (AT-2, AT-4), (AT-3, AT-7). table-xlsx-write: sayfa Oda atama cakismasi, başlık ve 4 satır; overlap_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Oda atama cakismasi",
+  "columns": [
+    "oda",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "OD-21",
+      "AT-1",
+      "AT-3",
+      "2026-12-20 14:00",
+      "2026-12-23 12:00",
+      "4200"
+    ],
+    [
+      "OD-21",
+      "AT-1",
+      "AT-7",
+      "2026-12-22 14:00",
+      "2026-12-23 12:00",
+      "1320"
+    ],
+    [
+      "OD-22",
+      "AT-2",
+      "AT-4",
+      "2026-12-21 14:00",
+      "2026-12-23 12:00",
+      "2760"
+    ],
+    [
+      "OD-21",
+      "AT-3",
+      "AT-7",
+      "2026-12-22 14:00",
+      "2026-12-23 12:00",
+      "1320"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; ürün (SKU), lokasyon, raf, toplayıcı, sipariş, dalga, palet, irsaliye ve tedarikçi kodları, adetler, hacimler, süreler, saatler ve tarihler gerçek değer değildir; gerçek bir deponun verisi değildir. csv-table-read: toplama 9 satır, saat 5 satır, hücreler metin. table-group-sum keys [toplayici], sum_columns [satir_sayisi] (hepsi tam sayı, kesir yok): sıra ilk görülme T-1, T-2, T-3, T-5, T-4; T-1 120 + 150 + 90 = 360; T-2 81 + 130 = 211; T-3 200 + 110 = 310; T-5 60; T-4 70; siparis düşer. table-join left topla, right saat, keys [toplayici], iç birleşim: sütunlar toplayici, satir_sayisi, calisma_saat; satırlar sol sırasıyla. Sınır durumu: T-5'in saat kaydı yok, satırı DÜŞER (verim 0 ya da boş yazılmaz); saat tablosundaki T-9'un toplama kaydı yok, o da görünmez. Saat tablosunun kendi sırası (T-3, T-1, …) sonucu etkilemez. table-column-divide satir_saat = satir_sayisi / calisma_saat, 2 basamak half_up: T-1 360 / 7.5 = 48 → 48.00; T-2 211 / 8 = 26.375 → tam yarı → 26.38 (sınır durumu; half_even 26.38 ile aynı, 7 tek); T-3 310 / 7.75 = 40 → 40.00; T-4 70 / 6.25 = 11.2 → 11.20. table-xlsx-write: sayfa Toplama verimi, başlık ve 4 satır; satir_sayisi, calisma_saat, satir_saat sayı hücresi, toplayici metin; calisma_saat girdideki yazımıyla (7.5, 8, 7.75, 6.25) taşınır.",
+  "sayfa": "Toplama verimi",
+  "columns": [
+    "toplayici",
+    "satir_sayisi",
+    "calisma_saat",
+    "satir_saat"
+  ],
+  "rows": [
+    [
+      "T-1",
+      "360",
+      "7.5",
+      "48.00"
+    ],
+    [
+      "T-2",
+      "211",
+      "8",
+      "26.38"
+    ],
+    [
+      "T-3",
+      "310",
+      "7.75",
+      "40.00"
+    ],
+    [
+      "T-4",
+      "70",
+      "6.25",
+      "11.20"
+    ]
+  ]
+}

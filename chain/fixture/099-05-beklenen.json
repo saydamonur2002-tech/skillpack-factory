@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). csv-table-read: 10 satır. table-group-sum keys [alan], sum_columns [alinan_puan, en_yuksek_puan]; madde düşer; gruplar ilk görülme sırasıyla AL-41, AL-42, AL-43, AL-44: AL-41 8 + 9 + 7 = 24 / 10 + 10 + 10 = 30; AL-42 6 + 7 + 8 = 21 / 30; AL-43 10 + 9 = 19 / 20; AL-44 9 + 11 = 20 / 12 + 12 = 24. Toplamlar tam sayı (kesir basamağı yok). table-column-divide puan_orani = alinan_puan / en_yuksek_puan, 4 kesir, half_up: AL-41 24/30 = 0.8 → 0.8000; AL-42 21/30 = 0.7 → 0.7000; AL-43 19/20 = 0.95 → 0.9500; AL-44 20/24 = 5/6 = 0.83333… → 0.8333. Payda sıfır yok. table-threshold-flag column puan_orani, yalnız lower 0.8 (dahil, sayısal karşılaştırma: 0.8000 = 0.8): AL-41 0.8000 = eşik → ok (sınır durumu); AL-42 0.7000 < 0.8 → low; AL-43 → ok; AL-44 0.8333 → ok (upper yok). table-xlsx-write sayfa 'Denetim puani'; alinan_puan, en_yuksek_puan, puan_orani sayı hücresi; alan ve durum metin. Veriler uydurma örnektir (alan, m², verim, personel, rota, puan ve fiyat değerleri gerçek değildir); bu çıktı resmî fiyat teklifi, iş sözleşmesi, hijyen sertifikası, iş güvenliği değerlendirmesi ya da müşteri taahhüdü değildir.",
+  "sayfa": "Denetim puani",
+  "columns": [
+    "alan",
+    "alinan_puan",
+    "en_yuksek_puan",
+    "puan_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "AL-41",
+      "24",
+      "30",
+      "0.8000",
+      "ok"
+    ],
+    [
+      "AL-42",
+      "21",
+      "30",
+      "0.7000",
+      "low"
+    ],
+    [
+      "AL-43",
+      "19",
+      "20",
+      "0.9500",
+      "ok"
+    ],
+    [
+      "AL-44",
+      "20",
+      "24",
+      "0.8333",
+      "ok"
+    ]
+  ]
+}

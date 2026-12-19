@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler (rezervasyon, oda, misafir, tarih, tutar, oran, maliyet) uydurma örnektir; çıktı resmî fatura, vergi beyanı ya da ticari karar değildir. csv-table-read: 11 satır. table-group-count say_durum (keys [kanal, durum], adet; ilk görülme sırası): (web, gerceklesti) RZ-21, RZ-26, RZ-29 → 3; (acente, iptal) RZ-22, RZ-27 → 2; (web, iptal) RZ-23 → 1; (telefon, gerceklesti) RZ-24, RZ-28 → 2; (acente, gerceklesti) RZ-25, RZ-30, RZ-31 → 3; rezervasyon sütunu düşer. table-group-count say_toplam (keys [kanal], toplam): web 4, acente 5, telefon 2. table-join (keys [kanal], iç birleşim): sütunlar kanal, durum, adet, toplam; satırlar say_durum sırasıyla, her biri tek eşleşmeyle. table-column-divide (adet / toplam, 4 kesir, half_up): web gerceklesti 3/4 = 0.7500; acente iptal 2/5 = 0.4000; web iptal 1/4 = 0.2500; telefon gerceklesti 2/2 = 1.0000; acente gerceklesti 3/5 = 0.6000. Sınır durumu: telefon kanalında hiç iptal yok; sayımda (telefon, iptal) grubu oluşmadığı için tabloda telefon iptal satırı yoktur (0.0000 satırı çıkmaz), telefonun iptal oranı 0 olarak okunur ve tek satırı gerceklesti 1.0000'dır. Kanal iptal oranları: acente 0.4000, web 0.2500. Sıfır payda oluşmaz (toplam her kanalda ≥ 1). table-xlsx-write: sayfa Iptal orani, başlık ve 5 satır; adet, toplam, oran sayı hücresi.",
+  "sayfa": "Iptal orani",
+  "columns": [
+    "kanal",
+    "durum",
+    "adet",
+    "toplam",
+    "oran"
+  ],
+  "rows": [
+    [
+      "web",
+      "gerceklesti",
+      "3",
+      "4",
+      "0.7500"
+    ],
+    [
+      "acente",
+      "iptal",
+      "2",
+      "5",
+      "0.4000"
+    ],
+    [
+      "web",
+      "iptal",
+      "1",
+      "4",
+      "0.2500"
+    ],
+    [
+      "telefon",
+      "gerceklesti",
+      "2",
+      "2",
+      "1.0000"
+    ],
+    [
+      "acente",
+      "gerceklesti",
+      "3",
+      "5",
+      "0.6000"
+    ]
+  ]
+}

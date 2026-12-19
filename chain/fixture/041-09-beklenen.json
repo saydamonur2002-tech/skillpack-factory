@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı (çarpımlar ayrıca kendi Fraction hesabımla denetlendi). Veriler uydurma örnektir: sipariş, müşteri, ürün ve kargo kodları, tarihler, tutarlar, oranlar ve desiler gerçek değer değildir; gerçek bir pazar yerinin komisyon tablosundan ya da bir firmanın verisinden alınmamıştır. csv-table-read (ayraç virgül): 7 satır, hücreler metin. table-column-multiply indirim_tutari = liste_fiyati × indirim_katsayisi, kesin çarpım, sonra 2 kesir basamağına half_up: U-21: 24.90 × 0.15 = 3.735 → tam yarı, half_up → 3.74; U-22: 99.90 × 0.25 = 24.975 → tam yarı, half_up → 24.98; U-23: 49.5 × 0.20 = 9.9 → 9.90; U-24: 120 × 0.10 = 12 → 12.00; U-25: 15.00 × 0 = 0 → 0.00; U-26: 7.99 × 1 = 7.99 → 7.99 (tam indirim); U-27: 33.30 × 0.05 = 1.665 → tam yarı, half_up → 1.67 (sınır durumu: half_even olsaydı 1.66, 6 çift). table-column-subtract indirimli_fiyat = liste_fiyati − indirim_tutari (kesir basamağı iki işlenenin yazılı basamağının büyüğü): 24.90 − 3.74 = 21.16; 99.90 − 24.98 = 74.92; 49.5 − 9.90 = 39.60 (liste fiyatı 1 basamaklı, sonuç 2 basamaklı yazılır); 120 − 12.00 = 108.00; 15.00 − 0.00 = 15.00; 7.99 − 7.99 = 0.00 (sınır: sıfır fiyat); 33.30 − 1.67 = 31.63. table-xlsx-write: sayfa İndirim, başlık ve 7 satır; liste_fiyati, indirim_katsayisi, indirim_tutari, indirimli_fiyat sayı hücresi; urun metin.",
+  "sayfa": "İndirim",
+  "columns": [
+    "urun",
+    "liste_fiyati",
+    "indirim_katsayisi",
+    "indirim_tutari",
+    "indirimli_fiyat"
+  ],
+  "rows": [
+    [
+      "U-21",
+      "24.90",
+      "0.15",
+      "3.74",
+      "21.16"
+    ],
+    [
+      "U-22",
+      "99.90",
+      "0.25",
+      "24.98",
+      "74.92"
+    ],
+    [
+      "U-23",
+      "49.5",
+      "0.20",
+      "9.90",
+      "39.60"
+    ],
+    [
+      "U-24",
+      "120",
+      "0.10",
+      "12.00",
+      "108.00"
+    ],
+    [
+      "U-25",
+      "15.00",
+      "0",
+      "0.00",
+      "15.00"
+    ],
+    [
+      "U-26",
+      "7.99",
+      "1",
+      "7.99",
+      "0.00"
+    ],
+    [
+      "U-27",
+      "33.30",
+      "0.05",
+      "1.67",
+      "31.63"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 8 satır, hücreler metin. table-column-multiply agirlikli = katsayi × akts, 2 basamak half_up (çarpımlar kesin, yuvarlama gerekmez): OG-101 BLM-112 3.50 × 6 = 21.00, TUR-101 2.00 × 2 = 4.00; OG-102 MAT-101 3.00 × 7 = 21.00, BLM-112 3.50 × 6 = 21.00, FIZ-103 2.00 × 8 = 16.00; OG-103 FIZ-103 0.00 × 4 = 0.00 (FF, sıfır çarpım, sınır durumu), ING-102 3.00 × 6 = 18.00; OG-104 PRJ-401 4.00 × 3 = 12.00. table-group-sum keys [ogrenci], sum_columns [akts, agirlikli]: sütunlar ogrenci, akts, agirlikli; ders, harf_notu ve katsayi düşer; gruplar ilk görülme sırasıyla OG-101, OG-102, OG-103, OG-104; akts tam sayı metinleri olduğu için toplam kesirsiz, agirlikli 2 kesir basamaklı: OG-101 6 + 2 = 8, 21.00 + 4.00 = 25.00; OG-102 7 + 6 + 8 = 21, 21.00 + 21.00 + 16.00 = 58.00; OG-103 4 + 6 = 10, 0.00 + 18.00 = 18.00; OG-104 3, 12.00. table-column-divide gano = agirlikli / akts, 2 basamak half_up: OG-101 25/8 = 3.125 → tam yarı, sıfırdan uzağa → 3.13 (sınır durumu; half_even olsaydı 3.12); OG-102 58/21 = 2.761904… (kesirli, devirli) → 2.76; OG-103 18/10 = 1.8 → 1.80 (FF dersinin AKTS'si paydaya girer); OG-104 12/3 = 4 → 4.00 (üst uç). Harf notu katsayıları uydurmadır, yönetmelikten alınmamıştır; veriler uydurma örnektir. Çıktı resmî transkript ya da not belgesi değildir. table-xlsx-write: sayfa GANO, başlık ve 4 satır; akts, agirlikli, gano sayı hücresi, ogrenci metin.",
+  "sayfa": "GANO",
+  "columns": [
+    "ogrenci",
+    "akts",
+    "agirlikli",
+    "gano"
+  ],
+  "rows": [
+    [
+      "OG-101",
+      "8",
+      "25.00",
+      "3.13"
+    ],
+    [
+      "OG-102",
+      "21",
+      "58.00",
+      "2.76"
+    ],
+    [
+      "OG-103",
+      "10",
+      "18.00",
+      "1.80"
+    ],
+    [
+      "OG-104",
+      "3",
+      "12.00",
+      "4.00"
+    ]
+  ]
+}

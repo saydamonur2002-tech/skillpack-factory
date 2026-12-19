@@ -1,0 +1,408 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261218T103933Z-e67cb419",
+  "plan": {
+    "name": "062-04-fatura-tahsilat-eslestirme",
+    "version": "0.1.0",
+    "sha256": "aa8c53b8a5f8eb24a02165b8068022fa26840c9cca03a07566f0cabe9b748132"
+  },
+  "inputs": {
+    "tahsilat_csv": {
+      "sha256": "96c16c17ccc68cf283c0ef74b7b553231ef0f4bcd5884986afbed5aee6f6438f"
+    },
+    "fatura_csv": {
+      "sha256": "aa537629773b9fee1d45c2cfe94623adb387c7e505c51683432af404875befc3"
+    }
+  },
+  "validation": [],
+  "steps": [
+    {
+      "id": "oku_tahsilat",
+      "skill": {
+        "name": "csv-table-read",
+        "version": "0.1.0",
+        "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696"
+      },
+      "request_bytes": 240,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 315,
+          "wall_ms": 325,
+          "response_sha256": "a204cae150c34820faaf0c8ae5d5bc4923fa95868d3241a2b12da0a154486ef1",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 150,
+          "max_rss_kb": 20560
+        }
+      ],
+      "request_sha256": "15c14f15479ae32300c3b65cdfa92e56bebdc93cb7982efcaa4d5aa0f2f8a272",
+      "started_at": "2026-12-18T10:39:33.954Z",
+      "wall_ms": 325,
+      "cpu_ms": 150,
+      "max_rss_kb": 20560,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "a204cae150c34820faaf0c8ae5d5bc4923fa95868d3241a2b12da0a154486ef1",
+      "finished_at": "2026-12-18T10:39:34.279Z"
+    },
+    {
+      "id": "oku_fatura",
+      "skill": {
+        "name": "csv-table-read",
+        "version": "0.1.0",
+        "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696"
+      },
+      "request_bytes": 204,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 279,
+          "wall_ms": 205,
+          "response_sha256": "b52da35e4f70f2a30a444acfb4e1cf5a8d4b49bb65e2dbafad131f41a63ceeaa",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 187,
+          "max_rss_kb": 20600
+        }
+      ],
+      "request_sha256": "cb64ecb09ec140885c46774a1b905f1c68185c8d3fd61fb8780d065cb82dd9d3",
+      "started_at": "2026-12-18T10:39:34.279Z",
+      "wall_ms": 205,
+      "cpu_ms": 187,
+      "max_rss_kb": 20600,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "b52da35e4f70f2a30a444acfb4e1cf5a8d4b49bb65e2dbafad131f41a63ceeaa",
+      "finished_at": "2026-12-18T10:39:34.484Z"
+    },
+    {
+      "id": "esle",
+      "skill": {
+        "name": "bank-reconciliation-match",
+        "version": "0.1.0",
+        "archive_sha256": "bf35ce7c2440cca758cee2e291c5c4c88c2283bce216fe69dd9a0e78adefcaac"
+      },
+      "request_bytes": 969,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 509,
+          "wall_ms": 341,
+          "response_sha256": "efd68b39388e05b7f57d654067d157a3ec4e032f73c43d5cdd66bc8c078ec567",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 150,
+          "max_rss_kb": 20840
+        }
+      ],
+      "request_sha256": "5016a45f350f0702cb52f5b4913d7a7241ffb2219bad6135efb445c7998f398c",
+      "started_at": "2026-12-18T10:39:34.484Z",
+      "wall_ms": 341,
+      "cpu_ms": 150,
+      "max_rss_kb": 20840,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "efd68b39388e05b7f57d654067d157a3ec4e032f73c43d5cdd66bc8c078ec567",
+      "finished_at": "2026-12-18T10:39:34.824Z"
+    },
+    {
+      "id": "yaz",
+      "skill": {
+        "name": "table-xlsx-write",
+        "version": "0.1.0",
+        "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b"
+      },
+      "request_bytes": 540,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 7420,
+          "wall_ms": 320,
+          "response_sha256": "ff3a710fba389ff3c9ca78db91c48f0e0b05770e104fb9c3eb2e52b0f8d99f67",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 157,
+          "max_rss_kb": 20600
+        }
+      ],
+      "request_sha256": "f70347f095c3aad405d378565c27a2c7c4245a131b595f97b46b4aae6075a129",
+      "started_at": "2026-12-18T10:39:34.825Z",
+      "wall_ms": 320,
+      "cpu_ms": 157,
+      "max_rss_kb": 20600,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "ff3a710fba389ff3c9ca78db91c48f0e0b05770e104fb9c3eb2e52b0f8d99f67",
+      "finished_at": "2026-12-18T10:39:35.144Z"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "tablo",
+      "file": "tablo.json",
+      "bytes": 882,
+      "sha256": "6bc3767d7a472f5533610bbf46dd55b3cbf06c9ab68cab67fc2a8a6637f1afdc"
+    },
+    {
+      "name": "calisma_kitabi",
+      "file": "fatura-tahsilat-eslestirme.xlsx",
+      "bytes": 5535,
+      "sha256": "e546a58c6c230b307f9827016c1056e3c58790e9f84be87b6de7a1ca9f6c1898"
+    }
+  ],
+  "status": "completed",
+  "report": {
+    "total_wall_ms": 1223,
+    "counts": {
+      "basarili": 4,
+      "basarisiz": 0,
+      "atlandi": 0,
+      "iptal": 0
+    },
+    "steps": [
+      {
+        "step": "oku_tahsilat",
+        "skill": "csv-table-read 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 325
+      },
+      {
+        "step": "oku_fatura",
+        "skill": "csv-table-read 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 205
+      },
+      {
+        "step": "esle",
+        "skill": "bank-reconciliation-match 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 341
+      },
+      {
+        "step": "yaz",
+        "skill": "table-xlsx-write 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 320
+      }
+    ]
+  },
+  "events": [
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 1,
+      "at": "2026-12-18T10:39:33.923Z",
+      "event": "run_started",
+      "plan": "062-04-fatura-tahsilat-eslestirme",
+      "plan_version": "0.1.0"
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 2,
+      "at": "2026-12-18T10:39:33.954Z",
+      "event": "step_started",
+      "step": "oku_tahsilat",
+      "skill": "csv-table-read",
+      "skill_version": "0.1.0",
+      "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 3,
+      "at": "2026-12-18T10:39:33.954Z",
+      "event": "attempt_started",
+      "step": "oku_tahsilat",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 4,
+      "at": "2026-12-18T10:39:34.279Z",
+      "event": "attempt_finished",
+      "step": "oku_tahsilat",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 5,
+      "at": "2026-12-18T10:39:34.279Z",
+      "event": "step_finished",
+      "step": "oku_tahsilat",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 325
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 6,
+      "at": "2026-12-18T10:39:34.279Z",
+      "event": "step_started",
+      "step": "oku_fatura",
+      "skill": "csv-table-read",
+      "skill_version": "0.1.0",
+      "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 7,
+      "at": "2026-12-18T10:39:34.279Z",
+      "event": "attempt_started",
+      "step": "oku_fatura",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 8,
+      "at": "2026-12-18T10:39:34.483Z",
+      "event": "attempt_finished",
+      "step": "oku_fatura",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 9,
+      "at": "2026-12-18T10:39:34.484Z",
+      "event": "step_finished",
+      "step": "oku_fatura",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 205
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 10,
+      "at": "2026-12-18T10:39:34.484Z",
+      "event": "step_started",
+      "step": "esle",
+      "skill": "bank-reconciliation-match",
+      "skill_version": "0.1.0",
+      "archive_sha256": "bf35ce7c2440cca758cee2e291c5c4c88c2283bce216fe69dd9a0e78adefcaac",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 11,
+      "at": "2026-12-18T10:39:34.484Z",
+      "event": "attempt_started",
+      "step": "esle",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 12,
+      "at": "2026-12-18T10:39:34.824Z",
+      "event": "attempt_finished",
+      "step": "esle",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 13,
+      "at": "2026-12-18T10:39:34.824Z",
+      "event": "step_finished",
+      "step": "esle",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 341
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 14,
+      "at": "2026-12-18T10:39:34.825Z",
+      "event": "step_started",
+      "step": "yaz",
+      "skill": "table-xlsx-write",
+      "skill_version": "0.1.0",
+      "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 15,
+      "at": "2026-12-18T10:39:34.825Z",
+      "event": "attempt_started",
+      "step": "yaz",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 16,
+      "at": "2026-12-18T10:39:35.144Z",
+      "event": "attempt_finished",
+      "step": "yaz",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 17,
+      "at": "2026-12-18T10:39:35.144Z",
+      "event": "step_finished",
+      "step": "yaz",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 320
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 18,
+      "at": "2026-12-18T10:39:35.145Z",
+      "event": "output_written",
+      "output": "tablo",
+      "file": "tablo.json"
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 19,
+      "at": "2026-12-18T10:39:35.145Z",
+      "event": "output_written",
+      "output": "calisma_kitabi",
+      "file": "fatura-tahsilat-eslestirme.xlsx"
+    },
+    {
+      "run_id": "run-20261218T103933Z-e67cb419",
+      "seq": 20,
+      "at": "2026-12-18T10:39:35.145Z",
+      "event": "run_finished",
+      "status": "completed"
+    }
+  ],
+  "worker_starts": 4,
+  "resources": {
+    "workers_cpu_ms": 644,
+    "workers_max_rss_kb": 20840,
+    "executor_cpu_ms": 227,
+    "executor_max_rss_kb": 28336,
+    "output_bytes": 6417,
+    "external_calls": 0
+  }
+}

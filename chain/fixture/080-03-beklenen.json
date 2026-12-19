@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler ve 20000 eşiği uydurmadır; çıktı resmî fatura, vergi beyanı ya da ticari karar değildir; konaklama vergisi hesaplanmaz. Departman kodları: ODA oda, YIC yiyecek-içecek, SPA, CMS çamaşırhane, TRF transfer. csv-table-read (ayraç virgül): 11 satır. table-group-sum (keys [departman], sum_columns [tutar]): tarih sütunu düşer; sıra ilk görülme. ODA: 14200.00 + 15800.75 = 30000.75; YIC: 8400.00 + 11600 = 20000.00 (karışık kesir basamağı, en çok 2); SPA: 3250.00 + 2900.00 + (−150.00 iade) = 6000.00; CMS: 640.00 + 720.00 = 1360.00; TRF: 9800.00 + 12400.00 = 22200.00. table-filter-rows (tutar gt 20000, type decimal, sayısal karşılaştırma): ODA 30000.75 > 20000 kalır; YIC 20000.00 = 20000 sayısal olarak eşit, gt sağlanmaz, düşer (sınır durumu); SPA 6000.00 ve CMS 1360.00 düşer; TRF 22200.00 kalır. Kalan satırlar girdideki sırasıyla, hücreler aynen: ODA, TRF. table-xlsx-write: sayfa Departman geliri, başlık ve 2 satır; tutar sayı hücresi, departman metin.",
+  "sayfa": "Departman geliri",
+  "columns": [
+    "departman",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "ODA",
+      "30000.75"
+    ],
+    [
+      "TRF",
+      "22200.00"
+    ]
+  ]
+}

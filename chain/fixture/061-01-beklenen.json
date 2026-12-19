@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir: sözleşme, kiracı, ekipman, kira, oran, tarih ve vade değerleri gerçek değildir; kısa kodlar kullanılmıştır. Bütün oranlar uydurma değerdir; mevzuattan, IFRS 16/TFRS 16 metninden ya da BDDK verilerinden alınmamıştır. Çıktı muhasebe, denetim, vergi ya da hukuki görüş değildir. csv-table-read: 1 satır (bir satır bir sözleşme; ekipman sütunu plana taşınmaz). loan-amortization-schedule (decimals 2, half_up): L-01: P = 84000.00, i = 0.0175, n = 6; A = P·i/(1 − (1+i)^−n) = 14869.894747… → 14869.89. k=1: I = R(1470) = 1470.00; C = 14869.89 − 1470.00 = 13399.89; B = 70600.11. k=2: I = R(1235.501925) = 1235.50; C = 14869.89 − 1235.50 = 13634.39; B = 56965.72. k=3: I = R(996.9001) = 996.90; C = 14869.89 − 996.90 = 13872.99; B = 43092.73. k=4: I = R(754.122775) = 754.12; C = 14869.89 − 754.12 = 14115.77; B = 28976.96. k=5: I = R(507.0968) = 507.10; C = 14869.89 − 507.10 = 14362.79; B = 14614.17. k=6 (son): I = R(255.747975) = 255.75; C = B5 = 14614.17; T = 255.75 + 14614.17 = 14869.92 (A'ya göre +0.03); B = 0.00. Denetim: ΣC = 84000.00 = P; ΣT = 89219.37 = ΣI 5219.37 + P. Son taksit 14869.92, eşit taksit 14869.89'den 0.03 fazladır: kesin taksit 14869.894747… aşağı yuvarlandığı için ilk beş dönemde her ay kesin taksitten biraz az anapara ödenir; biriken fark son dönemde C₆ = B₅ (kalan borcun tamamı) kuralıyla son taksite eklenerek kapanır. table-xlsx-write: sayfa 'Odeme plani', başlık + 6 satır; period, payment, interest, principal_paid, balance sayı hücresi, sozlesme metin.",
+  "sayfa": "Odeme plani",
+  "columns": [
+    "sozlesme",
+    "period",
+    "payment",
+    "interest",
+    "principal_paid",
+    "balance"
+  ],
+  "rows": [
+    [
+      "L-01",
+      "1",
+      "14869.89",
+      "1470.00",
+      "13399.89",
+      "70600.11"
+    ],
+    [
+      "L-01",
+      "2",
+      "14869.89",
+      "1235.50",
+      "13634.39",
+      "56965.72"
+    ],
+    [
+      "L-01",
+      "3",
+      "14869.89",
+      "996.90",
+      "13872.99",
+      "43092.73"
+    ],
+    [
+      "L-01",
+      "4",
+      "14869.89",
+      "754.12",
+      "14115.77",
+      "28976.96"
+    ],
+    [
+      "L-01",
+      "5",
+      "14869.89",
+      "507.10",
+      "14362.79",
+      "14614.17"
+    ],
+    [
+      "L-01",
+      "6",
+      "14869.92",
+      "255.75",
+      "14614.17",
+      "0.00"
+    ]
+  ]
+}

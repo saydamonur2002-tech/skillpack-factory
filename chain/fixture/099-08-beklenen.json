@@ -1,0 +1,24 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (kodlar, miktarlar, tarihler gerçek değildir); çıktı resmî fiyat teklifi, iş sözleşmesi, hijyen sertifikası, iş güvenliği değerlendirmesi ya da müşteri taahhüdü değildir. csv-table-read: iş 12 satır, şikâyet 4 satır. table-group-count (keys [sube], ilk görülme sırası, diğer sütunlar düşer): iş → SB-2 3 (IS-11, IS-16, IS-19), SB-1 8 (IS-12, 13, 15, 17, 18, 20, 21, 22), SB-3 1 (IS-14); şikâyet → SB-1 1, SB-2 3. table-join (keys [sube], iç birleşim, left sırası): SB-2 (3, 3), SB-1 (8, 1); SB-3'ün şikâyeti yok, sağ tabloda eşi olmadığından iç birleşimde sessizce düşer (sınır durumu; oranı 0 olarak raporda görünmez). Sütunlar sube, is_sayisi, sikayet_sayisi. table-column-divide (sikayet_sayisi / is_sayisi, 2 basamak, half_up): SB-2 3/3 = 1 → 1.00 (bütün işler şikâyetli); SB-1 1/8 = 0.125 → tam yarı, half_up → 0.13 (sınır durumu; half_even olsaydı 0.12). Sıfır payda yok. table-xlsx-write: sayfa Şikâyet oranı, başlık ve 2 satır; is_sayisi, sikayet_sayisi, sikayet_orani sayı hücresi, sube metin.",
+  "sayfa": "Şikâyet oranı",
+  "columns": [
+    "sube",
+    "is_sayisi",
+    "sikayet_sayisi",
+    "sikayet_orani"
+  ],
+  "rows": [
+    [
+      "SB-2",
+      "3",
+      "3",
+      "1.00"
+    ],
+    [
+      "SB-1",
+      "8",
+      "1",
+      "0.13"
+    ]
+  ]
+}

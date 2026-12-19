@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle kendi betiğimle denetlendi). İnsan kaynakları verileri uydurma örnektir: çalışan, aday, departman ve pozisyon kodları, tarihler, ücretler, hizmet günleri ve eğitim saatleri gerçek değildir; gerçek kişi ya da kurum yoktur. Hiçbir çıktı bordro, resmî izin hesabı, kıdem tazminatı hesabı, işe alım kararı ya da hukuki görüş değildir. csv-table-read: 9 satır. Çalışan sayısı için CSV her çalışana tek satır ve 1 değerli adet sütunu taşır; table-group-sum bu sütunu da toplar (iki dal ve table-join gerekmez). table-group-sum (keys [departman], sum_columns [egitim_saat, adet]; toplam yuvarlanmaz, kesir basamağı gruptaki en çok kesir basamağı kadar; gruplar ilk görülme sırasıyla; calisan sütunu düşer): DP-07: 12.25 + 8.75 + 6 = 27.00 (en çok 2 kesir basamağı), adet 3; 27.00 / 3 = 9.00 → 9.00; DP-03: 4.25 + 6 = 10.25 (en çok 2 kesir basamağı), adet 2; 10.25 / 2 = 5.125 → 5.13; DP-11: 3.75 + 7.00 + 9.5 = 20.25 (en çok 2 kesir basamağı), adet 3; 20.25 / 3 = 6.75 → 6.75; DP-14: 2.75 = 2.75 (en çok 2 kesir basamağı), adet 1; 2.75 / 1 = 2.75 → 2.75. Sınır durumları: çeyrek saatler (12.25, 8.75, 4.25, 3.75, 2.75); DP-03 10.25 / 2 = 5.125 tam yarı → half_up 5.13; DP-14 tek çalışan (payda 1); payda hiçbir grupta sıfır değil. table-column-divide (egitim_saat / adet, decimals 2, half_up) sonucu saat_kisi_basi sütunu olarak en sona ekler. table-xlsx-write: sayfa Egitim saati, başlık ve 4 satır; egitim_saat, adet, saat_kisi_basi sayı hücresi.",
+  "sayfa": "Egitim saati",
+  "columns": [
+    "departman",
+    "egitim_saat",
+    "adet",
+    "saat_kisi_basi"
+  ],
+  "rows": [
+    [
+      "DP-07",
+      "27.00",
+      "3",
+      "9.00"
+    ],
+    [
+      "DP-03",
+      "10.25",
+      "2",
+      "5.13"
+    ],
+    [
+      "DP-11",
+      "20.25",
+      "3",
+      "6.75"
+    ],
+    [
+      "DP-14",
+      "2.75",
+      "1",
+      "2.75"
+    ]
+  ]
+}

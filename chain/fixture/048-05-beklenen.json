@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: araç, sürücü kodları, km'ler, litreler, tutarlar, tarihler ve puanlar gerçek değer değildir. csv-table-read (ayraç virgül): 11 satır. table-group-sum keys [surucu], sum_columns [ceza_puani]; tarih ve olay düşer; sıra ilk görülme S-3, S-5, S-1, S-2, S-4; kesir basamağı gruptaki en çok basamak: S-3 4 + 2 = 6; S-5 3 + 5 + 4 = 12; S-1 6 + 2.5 = 8.5; S-2 1.5 + 6 + 4.5 = 12.0 (gruptaki en uzun kesir 1 basamak, 12.0 yazılır); S-4 tek kayıt 9. table-sort-rows keys [{ceza_puani, desc, decimal}]: sayısal karşılaştırma, 12 = 12.0 (sözleşme: 1.0 = 1) → S-5 ile S-2 eşit puanlı; sıralama kararlı, eşitler girdideki sıralarını korur (desc için de) → S-5 (girdide 2.) S-2'den (girdide 4.) önce (sınır durumu; ad sırasına göre değil). Ardından 9 (S-4), 8.5 (S-1), 6 (S-3). decimal tipi gerekli: text sıralamada '9' > '12' olurdu (sınır durumu). Sonuç: S-5 12, S-2 12.0, S-4 9, S-1 8.5, S-3 6. table-xlsx-write: sayfa 'Surucu puani', başlık ve 5 satır; ceza_puani sayı hücresi.",
+  "sayfa": "Surucu puani",
+  "columns": [
+    "surucu",
+    "ceza_puani"
+  ],
+  "rows": [
+    [
+      "S-5",
+      "12"
+    ],
+    [
+      "S-2",
+      "12.0"
+    ],
+    [
+      "S-4",
+      "9"
+    ],
+    [
+      "S-1",
+      "8.5"
+    ],
+    [
+      "S-3",
+      "6"
+    ]
+  ]
+}

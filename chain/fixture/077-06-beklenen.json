@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 9 satır, 5 sütun, hücreler metin. table-sort-rows keys [ilan_tarihi asc text]: sözleşmede tarih türü yok; YYYY-MM-DD metni kod noktası sırasıyla karşılaştırılır, bütün tarihler 4 haneli yıl ve 2 haneli ay/gün taşıdığından bu sıra takvim sırasıyla aynıdır. Sıra: 2026-11-03 IH-29, 2026-11-30 IH-22, 2026-12-01 IH-24 (ay geçişi), 2026-12-14 IH-21, 2026-12-28 IH-25, 2026-12-31 IH-27, 2027-01-04 IH-23, 2027-01-04 IH-26 (yıl geçişi; iki satır aynı tarihli, kararlılık gereği girdideki sıra IH-23 sonra IH-26), 2027-02-01 IH-28. table-filter-rows durum eq 'acik' (text, birebir dizgi eşitliği): IH-22 'kapali' ve IH-25 'iptal' düşer; IH-27 'Acik' büyük harfle başladığı için 'acik' ile eşit değil, düşer (sınır durumu). Kalan 6 satır sıralı düzeniyle: IH-29, IH-24, IH-21, IH-23, IH-26, IH-28; sütunlar değişmez. table-xlsx-write: sayfa 'Açık ihaleler', başlık + 6 satır, bütün hücreler metin (number_columns verilmedi). Veriler uydurma örnektir (idare, ihale, kalem, talep, tutar ve tarih değerleri gerçek değildir); ilan tarihleri ve durum değerleri uydurmadır, yürürlükteki mevzuatla karşılaştırılmamıştır. Çıktı resmî ihale kararı, hukuki görüş, teklif tavsiyesi ya da usulsüzlük tespiti değildir.",
+  "sayfa": "Açık ihaleler",
+  "columns": [
+    "ihale",
+    "idare",
+    "alim_turu",
+    "ilan_tarihi",
+    "durum"
+  ],
+  "rows": [
+    [
+      "IH-29",
+      "ID-12",
+      "mal",
+      "2026-11-03",
+      "acik"
+    ],
+    [
+      "IH-24",
+      "ID-13",
+      "mal",
+      "2026-12-01",
+      "acik"
+    ],
+    [
+      "IH-21",
+      "ID-11",
+      "mal",
+      "2026-12-14",
+      "acik"
+    ],
+    [
+      "IH-23",
+      "ID-11",
+      "yapim",
+      "2027-01-04",
+      "acik"
+    ],
+    [
+      "IH-26",
+      "ID-13",
+      "mal",
+      "2027-01-04",
+      "acik"
+    ],
+    [
+      "IH-28",
+      "ID-14",
+      "yapim",
+      "2027-02-01",
+      "acik"
+    ]
+  ]
+}

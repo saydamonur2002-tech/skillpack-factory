@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. UYARI: doyma tablosu (015-08-doyma.csv) UYDURMA ÖRNEK DEĞERDİR, gerçek buhar tablosu (IAPWS-IF97) değildir; yalnız aradeğerleme kuralını sınamak içindir, sonuçlar fiziksel buhar özelliği olarak kullanılamaz. csv-table-read: ölçüm 7 satır, doyma tablosu 4 satır (kaynak sütunu kullanılmaz, denetlenmez). steam-properties (anahtar P_bar 1 < 3 < 6 < 10; hg verilmiş, hfg = hg − hf kesin aradeğerlenmiş değerlerden; entalpi 1, vg 4 basamak half_up): K1 p = 1 alt sınırla tam eşleşme (sınır, tablo içi) → hf 400, hg 2600, hfg 2200, vg 1.6 → 400.0, 2200.0, 2600.0, 1.6000. K2 2.15 (1–3): hf = 400 + 1.15·160/2 = 492; hg = 2600 + 1.15·120/2 = 2669; hfg = 2177; vg = 1.6 − 1.15·1.0/2 = 1.025 → 492.0, 2177.0, 2669.0, 1.0250. K3 4.5 (3–6): hf = 560 + 1.5·110/3 = 615; hg = 2720 + 1.5·40/3 = 2740; hfg = 2125; vg = 0.6 − 1.5·0.3/3 = 0.45 → 615.0, 2125.0, 2740.0, 0.4500. K4 '10.0' sayısal değerce 10 = üst sınır tam eşleşme (sınır) → 760.0, 2020.0, 2780.0, 0.2000; p_bar hücresi '10.0' olarak aynen kalır. K5 7.25 (6–10): hf = 670 + 1.25·90/4 = 698.125 → 698.1; hg = 2760 + 1.25·20/4 = 2766.25 tam yarı → 2766.3; hfg = 2766.25 − 698.125 = 2068.125 → 2068.1 (yazılı hg − hf = 2068.2 değil; türetilen değer kesin değerden); vg = 0.3 − 1.25·0.1/4 = 0.26875 tam yarı → 0.2688. K6 3 iç noktada tam eşleşme → 560.0, 2160.0, 2720.0, 0.6000. K7 8 (6–10): hf = 670 + 2·90/4 = 715; hg = 2760 + 2·20/4 = 2770; hfg = 2055; vg = 0.3 − 2·0.1/4 = 0.25 → 715.0, 2055.0, 2770.0, 0.2500. Tablo dışı basınç bilerek konmadı: dört hücre boş metin olurdu ve table-xlsx-write sayı sütununda boş hücreyi kabul etmez. Sütunlar hat, p_bar, hf, hfg, hg, vg; satır sırası girdiyle aynı. table-xlsx-write sayfa 'Buhar', p_bar, hf, hfg, hg, vg sayı hücresi, hat metin.",
+  "sayfa": "Buhar",
+  "columns": [
+    "hat",
+    "p_bar",
+    "hf",
+    "hfg",
+    "hg",
+    "vg"
+  ],
+  "rows": [
+    [
+      "K1",
+      "1",
+      "400.0",
+      "2200.0",
+      "2600.0",
+      "1.6000"
+    ],
+    [
+      "K2",
+      "2.15",
+      "492.0",
+      "2177.0",
+      "2669.0",
+      "1.0250"
+    ],
+    [
+      "K3",
+      "4.5",
+      "615.0",
+      "2125.0",
+      "2740.0",
+      "0.4500"
+    ],
+    [
+      "K4",
+      "10.0",
+      "760.0",
+      "2020.0",
+      "2780.0",
+      "0.2000"
+    ],
+    [
+      "K5",
+      "7.25",
+      "698.1",
+      "2068.1",
+      "2766.3",
+      "0.2688"
+    ],
+    [
+      "K6",
+      "3",
+      "560.0",
+      "2160.0",
+      "2720.0",
+      "0.6000"
+    ],
+    [
+      "K7",
+      "8",
+      "715.0",
+      "2055.0",
+      "2770.0",
+      "0.2500"
+    ]
+  ]
+}

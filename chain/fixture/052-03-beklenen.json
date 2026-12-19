@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: gönderi, kurye, bölge, depo, müşteri ve nokta kodları, adresler, koordinatlar, mesafeler, ücretler, tutarlar, tarihler ve saatler gerçek değer değildir; kişi adı, gerçek adres ve telefon yoktur. csv-table-read (ayraç virgül): 10 satır, hücreler metin. table-group-sum (keys [kurye], sum_columns [paket_adet, tutar]; sütunlar kurye, paket_adet, tutar, gonderi düşer; gruplar ilk görülme sırasıyla; toplam kesin, kesir basamağı gruptaki en uzun kesir kadar): K-1 paket 3 + 4 = 7, tutar 125.50 + 180 = 305.50; K-2 paket 2 + 3 = 5, tutar 150.00 + 150 = 300.00; K-3 paket 1, tutar 95.25; K-4 paket 5 + 1 + 1 = 7, tutar 210 + 60.75 + 44.5 = 315.25 (en uzun kesir 2 basamak); K-5 paket 2 + 1 = 3, tutar 200.10 + 100 = 300.10. Sıra K-1, K-2, K-3, K-4, K-5. table-filter-rows (column tutar, operator gt, type decimal, value 300; sayısal karşılaştırma): K-1 305.50 > 300 kalır; K-2 300.00 = 300, kesin büyük değil → düşer (sınır durumu); K-3 95.25 düşer; K-4 315.25 kalır; K-5 300.10 kalır. Kalan satırlar girdideki sırasıyla, hücreler değişmeden. table-xlsx-write: sayfa Kurye, başlık ve 3 satır; paket_adet ve tutar sayı hücresi, kurye metin.",
+  "sayfa": "Kurye",
+  "columns": [
+    "kurye",
+    "paket_adet",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "K-1",
+      "7",
+      "305.50"
+    ],
+    [
+      "K-4",
+      "7",
+      "315.25"
+    ],
+    [
+      "K-5",
+      "3",
+      "300.10"
+    ]
+  ]
+}

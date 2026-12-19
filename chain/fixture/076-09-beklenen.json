@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; mahalle, müdürlük, bütçe kalemi, otopark kodları, tutarlar, ödenekler, kapasiteler, tarihler ve eşikler gerçek değildir, hiçbir kanun, tarife ya da meclis kararından alınmamıştır. Çıktı resmî bütçe raporu, tahakkuk, fatura ya da ruhsat kararı değildir. Üst eşik 0.9 uydurma değerdir. csv-table-read: ödenek 6 satır, gerçekleşme 6 satır. table-join left ödenek, right gerçekleşme, keys [kalem], iç birleşim: sütunlar kalem, mudurluk, odenek_tl, gerceklesen_tl; satırlar sol sırasıyla BK-31, BK-32, BK-33, BK-34, BK-36. Düşen kalemler: BK-37 (ödenekte var, gerçekleşmede yok) ve BK-38 (gerçekleşmede var, ödenekte yok) sonuçta hiç görünmez. table-column-divide gerceklesme_orani = gerceklesen_tl / odenek_tl, 4 basamak half_up: BK-31 135000/150000 = 0.9 → 0.9000; BK-32 186250/200000 = 0.93125 tam yarı → sıfırdan uzağa 0.9313 (half_even olsaydı 0.9312); BK-33 81600/80000 = 1.02 → 1.0200; BK-34 74400/120000 = 0.62 → 0.6200; BK-36 12800/64000 = 0.2 → 0.2000. table-threshold-flag yalnız upper 0.9 (dahil, sayısal karşılaştırma, yuvarlanmış hücre değeri): BK-31 0.9000 = eşik → ok (sınır); BK-32 0.9313 > 0.9 → high; BK-33 1.0200 → high; BK-34 0.6200 → ok; BK-36 0.2000 → ok (lower yok, low yazılmaz). table-xlsx-write: sayfa 'Gerçekleşme', odenek_tl, gerceklesen_tl, gerceklesme_orani sayı hücresi.",
+  "sayfa": "Gerçekleşme",
+  "columns": [
+    "kalem",
+    "mudurluk",
+    "odenek_tl",
+    "gerceklesen_tl",
+    "gerceklesme_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "BK-31",
+      "MD-21",
+      "150000",
+      "135000",
+      "0.9000",
+      "ok"
+    ],
+    [
+      "BK-32",
+      "MD-22",
+      "200000",
+      "186250",
+      "0.9313",
+      "high"
+    ],
+    [
+      "BK-33",
+      "MD-22",
+      "80000",
+      "81600",
+      "1.0200",
+      "high"
+    ],
+    [
+      "BK-34",
+      "MD-23",
+      "120000",
+      "74400",
+      "0.6200",
+      "ok"
+    ],
+    [
+      "BK-36",
+      "MD-24",
+      "64000",
+      "12800",
+      "0.2000",
+      "ok"
+    ]
+  ]
+}

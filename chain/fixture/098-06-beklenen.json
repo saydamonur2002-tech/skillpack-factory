@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kodlar kişi, tesis ya da nokta adı yerine kullanılır. Çıktı resmî puantaj, bordro, olay tutanağı, kolluk bildirimi ya da hukuki görüş değildir. csv-table-read (ayraç virgül): 11 satır, bütün hücreler metin. timestamp-to-shift (time_column giris_zamani; dilimler [başlangıç, bitiş), başlangıç dahil, bitiş hariç; GECE 23:00–07:00 gece yarısını aşar, 00:00 sonrası damgalar bir önceki güne yazılır; dilim ve dilim_gunu en sona eklenir): ZY-1 2026-12-10 tam 07:00 → GUNDUZ 2026-12-10 (başlangıç dahil; sınır); ZY-2 09:42 → GUNDUZ; ZY-3 14:59:59 → GUNDUZ (saniye karşılaştırmaya girer, 15:00'ten önce; sınırın hemen altı); ZY-4 tam 15:00 → AKSAM (GUNDUZ bitişi hariç; sınır); ZY-6 22:48 → AKSAM; ZY-7 tam 23:00 → GECE 2026-12-10; ZY-8 2026-12-11 00:00 → GECE, dilim günü 2026-12-10 (gece yarısı geçişi); ZY-9 2026-12-11 03:17 → GECE 2026-12-10; ZY-11 2026-12-11 06:59 → GECE 2026-12-10; ZY-12 2026-12-11 tam 07:00 → GUNDUZ 2026-12-11 (GECE bitişi hariç; sınır); ZY-13 2026-12-11 11:24 → GUNDUZ 2026-12-11. table-group-count (keys dilim_gunu, dilim; output_column ziyaretci_sayisi; birebir dizgi eşitliği; ilk görülme sırası; ziyaretci, giris_zamani, birim düşer): (2026-12-10, GUNDUZ) ZY-1, ZY-2, ZY-3 → 3; (2026-12-10, AKSAM) ZY-4, ZY-6 → 2; (2026-12-10, GECE) ZY-7, ZY-8, ZY-9, ZY-11 → 4; (2026-12-11, GUNDUZ) ZY-12, ZY-13 → 2. 2026-12-11'in AKSAM ve GECE dilimine giriş düşmediği için o gruplar oluşmaz (sıfır satır yazılmaz). Denetim: 3 + 2 + 4 + 2 = 11 = girdi satır sayısı. table-xlsx-write: sayfa Ziyaretci girisi, başlık ve 4 satır; ziyaretci_sayisi sayı hücresi, diğerleri metin.",
+  "sayfa": "Ziyaretci girisi",
+  "columns": [
+    "dilim_gunu",
+    "dilim",
+    "ziyaretci_sayisi"
+  ],
+  "rows": [
+    [
+      "2026-12-10",
+      "GUNDUZ",
+      "3"
+    ],
+    [
+      "2026-12-10",
+      "AKSAM",
+      "2"
+    ],
+    [
+      "2026-12-10",
+      "GECE",
+      "4"
+    ],
+    [
+      "2026-12-11",
+      "GUNDUZ",
+      "2"
+    ]
+  ]
+}

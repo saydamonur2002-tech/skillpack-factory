@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler (rezervasyon, oda, misafir, tarih, tutar, oran, maliyet) uydurma örnektir; çıktı resmî fatura, vergi beyanı ya da ticari karar değildir. Vergi oranı 0.02 uydurmadır, yürürlükteki konaklama vergisi oranı değildir. csv-table-read (ayraç virgül): 6 satır, hücreler metin. table-column-multiply (konaklama_tutari × 0.02, 4 kesir, half_up; 2 kesirli tutar × 0.02 en çok 4 kesir verdiği için bu adımda yuvarlama olmaz, yalnız 4 basamağa tamamlanır): RZ-11 4200.00 × 0.02 = 84 → 84.0000; RZ-12 1234.25 × 0.02 = 24.685 → 24.6850; RZ-13 2870.40 × 0.02 = 57.408 → 57.4080; RZ-14 6318.75 × 0.02 = 126.375 → 126.3750; RZ-15 0.00 × 0.02 = 0 → 0.0000 (ücretsiz konaklama, sınır durumu); RZ-16 1999.99 × 0.02 = 39.9998 → 39.9998. table-column-round (konaklama_vergisi, 2 kesir, half_up, yerinde): 84.0000 → 84.00; 24.6850 → tam yarı → 24.69 (sınır durumu; half_even olsaydı 24.68); 57.4080 → 57.41; 126.3750 → tam yarı → 126.38; 0.0000 → 0.00; 39.9998 → 40.00 (elde taşır). Sütun ve satır sırası değişmez; konaklama_vergisi sona eklenmiş sütundur. table-xlsx-write: sayfa Konaklama vergisi, başlık ve 6 satır; gece, konaklama_tutari, konaklama_vergisi sayı hücresi, rezervasyon ve oda metin.",
+  "sayfa": "Konaklama vergisi",
+  "columns": [
+    "rezervasyon",
+    "oda",
+    "gece",
+    "konaklama_tutari",
+    "konaklama_vergisi"
+  ],
+  "rows": [
+    [
+      "RZ-11",
+      "OD-14",
+      "3",
+      "4200.00",
+      "84.00"
+    ],
+    [
+      "RZ-12",
+      "OD-21",
+      "1",
+      "1234.25",
+      "24.69"
+    ],
+    [
+      "RZ-13",
+      "OD-23",
+      "2",
+      "2870.40",
+      "57.41"
+    ],
+    [
+      "RZ-14",
+      "OD-31",
+      "4",
+      "6318.75",
+      "126.38"
+    ],
+    [
+      "RZ-15",
+      "OD-12",
+      "1",
+      "0.00",
+      "0.00"
+    ],
+    [
+      "RZ-16",
+      "OD-33",
+      "2",
+      "1999.99",
+      "40.00"
+    ]
+  ]
+}

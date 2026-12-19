@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 10 satır, hücreler metin. table-group-sum (keys [musteri, tarih], sum_columns [tutar_tl]; islem ve doviz düşer; kesir basamağı gruptaki en çok basamak; yuvarlama yok): (M-01, 2026-12-14) = 32000.00 + 18000.00 = 50000.00; (M-02, 2026-12-14) = 18750.25 + 31400.00 = 50150.25; (M-03, 2026-12-14) = 49999.99; (M-02, 2026-12-15) = 30000 + 20000.01 = 50000.01 (2 basamak); (M-01, 2026-12-15) = 12500.4 + 7499.60 = 20000.00 (2 basamak); (M-03, 2026-12-16) = 60000 (0 basamak). Sıra ilk görülme; I-18 (M-02, 2026-12-14) sonradan gelse de ilk gruba eklenir. table-threshold-flag (column tutar_tl, yalnız upper 50000; değer > 50000 → high, aksi ok, eşik dahil): 50000.00 eşiğe tam eşit → ok (sınır durumu); 50150.25 → high; 49999.99 → ok; 50000.01 → high (eşiğin 0.01 üstü); 20000.00 → ok; 60000 → high. table-xlsx-write: sayfa Islem esigi, başlık ve 6 satır; tutar_tl sayı hücresi, diğerleri metin. 50000 TL eşiği uydurma değerdir; mevzuattan (döviz büroları ya da suç gelirleri bildirim eşikleri) alınmamıştır. Veriler uydurma örnektir; çıktı kur kotasyonu, alım-satım işlemi, yasal bildirim ya da vergi hesabı değildir.",
+  "sayfa": "Islem esigi",
+  "columns": [
+    "musteri",
+    "tarih",
+    "tutar_tl",
+    "durum"
+  ],
+  "rows": [
+    [
+      "M-01",
+      "2026-12-14",
+      "50000.00",
+      "ok"
+    ],
+    [
+      "M-02",
+      "2026-12-14",
+      "50150.25",
+      "high"
+    ],
+    [
+      "M-03",
+      "2026-12-14",
+      "49999.99",
+      "ok"
+    ],
+    [
+      "M-02",
+      "2026-12-15",
+      "50000.01",
+      "high"
+    ],
+    [
+      "M-01",
+      "2026-12-15",
+      "20000.00",
+      "ok"
+    ],
+    [
+      "M-03",
+      "2026-12-16",
+      "60000",
+      "high"
+    ]
+  ]
+}

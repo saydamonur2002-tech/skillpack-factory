@@ -1,0 +1,24 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read hasta: 9 satır; hemsire: 3 satır (S-12 2, S-14 3, S-11 3). table-group-count keys [servis], output hasta_sayisi; hasta sütunu düşer; sıra ilk görülme S-11, S-12, S-13: S-11 5 (H-301, H-303, H-306, H-308, H-310), S-12 3 (H-302, H-307, H-309), S-13 1 (H-304). table-join left sayım, right hemsire, keys [servis], iç birleşim: sütunlar servis, hasta_sayisi, hemsire_sayisi; satırlar sol sırasıyla S-11 (hemsire 3), S-12 (hemsire 2). S-13 hemşire tablosunda yok → DÜŞER (sonuçta görünmez, sıfır ya da boş yazılmaz); S-14 hemşire tablosunda var ama hasta sayımında yok → DÜŞER. table-column-divide hemsire_basina_hasta = hasta_sayisi / hemsire_sayisi, 2 basamak half_up: S-11 5/3 = 1.666… → 1.67; S-12 3/2 = 1.5 → 1.50. Hemşire sayıları uydurmadır; personel eşiği ya da norm mevzuattan veya kılavuzdan alınmamıştır ve uygulanmaz. table-xlsx-write sayfa 'Hemsire basina hasta'; hasta_sayisi, hemsire_sayisi, hemsire_basina_hasta sayı hücresi, servis metin. Veriler uydurma örnektir (hasta, servis, oda ve tarih değerleri gerçek değildir); eşik ve kapasite değerleri uydurmadır, mevzuattan ya da klinik kılavuzdan alınmamıştır. Çıktı klinik karar, tanı, kodlama denetimi, geri ödeme ya da kalite raporu değildir.",
+  "sayfa": "Hemsire basina hasta",
+  "columns": [
+    "servis",
+    "hasta_sayisi",
+    "hemsire_sayisi",
+    "hemsire_basina_hasta"
+  ],
+  "rows": [
+    [
+      "S-11",
+      "5",
+      "3",
+      "1.67"
+    ],
+    [
+      "S-12",
+      "3",
+      "2",
+      "1.50"
+    ]
+  ]
+}

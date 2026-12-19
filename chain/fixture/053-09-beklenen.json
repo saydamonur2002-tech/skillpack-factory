@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül) 7 satır, hücreler metin. table-group-sum (keys [hat], sum_columns [enerji_kwh, brut_ton_km]; sonuç sütunları hat, enerji_kwh, brut_ton_km; tarih ve sefer düşer; toplam kesin, yuvarlanmaz, kesir basamağı gruptaki en uzun kadar; sıra ilk görülme H-1, H-2, H-3, H-4): H-1 2400 + 2290 = 4690, 100000 + 100000 = 200000; H-2 1850.5 + 3120 = 4970.5, 80000.0 + 125000 = 205000.0 (1 kesir basamağı korunur); H-3 tek sefer 1500, 62500; H-4 980 + 1020.25 = 2000.25, 45000 + 51000 = 96000. table-column-divide (kwh_ton_km = enerji_kwh / brut_ton_km, kesin bölüm, 4 basamak, half_up): H-1 4690 / 200000 = 0.02345 → tam yarı → 0.0235 (sınır durumu; half_even 0.0234 verirdi); H-2 4970.5 / 205000.0 = 0.024246… → 0.0242; H-3 1500 / 62500 = 0.024 → 0.0240 (sıfırla doldurulur); H-4 2000.25 / 96000 = 0.020835… → 0.0208. table-xlsx-write: sayfa Enerji ton-km, başlık ve 4 satır; enerji_kwh, brut_ton_km, kwh_ton_km sayı hücresi, hat metin. Veriler uydurma örnektir: vagon, tren, sefer, hat, istasyon, durak ve bakım kodları, UIC numaraları, ağırlıklar, dingil sayıları, hat sınıfı sınırları, kilometreler, enerji değerleri, tarihler ve saatler gerçek değer değildir; hat sınıfı sınırları EN 15528'den alınmamıştır; gerçek işletme ya da istasyon adı ve kişi adı yoktur.",
+  "sayfa": "Enerji ton-km",
+  "columns": [
+    "hat",
+    "enerji_kwh",
+    "brut_ton_km",
+    "kwh_ton_km"
+  ],
+  "rows": [
+    [
+      "H-1",
+      "4690",
+      "200000",
+      "0.0235"
+    ],
+    [
+      "H-2",
+      "4970.5",
+      "205000.0",
+      "0.0242"
+    ],
+    [
+      "H-3",
+      "1500",
+      "62500",
+      "0.0240"
+    ],
+    [
+      "H-4",
+      "2000.25",
+      "96000",
+      "0.0208"
+    ]
+  ]
+}

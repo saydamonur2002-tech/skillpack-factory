@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 8 satır, bütün hücreler metin. schedule-conflict-check (resource_column avukat, job_column durusma, aralık [başlangıç, bitiş), a.baş < b.bit ve b.baş < a.bit ise çakışır; uç uca değme çakışma değil; farklı avukat çakışmaz). AV-03 (DS-11, DS-12, DS-13, DS-18): DS-11 [09:30, 10:30) ile DS-12 [10:00, 11:00) çakışır: başlangıç max(09:30, 10:00) = 10:00, bitiş min(10:30, 11:00) = 10:30, 30 dakika. DS-12 bitişi 11:00 = DS-13 başlangıcı 11:00: uç uca değme, çakışma değil (sınır durumu). DS-11 ile DS-13: 11:00 < 10:30 değil, çakışmaz. DS-18 ertesi gün (2027-01-13), AV-03'ün öteki duruşmalarıyla çakışmaz. AV-07 (DS-14, DS-15, DS-16): DS-14 [09:30, 10:30), DS-11 ile aynı saatte ama avukat farklı (AV-03 / AV-07), çakışma değil; DS-14 öğleden sonrakilerle çakışmaz. DS-16 [14:00, 14:40) DS-15 [13:00, 16:00) içinde tamamen kalır: başlangıç max = 14:00, bitiş min = 14:40, 40 dakika (tam kapsama). AV-09 tek duruşma (DS-17), DS-18 ile aynı saat ama avukat farklı. Çıkış sütunları avukat, job_a, job_b, overlap_start, overlap_end, overlap_minutes; dosya sütunu çıkışa girmez (çıkış yeni tablodur). Satır sırası job_a satırının tablo sırası: DS-11 (1. satır), DS-15 (5. satır). table-xlsx-write: sayfa 'Durusma cakisma', başlık ve 2 satır; overlap_minutes sayı hücresi, ötekiler metin. Bütün veriler uydurma örnektir (avukat, dosya, müvekkil kodları, tarihler, saatler, ücretler, tutarlar ve oranlar gerçek değildir). Bu çıktı hukuki görüş, avukatlık hizmeti, mahkeme kararı, bilirkişi raporu, resmî süre tespiti, resmî faiz ya da harç hesabı değildir; sonucu yetkili kişinin denetlemesi gerekir.",
+  "sayfa": "Durusma cakisma",
+  "columns": [
+    "avukat",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "AV-03",
+      "DS-11",
+      "DS-12",
+      "2027-01-12 10:00",
+      "2027-01-12 10:30",
+      "30"
+    ],
+    [
+      "AV-07",
+      "DS-15",
+      "DS-16",
+      "2027-01-12 14:00",
+      "2027-01-12 14:40",
+      "40"
+    ]
+  ]
+}

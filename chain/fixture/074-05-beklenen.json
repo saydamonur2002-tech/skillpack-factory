@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 9 satır, hücreler metin. schedule-conflict-check resource ogrenci, job secim (seçim numaraları bütün tabloda benzersiz; ders kodu birden çok öğrencide tekrarlandığı için iş kimliği olamaz), aralık [başlangıç, bitiş), a.baş < b.bit ve b.baş < a.bit ise çakışma; ders sütunu kullanılmaz ve çıktıya geçmez. OG-501 (satır 1, 2, 4): KY-11 09:00–10:40 ile KY-12 10:40–12:20 uç uca değer (a.bitiş = b.başlangıç), çakışma değil (sınır durumu); KY-11 ile KY-14 12:00–13:40 ayrık; KY-12 ile KY-14: overlap_start = max(10:40, 12:00) = 12:00, overlap_end = min(12:20, 13:40) = 12:20 → 20 dk. OG-502 (satır 3, 5, 8): KY-13 09:00–10:40, KY-16 12:00–13:40, KY-19 ertesi gün 2026-02-17; çakışma yok; KY-13 ve KY-16 OG-501'in derslerinin saatleriyle aynı ama farklı kaynak, çakışmaz. OG-503 (satır 6, 7, 9): KY-17 10:40–12:20 ile KY-18 11:30–12:30: max(10:40, 11:30) = 11:30, min(12:20, 12:30) = 12:20 → 50 dk; KY-21 09:00–10:40 ile KY-17 uç uca değer, çakışma değil; KY-21 ile KY-18 ayrık. Satır sırası job_a satırının tablo sırası: KY-12 (2. satır), KY-17 (6. satır). Ders saatleri uydurmadır; veriler uydurma örnektir. Çıktı resmî kayıt ya da karar değildir. table-xlsx-write: sayfa Kayit cakisma, overlap_minutes sayı hücresi, zamanlar metin.",
+  "sayfa": "Kayit cakisma",
+  "columns": [
+    "ogrenci",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "OG-501",
+      "KY-12",
+      "KY-14",
+      "2026-02-16 12:00",
+      "2026-02-16 12:20",
+      "20"
+    ],
+    [
+      "OG-503",
+      "KY-17",
+      "KY-18",
+      "2026-02-16 11:30",
+      "2026-02-16 12:20",
+      "50"
+    ]
+  ]
+}

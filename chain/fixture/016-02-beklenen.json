@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 10 satır, hücreler metin. table-group-sum keys [fider], sum_columns [verilen_kwh, tahakkuk_kwh]: ay sütunu düşer, gruplar ilk görülme sırasıyla F-01, F-02, F-03, F-04; toplam yuvarlanmaz, kesir basamağı gruptaki en çok basamak. F-01: verilen 120000 + 118500 + 125500 = 364000, tahakkuk 110400 + 109000 + 115600 = 335000. F-02 (yalnız 2 ay): verilen 80000 + 82000 = 162000, tahakkuk 74000 + 75040 = 149040. F-03: verilen 45250.5 + 47000 = 92250.5, tahakkuk 38000 + 39500.25 = 77500.25. F-04: verilen 30000 + 31000 + 29500 = 90500, tahakkuk 30100 + 31200 + 29400 = 90700. table-column-subtract kayip_kwh = verilen − tahakkuk (kesir basamağı iki işlenenin büyüğü): F-01 29000; F-02 12960; F-03 92250.5 − 77500.25 = 14750.25; F-04 90500 − 90700 = -200 (eksi kayıp). table-column-divide kayip_orani = kayip / verilen, 4 basamak half_up: F-01 29000/364000 = 0.0796703… → 0.0797; F-02 12960/162000 = 0.08 → 0.0800; F-03 14750.25/92250.5 = 0.1598934… → 0.1599; F-04 -200/90500 = -0.0022099… → -0.0022. table-threshold-flag lower 0, upper 0.08 (eşikler dahil): F-01 0.0797 → ok; F-02 0.0800 = üst eşik → ok (sınır durumu); F-03 0.1599 > 0.08 → high; F-04 -0.0022 < 0 → low (tahakkuk verilenden fazla). table-xlsx-write: sayfa 'Kayip kacak', verilen_kwh, tahakkuk_kwh, kayip_kwh, kayip_orani sayı hücresi.",
+  "sayfa": "Kayip kacak",
+  "columns": [
+    "fider",
+    "verilen_kwh",
+    "tahakkuk_kwh",
+    "kayip_kwh",
+    "kayip_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "F-01",
+      "364000",
+      "335000",
+      "29000",
+      "0.0797",
+      "ok"
+    ],
+    [
+      "F-02",
+      "162000",
+      "149040",
+      "12960",
+      "0.0800",
+      "ok"
+    ],
+    [
+      "F-03",
+      "92250.5",
+      "77500.25",
+      "14750.25",
+      "0.1599",
+      "high"
+    ],
+    [
+      "F-04",
+      "90500",
+      "90700",
+      "-200",
+      "-0.0022",
+      "low"
+    ]
+  ]
+}

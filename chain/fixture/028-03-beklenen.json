@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. Kiralama verileri uydurma örnektir; kiralar, endeks ve tavan oranları, depozitolar, kesintiler, doluluk, kiracı kodları ve tarihler gerçek değer değildir, resmi TÜFE/ÜFE tablosundan ya da kanun metninden kopyalanmamıştır; kişi adı yerine kod kullanılır. csv-table-read iki kez (ayraç virgül): kiracı 6 satır, sözleşme 8 satır; hücreler metin. table-join left kiracı, right sözleşme, keys [kiraci_kodu], iç birleşim: sütunlar kiraci_kodu, tur, segment, ardından sağın anahtar dışı sütunları sozlesme, birim, durum. Satırlar sol sırasıyla, her sol satır için eşleşen sağ satırlar sağ sırasıyla: KR-01 → S-01; KR-02 → S-02, S-04 (bir kiracıya iki sözleşme, ikisi de gelir); KR-03 → S-03; KR-04 → S-05, S-08; KR-05 → S-07; KR-06'nın sözleşmesi yok → düşer; S-06'nın kiracı kodu KR-09 kiracı tablosunda yok → düşer. Birleşim 7 satır. table-filter-rows durum eq 'aktif' (text, birebir dizgi eşitliği): S-01, S-02, S-04, S-07 kalır; S-03 feshedildi, S-05 askida elenir; S-08'in durumu 'Aktif' (büyük A) birebir eşit değil → elenir (sınır). Sonuç 4 satır. table-xlsx-write: sayfa Aktif kiracilar, başlık ve 4 satır; bütün hücreler metin (number_columns yok).",
+  "sayfa": "Aktif kiracilar",
+  "columns": [
+    "kiraci_kodu",
+    "tur",
+    "segment",
+    "sozlesme",
+    "birim",
+    "durum"
+  ],
+  "rows": [
+    [
+      "KR-01",
+      "bireysel",
+      "konut",
+      "S-01",
+      "A-101",
+      "aktif"
+    ],
+    [
+      "KR-02",
+      "kurumsal",
+      "ofis",
+      "S-02",
+      "B-201",
+      "aktif"
+    ],
+    [
+      "KR-02",
+      "kurumsal",
+      "ofis",
+      "S-04",
+      "B-202",
+      "aktif"
+    ],
+    [
+      "KR-05",
+      "bireysel",
+      "konut",
+      "S-07",
+      "A-104",
+      "aktif"
+    ]
+  ]
+}

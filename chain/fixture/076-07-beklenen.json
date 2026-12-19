@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; mahalle, müdürlük, bütçe kalemi, otopark kodları, tutarlar, ödenekler, kapasiteler, tarihler ve eşikler gerçek değildir, hiçbir kanun, tarife ya da meclis kararından alınmamıştır. Çıktı resmî bütçe raporu, tahakkuk, fatura ya da ruhsat kararı değildir. Toplam ödenek 800000 TL uydurma değerdir. csv-table-read: 9 satır, metin. table-group-sum keys [mudurluk], sum_columns [harcama_tl]; kalem düşer; sütunlar mudurluk, harcama_tl; gruplar ilk görülme sırasıyla MD-21, MD-22, MD-23, MD-24. Toplamlar kesin, kesir basamağı gruptaki en çok kesir basamağı kadar: MD-21 = 60000 + 38760 = 98760 (kesirsiz); MD-22 = 120000.25 + 40000 = 160000.25 (2 kesir basamağı, karışık ölçek); MD-23 = 72000 + 24000 + 34000 + (-2000) = 128000 (eksi düzeltme kaydı); MD-24 = 216000. table-column-divide pay = harcama_tl / 800000 (sabit payda), 4 basamak half_up: MD-21 98760/800000 = 0.12345 tam yarı → sıfırdan uzağa 0.1235 (half_even olsaydı 0.1234); MD-22 160000.25/800000 = 0.2 + 0.25/800000; fazlalık 4. kesir basamağında yarım birime ulaşmaz → 0.2000; MD-23 128000/800000 = 0.16 → 0.1600; MD-24 216000/800000 = 0.27 → 0.2700. table-xlsx-write: sayfa 'Bütçe payı', harcama_tl ve odenek_payi sayı hücresi.",
+  "sayfa": "Bütçe payı",
+  "columns": [
+    "mudurluk",
+    "harcama_tl",
+    "odenek_payi"
+  ],
+  "rows": [
+    [
+      "MD-21",
+      "98760",
+      "0.1235"
+    ],
+    [
+      "MD-22",
+      "160000.25",
+      "0.2000"
+    ],
+    [
+      "MD-23",
+      "128000",
+      "0.1600"
+    ],
+    [
+      "MD-24",
+      "216000",
+      "0.2700"
+    ]
+  ]
+}

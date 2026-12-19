@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; birim adları, gider kalemleri, tutarlar ve 25000.00 TL gider eşiği uydurma değerdir, TDB asgari ücret tarifesinden, SUT'tan ya da mevzuattan alınmamıştır. Çıktı tıbbi tanı, tedavi planı, klinik karar, fiyat teklifi ya da kredi teklifi değildir. csv-table-read 10 satır. table-group-sum keys [birim], sum_columns [tutar] (kalem düşer), sıra ilk görülme: Laboratuvar = 18450.00 + 6550.00 = 25000.00; Radyoloji = 6200.40 + 21000.35 = 27200.75; Sterilizasyon = 4800 + 3150.25 + 2049.75 = 10000.00 (en çok 2 kesir basamağı); Depo = 12999.99 + 12000.02 = 25000.01; Sekreterya = 1800. table-filter-rows tutar gt 25000.00, type decimal (sayısal karşılaştırma): Laboratuvar 25000.00 eşiğe tam eşit, kesin büyük olmadığından DÜŞER (sınır durumu); Radyoloji 27200.75 kalır; Sterilizasyon düşer; Depo 25000.01 eşiğin 0.01 üstünde, kalır (sınır durumu); Sekreterya düşer. Kalan satırlar girdi sırasıyla Radyoloji, Depo. table-xlsx-write sayfa 'Gider', tutar sayı hücresi.",
+  "sayfa": "Gider",
+  "columns": [
+    "birim",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "Radyoloji",
+      "27200.75"
+    ],
+    [
+      "Depo",
+      "25000.01"
+    ]
+  ]
+}

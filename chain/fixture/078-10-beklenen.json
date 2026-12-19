@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı (decimal ile denetlendi). Veriler uydurma örnektir; çıktı resmî belge değildir. csv-table-read: tahakkuk 6 satır, ödeme 6 satır. table-join left tahakkuk, right ödeme, keys [uye, donem], iç birleşim: sütunlar uye, donem, tahakkuk, odenen; satırlar sol sırasıyla. UY-01 (2026-11) eşleşir; UY-02 eşleşir; UY-03 eşleşir; UY-04'ün ödeme satırı yok → DÜŞER (kalan 300.00 olarak raporlanmaz, tabloda hiç görünmez); UY-07 eşleşir; UY-08'in ödemesi 2026-10 dönemine ait, donem eşleşmez → DÜŞER; sağdaki UY-09'un tahakkuku yok → düşer. table-column-subtract kalan = tahakkuk − odenen (kesin, kesir basamağı iki işlenenin büyüğü): UY-01 300.00 − 120 = 180.00; UY-02 300.00 − 300.00 = 0.00 (tam ödemiş, sınır durumu); UY-03 450 − 500.00 = -50.00 (fazla ödemiş, eksi kalan); UY-07 150.00 − 150 = 0.00 (tam ödemiş). Sıfır sonuçlar eksi işlenenden gelmez; -0 yazımına dayanılmaz. table-xlsx-write: sayfa Aidat, tahakkuk, odenen, kalan sayı hücresi.",
+  "sayfa": "Aidat",
+  "columns": [
+    "uye",
+    "donem",
+    "tahakkuk",
+    "odenen",
+    "kalan"
+  ],
+  "rows": [
+    [
+      "UY-01",
+      "2026-11",
+      "300.00",
+      "120",
+      "180.00"
+    ],
+    [
+      "UY-02",
+      "2026-11",
+      "300.00",
+      "300.00",
+      "0.00"
+    ],
+    [
+      "UY-03",
+      "2026-11",
+      "450",
+      "500.00",
+      "-50.00"
+    ],
+    [
+      "UY-07",
+      "2026-11",
+      "150.00",
+      "150",
+      "0.00"
+    ]
+  ]
+}

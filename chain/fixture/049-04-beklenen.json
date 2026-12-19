@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; ürün (SKU), lokasyon, raf, toplayıcı, sipariş, dalga, palet, irsaliye ve tedarikçi kodları, adetler, hacimler, süreler, saatler ve tarihler gerçek değer değildir; gerçek bir deponun verisi değildir. csv-table-read: sipariş 8 satır, lokasyon 5 satır, hücreler metin. table-join left sipariş, right lokasyon, keys [sku], iç birleşim: sütunlar dalga, siparis, sku, adet, lokasyon; satırlar sol sırasıyla: S-201 (SKU-12 → L-A02-04), S-202 (SKU-07 → L-B03-01), S-203 (SKU-12 → L-A02-04), S-204 (SKU-03 → L-A01-02), S-205 (SKU-03 → L-A01-02), S-206 (SKU-07 → L-B03-01), S-208 (SKU-21 → L-C01-01). Sınır durumu: S-207'nin SKU-99'u lokasyon tablosunda yok, satır DÜŞER (listede görünmez); SKU-40 hiçbir siparişte yok, görünmez. table-sort-rows keys [dalga asc text, lokasyon asc text] (çok anahtarlı, öncelik sırası dalga sonra lokasyon; text kod noktası sırası; kodlar sıfır dolgulu olduğu için metin sırası doğal sırayla aynı): DL-01 < DL-02. DL-01: L-A01-02 (S-205), L-A02-04 (S-203), L-B03-01 (S-202), L-B03-01 (S-206). Sınır durumu: S-202 ve S-206 aynı dalga ve aynı lokasyonda (L-B03-01), iki anahtarda eşit; kararlı sıralama girdi sırasını korur, S-202 önce. DL-02: L-A01-02 (S-204), L-A02-04 (S-201), L-C01-01 (S-208). L-A01-02 iki dalgada da var, dalga anahtarı önce geldiği için ayrı bloklarda kalır. Hücreler değişmez. table-xlsx-write: sayfa Dalga listesi, başlık ve 7 satır; adet sayı hücresi, diğerleri metin.",
+  "sayfa": "Dalga listesi",
+  "columns": [
+    "dalga",
+    "siparis",
+    "sku",
+    "adet",
+    "lokasyon"
+  ],
+  "rows": [
+    [
+      "DL-01",
+      "S-205",
+      "SKU-03",
+      "3",
+      "L-A01-02"
+    ],
+    [
+      "DL-01",
+      "S-203",
+      "SKU-12",
+      "1",
+      "L-A02-04"
+    ],
+    [
+      "DL-01",
+      "S-202",
+      "SKU-07",
+      "2",
+      "L-B03-01"
+    ],
+    [
+      "DL-01",
+      "S-206",
+      "SKU-07",
+      "5",
+      "L-B03-01"
+    ],
+    [
+      "DL-02",
+      "S-204",
+      "SKU-03",
+      "6",
+      "L-A01-02"
+    ],
+    [
+      "DL-02",
+      "S-201",
+      "SKU-12",
+      "4",
+      "L-A02-04"
+    ],
+    [
+      "DL-02",
+      "S-208",
+      "SKU-21",
+      "2",
+      "L-C01-01"
+    ]
+  ]
+}

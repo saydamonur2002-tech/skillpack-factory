@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: araç, stok, müşteri, satıcı ve galeri kodları, VIN'ler, tarihler, kilometreler, fiyatlar, komisyon oranları ve düzeltme yüzdeleri gerçek değer değildir; gerçek bir aracın, kişinin ya da galerinin verisinden alınmamıştır. csv-table-read (virgül): 10 satır. date-to-period (tarih, month, yeni sütun ay en sona): 2025-11-28 → 2025-11; 2025-12-03 → 2025-12; 2025-12-15 → 2025-12; 2025-11-30 → 2025-11; 2025-12-31 → 2025-12 ve 2026-01-01 → 2026-01 (sınır: yıl geçişi, ardışık iki gün farklı yıl ve ayda); 2026-01-09, 2026-01-20, 2026-01-31 → 2026-01; 2025-12-22 → 2025-12. table-group-sum (keys [ay, sinif], sum_columns [adet, tutar]; sonuç sütunları ay, sinif, adet, tutar; gruplar ilk görülme sırasıyla; satis_no ve tarih düşer; toplam kesin, kesir basamağı gruptaki en çok basamak): (2025-11, sinif-B) V-01: adet 1, tutar 485000. (2025-12, sinif-C) V-02 + V-08: adet 1 + 1 = 2, tutar 712500.50 + 705400 = 1417900.50 (karışık basamak, 2 basamakla yazılır). (2025-12, sinif-B) V-03 + V-05: adet 2 + 1 = 3, tutar 968000 + 501250.25 = 1469250.25. (2025-11, sinif-C) V-04: adet 1, tutar 698000. (2026-01, sinif-B) V-06 + V-09: adet 2, tutar 503000 + 499999.75 = 1002999.75. (2026-01, sinif-C) V-07: adet 1, tutar 725000. (2026-01, sinif-A) V-10: adet 1, tutar 352000. Sıralama yapılmaz: 2025-11/sinif-C 4. sırada gelir. Denetim: tutarların toplamı 6150150.50 = satış satırlarının toplamı; adet toplamı 11. table-xlsx-write: sayfa 'Aylik satis', adet ve tutar sayı hücresi, ay ve sinif metin.",
+  "sayfa": "Aylik satis",
+  "columns": [
+    "ay",
+    "sinif",
+    "adet",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "2025-11",
+      "sinif-B",
+      "1",
+      "485000"
+    ],
+    [
+      "2025-12",
+      "sinif-C",
+      "2",
+      "1417900.50"
+    ],
+    [
+      "2025-12",
+      "sinif-B",
+      "3",
+      "1469250.25"
+    ],
+    [
+      "2025-11",
+      "sinif-C",
+      "1",
+      "698000"
+    ],
+    [
+      "2026-01",
+      "sinif-B",
+      "2",
+      "1002999.75"
+    ],
+    [
+      "2026-01",
+      "sinif-C",
+      "1",
+      "725000"
+    ],
+    [
+      "2026-01",
+      "sinif-A",
+      "1",
+      "352000"
+    ]
+  ]
+}

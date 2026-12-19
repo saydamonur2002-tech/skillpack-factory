@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: talep 7 satır, kur 5 satır. table-join (keys [birim], iç birleşim, çoğa bir): sütunlar talep, birim, miktar, kur; satırlar talep sırasıyla. Sınır durumu: T-24 QAR kur tablosunda yok, DÜŞER; CAD kuru hiçbir talepte yok, düşer; 6 satır kalır. table-column-multiply tutar_try = miktar × kur, kesin çarpım sonra 2 basamak half_up (ayrı yuvarlama adımı gerekmez; multiply kendi decimals'ıyla yuvarlar): T-21 400 × 36.8800 = 14752 → 14752.00; T-22 12.30 × 35.1250 = 432.0375 → 432.04; T-23 85 × 9.3610 = 795.685 → tam yarı → half_up 795.69 (half_even 795.68 verirdi; sınır durumu); T-26 37.80 × 36.8800 = 1394.064 → 1394.06; T-27 250.75 × 35.1250 = 8807.59375 → 8807.59; T-28 3.33 × 22.4417 = 74.730861 → 74.73. table-xlsx-write: sayfa Doviz cevirici; miktar, kur, tutar_try sayı hücresi. Veriler uydurmadır; kurlar resmî ya da piyasa kuru değildir; sonuç kur kotasyonu, alım-satım işlemi, yasal bildirim ya da vergi hesabı değildir.",
+  "sayfa": "Doviz cevirici",
+  "columns": [
+    "talep",
+    "birim",
+    "miktar",
+    "kur",
+    "tutar_try"
+  ],
+  "rows": [
+    [
+      "T-21",
+      "EUR",
+      "400",
+      "36.8800",
+      "14752.00"
+    ],
+    [
+      "T-22",
+      "USD",
+      "12.30",
+      "35.1250",
+      "432.04"
+    ],
+    [
+      "T-23",
+      "SAR",
+      "85",
+      "9.3610",
+      "795.69"
+    ],
+    [
+      "T-26",
+      "EUR",
+      "37.80",
+      "36.8800",
+      "1394.06"
+    ],
+    [
+      "T-27",
+      "USD",
+      "250.75",
+      "35.1250",
+      "8807.59"
+    ],
+    [
+      "T-28",
+      "AUD",
+      "3.33",
+      "22.4417",
+      "74.73"
+    ]
+  ]
+}

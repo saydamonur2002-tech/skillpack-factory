@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: mağaza, kasa, fiş, ürün, personel ve müşteri kodları, tarihler, tutarlar, prim ve puan dilimleri gerçek değer değildir; gerçek bir zincirin verisi ya da resmî oran tablosu değildir. csv-table-read: 10 satır, hücreler metin. table-group-sum (keys [personel], sum_columns [tutar_tl]; sütunlar personel, tutar_tl, fis düşer; ilk görülme sırası P-01, P-02, P-03, P-04; bütün tutarlar 2 kesir basamaklı, toplam 2 basamakla yazılır, yuvarlama yok): P-01 18500.00 + 21500.00 + 10000.00 = 50000.00; P-02 42000.00 + 8000.00 + 12500.00 = 62500.00; P-03 9800.50 + 40199.75 = 50000.25; P-04 64000.00 + 51000.00 = 115000.00. tiered-rate-apply (kademe: up_to 50000 → 0.01, up_to 100000 → 0.02, sınırsız → 0.03; alt sınır hariç üst sınır dahil; tutar kesin, sonda bir kez 2 basamak half_up): P-01 q = 50000.00 dilim sınırına tam eşit, tamamı 1. dilim: 50000 × 0.01 = 500 → 500.00, 2. dilime 0 (sınır durumu). P-02 500 + 12500 × 0.02 = 500 + 250 = 750 → 750.00. P-03 500 + 0.25 × 0.02 = 500.005 → tam yarı, sıfırdan uzağa → 500.01 (sınır durumu). P-04 500 + 50000 × 0.02 + 15000 × 0.03 = 500 + 1000 + 450 = 1950 → 1950.00. Prim dilimli (kademeli) hesaplanır: aşılan dilimin oranı bütün toplama değil, yalnız o dilime düşen tutara uygulanır. table-xlsx-write: sayfa 'Satış primi', başlık ve 4 satır; tutar_tl, prim_tl sayı hücresi.",
+  "sayfa": "Satış primi",
+  "columns": [
+    "personel",
+    "tutar_tl",
+    "prim_tl"
+  ],
+  "rows": [
+    [
+      "P-01",
+      "50000.00",
+      "500.00"
+    ],
+    [
+      "P-02",
+      "62500.00",
+      "750.00"
+    ],
+    [
+      "P-03",
+      "50000.25",
+      "500.01"
+    ],
+    [
+      "P-04",
+      "115000.00",
+      "1950.00"
+    ]
+  ]
+}

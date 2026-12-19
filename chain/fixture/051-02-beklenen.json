@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: gönderi, uçuş, havalimanı, plan, müşteri kodları, AWB numaraları ve önekleri, ağırlıklar, ölçüler, kollar ve sınırlar gerçek değer değildir. csv-table-read: 11 satır. aircraft-weight-balance (boş W 42000, boş M 861000 = boş CG 20.5 × 42000, her plana bir kez; W = 42000 + Σ ağırlık, M = 861000 + Σ ağırlık × kol, CG = M / W kesin; durum kesin değerle, öncelik overweight > forward > aft > ok; yazım 2 basamak half_up). P-1: W = 42000 + 4000 + 5000 + 1000 = 52000; M = 861000 + 48000 + 150000 + 34000 = 1093000; CG = 1093000/52000 = 21.019230… → 21.02; 19.5 ≤ CG ≤ 22, W ≤ 60000 → ok. P-2: W = 42000 + 8000 + 1000 = 51000; M = 861000 + 80000 + 30000 = 971000; CG = 971000/51000 = 19.039215… → 19.04 < 19.5 → forward. P-3: W = 42000 + 9000 + 8000 + 2000 = 61000 > 60000 → overweight (CG = 1277000/61000 = 20.934426… → 20.93 aralık içinde olsa da ağırlık önceliklidir); M = 861000 + 108000 + 240000 + 68000 = 1277000. P-4: ON-B ağırlığı 0 (boş bölme, ≥ 0 geçerli); W = 42000 + 0 + 6000 + 2500 = 50500; M = 861000 + 0 + 180000 + 70000 = 1111000; CG = 1111000/50500 = 22 tam = cg_max → sınıra eşitlik ok (sınır durumu). Gruplar ilk görülme sırasıyla P-1, P-2, P-3, P-4; istasyon sütunu çıkışa taşınmaz. table-xlsx-write: sayfa 'Yuk dengesi', toplam_kg, moment_kgm, cg_m sayı hücresi; plan ve durum metin.",
+  "sayfa": "Yuk dengesi",
+  "columns": [
+    "plan",
+    "toplam_kg",
+    "moment_kgm",
+    "cg_m",
+    "durum"
+  ],
+  "rows": [
+    [
+      "P-1",
+      "52000.00",
+      "1093000.00",
+      "21.02",
+      "ok"
+    ],
+    [
+      "P-2",
+      "51000.00",
+      "971000.00",
+      "19.04",
+      "forward"
+    ],
+    [
+      "P-3",
+      "61000.00",
+      "1277000.00",
+      "20.93",
+      "overweight"
+    ],
+    [
+      "P-4",
+      "50500.00",
+      "1111000.00",
+      "22.00",
+      "ok"
+    ]
+  ]
+}

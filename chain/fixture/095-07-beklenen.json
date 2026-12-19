@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı (tarih, kesir ve sayımlar ayrıca kendi datetime/Fraction betiğimle denetlendi; hiçbir beceri kodu çalıştırılmadı). Veriler uydurma örnektir: kanal, kampanya, gösterim, tıklama, harcama, gelir, dönüşüm, müşteri ve bütçe değerleri gerçek değildir. Hiçbir çıktı reklam bütçesi kararı, istatistik danışmanlığı, denetlenmiş kampanya raporu ya da yatırım tavsiyesi değildir. csv-table-read (ayraç virgül): 11 satır, hücreler metin (URL'lerde virgül yok). utm-parse (missing_label '(yok)'; çıkış: url, tarih, kaynak, ortam, kampanya): 1: /urun?utm_source=arama&utm_medium=cpc&utm_campaign=KMP-7 → arama, cpc, KMP-7. 2: parametre sırası karışık (medium, campaign, source) → arama, cpc, KMP-7 (sıra önemsiz). 3: utm_source=b%C3%BClten → %C3%BC UTF-8 'ü' → bülten; eposta; KMP-8. 4: sırası karışık ve küçük harfli onaltılık b%c3%bclten (harf büyüklüğü önemsiz) → bülten, eposta, KMP-8; satır 3 ile aynı grup. 5: /a?utm_source=sosyal#utm_medium=gonderi → '#' sonrası atılır, utm_medium okunmaz → sosyal, (yok), (yok). 6: /#bolum?utm_source=arama&utm_medium=cpc → ilk '#' ilk '?'ten önce, sorgu yok → (yok), (yok), (yok) (sınır durumu). 7: /hakkinda → '?' yok → üçü (yok). 8: utm_medium= (boş değer) → eksik sayılır → sosyal, (yok), KMP-9. 9: utm_medium=g%C3%B6nderi → %C3%B6 'ö' → gönderi; utm_campaign=k%C4%B1%C5%9F+KMP-9 → '+' boşluk, %C4%B1 'ı', %C5%9F 'ş' → 'kış KMP-9' → sosyal, gönderi, kış KMP-9. 10: UTM_SOURCE=arama (adlar harf duyarlı, tanınmaz) & utm_medium=cpc → (yok), cpc, (yok). 11: /kampanya?x=1&utm_source=arama&utm_campaign=KMP-7&utm_medium=cpc (araya başka parametre girmiş, sıra karışık) → arama, cpc, KMP-7. table-group-count (keys [kaynak, ortam], output_column ziyaret; url, tarih, kampanya düşer; gruplar ilk görülme sırasıyla): (arama, cpc) satır 1, 2, 11 → 3; (bülten, eposta) satır 3, 4 → 2; (sosyal, (yok)) satır 5, 8 → 2; ((yok), (yok)) satır 6, 7 → 2; (sosyal, gönderi) satır 9 → 1; ((yok), cpc) satır 10 → 1. Toplam 11. Eksik etiketi '(yok)' gerçek bir değer gibi gruplanır (boş anahtar oluşmaz); (sosyal, (yok)) ile (sosyal, gönderi) ayrı gruplardır. table-xlsx-write: sayfa UTM, başlık ve 6 satır; ziyaret sayı hücresi, kaynak ve ortam metin.",
+  "sayfa": "UTM",
+  "columns": [
+    "kaynak",
+    "ortam",
+    "ziyaret"
+  ],
+  "rows": [
+    [
+      "arama",
+      "cpc",
+      "3"
+    ],
+    [
+      "bülten",
+      "eposta",
+      "2"
+    ],
+    [
+      "sosyal",
+      "(yok)",
+      "2"
+    ],
+    [
+      "(yok)",
+      "(yok)",
+      "2"
+    ],
+    [
+      "sosyal",
+      "gönderi",
+      "1"
+    ],
+    [
+      "(yok)",
+      "cpc",
+      "1"
+    ]
+  ]
+}

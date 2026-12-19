@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (kısa kodlar gerçek müze, eser, kurum ya da kişi değildir); çıktı resmî envanter, sigorta değerlemesi, koruma raporu, fatura ya da ticari karar değildir. csv-table-read (ayraç virgül): 10 satır, 3 sütun, hücreler metin. date-to-period (date_column ziyaret_tarihi, period month, output_column ay; etiket YYYY-MM): ZY-21 2027-12-30 → 2027-12; ZY-22 2027-12-31 → 2027-12 (sınır: yıl sonu); ZY-23 2028-01-01 → 2028-01 (sınır: yıl başı, yıl sınırı aşılır); ZY-24 2028-02-29 → 2028-02 (sınır: artık gün; 2028 4'e bölünür, 100'e bölünmez → artık yıl, 29 şubat geçerli); ZY-25 2028-02-28 → 2028-02; ZY-26 2028-03-01 → 2028-03 (sınır: artık günün ertesi, ay başı); ZY-27 2028-01-31 → 2028-01 (sınır: ay sonu); ZY-28 2028-02-01 → 2028-02 (ay başı); ZY-29 2028-01-14 → 2028-01; ZY-30 2028-02-29 → 2028-02 (aynı tarih ikinci kez; yinelenen satır hata değil). Sütunlar bilet, ziyaret_tarihi, bilet_turu, ay. table-group-count (keys [ay], output_column ziyaret_sayisi; birebir dizgi eşitliği, ilk görülme sırası): 2027-12: ZY-21, ZY-22 → 2; 2028-01: ZY-23, ZY-27, ZY-29 → 3; 2028-02: ZY-24, ZY-25, ZY-28, ZY-30 → 4; 2028-03: ZY-26 → 1. Toplam 2 + 3 + 4 + 1 = 10 = satır sayısı. bilet, ziyaret_tarihi, bilet_turu düşer. table-xlsx-write: sayfa Ziyaret, başlık ve 4 satır; ziyaret_sayisi sayı hücresi, ay metin.",
+  "sayfa": "Ziyaret",
+  "columns": [
+    "ay",
+    "ziyaret_sayisi"
+  ],
+  "rows": [
+    [
+      "2027-12",
+      "2"
+    ],
+    [
+      "2028-01",
+      "3"
+    ],
+    [
+      "2028-02",
+      "4"
+    ],
+    [
+      "2028-03",
+      "1"
+    ]
+  ]
+}

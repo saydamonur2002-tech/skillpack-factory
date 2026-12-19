@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; parti kodları, adetler, canlı ve karkas ağırlıkları gerçek değer değildir. csv-table-read: 6 satır, hücreler metin. table-group-sum keys [parti], sum_columns [adet, canli_kg, karkas_kg]; sütunlar parti, adet, canli_kg, karkas_kg; gruplar ilk görülme sırası P-11, P-12, P-13, P-14; toplam kesin, kesir basamağı gruptaki en çok basamak: P-11 adet 500 + 520 = 1020, canlı 1250.0 + 1300.5 = 2550.5, karkas 912.5 + 949.4 = 1861.9; P-12 adet 480 + 500 = 980, canlı 1200 + 1250 = 2450, karkas 870.25 + 906.25 = 1776.50 (karışık basamak, sondaki sıfır korunur); P-13 tek satır 450, 1000, 723.45; P-14 tek satır 300, 750, 540. table-column-divide randiman = karkas_kg / canli_kg, 4 basamak half_up: P-11 1861.9 / 2550.5 = 0.730013… → 0.7300; P-12 1776.50 / 2450 = 0.725102… → 0.7251; P-13 723.45 / 1000 = 0.72345 → tam yarı, half_up → 0.7235 (sınır durumu; half_even olsaydı 0.7234); P-14 540 / 750 = 0.72 → 0.7200. table-xlsx-write: sayfa Randiman, başlık ve 4 satır; adet, canli_kg, karkas_kg, randiman sayı hücresi, parti metin.",
+  "sayfa": "Randiman",
+  "columns": [
+    "parti",
+    "adet",
+    "canli_kg",
+    "karkas_kg",
+    "randiman"
+  ],
+  "rows": [
+    [
+      "P-11",
+      "1020",
+      "2550.5",
+      "1861.9",
+      "0.7300"
+    ],
+    [
+      "P-12",
+      "980",
+      "2450",
+      "1776.50",
+      "0.7251"
+    ],
+    [
+      "P-13",
+      "450",
+      "1000",
+      "723.45",
+      "0.7235"
+    ],
+    [
+      "P-14",
+      "300",
+      "750",
+      "540",
+      "0.7200"
+    ]
+  ]
+}

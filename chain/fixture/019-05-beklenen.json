@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. Eşik değerleri UYDURMA örnektir. csv-table-read: 10 satır. date-diff-days (start ihbar_tarihi, end mudahale_tarihi, takvim günü, bitiş − başlangıç): K-001 aynı gün → 0; K-002 03-02 → 03-04 = 2; K-003 03-05 → 03-09 = 4; K-004 2026-02-27 → 2026-03-02: 2026 artık yıl değil, şubat 28 gün → 3; K-005 2025-12-30 → 2026-01-01 yıl geçişi → 2; K-006 2024-02-28 → 2024-03-01: 2024 artık yıl, 29 şubat sayılır → 2; K-007 03-10 → 03-08 → −2 (müdahale ihbardan önce; hatalı kayıt, eksi sonuç sözleşmede tanımlı); K-008 → 1; K-009 03-12 → 03-19 = 7; K-010 aynı gün → 0. table-threshold-flag (sure_gun, lower 0, upper 2, eşikler dahil): 0 → ok (alt eşiğe eşit, sınır); 2 → ok (üst eşiğe eşit, sınır: K-002, K-005, K-006); 4, 3, 7 → high; −2 → low; 1 → ok. table-group-count keys [bolge, durum] → adet; gruplar ilk görülme sırasıyla: (Merkez, ok) K-001'de, (Kuzey, high) K-003'te, (Merkez, high) K-004'te, (Kuzey, ok) K-005'te, (Guney, ok) K-006'da, (Guney, low) K-007'de, (Guney, high) K-009'da. Sayılar: Merkez/ok = K-001, K-002, K-010 → 3; Kuzey/high 1; Merkez/high 1; Kuzey/ok = K-005, K-008 → 2; Guney/ok 1; Guney/low 1; Guney/high 1; toplam 10. Diğer sütunlar düşer. table-xlsx-write: sayfa Mudahale, başlık ve 7 satır; adet sayı hücresi, bolge ve durum metin.",
+  "sayfa": "Mudahale",
+  "columns": [
+    "bolge",
+    "durum",
+    "adet"
+  ],
+  "rows": [
+    [
+      "Merkez",
+      "ok",
+      "3"
+    ],
+    [
+      "Kuzey",
+      "high",
+      "1"
+    ],
+    [
+      "Merkez",
+      "high",
+      "1"
+    ],
+    [
+      "Kuzey",
+      "ok",
+      "2"
+    ],
+    [
+      "Guney",
+      "ok",
+      "1"
+    ],
+    [
+      "Guney",
+      "low",
+      "1"
+    ],
+    [
+      "Guney",
+      "high",
+      "1"
+    ]
+  ]
+}

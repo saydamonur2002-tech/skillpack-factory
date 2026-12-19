@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; çıktı resmî fiyat teklifi, renk yönetimi (ICC profili) sonucu, prova onayı, sipariş taahhüdü ya da tedarikçi belgesi değildir. csv-table-read: 7 satır, hücreler metin. table-group-sum (keys makine; sum_columns calisma_dk, planlanan_dk; sonuç sütunları makine, calisma_dk, planlanan_dk; vardiya sütunu düşer; gruplar ilk görülme sırası MK-1, MK-2, MK-3, MK-4; kesir basamağı gruptaki en çok kesir basamağı): MK-1: 420 + 360 = 780, 480 + 480 = 960. MK-2: 200 + 187.5 = 387.5 (karışık ölçek, 1 kesir basamağı), 240 + 240 = 480. MK-3: tek satır, 0 ve 480 (makine hiç çalışmamış; toplam 0 yazılır). MK-4: 480 + 60 = 540, 480 + 0 = 480 (V2 planlanmamış fazla mesai; satır paydası 0 ama grup paydası 480, sıfır payda yok). table-column-divide (calisma_dk / planlanan_dk, decimals 3, half_up): MK-1: 780 / 960 = 13/16 = 0.8125, tam yarı → half_up 0.813 (half_even 0.812 olurdu). MK-2: 387.5 / 480 = 155/192 = 0.80729… → 0.807. MK-3: 0 / 480 = 0 → 0.000 (sınır: alt uç). MK-4: 540 / 480 = 9/8 = 1.125 → 1.125 (sınır: oran 1'i aşar, fazla mesai). table-xlsx-write: sayfa Makine kullanim; calisma_dk, planlanan_dk, kullanim_orani sayı hücresi, makine metin.",
+  "sayfa": "Makine kullanim",
+  "columns": [
+    "makine",
+    "calisma_dk",
+    "planlanan_dk",
+    "kullanim_orani"
+  ],
+  "rows": [
+    [
+      "MK-1",
+      "780",
+      "960",
+      "0.813"
+    ],
+    [
+      "MK-2",
+      "387.5",
+      "480",
+      "0.807"
+    ],
+    [
+      "MK-3",
+      "0",
+      "480",
+      "0.000"
+    ],
+    [
+      "MK-4",
+      "540",
+      "480",
+      "1.125"
+    ]
+  ]
+}

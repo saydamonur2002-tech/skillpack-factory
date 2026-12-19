@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kodlar kişi adı yerine kullanılır, değerler gerçek ya da yönetmelikten alınmış değildir. Haftalık sınır 45 yalnız örnek değeridir. csv-table-read: 11 satır. overtime-hours (S = 45; normal = min(h, 45), fazla = max(0, h − 45), en kısa yazım): P-01 W49 52.5 → 45, 7.5; P-02 W49 40 → 40, 0; P-03 W49 45.25 → 45, 0.25; P-01 W50 45 → 45, 0 (sınıra tam eşit: fazla mesai 0); P-02 W50 47 → 45, 2; P-03 W50 30.75 → 30.75, 0; P-04 W50 0 → 0, 0 (izinli hafta); P-01 W51 38.5 → 38.5, 0; P-02 W51 44 → 44, 0; P-03 W51 46.50 → 45, 1.5 (girdi 46.50 aynen kalır, fark en kısa biçimle 1.5); P-04 W51 48 → 45, 3. table-group-sum (keys personel; saat, normal_hours, overtime_hours; kesin, kesir basamağı gruptaki en çok kesir basamağı; veride her grupta üç sütunun en çok kesir basamağı aynıdır): P-01 saat 52.5 + 45 + 38.5 = 136.0; normal 45 + 45 + 38.5 = 128.5; fazla 7.5 + 0 + 0 = 7.5. P-02 saat 40 + 47 + 44 = 131; normal 40 + 45 + 44 = 129; fazla 0 + 2 + 0 = 2. P-03 saat 45.25 + 30.75 + 46.50 = 122.50; normal 45 + 30.75 + 45 = 120.75; fazla 0.25 + 0 + 1.5 = 1.75. P-04 saat 0 + 48 = 48; normal 0 + 45 = 45; fazla 0 + 3 = 3. Denetim: her satırda normal + fazla = saat (128.5 + 7.5 = 136.0; 129 + 2 = 131; 120.75 + 1.75 = 122.50; 45 + 3 = 48). Sıra ilk görülme: P-01, P-02, P-03, P-04; hafta sütunu düşer. table-xlsx-write: sayfa Calisma saatleri, başlık ve 4 satır; saat, normal_hours, overtime_hours sayı hücresi.",
+  "sayfa": "Calisma saatleri",
+  "columns": [
+    "personel",
+    "saat",
+    "normal_hours",
+    "overtime_hours"
+  ],
+  "rows": [
+    [
+      "P-01",
+      "136.0",
+      "128.5",
+      "7.5"
+    ],
+    [
+      "P-02",
+      "131",
+      "129",
+      "2"
+    ],
+    [
+      "P-03",
+      "122.50",
+      "120.75",
+      "1.75"
+    ],
+    [
+      "P-04",
+      "48",
+      "45",
+      "3"
+    ]
+  ]
+}

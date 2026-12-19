@@ -1,0 +1,325 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261213T015047Z-a60a8af0",
+  "plan": {
+    "name": "017-07-pv-kablo-kesiti",
+    "version": "0.1.0",
+    "sha256": "4c838f053af5ed778c4f3806d2d55b6bd4d7aa99183f0af9ee759785ec6c999c"
+  },
+  "inputs": {
+    "hat_csv": {
+      "sha256": "1928540b9b74feea20c7f899887d81286de74f8dc6fdf45de45dd10fa2c82aed"
+    }
+  },
+  "validation": [],
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {
+        "name": "csv-table-read",
+        "version": "0.1.0",
+        "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696"
+      },
+      "request_bytes": 262,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 388,
+          "wall_ms": 279,
+          "response_sha256": "9ad2b64615fcb3a15e962de59902ddd84201eea498c153e08060d268cc8d31bb",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 122,
+          "max_rss_kb": 20472
+        }
+      ],
+      "request_sha256": "8df9d297d41b7b73eb3d02caf1660f4b4044236c41e317bcd6c674e9a909bbe9",
+      "started_at": "2026-12-13T01:50:47.498Z",
+      "wall_ms": 279,
+      "cpu_ms": 122,
+      "max_rss_kb": 20472,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "9ad2b64615fcb3a15e962de59902ddd84201eea498c153e08060d268cc8d31bb",
+      "finished_at": "2026-12-13T01:50:47.776Z"
+    },
+    {
+      "id": "dusum",
+      "skill": {
+        "name": "voltage-drop-calc",
+        "version": "0.1.0",
+        "archive_sha256": "c0f3cf9bcc959a6efde118c1bb699c0ade66da73168a7c98c85fb6de8c5eccd5"
+      },
+      "request_bytes": 658,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 491,
+          "wall_ms": 247,
+          "response_sha256": "ea102ee4d7b0f5e4404175d35b92396310e1f484d1c95f0e9f99ca6746730cb6",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 118,
+          "max_rss_kb": 20644
+        }
+      ],
+      "request_sha256": "66de7b919498a186c6620aab20307f84794d0f9e179b6f33f46c7b99b077a7d3",
+      "started_at": "2026-12-13T01:50:47.776Z",
+      "wall_ms": 248,
+      "cpu_ms": 118,
+      "max_rss_kb": 20644,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "ea102ee4d7b0f5e4404175d35b92396310e1f484d1c95f0e9f99ca6746730cb6",
+      "finished_at": "2026-12-13T01:50:48.024Z"
+    },
+    {
+      "id": "yaz",
+      "skill": {
+        "name": "table-xlsx-write",
+        "version": "0.1.0",
+        "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b"
+      },
+      "request_bytes": 575,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 6452,
+          "wall_ms": 246,
+          "response_sha256": "48d72dfaa3b8c4f7bd8cbb838ac0fe4f2cc4bc89f160e8823e1cd71e38aa765b",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 118,
+          "max_rss_kb": 20628
+        }
+      ],
+      "request_sha256": "942d5667fadecfa6127230108cd8187256be0ccd86b7be0deec90a8748b076ea",
+      "started_at": "2026-12-13T01:50:48.024Z",
+      "wall_ms": 246,
+      "cpu_ms": 118,
+      "max_rss_kb": 20628,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "48d72dfaa3b8c4f7bd8cbb838ac0fe4f2cc4bc89f160e8823e1cd71e38aa765b",
+      "finished_at": "2026-12-13T01:50:48.270Z"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "tablo",
+      "file": "tablo.json",
+      "bytes": 958,
+      "sha256": "ddfa26f2198c2e6d175853b12f7f2a71ae9b3d6f6ef321ed3ea913caa74f0e88"
+    },
+    {
+      "name": "calisma_kitabi",
+      "file": "pv-kablo-kesiti.xlsx",
+      "bytes": 4809,
+      "sha256": "ffcf650595be06285045951d5a27b3a6442c2bbdc10ff4e71b72d0361e6cffe3"
+    }
+  ],
+  "status": "completed",
+  "report": {
+    "total_wall_ms": 799,
+    "counts": {
+      "basarili": 3,
+      "basarisiz": 0,
+      "atlandi": 0,
+      "iptal": 0
+    },
+    "steps": [
+      {
+        "step": "oku",
+        "skill": "csv-table-read 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 279
+      },
+      {
+        "step": "dusum",
+        "skill": "voltage-drop-calc 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 248
+      },
+      {
+        "step": "yaz",
+        "skill": "table-xlsx-write 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 246
+      }
+    ]
+  },
+  "events": [
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 1,
+      "at": "2026-12-13T01:50:47.472Z",
+      "event": "run_started",
+      "plan": "017-07-pv-kablo-kesiti",
+      "plan_version": "0.1.0"
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 2,
+      "at": "2026-12-13T01:50:47.498Z",
+      "event": "step_started",
+      "step": "oku",
+      "skill": "csv-table-read",
+      "skill_version": "0.1.0",
+      "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 3,
+      "at": "2026-12-13T01:50:47.498Z",
+      "event": "attempt_started",
+      "step": "oku",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 4,
+      "at": "2026-12-13T01:50:47.776Z",
+      "event": "attempt_finished",
+      "step": "oku",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 5,
+      "at": "2026-12-13T01:50:47.776Z",
+      "event": "step_finished",
+      "step": "oku",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 279
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 6,
+      "at": "2026-12-13T01:50:47.776Z",
+      "event": "step_started",
+      "step": "dusum",
+      "skill": "voltage-drop-calc",
+      "skill_version": "0.1.0",
+      "archive_sha256": "c0f3cf9bcc959a6efde118c1bb699c0ade66da73168a7c98c85fb6de8c5eccd5",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 7,
+      "at": "2026-12-13T01:50:47.776Z",
+      "event": "attempt_started",
+      "step": "dusum",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 8,
+      "at": "2026-12-13T01:50:48.024Z",
+      "event": "attempt_finished",
+      "step": "dusum",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 9,
+      "at": "2026-12-13T01:50:48.024Z",
+      "event": "step_finished",
+      "step": "dusum",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 248
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 10,
+      "at": "2026-12-13T01:50:48.024Z",
+      "event": "step_started",
+      "step": "yaz",
+      "skill": "table-xlsx-write",
+      "skill_version": "0.1.0",
+      "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 11,
+      "at": "2026-12-13T01:50:48.024Z",
+      "event": "attempt_started",
+      "step": "yaz",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 12,
+      "at": "2026-12-13T01:50:48.270Z",
+      "event": "attempt_finished",
+      "step": "yaz",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 13,
+      "at": "2026-12-13T01:50:48.270Z",
+      "event": "step_finished",
+      "step": "yaz",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 246
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 14,
+      "at": "2026-12-13T01:50:48.270Z",
+      "event": "output_written",
+      "output": "tablo",
+      "file": "tablo.json"
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 15,
+      "at": "2026-12-13T01:50:48.270Z",
+      "event": "output_written",
+      "output": "calisma_kitabi",
+      "file": "pv-kablo-kesiti.xlsx"
+    },
+    {
+      "run_id": "run-20261213T015047Z-a60a8af0",
+      "seq": 16,
+      "at": "2026-12-13T01:50:48.270Z",
+      "event": "run_finished",
+      "status": "completed"
+    }
+  ],
+  "worker_starts": 3,
+  "resources": {
+    "workers_cpu_ms": 358,
+    "workers_max_rss_kb": 20644,
+    "executor_cpu_ms": 174,
+    "executor_max_rss_kb": 27672,
+    "output_bytes": 5767,
+    "external_calls": 0
+  }
+}

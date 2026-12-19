@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. Örnek veridir: sicil ve departman kodları, tarihler ve bütün sınır, bant, eşik, oran, tavan ve dilimler uydurmadır; İş Kanunu, SGK ya da Gelir Vergisi mevzuatından alınmamıştır. Çıktı hukuki, vergi ya da SGK görüşü değildir. Haftalık sınır 42 saat uydurmadır. csv-table-read: 12 satır. table-group-sum (anahtar sicil, hafta; tarih sütunu düşer; toplam kesin, kesir basamağı gruptaki en çok basamak): P-31 2026-W49: 11 + 11.5 + 4 + 6.5 + 9 = 42.0 (2026-12-02'de iki kayıt, bölünmüş vardiya: 4 + 6.5 = 10.5; en çok 1 kesir basamağı → 42.0). P-32 2026-W49: 9.5 + 10 + 11.25 + 9 + 8.75 = 48.50 (en çok 2 basamak). P-33 2026-W49: 7.5 + 7.50 = 15.00. overtime-hours (weekly_limit 42; normal = min(h, 42), fazla = max(0, h − 42); en kısa yazım): P-31 42.0 = sınır → normal 42, fazla 0 (sınır durumu); P-32 48.50 → normal 42, fazla 6.50 → 6.5; P-33 15.00 < 42 → normal 15, fazla 0. Girdi hücresi saat aynen kalır (42.0, 48.50, 15.00). table-xlsx-write: sayfa Puantaj, başlık ve 3 satır; saat, normal_hours, overtime_hours sayı hücresi.",
+  "sayfa": "Puantaj",
+  "columns": [
+    "sicil",
+    "hafta",
+    "saat",
+    "normal_hours",
+    "overtime_hours"
+  ],
+  "rows": [
+    [
+      "P-31",
+      "2026-W49",
+      "42.0",
+      "42",
+      "0"
+    ],
+    [
+      "P-32",
+      "2026-W49",
+      "48.50",
+      "42",
+      "6.5"
+    ],
+    [
+      "P-33",
+      "2026-W49",
+      "15.00",
+      "15",
+      "0"
+    ]
+  ]
+}

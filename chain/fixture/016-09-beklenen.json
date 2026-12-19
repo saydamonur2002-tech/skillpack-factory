@@ -1,0 +1,86 @@
+{
+  "aciklama": "Elle hesaplandı (sözleşmedeki adımlarla: 50 anlamlı basamaklı decimal bağlamı, √3 = 1.73205080…, a = √3·U, In = S·1000/a, b = a·uk/100, Ik = S·1000/b, IkkA = Ik/1000; her biri ayrı ayrı 2 basamak half_up). Basitleştirme: şebeke sonsuz güçlü, kablo/bara empedansı, reaktans (R/X ayrımı), motor katkısı, IEC 60909 c ve KT yok sayılır; değerler yaklaşık başlangıç simetrik akımıdır. csv-table-read: 7 satır (trafo, konum, s_kva, u_v, uk). TR-01 400 kVA, 400 V, uk 4: In = 400000/692.82032… = 577.35026918… → 577.35; Ik = 400000/27.71281… = 14433.75672974… → 14433.76; 14.43375… → 14.43. TR-02 630/400/6: In 909.32667397… → 909.33; Ik 15155.44456622… → 15155.44; 15.15544… → 15.16. TR-03 1250/400/6: In 1804.21959121… → 1804.22; Ik 30070.32652029… → 30070.33; 30.07032… → 30.07. TR-04 160/400/4: In 230.94010767… → 230.94; Ik 5773.50269189… → 5773.50; 5.77350… → 5.77. TR-05 2000/690/6: a = 1195.11505722…; In 1673.47904112… → 1673.48; Ik 27891.31735215… → 27891.32; 27.89131… → 27.89. TR-06 800/230/6.5 (230 V faz arası şebeke; sınır durumu): a = 398.37168574…; In 2008.17484935… → 2008.17; Ik 30894.99768238… → ik_a 30895.00; ik_ka IkkA50 = 30.89499768… → 30.89 (yuvarlanmış ik_a'dan 30.895 → 30.90 türetmek yanlış olurdu; sözleşme ik_ka'yı IkkA50'den yuvarlar). TR-07 100/400/4.5: In 144.33756729… → 144.34; Ik 3207.50149549… → 3207.50; 3.20750… → 3.21. Sütunlar: girdi sütunları, ardından in_a, ik_a, ik_ka. table-xlsx-write: sayfa 'Kisa devre', başlık + 7 satır; s_kva, u_v, uk, in_a, ik_a, ik_ka sayı hücresi (en çok 7 anlamlı basamak), trafo ve konum metin.",
+  "sayfa": "Kisa devre",
+  "columns": [
+    "trafo",
+    "konum",
+    "s_kva",
+    "u_v",
+    "uk",
+    "in_a",
+    "ik_a",
+    "ik_ka"
+  ],
+  "rows": [
+    [
+      "TR-01",
+      "Depo",
+      "400",
+      "400",
+      "4",
+      "577.35",
+      "14433.76",
+      "14.43"
+    ],
+    [
+      "TR-02",
+      "Atölye",
+      "630",
+      "400",
+      "6",
+      "909.33",
+      "15155.44",
+      "15.16"
+    ],
+    [
+      "TR-03",
+      "Ana bina",
+      "1250",
+      "400",
+      "6",
+      "1804.22",
+      "30070.33",
+      "30.07"
+    ],
+    [
+      "TR-04",
+      "Bekçi kulübesi",
+      "160",
+      "400",
+      "4",
+      "230.94",
+      "5773.50",
+      "5.77"
+    ],
+    [
+      "TR-05",
+      "Fırın hattı",
+      "2000",
+      "690",
+      "6",
+      "1673.48",
+      "27891.32",
+      "27.89"
+    ],
+    [
+      "TR-06",
+      "Eski tesis",
+      "800",
+      "230",
+      "6.5",
+      "2008.17",
+      "30895.00",
+      "30.89"
+    ],
+    [
+      "TR-07",
+      "Pompa istasyonu",
+      "100",
+      "400",
+      "4.5",
+      "144.34",
+      "3207.50",
+      "3.21"
+    ]
+  ]
+}

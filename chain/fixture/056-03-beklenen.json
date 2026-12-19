@@ -1,0 +1,76 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; müşteri ve kredi kodları, tutarlar, faiz ve komisyon oranları, gelirler ve kova kodları gerçek değer değildir; oran ve eşikler uydurma değerdir, BDDK/TCMB düzenlemelerinden alınmamıştır. Hiçbir çıktı kredi kararı, kredi notu, yatırım ya da hukuki görüş değildir. Hesaplanan oran yasal yıllık maliyet oranı beyanı değildir. csv-table-read (ayraç virgül): 6 satır, hücreler metin. apr-calc (periods_per_year 12, decimals 6, half_up): N = tutar − masraf; r, N = Σ_{k=1..n} P/(1+r)^k kökü; nominal = 12r; efektif = (1+r)^12 − 1. Kökler kendi hesabımla (Decimal 80 basamak Newton, sonra kesin Fraction bugünkü değerle r ± 10^−30 aralığında işaret değişimi doğrulandı) bulundu; hiçbir değer 7. kesir basamağında yuvarlama sınırına 10^−9'dan yakın değil, 10^−20 arama payı sonucu etkilemez. YM-1: N = 49250, nP = 54960; r ≈ 0.017293565… → 0.017294; nominal ≈ 0.207522781… → 0.207523; efektif ≈ 0.228444579… → 0.228445. YM-2 (masrafsız, sınır): N = 20000, nP = 22200; r ≈ 0.016432373… → 0.016432; nominal ≈ 0.197188478… → 0.197188; efektif ≈ 0.216023214… → 0.216023. YM-3 (faizsiz, sınır): N = 9180 − 180 = 9000 = 12 × 750 → r = 0 (arama yok); üçü de 0.000000. YM-4: N = 5880, nP = 6300; r ≈ 0.035306029… → 0.035306; nominal ≈ 0.423672349… → 0.423672; efektif ≈ 0.516438904… → 0.516439. YM-5: N = 98000, nP = 129600; r ≈ 0.015962926… → 0.015963; nominal ≈ 0.191555117… → 0.191555; efektif ≈ 0.209300756… → 0.209301. YM-6 (tek taksit, rasyonel kök): N = 9900, 9900 = 10395/(1+r) → r = 0.05 tam; r̂ ≥ r* ve 10^−20'den az büyük; 0.050000; nominal 0.6 → 0.600000; efektif 1.05^12 − 1 = 0.795856326… → 0.795856. Girdi sütunları aynen, üç yeni sütun sona. table-xlsx-write: sayfa 'Yillik maliyet', başlık ve 6 satır; tutar, masraf, taksit, adet, donem_orani, yillik_nominal, yillik_efektif sayı hücresi, kredi metin.",
+  "sayfa": "Yillik maliyet",
+  "columns": [
+    "kredi",
+    "tutar",
+    "masraf",
+    "taksit",
+    "adet",
+    "donem_orani",
+    "yillik_nominal",
+    "yillik_efektif"
+  ],
+  "rows": [
+    [
+      "YM-1",
+      "50000",
+      "750",
+      "4580",
+      "12",
+      "0.017294",
+      "0.207523",
+      "0.228445"
+    ],
+    [
+      "YM-2",
+      "20000",
+      "0",
+      "1850",
+      "12",
+      "0.016432",
+      "0.197188",
+      "0.216023"
+    ],
+    [
+      "YM-3",
+      "9180",
+      "180",
+      "750",
+      "12",
+      "0.000000",
+      "0.000000",
+      "0.000000"
+    ],
+    [
+      "YM-4",
+      "6000",
+      "120",
+      "2100",
+      "3",
+      "0.035306",
+      "0.423672",
+      "0.516439"
+    ],
+    [
+      "YM-5",
+      "100000",
+      "2000",
+      "3600",
+      "36",
+      "0.015963",
+      "0.191555",
+      "0.209301"
+    ],
+    [
+      "YM-6",
+      "10000",
+      "100",
+      "10395",
+      "1",
+      "0.050000",
+      "0.600000",
+      "0.795856"
+    ]
+  ]
+}

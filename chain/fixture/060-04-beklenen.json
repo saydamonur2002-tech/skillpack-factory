@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı (takvim günü sırasıyla denetlendi). Bütün poliçe, prim, hasar, araç değeri ve oran değerleri uydurma örnektir; mevzuattan, Teknik Karşılıklar Yönetmeliği'nden, TRAMER'den ya da yayımlanmış tablolardan alınmamıştır. Çıktı aktüer görüşü, rezerv yeterlilik raporu ya da hukuki görüş değildir. csv-table-read: 8 satır. date-diff-days start sabit 2026-12-15, end bitis sütunu, kalan_gun = bitiş − 2026-12-15 (bitiş sonra ise pozitif, önce ise negatif, aynı gün 0): P-61 2027-01-14 → 16 + 14 = 30; P-62 2027-01-15 → 31; P-63 2026-12-01 → −14; P-64 2026-12-15 → 0; P-66 2026-12-28 → 13; P-67 2027-03-01 → 16 + 31 + 28 + 1 = 76; P-68 2027-01-02 → 18; P-69 2026-11-30 → −15. table-filter-rows kalan_gun ge 0 (decimal): süresi geçmiş P-63 (−14) ve P-69 (−15) düşer; P-64 (0) eşit olduğu için kalır (sınır). table-filter-rows kalan_gun le 30 (decimal): P-61 (30) eşiğe tam eşit, kalır (sınır); P-62 (31) ve P-67 (76) düşer. Kalan satırlar girdi sırasıyla P-61, P-64, P-66, P-68; sütunlar police, brans, bitis, kalan_gun. table-xlsx-write: sayfa 'Yenileme'; kalan_gun sayı hücresi, diğerleri metin.",
+  "sayfa": "Yenileme",
+  "columns": [
+    "police",
+    "brans",
+    "bitis",
+    "kalan_gun"
+  ],
+  "rows": [
+    [
+      "P-61",
+      "Kasko",
+      "2027-01-14",
+      "30"
+    ],
+    [
+      "P-64",
+      "Kasko",
+      "2026-12-15",
+      "0"
+    ],
+    [
+      "P-66",
+      "Saglik",
+      "2026-12-28",
+      "13"
+    ],
+    [
+      "P-68",
+      "Yangin",
+      "2027-01-02",
+      "18"
+    ]
+  ]
+}

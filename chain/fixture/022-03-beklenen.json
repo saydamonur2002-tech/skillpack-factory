@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Faaliyet miktarları, emisyon faktörleri, GWP değerleri, şebeke faktörü, karbon fiyatları, birim çarpanları ve koordinatlar uydurma örnek değerlerdir; IPCC/DEFRA/EPA/AB tablolarından alınmamıştır, gerçek değer değildir. csv-table-read: 8 satır. table-group-sum (keys [birim], sum_columns [co2e_kg, uretim_ton]; kesir basamağı gruptaki en uzun; sıra ilk görülme Dokuma, Boyahane, Konfeksiyon; ay sütunu düşer): Dokuma co2e 41250.5 + 39875.25 + 40310 = 121435.75, üretim 310.2 + 298.8 + 305.5 = 914.5; Boyahane co2e 88400 + 0 + 90120.75 = 178520.75, üretim 120.5 + 0 + 131.25 = 251.75 (sınır durumu: 2026-10 bakım ayı, emisyon ve üretim 0; payda grup toplamı olduğundan sıfır bölme yok); Konfeksiyon co2e 12010 + 12675.2 = 24685.2, üretim 405 + 395 = 800. table-column-divide (co2e_kg / uretim_ton sütunu, 3 basamak half_up): Dokuma 121435.75 / 914.5 = 132.78922908… → 132.789; Boyahane 178520.75 / 251.75 = 709.11916583… → 709.119; Konfeksiyon 24685.2 / 800 = 30.8565 tam yarı → half_up 30.857 (sınır durumu; half_even olsaydı 30.856). table-xlsx-write: sayfa Yogunluk, başlık ve 3 satır; co2e_kg, uretim_ton, yogunluk_kg_ton sayı hücresi.",
+  "sayfa": "Yogunluk",
+  "columns": [
+    "birim",
+    "co2e_kg",
+    "uretim_ton",
+    "yogunluk_kg_ton"
+  ],
+  "rows": [
+    [
+      "Dokuma",
+      "121435.75",
+      "914.5",
+      "132.789"
+    ],
+    [
+      "Boyahane",
+      "178520.75",
+      "251.75",
+      "709.119"
+    ],
+    [
+      "Konfeksiyon",
+      "24685.2",
+      "800",
+      "30.857"
+    ]
+  ]
+}

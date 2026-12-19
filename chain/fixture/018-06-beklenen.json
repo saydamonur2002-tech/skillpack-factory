@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı (Python decimal, 120 basamak bağlam; ln/exp ile, ayrıca Decimal üs alma ile çapraz denetlendi). csv-table-read: 8 satır, hücreler metin. wind-shear-extrapolate: h1 = 40, h2 = 100 sabit → r = 100/40 = 2.5 (kesin), ln 2.5 = 0.9162907318…; α satırdan. Satır 1: α 0.22 → 2.5^0.22 = 1.2233389455…; v* = 6.8 × … = 8.3187048295… → 8.32. Satır 2: α 0.25 → 1.2574334296…; v* = 7.35 × … = 9.2421357081… → 9.24. Satır 3: v1 = 0 → kesin durum, v* = 0 → 0.00 (sınır durumu: durgun hava). Satır 4: α 0.12 → 1.1162277138…; v* = 5.1 × … = 5.6927613407… → 5.69. Satır 5: α 0.10 → 1.0959582263…; v* = 9.4 × … = 10.3020073280… → 10.30. Satır 6: α = 0 → kesin durum, v* = v1 = 8.2 → 8.20 (sınır durumu: alt uç α). Satır 7: α 0.14 → 1.1368720807…; v* = 11.65 × … = 13.2445597402… → 13.24 (yarım noktadan 4.4e-4 uzak). Satır 8: α 0.30 → 1.3163822043…; v* = 4.05 × … = 5.3313479275… → 5.33. Genel durumdaki bütün değerler yarım noktalardan en az 4e-4 uzak; iki adımlı yazım (30 basamak half_even, sonra 2 basamak half_up) doğrudan half_up ile aynı. Girdi sütunları ve sıra değişmez; v100_ms sona eklenir. table-xlsx-write: sayfa 'Rüzgâr kaynağı', başlık + 8 satır; v40_ms, alfa, v100_ms sayı hücresi, zaman metin.",
+  "sayfa": "Rüzgâr kaynağı",
+  "columns": [
+    "zaman",
+    "v40_ms",
+    "alfa",
+    "v100_ms"
+  ],
+  "rows": [
+    [
+      "2026-11-01 00:00",
+      "6.8",
+      "0.22",
+      "8.32"
+    ],
+    [
+      "2026-11-01 01:00",
+      "7.35",
+      "0.25",
+      "9.24"
+    ],
+    [
+      "2026-11-01 02:00",
+      "0",
+      "0.18",
+      "0.00"
+    ],
+    [
+      "2026-11-01 03:00",
+      "5.1",
+      "0.12",
+      "5.69"
+    ],
+    [
+      "2026-11-01 04:00",
+      "9.4",
+      "0.10",
+      "10.30"
+    ],
+    [
+      "2026-11-01 05:00",
+      "8.2",
+      "0",
+      "8.20"
+    ],
+    [
+      "2026-11-01 06:00",
+      "11.65",
+      "0.14",
+      "13.24"
+    ],
+    [
+      "2026-11-01 07:00",
+      "4.05",
+      "0.30",
+      "5.33"
+    ]
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 9 satır. schedule-conflict-check resource derslik, job ders, aralık [başlangıç, bitiş): SN-01 (DS-11, DS-12, DS-16): DS-11 09:00–10:30 ile DS-12 10:30–12:00 uç uca değer (DS-11 bitişi = DS-12 başlangıcı) → çakışma DEĞİL (sınır durumu); DS-11 ile DS-16 11:00–11:45 → çakışma yok; DS-12 ile DS-16: 10:30 < 11:45 ve 11:00 < 12:00 → çakışma, overlap_start = max(10:30, 11:00) = 11:00, overlap_end = min(12:00, 11:45) = 11:45, 45 dk. SN-02 (DS-13, DS-14, DS-19): DS-13 09:00–11:00 ile DS-14 10:00–12:30 → 10:00–11:00, 60 dk (gerçek çakışma); DS-14 bitişi 12:30 = DS-19 başlangıcı → uç uca, çakışma değil; DS-13 ile DS-19 çakışmaz. SN-03: DS-17 19:00–21:30 ile DS-18 21:00–22:00 → 21:00–21:30, 30 dk. SN-04: tek ders (DS-21). DS-21 SN-04'te 10:00–11:30, SN-02'deki DS-14 ile aynı saatte ama farklı derslik → çakışma değil; E-03 eğitmeni DS-13 ve DS-21'de üst üste gelir, ama kaynak derslik olduğundan bu zincirde raporlanmaz. Satır sırası job_a'nın tablo sırası: DS-12 (2. satır), DS-13 (3.), DS-17 (6.). Çıkış sütunları resource_column adıyla derslik, job_a, job_b, overlap_start, overlap_end, overlap_minutes. table-xlsx-write: sayfa Cakisma, overlap_minutes sayı hücresi. Veriler uydurma örnektir.",
+  "sayfa": "Cakisma",
+  "columns": [
+    "derslik",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "SN-01",
+      "DS-12",
+      "DS-16",
+      "2026-12-14 11:00",
+      "2026-12-14 11:45",
+      "45"
+    ],
+    [
+      "SN-02",
+      "DS-13",
+      "DS-14",
+      "2026-12-14 10:00",
+      "2026-12-14 11:00",
+      "60"
+    ],
+    [
+      "SN-03",
+      "DS-17",
+      "DS-18",
+      "2026-12-14 21:00",
+      "2026-12-14 21:30",
+      "30"
+    ]
+  ]
+}

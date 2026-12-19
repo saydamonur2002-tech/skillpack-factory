@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Numune kayıtları ve red durumları uydurma örnektir; red ölçütleri kılavuzdan ya da mevzuattan alınmadı; çıktı akreditasyon denetimi, sonuç onayı ya da klinik karar değildir. csv-table-read 12 satır. table-group-count keys [servis] → toplam (ilk görülme): Acil 8, Dahiliye 3, Pediatri 1. table-group-count keys [servis, durum] → sayi (ilk görülme): (Acil, kabul) 7, (Dahiliye, red) 1, (Acil, red) 1, (Pediatri, kabul) 1, (Dahiliye, kabul) 2; numune ve red_nedeni sütunları düşer. table-join left say_durum, right say_tum, keys [servis], iç birleşim: sütunlar servis, durum, sayi, toplam; satırlar sol sırasıyla; her servisin toplamı olduğundan hiçbir satır düşmez (Pediatri'nin red satırı yoktur, çünkü o çift hiç görülmedi; red oranı 0 olarak yazılmaz). table-column-divide oran = sayi / toplam, 2 basamak, half_up: Acil kabul 7/8 = 0.875 → tam yarı → 0.88; Dahiliye red 1/3 = 0.333… → 0.33; Acil red 1/8 = 0.125 → tam yarı, sıfırdan uzağa → 0.13 (half_even olsaydı 0.12; sınır durumu); Pediatri kabul 1/1 → 1.00; Dahiliye kabul 2/3 = 0.666… → 0.67. table-xlsx-write: sayfa 'Numune red', başlık ve 5 satır; sayi, toplam, oran sayı hücresi, servis ve durum metin.",
+  "sayfa": "Numune red",
+  "columns": [
+    "servis",
+    "durum",
+    "sayi",
+    "toplam",
+    "oran"
+  ],
+  "rows": [
+    [
+      "Acil",
+      "kabul",
+      "7",
+      "8",
+      "0.88"
+    ],
+    [
+      "Dahiliye",
+      "red",
+      "1",
+      "3",
+      "0.33"
+    ],
+    [
+      "Acil",
+      "red",
+      "1",
+      "8",
+      "0.13"
+    ],
+    [
+      "Pediatri",
+      "kabul",
+      "1",
+      "1",
+      "1.00"
+    ],
+    [
+      "Dahiliye",
+      "kabul",
+      "2",
+      "3",
+      "0.67"
+    ]
+  ]
+}

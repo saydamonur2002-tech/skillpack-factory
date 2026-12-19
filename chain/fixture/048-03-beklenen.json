@@ -1,0 +1,50 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: araç, sürücü kodları, km'ler, litreler, tutarlar, tarihler ve puanlar gerçek değer değildir. Plan iki çalışma kitabı üretir: üst düzey sayfa/columns/rows calisma_kitabi_km (Arac km) içindir, ek_kitaplar calisma_kitabi_durum (Durum sayisi) içindir. Karar: table-group-sum çıktısı yalnız keys + sum_columns taşır (durum düşer), table-group-count çıktısı yalnız keys + output_column taşır (arac, km düşer); anahtarlar farklı (arac / durum) ve iki tabloyu birleştirecek ortak anahtar yok, bu yüzden group-count group-sum'ın çıktısına değil okunan tabloya bağlanır ve iki ayrı çıktı yazılır. csv-table-read (ayraç virgül): 10 satır. table-group-sum keys [arac], sum_columns [km], sıra ilk görülme A-7, B-2, C-4, D-1: A-7 215 + 198 + 230.5 = 643.5 (karışık ölçek: kesir basamağı en uzun olan 1); B-2 340.5 + 12 + 305 = 657.5; C-4 0 + 160 = 160; D-1 0 + 0 = 0 (yalnız pasif kayıtlı araç, toplam sıfır; sınır durumu, -0 yazılmaz). table-group-count keys [durum], output_column kayit_sayisi, sıra ilk görülme aktif, bakimda, pasif: aktif satır 1, 2, 5, 7, 8, 10 → 6; bakimda satır 3, 6 → 2; pasif satır 4, 9 → 2; toplam 10 = satır sayısı. B-2 ve C-4 hem aktif hem bakimda kaydı taşır; sayım araç değil kayıt sayısıdır. table-xlsx-write: 'Arac km' sayfası başlık ve 4 satır, km sayı hücresi; 'Durum sayisi' sayfası başlık ve 3 satır, kayit_sayisi sayı hücresi.",
+  "sayfa": "Arac km",
+  "columns": [
+    "arac",
+    "km"
+  ],
+  "rows": [
+    [
+      "A-7",
+      "643.5"
+    ],
+    [
+      "B-2",
+      "657.5"
+    ],
+    [
+      "C-4",
+      "160"
+    ],
+    [
+      "D-1",
+      "0"
+    ]
+  ],
+  "ek_kitaplar": [
+    {
+      "cikti": "calisma_kitabi_durum",
+      "sayfa": "Durum sayisi",
+      "columns": [
+        "durum",
+        "kayit_sayisi"
+      ],
+      "rows": [
+        [
+          "aktif",
+          "6"
+        ],
+        [
+          "bakimda",
+          "2"
+        ],
+        [
+          "pasif",
+          "2"
+        ]
+      ]
+    }
+  ]
+}

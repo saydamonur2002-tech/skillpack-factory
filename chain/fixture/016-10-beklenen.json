@@ -1,0 +1,56 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 11 satır (trafo, olcum_zamani, yag_sicaklik_c); olcum_zamani adı geçmeyen sütundur, denetlenmez. table-column-stats value_columns [yag_sicaklik_c], group_column trafo, decimals 1; çıkış uzun biçimli yeni tablo (trafo, column, count, min, max, mean, stdev), olcum_zamani düşer; gruplar ilk görülme sırası TR1, TR2, TR3, TR4; min/max en kısa yazım, mean ve stdev half_up 1 basamak: TR1 72.5, 78.0, 83.5: n 3, min 72.5, max 83.5, μ 78 → 78.0; sapmalar −5.5, 0, 5.5, V = 60.5/2 = 30.25, s = 5.5 → 5.5. TR2 81, 85, 84.2: μ = 250.2/3 = 83.4 → 83.4; sapmalar −2.4, 1.6, 0.8, kareler 5.76 + 2.56 + 0.64 = 8.96, V = 4.48, s = 2.11660… → 2.1. TR3 64.2, 66.8, 91.3: μ = 222.3/3 = 74.1; sapmalar −9.9, −7.3, 17.2, kareler 98.01 + 53.29 + 295.84 = 447.14, V = 223.57, s = 14.95225… → 15.0. TR4 70, 70.5 (n = 2): μ = 70.25, tam yarı → half_up 70.3 (sınır; half_even 70.2 verirdi); V = (0.0625 + 0.0625)/1 = 0.125, s = 0.35355… → 0.4; min 70, max 70.5. Her grupta n ≥ 2, stdev boş değil. table-threshold-flag column max, yalnız upper 85 (dahil): TR1 83.5 → ok; TR2 85 = üst eşik → ok (sınır); TR3 91.3 > 85 → high; TR4 70.5 → ok; lower verilmediği için low yazılmaz. table-xlsx-write: sayfa 'Trafo izleme', başlık + 4 satır; count, min, max, mean, stdev sayı hücresi; trafo, column, durum metin.",
+  "sayfa": "Trafo izleme",
+  "columns": [
+    "trafo",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev",
+    "durum"
+  ],
+  "rows": [
+    [
+      "TR1",
+      "yag_sicaklik_c",
+      "3",
+      "72.5",
+      "83.5",
+      "78.0",
+      "5.5",
+      "ok"
+    ],
+    [
+      "TR2",
+      "yag_sicaklik_c",
+      "3",
+      "81",
+      "85",
+      "83.4",
+      "2.1",
+      "ok"
+    ],
+    [
+      "TR3",
+      "yag_sicaklik_c",
+      "3",
+      "64.2",
+      "91.3",
+      "74.1",
+      "15.0",
+      "high"
+    ],
+    [
+      "TR4",
+      "yag_sicaklik_c",
+      "2",
+      "70",
+      "70.5",
+      "70.3",
+      "0.4",
+      "ok"
+    ]
+  ]
+}

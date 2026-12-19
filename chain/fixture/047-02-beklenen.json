@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kodlar, ölçüler, ağırlıklar, tarihler ve fiyatlar gerçek değer değildir. Koordinatlar genel şehir merkezi yaklaşık değerleri (İstanbul 41.01/28.98, Ankara 39.93/32.86, İzmir 38.42/27.14, Bursa 40.19/29.06, Konya 37.87/32.49, Adana 37.00/35.32, Kayseri 38.72/35.49, Samsun 41.29/36.33). csv-table-read: 7 satır. great-circle-distance (haversine, R = 6371.0088 km, decimals 1, half_up; kendi Decimal hesabımla, 80 basamak, burada 6 kesir basamağına kısaltıldı; sözleşme Örnek 1'in iki satırını 12 basamakta doğrulayarak): SF-01 İstanbul→Ankara d = 349.454738… → 349.5 (sözleşme Örnek 1 satır 1'in ters yönü, aynı değer); SF-02 İzmir→Bursa d = 256.942340… → 256.9; SF-03 Ankara→Konya d = 231.288137… → 231.3; SF-04 Adana→Kayseri d = 191.836826… → 191.8; SF-05 İzmir→İzmir (sınır: aynı nokta) a = 0, d = 0 → 0.0; SF-06 Samsun→Ankara d = 329.615557… → 329.6; SF-07 Kayseri→Samsun d = 294.586875… → 294.6. Hiçbiri yarım noktaya yakın değil (en yakın kesir 0.155…). table-column-multiply navlun = km × 18.75, decimals 2, half_up: 349.5 × 18.75 = 6553.125 → 6553.13 (tam yarı, yukarı); 256.9 × 18.75 = 4816.875 → 4816.88 (tam yarı); 231.3 × 18.75 = 4336.875 → 4336.88 (tam yarı); 191.8 × 18.75 = 3596.25 → 3596.25; 0.0 × 18.75 = 0 → 0.00; 329.6 × 18.75 = 6180 → 6180.00; 294.6 × 18.75 = 5523.75 → 5523.75. table-group-sum keys [musteri], sum_columns [km, navlun], kesin toplam, kesir basamağı gruptaki en çok basamak, ilk görülme sırası M-1, M-2, M-3; sefer ve koordinat sütunları düşer: M-1 km 349.5 + 231.3 + 329.6 = 910.4, navlun 6553.13 + 4336.88 + 6180.00 = 17070.01; M-2 km 256.9 + 0.0 = 256.9, navlun 4816.88 + 0.00 = 4816.88; M-3 km 191.8 + 294.6 = 486.4, navlun 3596.25 + 5523.75 = 9120.00. table-xlsx-write: sayfa 'Navlun', km ve navlun sayı hücresi.",
+  "sayfa": "Navlun",
+  "columns": [
+    "musteri",
+    "km",
+    "navlun"
+  ],
+  "rows": [
+    [
+      "M-1",
+      "910.4",
+      "17070.01"
+    ],
+    [
+      "M-2",
+      "256.9",
+      "4816.88"
+    ],
+    [
+      "M-3",
+      "486.4",
+      "9120.00"
+    ]
+  ]
+}

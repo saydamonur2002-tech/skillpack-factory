@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (kısa kodlar gerçek müze, eser, kurum ya da kişi değildir); çıktı resmî envanter, sigorta değerlemesi, koruma raporu, fatura ya da ticari karar değildir. 90 günlük süre eşiği uydurma örnektir. csv-table-read (ayraç virgül): 8 satır, 4 sütun, hücreler metin. date-diff-days (start sütun odunc_tarihi, end sabit 2028-03-01, output_column gun; fark = bitiş − başlangıç takvim günü; 2028 artık yıl, şubat 29 gün): OD-31 2027-12-02 → aralıkta 29 (3–31 aralık) + ocak 31 + şubat 29 + mart 1 = 90 (sınır: eşiğe tam eşit); OD-32 2027-12-01 → 30 + 31 + 29 + 1 = 91; OD-33 2027-09-14 → eylül 16 + ekim 31 + kasım 30 + aralık 31 + ocak 31 + şubat 29 + mart 1 = 169; OD-34 2028-02-29 → 1 (sınır: artık gün); OD-35 2028-03-01 → 0 (sınır: rapor günüyle aynı gün, eksi işaretsiz 0); OD-36 2027-11-20 → kasım 10 + 31 + 31 + 29 + 1 = 102; OD-37 2026-12-18 → 2026-12-18'den 2027-12-18'e 365 gün (2027 artık değil, araya 29 şubat girmez), 2027-12-18'den 2028-03-01'e aralık 13 + ocak 31 + şubat 29 + mart 1 = 74, toplam 439; OD-38 2028-01-10 → ocak 21 + şubat 29 + mart 1 = 51. table-filter-rows (column gun, operator gt, type decimal, value 90): 'süre eşiğini aşan' kesin büyük demektir, bu yüzden gt seçildi (ge seçilseydi OD-31 de kalırdı). Kalanlar girdi sırasıyla: OD-32 91, OD-33 169, OD-36 102, OD-37 439; OD-31 (90 = 90, gt değil), OD-34, OD-35, OD-38 düşer. Sütunlar değişmez: odunc_no, eser, kurum, odunc_tarihi, gun. table-xlsx-write: sayfa 'Odunc asim', başlık ve 4 satır; gun sayı hücresi, diğerleri metin.",
+  "sayfa": "Odunc asim",
+  "columns": [
+    "odunc_no",
+    "eser",
+    "kurum",
+    "odunc_tarihi",
+    "gun"
+  ],
+  "rows": [
+    [
+      "OD-32",
+      "ES-14",
+      "KR-2",
+      "2027-12-01",
+      "91"
+    ],
+    [
+      "OD-33",
+      "ES-17",
+      "KR-1",
+      "2027-09-14",
+      "169"
+    ],
+    [
+      "OD-36",
+      "ES-26",
+      "KR-3",
+      "2027-11-20",
+      "102"
+    ],
+    [
+      "OD-37",
+      "ES-28",
+      "KR-1",
+      "2026-12-18",
+      "439"
+    ]
+  ]
+}

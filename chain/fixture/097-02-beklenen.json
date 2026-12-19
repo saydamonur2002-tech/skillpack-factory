@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir). csv-table-read: 6 satır. ink-consumption, area_unit m2 (dönüşüm yok), ink_factor 1.4 g/m² (uydurma), waste_rate 0.03 → çarpan 1.4 × 1.03 = 1.442; tüketim_g = alan × kaplama × tiraj × 1.442; yalnız sonda 2 kesir basamağına half_up. IS-21 C: 0.48 × 0.32 = 0.1536; × 2000 = 307.2 m²; × 1.4 = 430.08 g; × 1.03 = 442.9824 → 442.98. IS-21 M: 0.48 × 0.41 = 0.1968; × 2000 = 393.6; × 1.4 = 551.04; × 1.03 = 567.5712 → 567.57. IS-21 Y (sınır: kaplama 0): 0 g → 0.00. IS-21 K (sınır: kaplama 1): 0.48 × 2000 = 960; × 1.4 = 1344; × 1.03 = 1384.32 → 1384.32. IS-22 C (tam yarı): 0.36 × 0.25 = 0.09; × 250 = 22.5; × 1.4 = 31.5; × 1.03 = 32.445 → half_up 32.45 (half_even 32.44 verirdi; yanlış). IS-22 K (sınır: tiraj 1): 0.36 × 0.18 = 0.0648; × 1.442 = 0.0934416 → 0.09. Fire tek planda istek alanıyla (waste_rate) verildi; renkler toplanmaz, her satır ayrı hesaplanır. Sonuç gramdır. table-xlsx-write: sayfa 'Mürekkep'; alan_m2, kaplama, tiraj, murekkep_g sayı hücresi, is ve renk metin. Veriler uydurma örnektir; hiçbir çıktı resmî fiyat teklifi, renk yönetimi (ICC profili) sonucu, prova onayı, sipariş taahhüdü ya da tedarikçi belgesi değildir. Sonuç verilen uydurma katsayıyla yapılmış bir tahmindir.",
+  "sayfa": "Mürekkep",
+  "columns": [
+    "is",
+    "renk",
+    "alan_m2",
+    "kaplama",
+    "tiraj",
+    "murekkep_g"
+  ],
+  "rows": [
+    [
+      "IS-21",
+      "C",
+      "0.48",
+      "0.32",
+      "2000",
+      "442.98"
+    ],
+    [
+      "IS-21",
+      "M",
+      "0.48",
+      "0.41",
+      "2000",
+      "567.57"
+    ],
+    [
+      "IS-21",
+      "Y",
+      "0.48",
+      "0",
+      "2000",
+      "0.00"
+    ],
+    [
+      "IS-21",
+      "K",
+      "0.48",
+      "1",
+      "2000",
+      "1384.32"
+    ],
+    [
+      "IS-22",
+      "C",
+      "0.36",
+      "0.25",
+      "250",
+      "32.45"
+    ],
+    [
+      "IS-22",
+      "K",
+      "0.36",
+      "0.18",
+      "1",
+      "0.09"
+    ]
+  ]
+}

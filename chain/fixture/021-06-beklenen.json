@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. Atık verileri (tonajlar, birim maliyetler, C/N ve nem değerleri, koordinatlar) uydurma örnektir, gerçek değer değildir. csv-table-read (ayraç virgül): 10 satır, bütün hücreler metin ('16 06 01*' yıldızıyla metin olarak kalır). table-group-sum keys [tesis, atik_kodu], sum [miktar_ton]; sonuç sütunları tesis, atik_kodu, miktar_ton (tarih düşer); gruplar ilk görülme sırasıyla; toplam kesin, kesir basamağı gruptaki en çok kesir basamağı: (Fabrika-A, 15 01 01): 2.40 + 3.1 + 2 + 0.6 = 8.1 → en çok 2 basamak → 8.10 (karışık ölçek, sınır durumu). (Fabrika-A, 15 01 02): 0.85 + 1.15 = 2 → 2.00 (sondaki sıfırlar korunur). (Fabrika-B, 16 06 01*): 0.125 + 0.375 = 0.5 → 0.500. (Fabrika-B, 15 01 01): 1.75 (aynı atık kodu başka tesiste ayrı grup; çoklu anahtar). (Fabrika-B, 16 06 04): 0.040 (tek kayıt, sondaki sıfır korunur). table-group-count aynı anahtarlarla sevkiyat_sayisi: A/15 01 01 4, A/15 01 02 2, B/16 06 01* 2, B/15 01 01 1, B/16 06 04 1; aynı ilk görülme sırası. table-join keys [tesis, atik_kodu] (iç birleşim): her grup iki tarafta da var, satır düşmez; sütunlar sol (tesis, atik_kodu, miktar_ton) + sağın anahtar dışı sevkiyat_sayisi; satırlar sol sırasıyla. table-xlsx-write: sayfa 'Atik ozeti', başlık ve 5 satır; miktar_ton ve sevkiyat_sayisi sayı hücresi, tesis ve atik_kodu metin.",
+  "sayfa": "Atik ozeti",
+  "columns": [
+    "tesis",
+    "atik_kodu",
+    "miktar_ton",
+    "sevkiyat_sayisi"
+  ],
+  "rows": [
+    [
+      "Fabrika-A",
+      "15 01 01",
+      "8.10",
+      "4"
+    ],
+    [
+      "Fabrika-A",
+      "15 01 02",
+      "2.00",
+      "2"
+    ],
+    [
+      "Fabrika-B",
+      "16 06 01*",
+      "0.500",
+      "2"
+    ],
+    [
+      "Fabrika-B",
+      "15 01 01",
+      "1.75",
+      "1"
+    ],
+    [
+      "Fabrika-B",
+      "16 06 04",
+      "0.040",
+      "1"
+    ]
+  ]
+}

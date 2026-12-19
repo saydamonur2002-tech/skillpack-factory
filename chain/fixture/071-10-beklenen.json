@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı (bakım aralıkları ve 2027-01-20 rapor günü uydurma değerdir, üretici kılavuzundan ya da mevzuattan alınmamıştır; ekipman kodları ve tarihler uydurmadır; çıktı güvenlik denetimi ya da bakım talimatı değildir). csv-table-read: 10 satır, hücreler metin. date-add-days (son_bakim + aralik_gun → sonraki_bakim, en sona): EK-03 2026-12-15 + 30 = 2027-01-14 (yıl geçişi: Aralık'ın kalan 16 günü + 14); EK-11 2026-11-29 + 60 = 2027-01-28 (Kasım'ın kalan 1 günü + Aralık 31 + 28); EK-29 2026-12-19 + 30 = 2027-01-18 (12 + 18); EK-14 2026-12-30 + 21 = 2027-01-20 (1 + 20); EK-07 2026-10-20 + 90 = 2027-01-18 (Ekim 11 + Kasım 30 + Aralık 31 = 72, + 18); EK-18 2026-07-23 + 180 = 2027-01-19 (Temmuz 8 + Ağustos 31 + Eylül 30 + Ekim 31 + Kasım 30 + Aralık 31 = 161, + 19); EK-22 2026-12-26 + 7 = 2027-01-02 (5 + 2); EK-31 2027-01-10 + 30 = 2027-02-09 (ay geçişi: Ocak 21 + 9); EK-26 2026-11-14 + 45 = 2026-12-29 (ay geçişi: Kasım 16 + 29); EK-33 2026-12-04 + 14 = 2026-12-18. table-filter-rows sonraki_bakim le 2027-01-20 (type date): EK-14 rapor gününe tam eşit, le olduğu için kalır (sınır durumu); EK-11 (01-28) ve EK-31 (02-09) düşer; 8 satır kalır, girdi sırasıyla EK-03, EK-29, EK-14, EK-07, EK-18, EK-22, EK-26, EK-33. table-sort-rows sonraki_bakim asc text (YYYY-MM-DD sabit genişlikte olduğundan metin sırası tarih sırasıyla aynıdır): 2026-12-18 EK-33; 2026-12-29 EK-26; 2027-01-02 EK-22; 2027-01-14 EK-03; 2027-01-18 EK-29 ve EK-07 eşit, kararlı sıralama girdideki sırayı korur (EK-29 girdide önce, kod sırasının tersine; sınır durumu); 2027-01-19 EK-18; 2027-01-20 EK-14. table-xlsx-write: sayfa 'Bakim takvimi', başlık ve 8 satır; aralik_gun sayı hücresi, öteki hücreler (tarihler dahil) metin.",
+  "sayfa": "Bakim takvimi",
+  "columns": [
+    "ekipman",
+    "tur",
+    "son_bakim",
+    "aralik_gun",
+    "sonraki_bakim"
+  ],
+  "rows": [
+    [
+      "EK-33",
+      "eliptik",
+      "2026-12-04",
+      "14",
+      "2026-12-18"
+    ],
+    [
+      "EK-26",
+      "dambil seti",
+      "2026-11-14",
+      "45",
+      "2026-12-29"
+    ],
+    [
+      "EK-22",
+      "eliptik",
+      "2026-12-26",
+      "7",
+      "2027-01-02"
+    ],
+    [
+      "EK-03",
+      "kosu bandi",
+      "2026-12-15",
+      "30",
+      "2027-01-14"
+    ],
+    [
+      "EK-29",
+      "kosu bandi",
+      "2026-12-19",
+      "30",
+      "2027-01-18"
+    ],
+    [
+      "EK-07",
+      "bisiklet",
+      "2026-10-20",
+      "90",
+      "2027-01-18"
+    ],
+    [
+      "EK-18",
+      "squat rafi",
+      "2026-07-23",
+      "180",
+      "2027-01-19"
+    ],
+    [
+      "EK-14",
+      "kurek makinesi",
+      "2026-12-30",
+      "21",
+      "2027-01-20"
+    ]
+  ]
+}

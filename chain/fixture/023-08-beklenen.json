@@ -1,0 +1,71 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir; yüzde, 2 basamak yarım yukarı; OEE kesin oranların çarpımından). Veriler uydurma örnektir; gerçek değer değildir. Çevrim süreleri, sefer/kova/delik sayıları ve süreler gerçek değer değildir. csv-table-read: 4 satır. oee-calc (A = çalışma/planlı; P = çevrim × toplam / (çalışma × 60); Q = sağlam/toplam; OEE = A × P × Q): KMY-07: A = 510/600 = 0.85 → 85.00; P = 1080 × 26 / (510 × 60) = 28080/30600 = 0.917647… → 91.76; Q = 24/26 = 0.923076… → 92.31; OEE = 0.85 × 28080/30600 × 24/26 = 0.72 → 72.00. EKS-02: A = 540/600 = 0.9 → 90.00; P = 30 × 1080 / (540 × 60) = 32400/32400 = 1 → 100.00 (sınır durumu: performans tam %100, önkoşulda eşitlik geçerli); Q = 1026/1080 = 0.95 → 95.00; OEE = 0.855 → 85.50. DLG-01: A = 420/600 = 0.7 → 70.00; P = 240 × 95 / 25200 = 22800/25200 = 0.904761… → 90.48; Q = 92/95 = 0.968421… → 96.84; OEE = 0.7 × 0.904761… × 0.968421… = 0.613333… (46/75) → 61.33. YKL-03: A = 480/480 = 1 → 100.00 (sınır durumu: çalışma = planlı); P = 45 × 600 / 28800 = 27000/28800 = 0.9375 → 93.75; Q = 600/600 = 1 → 100.00; OEE = 0.9375 → 93.75. Girdi sütunları değişmeden kopyalanır, sonuna kullanilabilirlik, performans, kalite, oee eklenir. table-xlsx-write: sayfa 'Ekipman OEE', başlık + 4 satır; süre, adet ve dört çıkış sütunu sayı hücresi, ekipman ve tur metin.",
+  "sayfa": "Ekipman OEE",
+  "columns": [
+    "ekipman",
+    "tur",
+    "planlanan_dk",
+    "calisma_dk",
+    "ideal_cevrim_sn",
+    "toplam_adet",
+    "saglam_adet",
+    "kullanilabilirlik",
+    "performans",
+    "kalite",
+    "oee"
+  ],
+  "rows": [
+    [
+      "KMY-07",
+      "Kamyon (sefer)",
+      "600",
+      "510",
+      "1080",
+      "26",
+      "24",
+      "85.00",
+      "91.76",
+      "92.31",
+      "72.00"
+    ],
+    [
+      "EKS-02",
+      "Ekskavatör (kova)",
+      "600",
+      "540",
+      "30",
+      "1080",
+      "1026",
+      "90.00",
+      "100.00",
+      "95.00",
+      "85.50"
+    ],
+    [
+      "DLG-01",
+      "Delici (delik)",
+      "600",
+      "420",
+      "240",
+      "95",
+      "92",
+      "70.00",
+      "90.48",
+      "96.84",
+      "61.33"
+    ],
+    [
+      "YKL-03",
+      "Yükleyici (kova)",
+      "480",
+      "480",
+      "45",
+      "600",
+      "600",
+      "100.00",
+      "93.75",
+      "100.00",
+      "93.75"
+    ]
+  ]
+}

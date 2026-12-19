@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (kodlar, miktarlar, tarihler gerçek değildir); çıktı resmî fiyat teklifi, iş sözleşmesi, hijyen sertifikası, iş güvenliği değerlendirmesi ya da müşteri taahhüdü değildir. csv-table-read: 9 satır. schedule-conflict-check (aralık [başlangıç, bitiş); a ile b aynı ekipte a.baş < b.bit ve b.baş < a.bit ise çakışır): TM-1 (satır 1 RZ-11 09:00–11:00, satır 3 RZ-12 10:30–12:00, satır 6 RZ-13 12:00–14:00): RZ-11/RZ-12 çakışır, başı max(09:00, 10:30) = 10:30, sonu min(11:00, 12:00) = 11:00, 30 dk; RZ-11/RZ-13 ayrı (11:00 < 12:00); RZ-12/RZ-13 uç uca değer (12:00 = 12:00), çakışma değil (sınır durumu). TM-2 (satır 2 RZ-21 09:00–12:00, satır 5 RZ-23 11:00–13:00, satır 7 RZ-22 09:30–10:15): RZ-21/RZ-23 → 11:00–12:00, 60 dk; RZ-21/RZ-22 (içerilen randevu) → 09:30–10:15, 45 dk; RZ-23/RZ-22 ayrı. TM-3 (RZ-31 13:00–15:00, RZ-32 15:00–16:30 uç uca, RZ-33 ertesi gün 2026-12-15): çakışma yok. Farklı ekiplerin aynı saatleri (ör. TM-1 RZ-13 ile TM-3 RZ-31) çakışmaz. Sıra job_a satırının tablo sırası, eşitlikte job_b satırının tablo sırası: (RZ-11, RZ-12), (RZ-21, RZ-23) [satır 5], (RZ-21, RZ-22) [satır 7]. table-xlsx-write: sayfa Çakışma, başlık ve 3 satır; overlap_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Çakışma",
+  "columns": [
+    "ekip",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "TM-1",
+      "RZ-11",
+      "RZ-12",
+      "2026-12-14 10:30",
+      "2026-12-14 11:00",
+      "30"
+    ],
+    [
+      "TM-2",
+      "RZ-21",
+      "RZ-23",
+      "2026-12-14 11:00",
+      "2026-12-14 12:00",
+      "60"
+    ],
+    [
+      "TM-2",
+      "RZ-21",
+      "RZ-22",
+      "2026-12-14 09:30",
+      "2026-12-14 10:15",
+      "45"
+    ]
+  ]
+}

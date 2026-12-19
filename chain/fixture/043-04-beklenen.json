@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler uydurma örnektir: tank, pompa, istasyon, ürün ve belge kodları, tarihler, litreler, sıcaklıklar, katsayılar, fiyatlar ve vergi tutarları gerçek değer değildir. csv-table-read: 9 fiş. table-group-sum ve table-group-count ikisi de okunan fiş tablosuna bağlanır (group-count özet tabloya bağlansaydı her pompa 1 sayılırdı). table-group-sum (keys [pompa], sum_columns [litre, tutar_tl]), ilk görülme sırası P-1, P-2, P-3, P-4: P-1 litre 35.20 + 20.50 + 44.30 = 100.00, tutar 1408.00 + 820.00 + 1772.00 = 4000.00. P-2 litre 50.00 + 12.40 + 30.00 = 92.40, tutar 2050.00 + 508.40 + 1230.00 = 3788.40. P-3 litre 61.75 + 40.00 = 101.75, tutar 2531.75 + 1640.00 = 4171.75. P-4 litre 8.15, tutar 326.00 (tek işlem, sınır). fis sütunu düşer. table-group-count (keys [pompa], output_column islem_sayisi): P-1 3, P-2 3, P-3 2, P-4 1. table-join (left toplam, right sayım, keys [pompa], iç birleşim): sütunlar pompa, litre, tutar_tl, islem_sayisi; satırlar sol sırasıyla; her pompa iki tabloda da var, satır düşmez. table-xlsx-write: sayfa Pompa; litre, tutar_tl, islem_sayisi sayı hücresi.",
+  "sayfa": "Pompa",
+  "columns": [
+    "pompa",
+    "litre",
+    "tutar_tl",
+    "islem_sayisi"
+  ],
+  "rows": [
+    [
+      "P-1",
+      "100.00",
+      "4000.00",
+      "3"
+    ],
+    [
+      "P-2",
+      "92.40",
+      "3788.40",
+      "3"
+    ],
+    [
+      "P-3",
+      "101.75",
+      "4171.75",
+      "2"
+    ],
+    [
+      "P-4",
+      "8.15",
+      "326.00",
+      "1"
+    ]
+  ]
+}

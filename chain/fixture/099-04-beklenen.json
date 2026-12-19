@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). csv-table-read: 7 satır. table-column-multiply tutar = alan_m2 × birim_fiyat, 2 kesir, half_up: AL-31 120 × 4.20 çarpımı 504 → 504.00; AL-32 12.5 × 3.45 = 43.125 → tam yarı, half_up → 43.13 (sınır durumu; half_even 43.12 verirdi); AL-33 240 × 3.80 = 912 → 912.00; AL-34 66.5 × 2.75 = 182.875 → tam yarı → 182.88; AL-36 300 × 2.90 = 870 → 870.00; AL-37 47 × 6.25 = 293.75 → 293.75; AL-38 32.25 × 4.10 = 132.225 → tam yarı → 132.23. table-group-sum keys [is_kodu], sum_columns [alan_m2, tutar]; alan_kodu ve birim_fiyat düşer; sütunlar is_kodu, alan_m2, tutar; gruplar ilk görülme sırasıyla IS-1, IS-2, IS-3; kesir basamağı gruptaki en çok kesir basamağı: IS-1 alan 120 + 12.5 + 47 = 179.5, tutar 504.00 + 43.13 + 293.75 = 840.88; IS-2 alan 240 + 66.5 + 32.25 = 338.75, tutar 912.00 + 182.88 + 132.23 = 1227.11; IS-3 tek kalem (sınır durumu) alan 300, tutar 870.00. Toplam satır başına yuvarlanmış tutarların toplamıdır. table-xlsx-write sayfa 'Maliyet'; alan_m2 ve tutar sayı hücresi, is_kodu metin. Bu tablo resmî fiyat teklifi değildir. Veriler uydurma örnektir (alan, m², verim, personel, rota, puan ve fiyat değerleri gerçek değildir); bu çıktı resmî fiyat teklifi, iş sözleşmesi, hijyen sertifikası, iş güvenliği değerlendirmesi ya da müşteri taahhüdü değildir.",
+  "sayfa": "Maliyet",
+  "columns": [
+    "is_kodu",
+    "alan_m2",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "IS-1",
+      "179.5",
+      "840.88"
+    ],
+    [
+      "IS-2",
+      "338.75",
+      "1227.11"
+    ],
+    [
+      "IS-3",
+      "300",
+      "870.00"
+    ]
+  ]
+}

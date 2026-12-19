@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 7 satır. date-to-period (period iso_week; sözleşmedeki algoritma: g haftanın günü, perşembe P = tarih + (4 − g), GGGG = P'nin yılı, ww = ⌊(s − 1)/7⌋ + 1): 2026-12-24 perşembe, s = 358 → 2026-W52; 2026-12-27 pazar, P = 2026-12-24 → 2026-W52; 2026-12-28 pazartesi, P = 2026-12-31, s = 365 → ⌊364/7⌋ + 1 = 53 → 2026-W53; 2026-12-31 perşembe → 2026-W53; 2027-01-01 cuma, P = 2026-12-31 → 2026-W53 (sınır durumu: takvim yılı 2027, ISO hafta yılı 2026); 2027-01-03 pazar, P = 2026-12-31 → 2026-W53; 2027-01-04 pazartesi, P = 2027-01-07, s = 7 → 2027-W01. table-group-sum (keys [hafta]; sonuç sütunları hafta, elektrik_kwh, dogalgaz_sm3, su_m3; tarih düşer; sıra ilk görülme; her sütunda değerler aynı kesir basamağında verildi): 2026-W52: 18450 + 6200 = 24650; 1250.5 + 310.0 = 1560.5; 42.30 + 8.75 = 51.05. 2026-W53: 19120 + 17800 + 5900 + 6050 = 48870; 1302.5 + 1188.0 + 295.5 + 301.0 = 3087.0; 44.10 + 40.05 + 0.00 + 7.90 = 92.05 (2027-01-01 tatil, su 0.00). 2027-W01: 18900; 1275.5; 43.65. table-xlsx-write: sayfa Enerji paneli, başlık ve 3 satır; hafta metin, üç tüketim sütunu sayı hücresi.",
+  "sayfa": "Enerji paneli",
+  "columns": [
+    "hafta",
+    "elektrik_kwh",
+    "dogalgaz_sm3",
+    "su_m3"
+  ],
+  "rows": [
+    [
+      "2026-W52",
+      "24650",
+      "1560.5",
+      "51.05"
+    ],
+    [
+      "2026-W53",
+      "48870",
+      "3087.0",
+      "92.05"
+    ],
+    [
+      "2027-W01",
+      "18900",
+      "1275.5",
+      "43.65"
+    ]
+  ]
+}

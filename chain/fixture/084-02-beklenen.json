@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler ve 12000 eşiği uydurmadır (etkinlik ET-21…ET-24, tedarikçi TD-07…TD-12); çıktı ticari karar değildir. csv-table-read (ayraç virgül): 9 satır, hücreler metin. table-group-sum keys [etkinlik], sum_columns [tutar]; kalem_no ve tedarikci düşer; bütün tutarlar 2 kesir basamaklı, toplam kesin ve 2 basamak: ET-21 4800.00 + 7200.00 = 12000.00; ET-22 9600.00 + 3150.75 + 1200.00 = 13950.75; ET-23 2400.00 + 1830.40 = 4230.40; ET-24 16200.00 + (−1200.00 iade) = 15000.00 (eksi değer toplanır). Sıra ilk görülme: ET-21, ET-22, ET-23, ET-24. table-filter-rows tutar gt 12000, type decimal (sayısal karşılaştırma, '12000.00' = '12000'): 'eşiğin üstündekiler' kesin büyük olarak okundu, gt seçildi. ET-21 12000.00 eşiğe tam eşit → gt ile ELENİR (sınır; ge seçilseydi kalırdı); ET-22 13950.75 > 12000 → kalır; ET-23 4230.40 → elenir; ET-24 15000.00 → kalır. Kalan satırlar girdi sırasıyla ET-22, ET-24; sütunlar etkinlik, tutar. table-xlsx-write: sayfa 'Etkinlik harcama', tutar sayı hücresi.",
+  "sayfa": "Etkinlik harcama",
+  "columns": [
+    "etkinlik",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "ET-22",
+      "13950.75"
+    ],
+    [
+      "ET-24",
+      "15000.00"
+    ]
+  ]
+}

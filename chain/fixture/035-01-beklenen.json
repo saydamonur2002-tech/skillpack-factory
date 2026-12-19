@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı (sözleşmedeki işlem sırasıyla, prec 50 ROUND_HALF_EVEN bağlamında kendi küçük decimal hesabımla; π sözleşmedeki 50 basamaklı literal). Veriler uydurma örnektir: bölme ve örnek alan kodları, ağaç/tomruk numaraları, çaplar, boylar, açılar, mesafeler, katsayılar ve odun/kömür ağırlıkları gerçek değer değildir; hiçbir resmî tablodan değer alınmamıştır. csv-table-read: 8 satır, bütün hücreler metin (not sütununda boş hücreler var; adı geçmediği için denetlenmez). tree-volume-huber decimals 3, adımlar a1 = d/100, a2 = a1×a1, a3 = PI×a2, a4 = a3/4, V50 = a4×L, sonra half_up: T-01 d 32, L 4: a1 0.32, a2 0.1024, V50 = 0.32169908772759482761857468244782109534179014649601 → 0.322. T-02 d 28.5, L 6: a1 0.285, a2 0.081225, V50 = 0.38276379493174643369119231321031643265337262669636 → 0.383. T-03 d 41, L 8: a2 0.1681, V50 = 1.0562034501368884867711407054585688696670883520699 → 1.056. T-04 ve T-05 (ölçüleri birebir aynı iki ayrı tomruk; sözleşme gereği her biri ayrı hesaplanır) d 36, L 5: a2 0.1296, V50 = 0.50893800988154650463094822809127946723994144269875 → 0.509. T-06 (sınır: ince ve kısa tomruk) d 8, L 2: a2 0.0064, V50 = 0.010053096491487338363080458826494409229430942078000 → 0.010 (baştaki sıfırlar ve sondaki sıfır yazılır, tam 3 kesir basamağı). T-07 d 50.5, L 10.5: a2 0.255025, V50 = 2.1031097495145596791772060256547449604862557059486 → 2.103. T-08 d 30.0 (hücre değiştirilmeden taşınır), L 4: a2 0.09, V50 = 0.28274333882308139146163790449515525957774524594376 → 0.283. Hiçbir V50 dördüncü kesir basamağında tam yarıda değil. table-group-sum keys [bolme], sum_columns [volume_m3], yuvarlanmış 3 basamaklı değerlerin kesin toplamı, ilk görülme sırası B-03, B-11, B-07: B-03 = 0.322 + 0.383 + 0.283 = 0.988; B-11 = 1.056 + 2.103 = 3.159; B-07 = 0.509 + 0.509 + 0.010 = 1.028. Sonuç sütunları yalnız bolme, volume_m3 (tomruk, tur, çap, boy, not düşer). table-xlsx-write: sayfa 'Tomruk hacmi', başlık ve 3 satır; volume_m3 sayı hücresi, bolme metin.",
+  "sayfa": "Tomruk hacmi",
+  "columns": [
+    "bolme",
+    "volume_m3"
+  ],
+  "rows": [
+    [
+      "B-03",
+      "0.988"
+    ],
+    [
+      "B-11",
+      "3.159"
+    ],
+    [
+      "B-07",
+      "1.028"
+    ]
+  ]
+}

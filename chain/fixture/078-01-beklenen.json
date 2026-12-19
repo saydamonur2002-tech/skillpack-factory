@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 9 satır, 5 sütun, hücreler metin. date-to-period (month, ay sütunu en sona): 2025-12-03, 2025-12-18, 2025-12-31 → 2025-12; 2026-01-01, 2026-01-14, 2026-01-27 → 2026-01; 2026-02-09, 2026-02-20, 2026-02-28 → 2026-02 (sınır durumu: 2025-12-31 ile 2026-01-01 yıl geçişi, ardışık iki gün iki ayrı ay). table-group-sum (keys [ay, kampanya], sum_columns [tutar]; çıkış sütunları ay, kampanya, tutar; bagis_no, bagisci, tarih düşer; gruplar ilk görülme sırasıyla; toplam kesin, yuvarlanmaz, kesir basamağı gruptaki en çok kesir basamağı kadar): (2025-12, KMP-A) = 250 + 75.25 = 325.25; (2025-12, KMP-B) = 120.4 (tek satır, 1 basamak); (2026-01, KMP-A) = 300; (2026-01, KMP-B) = 80.10 + 200 = 280.10 (karışık basamak: en uzun 2, sondaki sıfır korunur); (2026-02, KMP-A) = 42.75 + 57.4 = 100.15 (2 ve 1 basamak → 2); (2026-02, KMP-C) = 1000. KMP-A üç ayda da ayrı grup olarak geçer. table-xlsx-write: sayfa Bağış özeti, başlık ve 6 satır; tutar sayı hücresi, ay ve kampanya metin. Çıktı resmî bağış makbuzu, vergi belgesi ya da hibe raporu değildir; veriler uydurmadır.",
+  "sayfa": "Bağış özeti",
+  "columns": [
+    "ay",
+    "kampanya",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "2025-12",
+      "KMP-A",
+      "325.25"
+    ],
+    [
+      "2025-12",
+      "KMP-B",
+      "120.4"
+    ],
+    [
+      "2026-01",
+      "KMP-A",
+      "300"
+    ],
+    [
+      "2026-01",
+      "KMP-B",
+      "280.10"
+    ],
+    [
+      "2026-02",
+      "KMP-A",
+      "100.15"
+    ],
+    [
+      "2026-02",
+      "KMP-C",
+      "1000"
+    ]
+  ]
+}

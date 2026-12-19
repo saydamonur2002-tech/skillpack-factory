@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; ölçüler, oranlar ve tarihler gerçek değer değildir, resmi birim fiyat tablosundan alınmamıştır. csv-table-read (ayraç virgül): 7 satır, hücreler metin. table-column-multiply (kesinti_tl = brut_tl × kesinti_orani, 8 kesir half_up; brüt en çok 2, oran en çok 4 kesir olduğundan çarpım en çok 6 kesirdir, yuvarlama olmaz, 8 basamağa sıfırla doldurulur): 125000.00×0.0525 = 6562.5; 48250.10×0.0525 = 2533.13025; 64321.50×0.07 = 4502.505; 84000×0.1 = 8400; 15750.00×0 = 0 (8 kesirli sıfır, işaretsiz); 22333.33×0.065 = 1451.66645; 98765.40×0.0525 = 5185.1835. table-column-round columns [kesinti_tl], 2 kesir half_up: 6562.50; 2533.13 (0.00025 < yarım kuruş, atılır); 4502.505 → tam yarı → 4502.51 (sınır durumu); 8400.00; 0.00 (oran sıfır sınır durumu); 1451.66645 → 1451.67; 5185.1835 → 5185.18. table-column-subtract net_tl = brut_tl − kesinti_tl, kesin, kesir basamağı iki işlenenin büyüğü: 125000.00 − 6562.50 = 118437.50; 48250.10 − 2533.13 = 45716.97; 64321.50 − 4502.51 = 59818.99; 84000 − 8400.00 = 75600.00 (brüt tam sayı yazılı, kesinti 2 kesirli → 2 kesir; brüt hücresi 84000 olarak kalır); 15750.00 − 0.00 = 15750.00; 22333.33 − 1451.67 = 20881.66; 98765.40 − 5185.18 = 93580.22. Her satırda kesinti_tl + net_tl = brut_tl. (Taramadaki sıra çarp → çıkar → yuvarla olsaydı Kalıpçı Usta satırında net 59818.995 → 59819.00 olur, kesinti 4502.51 ile toplam 64321.51 ederdi; bu yüzden yuvarlama çıkarmadan önceye alındı.) table-xlsx-write: sayfa 'Hakediş', başlık ve 7 satır, girdi sırası korunur; brut_tl, kesinti_orani, kesinti_tl, net_tl sayı hücresi (değerler bu metinlerin sayısal karşılığı), taseron ve hakedis_no metin.",
+  "sayfa": "Hakediş",
+  "columns": [
+    "taseron",
+    "hakedis_no",
+    "brut_tl",
+    "kesinti_orani",
+    "kesinti_tl",
+    "net_tl"
+  ],
+  "rows": [
+    [
+      "Demirci İnşaat",
+      "HK-03",
+      "125000.00",
+      "0.0525",
+      "6562.50",
+      "118437.50"
+    ],
+    [
+      "Yalıtım Ltd.",
+      "HK-01",
+      "48250.10",
+      "0.0525",
+      "2533.13",
+      "45716.97"
+    ],
+    [
+      "Kalıpçı Usta",
+      "HK-05",
+      "64321.50",
+      "0.07",
+      "4502.51",
+      "59818.99"
+    ],
+    [
+      "Elektrik Tesisat",
+      "HK-02",
+      "84000",
+      "0.1",
+      "8400.00",
+      "75600.00"
+    ],
+    [
+      "Peyzaj Ekibi",
+      "HK-01",
+      "15750.00",
+      "0",
+      "0.00",
+      "15750.00"
+    ],
+    [
+      "Boya Badana",
+      "HK-04",
+      "22333.33",
+      "0.065",
+      "1451.67",
+      "20881.66"
+    ],
+    [
+      "Demirci İnşaat",
+      "HK-04",
+      "98765.40",
+      "0.0525",
+      "5185.18",
+      "93580.22"
+    ]
+  ]
+}

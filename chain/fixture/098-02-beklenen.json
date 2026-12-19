@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 9 satır. schedule-conflict-check (resource nokta, job vardiya; aralık [başlangıç, bitiş), aynı noktada a.başlangıç < b.bitiş ve b.başlangıç < a.bitiş ise çakışma; uç uca değme çakışma değil; tarih-saat tam yazıldığı için gece yarısını aşan vardiya sözleşmeye uygun: başlangıç < bitiş). NK-3 (satır 1, 2, 3, 4, 9): VR-11 08:00–16:00 ile VR-12 16:00–00:00 uç uca değer → yok (sınır). VR-11 ile VR-13 14:00–20:00 → max(08:00, 14:00) = 14:00, min(16:00, 20:00) = 16:00 → 120 dk. VR-12 ile VR-13 → 16:00–20:00 → 240 dk. VR-12 (bitiş 2026-12-15 00:00) ile VR-14 22:00–ertesi 06:00 → 2026-12-14 22:00 – 2026-12-15 00:00 → 120 dk (gece yarısı geçişi). VR-13 20:00'de biter, VR-14 22:00'de başlar → yok. VR-14 ile VR-15 2026-12-15 06:00–14:00 uç uca değer → yok (sınır); VR-15 diğerleriyle örtüşmez. NK-7: VR-21 22:00–ertesi 06:00 ile VR-22 06:00–14:00 uç uca → yok; VR-21 ile VR-23 2026-12-15 03:30–07:40 → 03:30–06:00 → 150 dk; VR-22 ile VR-23 → 06:00–07:40 → 100 dk. NK-9 VR-31 tek vardiya → yok. NK-3/VR-14 ile NK-7/VR-21 aynı saatte ama farklı nokta → çakışmaz. Satır sırası job_a satırının tablo sırası, eşitlikte job_b satırının sırası: (VR-11, VR-13), (VR-12, VR-13), (VR-12, VR-14), (VR-21, VR-23), (VR-22, VR-23). Çıkış sütunlarından ilki resource_column adıyla nokta. table-xlsx-write: sayfa Cakisma, başlık ve 5 satır; overlap_minutes sayı hücresi, diğerleri metin. Veriler uydurma örnektir (kısa kodlar; gerçek kişi, tesis ya da olay değildir). Çıktı resmî puantaj, bordro, olay tutanağı, kolluk bildirimi ya da hukuki görüş değildir.",
+  "sayfa": "Cakisma",
+  "columns": [
+    "nokta",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "NK-3",
+      "VR-11",
+      "VR-13",
+      "2026-12-14 14:00",
+      "2026-12-14 16:00",
+      "120"
+    ],
+    [
+      "NK-3",
+      "VR-12",
+      "VR-13",
+      "2026-12-14 16:00",
+      "2026-12-14 20:00",
+      "240"
+    ],
+    [
+      "NK-3",
+      "VR-12",
+      "VR-14",
+      "2026-12-14 22:00",
+      "2026-12-15 00:00",
+      "120"
+    ],
+    [
+      "NK-7",
+      "VR-21",
+      "VR-23",
+      "2026-12-15 03:30",
+      "2026-12-15 06:00",
+      "150"
+    ],
+    [
+      "NK-7",
+      "VR-22",
+      "VR-23",
+      "2026-12-15 06:00",
+      "2026-12-15 07:40",
+      "100"
+    ]
+  ]
+}

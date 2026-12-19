@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı (proleptik Gregoryen takvim). Veriler uydurma örnektir; karışım oranları, özgül ağırlıklar, hava içerikleri, dayanımlar, mesafeler, hızlar ve tarihler gerçek değer değildir, standart tablolarından (TS EN 206, ACI 211, ASTM) değer alınmadı. csv-table-read (ayraç virgül): 7 satır. date-add-days (dokum_tarihi + kur_gun sütunu → kur_bitis): D-101 2027-12-20 + 7 = 2027-12-27; D-102 2027-12-28 + 7 = 2028-01-04 (yıl geçişi); D-103 2027-12-24 + 14 = 2028-01-07; D-104 2027-12-23 + 4 = 2027-12-27; D-105 2028-02-22 + 7 = 2028-02-29 (2028 artık yıl, şubat 29 gün); D-106 2028-01-01 + 3 = 2028-01-04; D-107 2027-12-15 + 10 = 2027-12-25. table-sort-rows (kur_bitis asc, type text; YYYY-MM-DD biçiminde kod noktası sırası tarih sırasıdır): 2027-12-25 D-107; 2027-12-27 D-101 ve D-104 (sınır: eşit anahtar, kararlı sıra, girdide D-101 önce); 2028-01-04 D-102 ve D-106 (eşit anahtar, girdide D-102 önce); 2028-01-07 D-103; 2028-02-29 D-105. table-xlsx-write: sayfa Dokum takvimi, başlık ve 7 satır; kur_gun sayı hücresi, diğerleri metin.",
+  "sayfa": "Dokum takvimi",
+  "columns": [
+    "dokum_no",
+    "eleman",
+    "dokum_tarihi",
+    "kur_gun",
+    "kur_bitis"
+  ],
+  "rows": [
+    [
+      "D-107",
+      "Istinat",
+      "2027-12-15",
+      "10",
+      "2027-12-25"
+    ],
+    [
+      "D-101",
+      "Temel",
+      "2027-12-20",
+      "7",
+      "2027-12-27"
+    ],
+    [
+      "D-104",
+      "Perde",
+      "2027-12-23",
+      "4",
+      "2027-12-27"
+    ],
+    [
+      "D-102",
+      "Kolon K1",
+      "2027-12-28",
+      "7",
+      "2028-01-04"
+    ],
+    [
+      "D-106",
+      "Merdiven",
+      "2028-01-01",
+      "3",
+      "2028-01-04"
+    ],
+    [
+      "D-103",
+      "Doseme",
+      "2027-12-24",
+      "14",
+      "2028-01-07"
+    ],
+    [
+      "D-105",
+      "Kiris",
+      "2028-02-22",
+      "7",
+      "2028-02-29"
+    ]
+  ]
+}

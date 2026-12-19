@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (hasta, personel, bakıcı, vardiya ve puan değerleri gerçek değildir). Çıktı tıbbi tanı, bakım planı, ilaç dozu önerisi ya da klinik karar değildir. 12 saat eşiği uydurma değerdir; mesai kuralı değildir, mevzuattan ya da kılavuzdan alınmamıştır. csv-table-read (virgül): 11 satır, hücreler metin. table-group-sum keys [bakici], sum_columns [bakim_saat]: sonuç sütunları bakici, bakim_saat (sakin ve tarih düşer); gruplar ilk görülme sırası B-01, B-02, B-03, B-04; toplam kesin, kesir basamağı gruptaki en çok kesir basamağı. B-01: 3.5 + 2.5 + 4 + 3.5 = 13.5 (1 basamak). B-02: 4 + 4 + 4 = 12 (hepsi tam sayı, kesirsiz '12'). B-03: 6 + 5.5 = 11.5. B-04: 8 + 6 = 14. table-filter-rows bakim_saat gt '12', type decimal (sayısal karşılaştırma; sütundaki dört hücre de ondalık desenine uyar): B-01 13.5 > 12 kalır; B-02 12 = eşik, gt sağlanmaz, DÜŞER (sınır durumu: eşiğe tam eşit toplam); B-03 11.5 < 12 düşer; B-04 14 > 12 kalır. Sonuç sırası korunur: B-01, B-04. table-xlsx-write: sayfa 'Bakim saatleri', başlık ve 2 satır; bakim_saat sayı hücresi, bakici metin.",
+  "sayfa": "Bakim saatleri",
+  "columns": [
+    "bakici",
+    "bakim_saat"
+  ],
+  "rows": [
+    [
+      "B-01",
+      "13.5"
+    ],
+    [
+      "B-04",
+      "14"
+    ]
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "aciklama": "Elle hesaplandı (takvim günü sayımı, ayrıca datetime ile kendi betiğimle denetlendi; beceri kodu çalıştırılmadı). Veriler uydurmadır: cihaz ve model kodları, tarihler, kalibrasyon periyotları ve rapor günü 2026-12-31 mevzuattan, standarttan ya da üretici belgesinden alınmamıştır; çıktı cihaz güvenliği, uygunluk, kalibrasyon sertifikası ya da klinik karar değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. date-add-days (son_kalibrasyon + periyot_gun → sonraki_kalibrasyon): C-011 2025-12-31 + 365 = 2026-12-31 (2026 artık yıl değil); C-012 2026-06-30 + 180: Tem 31, Ağu 31, Eyl 30, Eki 31, Kas 30 = 153 gün → 2026-11-30, +27 → 2026-12-27; C-013 2026-01-30 + 365 = 2027-01-30; C-014 2026-01-31 + 365 = 2027-01-31; C-016 2026-11-30 + 30 = 2026-12-30; C-017 2026-02-28 + 730 = 2028-02-28 (2027 ve 2028'in 28 Şubat'ına kadar 29 Şubat yok; 2028-02-29 aralığın dışında kalır); C-018 2026-03-31 + 90: Nis 30, May 31, Haz 29 → 2026-06-29; C-019 2026-10-01 + 120: Eki 30, Kas 30, Ara 31 = 91 → 2026-12-31, +29 → 2027-01-29. date-diff-days (start sabit 2026-12-31, end sonraki_kalibrasyon; fark = bitiş − başlangıç, sonra ise pozitif, önce ise negatif): C-011 0 (aynı gün; '0' yazılır, -0 değil), C-012 -4, C-013 30, C-014 31, C-016 -1, C-017 2027-12-31'e 365 + 59 = 424, C-018 2026-06-29 → 2026-12-31 arası 185 gün → -185, C-019 29. table-bucketize (breaks [0, 31], labels [gecikmiş, 30 gün içinde, sonra]; alt sınır dahil, üst hariç): x < 0 → gecikmiş; 0 ≤ x < 31 → 30 gün içinde; x ≥ 31 → sonra. Sınır durumları: C-011 kalan 0 = ilk sınır → 30 gün içinde (gecikmiş değil); C-016 -1 → gecikmiş; C-013 30 → 30 gün içinde; C-014 31 = ikinci sınır → sonra; eksi kalan günler C-012 -4, C-016 -1, C-018 -185 → gecikmiş. Satır sırası değişmez. table-xlsx-write: sayfa Kalibrasyon, başlık ve 8 satır; periyot_gun ve kalan_gun sayı hücresi (eksiler dahil), diğerleri metin.",
+  "sayfa": "Kalibrasyon",
+  "columns": [
+    "cihaz",
+    "model",
+    "son_kalibrasyon",
+    "periyot_gun",
+    "sonraki_kalibrasyon",
+    "kalan_gun",
+    "durum"
+  ],
+  "rows": [
+    [
+      "C-011",
+      "M-2",
+      "2025-12-31",
+      "365",
+      "2026-12-31",
+      "0",
+      "30 gün içinde"
+    ],
+    [
+      "C-012",
+      "M-3",
+      "2026-06-30",
+      "180",
+      "2026-12-27",
+      "-4",
+      "gecikmiş"
+    ],
+    [
+      "C-013",
+      "M-2",
+      "2026-01-30",
+      "365",
+      "2027-01-30",
+      "30",
+      "30 gün içinde"
+    ],
+    [
+      "C-014",
+      "M-2",
+      "2026-01-31",
+      "365",
+      "2027-01-31",
+      "31",
+      "sonra"
+    ],
+    [
+      "C-016",
+      "M-4",
+      "2026-11-30",
+      "30",
+      "2026-12-30",
+      "-1",
+      "gecikmiş"
+    ],
+    [
+      "C-017",
+      "M-3",
+      "2026-02-28",
+      "730",
+      "2028-02-28",
+      "424",
+      "sonra"
+    ],
+    [
+      "C-018",
+      "M-4",
+      "2026-03-31",
+      "90",
+      "2026-06-29",
+      "-185",
+      "gecikmiş"
+    ],
+    [
+      "C-019",
+      "M-6",
+      "2026-10-01",
+      "120",
+      "2027-01-29",
+      "29",
+      "30 gün içinde"
+    ]
+  ]
+}

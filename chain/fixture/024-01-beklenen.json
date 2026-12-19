@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: metrajlar, birim fiyatlar, iş süreleri, PV/EV/AC değerleri, donatı çap ve boyları, çelik yoğunluğu ve tarihler gerçek değer değildir; resmi birim fiyat tablosundan değer kopyalanmamıştır. csv-table-read (ayraç virgül): 8 satır, bütün hücreler metin. progress-payment (decimals 2; cumulative_amount = q × P, half_up ile 2 basamağa bir kez; period_amount = cumulative_amount − A): KZ-01: q = Q = 850 (sınır: q = Q geçerli), 850 × 42.75 = 36337.5 → 36337.50; 36337.50 − 31500.00 = 4837.50. BT-02: 212.5 × 1385.40 = 294397.5 → 294397.50; − 198000.00 = 96397.50. DN-03: 30.125 × 18250 = 549781.25; − 402500.00 = 147281.25. SV-04: 640.5 × 96.35 = 61712.175 → tam yarı, half_up 61712.18 (sınır); A = 62000.00 kümülatif tutardan büyük (izinli, önceki fazla metrajın düzeltmesi) → 61712.18 − 62000.00 = −287.82 (sınır: negatif dönem tutarı). BY-05: q = 0 → 0 × 38.90 = 0 → 0.00; 0.00 − 0 = 0.00. DS-06: 122.75 × 215.60 = 26464.9 → 26464.90; − 18000.00 = 8464.90. TS-07: 410 × 64.80 = 26568 → 26568.00; − 26568.00 = 0 → 0.00 (bu dönem ilerleme yok, -0 yazılmaz). TS-08: 12 × 1240.50 = 14886 → 14886.00; − 0 = 14886.00. table-group-sum keys [kisim], sum_columns [onceki_tutar, cumulative_amount, period_amount], ilk görülme sırası Kaba yapı, İnce yapı, Tesisat; toplam kesin, kesir basamağı gruptaki en uzun (onceki_tutar'daki 0 ile 2 basamaklı değerler karışık, sonuç 2 basamak): Kaba yapı: önceki 31500.00 + 198000.00 + 402500.00 = 632000.00; kümülatif 36337.50 + 294397.50 + 549781.25 = 880516.25; dönem 4837.50 + 96397.50 + 147281.25 = 248516.25. İnce yapı: önceki 62000.00 + 0 + 18000.00 = 80000.00; kümülatif 61712.18 + 0.00 + 26464.90 = 88177.08; dönem −287.82 + 0.00 + 8464.90 = 8177.08. Tesisat: önceki 26568.00 + 0 = 26568.00; kümülatif 26568.00 + 14886.00 = 41454.00; dönem 0.00 + 14886.00 = 14886.00. Denetim: her kısımda önceki + dönem = kümülatif. table-xlsx-write: sayfa Hakediş, başlık ve 3 satır; onceki_tutar, cumulative_amount, period_amount sayı hücresi, kisim metin.",
+  "sayfa": "Hakediş",
+  "columns": [
+    "kisim",
+    "onceki_tutar",
+    "cumulative_amount",
+    "period_amount"
+  ],
+  "rows": [
+    [
+      "Kaba yapı",
+      "632000.00",
+      "880516.25",
+      "248516.25"
+    ],
+    [
+      "İnce yapı",
+      "80000.00",
+      "88177.08",
+      "8177.08"
+    ],
+    [
+      "Tesisat",
+      "26568.00",
+      "41454.00",
+      "14886.00"
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır; çıktı resmî fatura, vergi belgesi, bordro ya da ticari karar değildir. csv-table-read: 8 satır. Zincir taramadan sapar: table-group-count anahtar dışı sütunları (siparis, masa, tutar) düşürdüğü için table-group-sum onun çıktısını toplayamaz; iki adım aynı okuma sonucundan iki ayrı dal olarak çalışır ve table-join (iç birleşim, keys kanal) ile birleşir. say (table-group-count keys kanal, output_column siparis_sayisi; sıra ilk görülme): SALON 4 (SP-41, SP-43, SP-47, SP-48), PAKET 3 (SP-42, SP-46, SP-49), GEL-AL 1 (SP-44; tek siparişli kanal, sınır). topla (table-group-sum keys kanal, sum tutar): SALON 286.50 + 97.25 + 0.00 + 358.10 = 741.85 (SP-47 ikram, tutar 0.00; sayıma girer, toplamı değiştirmez; sınır); PAKET 142.00 + 213.40 + 88.90 = 444.30; GEL-AL 64 (tek değer, kesir basamağı 0). birlestir (left say, right topla, keys kanal): sütunlar kanal, siparis_sayisi, tutar; sol sıra SALON, PAKET, GEL-AL; her sol satırın tam bir eşi var, satır düşmez. Denetim: 4 + 3 + 1 = 8 satır; 741.85 + 444.30 + 64 = 1250.15 = girdi toplamı. table-xlsx-write: sayfa Kanal ozeti, başlık ve 3 satır; siparis_sayisi ve tutar sayı hücresi.",
+  "sayfa": "Kanal ozeti",
+  "columns": [
+    "kanal",
+    "siparis_sayisi",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "SALON",
+      "4",
+      "741.85"
+    ],
+    [
+      "PAKET",
+      "3",
+      "444.30"
+    ],
+    [
+      "GEL-AL",
+      "1",
+      "64"
+    ]
+  ]
+}

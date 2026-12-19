@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; şirket, hesap, fiş, fatura, cari ve kalem kodları, tutarlar, KDV oranları, tolerans eşikleri ve tarihler gerçek değer değildir; hesap kodları Tek Düzen Hesap Planı'ndan alınmamış kısa kodlardır; oranlar ve eşikler vergi ya da muhasebe mevzuatından alınmamıştır. Hiçbir çıktı denetim görüşü, hile tespiti, vergi ya da hukuki görüş değildir. csv-table-read (ayraç virgül): 9 satır, hücreler metin. date-to-period date_column tarih, period month, output_column donem (YYYY-MM): G-01 2026-01-05 → 2026-01; G-02 2026-01-12 → 2026-01; G-03 2026-01-31 → 2026-01 (ay sınırı, ocağın son günü); G-04 2026-02-01 → 2026-02 (ay sınırı, şubatın ilk günü); G-05 2026-01-20 → 2026-01; G-06 2026-02-14 → 2026-02; G-07 2026-02-28 → 2026-02 (2026 artık yıl değil, şubatın son günü); G-08 2026-03-01 → 2026-03; G-09 2026-02-03 → 2026-02. table-group-sum keys [donem, kategori], sum_columns [tutar]: sütunlar donem, kategori, tutar (gider_no ve tarih düşer); gruplar ilk görülme sırasıyla (2026-01, yol), (2026-01, yemek), (2026-02, yol), (2026-02, konaklama), (2026-02, yemek), (2026-03, yol). Bütün tutarlar 2 kesir basamaklı: (2026-01, yol) 120.50 + 64.75 = 185.25; (2026-01, yemek) 85.00 + 240.10 = 325.10; (2026-02, yol) 58.25 + 41.75 = 100.00; (2026-02, konaklama) 1350.00; (2026-02, yemek) 92.40; (2026-03, yol) 30.00. Ay sınırındaki G-03 (64.75) ocak yol grubuna, G-04 (58.25) şubat yol grubuna girer. table-xlsx-write: sayfa Gider takibi, başlık ve 6 satır; tutar sayı hücresi, donem ve kategori metin.",
+  "sayfa": "Gider takibi",
+  "columns": [
+    "donem",
+    "kategori",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "2026-01",
+      "yol",
+      "185.25"
+    ],
+    [
+      "2026-01",
+      "yemek",
+      "325.10"
+    ],
+    [
+      "2026-02",
+      "yol",
+      "100.00"
+    ],
+    [
+      "2026-02",
+      "konaklama",
+      "1350.00"
+    ],
+    [
+      "2026-02",
+      "yemek",
+      "92.40"
+    ],
+    [
+      "2026-03",
+      "yol",
+      "30.00"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kodlar, ölçüler, ağırlıklar, tarihler ve fiyatlar gerçek değer değildir. csv-table-read: 9 satır. table-group-sum keys [arac], sum_columns [yuk_kg, kapasite_kg], kesin toplam, kesir basamağı gruptaki en çok basamak, ilk görülme sırası A-12, A-15, A-21, A-30; sefer sütunu düşer: A-12 yük 7500 + 5500 = 13000, kapasite 16000 + 16000 = 32000; A-15 yük 24000 + 24000 = 48000, kapasite 48000 (sınır: tam kapasite dolu); A-21 yük 8200.5 + 9100 + 10450 = 27750.5 (bir basamak), kapasite 36000; A-30 yük 0 + 3150 = 3150 (boş dönüş seferi 0 yük), kapasite 15000. table-column-divide yuk_faktoru = yuk_kg / kapasite_kg, 4 basamak half_up: A-12 13000/32000 = 0.40625 → tam yarı → 0.4063 (half_even 0.4062 verirdi; sınır durumu); A-15 48000/48000 = 1 → 1.0000; A-21 27750.5/36000 = 0.770847… → 0.7708; A-30 3150/15000 = 0.21 → 0.2100. table-xlsx-write: sayfa 'Yuk faktoru', yuk_kg, kapasite_kg, yuk_faktoru sayı hücresi.",
+  "sayfa": "Yuk faktoru",
+  "columns": [
+    "arac",
+    "yuk_kg",
+    "kapasite_kg",
+    "yuk_faktoru"
+  ],
+  "rows": [
+    [
+      "A-12",
+      "13000",
+      "32000",
+      "0.4063"
+    ],
+    [
+      "A-15",
+      "48000",
+      "48000",
+      "1.0000"
+    ],
+    [
+      "A-21",
+      "27750.5",
+      "36000",
+      "0.7708"
+    ],
+    [
+      "A-30",
+      "3150",
+      "15000",
+      "0.2100"
+    ]
+  ]
+}

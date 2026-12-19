@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; müşteri, hesap, banka ve mevduat kodları, tutarlar, faiz oranları, enflasyon değerleri, bütçe kalemleri, sigorta eşiği ve tarihler gerçek değer değildir; oranlar ve eşikler BDDK/TCMB/TMSF düzenlemelerinden ya da vergi mevzuatından alınmamıştır. Hiçbir çıktı yatırım, vergi ya da hukuki görüş değildir. 650000 üst eşiği uydurmadır, gerçek TMSF sigorta sınırı değildir; high yalnız toplamın bu uydurma eşiği aştığını gösterir, kapsam ya da tazmin hesabı değildir. csv-table-read (ayraç virgül): 9 satır, hücreler metin. table-group-sum keys [musteri, banka], sum_columns [tutar]: sütunlar musteri, banka, tutar (mevduat düşer); grup anahtarı iki değerin birlikte eşitliği, sıra ilk görülme: (M-01, B-A) 400000.00 + 250000.00 = 650000.00; (M-02, B-A) 700000.50; (M-01, B-B) 300000.00 (aynı müşterinin başka bankadaki mevduatı ayrı grup, B-A toplamına eklenmez); (M-03, B-B) 120000.25 + 530000.00 = 650000.25; (M-04, B-C) 50000.00 + 0.00 = 50000.00 (sıfır tutarlı mevduat); (M-02, B-B) 649999.99. table-threshold-flag column tutar, yalnız upper 650000 (dahil), output_column kapsam, sayısal karşılaştırma: 650000.00 = eşik → ok (sınır durumu: eşiğe tam eşit, 650000.00 = 650000); 700000.50 > eşik → high; 300000.00 → ok; 650000.25 > eşik → high (eşiğin hemen üstü); 50000.00 → ok; 649999.99 → ok (eşiğin hemen altı). lower verilmediği için low yazılmaz. table-xlsx-write: sayfa Sigorta kapsami, başlık ve 6 satır; tutar sayı hücresi, diğerleri metin.",
+  "sayfa": "Sigorta kapsami",
+  "columns": [
+    "musteri",
+    "banka",
+    "tutar",
+    "kapsam"
+  ],
+  "rows": [
+    [
+      "M-01",
+      "B-A",
+      "650000.00",
+      "ok"
+    ],
+    [
+      "M-02",
+      "B-A",
+      "700000.50",
+      "high"
+    ],
+    [
+      "M-01",
+      "B-B",
+      "300000.00",
+      "ok"
+    ],
+    [
+      "M-03",
+      "B-B",
+      "650000.25",
+      "high"
+    ],
+    [
+      "M-04",
+      "B-C",
+      "50000.00",
+      "ok"
+    ],
+    [
+      "M-02",
+      "B-B",
+      "649999.99",
+      "ok"
+    ]
+  ]
+}

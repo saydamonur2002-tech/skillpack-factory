@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: yanıt 10 satır, davet 4 satır; hücreler metin. table-group-count keys [grup] → yanit, ilk görülme sırası GR-B, GR-C, GR-A: GR-B 4 (KT-11, KT-13, KT-18, KT-21), GR-C 5 (KT-12, KT-16, KT-17, KT-19, KT-22), GR-A 1 (KT-14); kod sütunu düşer. Taramadan sapma: davet sayısı sayım tablosunda bulunmaz, bu yüzden davet CSV'si ikinci csv-table-read ile okunur ve table-join eklenir. table-join left say, right davet, keys [grup], iç birleşim: sütunlar grup, yanit, davet; satırlar sol sırasıyla GR-B (6), GR-C (5), GR-A (32). Sınır durumu: GR-D'ye 7 davet gitmiş ama hiç yanıt yok; sayımda satırı oluşmaz, iç birleşimde DÜŞER (oran 0 olarak raporlanmaz). table-column-divide yanit_orani = yanit / davet, 4 basamak half_up: GR-B 4/6 = 0.66666… → 0.6667; GR-C 5/5 = 1 → 1.0000 (tam yanıt); GR-A 1/32 = 0.03125 kesin, 5. kesir basamağı tam yarı → half_up sıfırdan uzağa 0.0313 (half_even 0.0312 verirdi; sınır durumu). table-xlsx-write: sayfa Yanit orani, başlık ve 3 satır; yanit, davet, yanit_orani sayı hücresi, grup metin. Veriler uydurma örnektir; sonuç bilimsel ya da resmî bir sonuç, karar veya tavsiye değildir, yalnız tanımlanan hesaptır.",
+  "sayfa": "Yanit orani",
+  "columns": [
+    "grup",
+    "yanit",
+    "davet",
+    "yanit_orani"
+  ],
+  "rows": [
+    [
+      "GR-B",
+      "4",
+      "6",
+      "0.6667"
+    ],
+    [
+      "GR-C",
+      "5",
+      "5",
+      "1.0000"
+    ],
+    [
+      "GR-A",
+      "1",
+      "32",
+      "0.0313"
+    ]
+  ]
+}

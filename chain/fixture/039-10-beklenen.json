@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Toptan ticaret verileri uydurma örnektir: müşteri, ürün, fatura, sevkiyat ve bölge kodları, tarihler, tutarlar ve faiz oranı gerçek değer değildir; gerçek bir firmanın verisi ya da resmî oran tablosu kullanılmadı. csv-table-read: satış 7 satır, bölge 5 satır. table-join (left satış, right bölge, keys [musteri], iç birleşim): sütunlar fatura, musteri, tutar, bolge; satırlar satış sırasıyla F-301 Marmara, F-302 Ege, F-303 İç Anadolu, F-304 Marmara, F-305 Ege, F-307 Ege. Sınır: F-306 (M-09) bölge tablosunda yok, düşer (2200 hiçbir bölgeye girmez); M-15 Karadeniz'in satışı yok, grup oluşmaz. table-group-sum (keys [bolge], sum_columns [tutar], kesin, kesir basamağı gruptaki en çok basamak; ilk görülme sırası Marmara, Ege, İç Anadolu; fatura ve musteri düşer): Marmara 12500.00 + 9125.75 = 21625.75; Ege 8400 + 1825.25 + 640.10 = 10865.35; İç Anadolu yalnız 3650.5 → 3650.5 (tek kesir basamağı korunur, karışık ölçek sınır durumu). Denetim: 21625.75 + 10865.35 + 3650.5 = 36141.60 = satış toplamı 38341.60 − F-306 2200. table-xlsx-write: sayfa 'Bolge satis'; tutar sayı hücresi.",
+  "sayfa": "Bolge satis",
+  "columns": [
+    "bolge",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "Marmara",
+      "21625.75"
+    ],
+    [
+      "Ege",
+      "10865.35"
+    ],
+    [
+      "İç Anadolu",
+      "3650.5"
+    ]
+  ]
+}

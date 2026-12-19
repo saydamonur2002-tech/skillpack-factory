@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Etkinlik ve katılımcı kodları ile her etkinlik için 24 kabul edilen sabit kayıtlı sayı uydurmadır; çıktı resmî kapasite ya da ticari karar değildir. csv-table-read: 12 satır, hücreler metin. table-group-count keys [etkinlik] → katilan, ilk görülme sırası ET-31, ET-32, ET-33: ET-31 GR-11, GR-12, GR-14, GR-17, GR-19, GR-21, GR-23 → 7 (sınır: KT-31 iki kez girmiştir, GR-11 ve GR-17; beceri satır sayar, tekilleştirmez, ikisi de sayılır); ET-32 GR-13, GR-18, GR-22 → 3; ET-33 GR-16, GR-20 → 2. kayit_no ve katilimci düşer. table-column-divide katilim_orani = katilan / 24 (sabit payda), 2 basamak, half_up: ET-31 7/24 = 0.291666… → 0.29 (tam çıkmayan bölme, aşağı); ET-32 3/24 = 0.125 kesin → tam yarı → half_up → 0.13 (sınır; half_even olsaydı 0.12); ET-33 2/24 = 0.083333… → 0.08. Oran kesir olarak verilir (yüzde değil). table-xlsx-write: sayfa 'Katilim orani', katilan ve katilim_orani sayı hücresi, etkinlik metin.",
+  "sayfa": "Katilim orani",
+  "columns": [
+    "etkinlik",
+    "katilan",
+    "katilim_orani"
+  ],
+  "rows": [
+    [
+      "ET-31",
+      "7",
+      "0.29"
+    ],
+    [
+      "ET-32",
+      "3",
+      "0.13"
+    ],
+    [
+      "ET-33",
+      "2",
+      "0.08"
+    ]
+  ]
+}

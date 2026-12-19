@@ -1,0 +1,76 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: bölme kodları, hacimler, odun yoğunlukları, BEF, kök/gövde oranları ve karbon oranları gerçek değer değildir, IPCC tablolarından alınmamıştır. csv-table-read: 6 satır, bütün hücreler metin. forest-carbon-stock (C = V × D × BEF × (1 + R) × CF, kesin kesir, yalnız sonda 2 basamağa half_up): B-01 312.4 × 0.41 = 128.084; × 1.22 = 156.26248; × 1.21 ≈ 189.0776; × 0.49 ≈ 92.6480 → 92.65. B-02 180 × 0.57 = 102.6; × 1.35 = 138.51; × 1.23 = 170.3673; × 0.48 = 81.776304 → 81.78. B-03 V = 0 → C = 0 → 0.00 (sınır). B-04 150 × 0.4 = 60; × 1.25 = 75; × 1.2 = 90; × 0.4825 = 43.425 → kesin tam yarı, sıfırdan uzağa → 43.43 (half_even 43.42 olurdu; sınır durumu). B-05 R = 0 (sınır, kök dahil edilmez): 96.8 × 0.43 = 41.624; × 1.18 = 49.11632; × 1 = 49.11632; × 0.5 = 24.55816 → 24.56. B-06 0.01 × 0.55 = 0.0055; × 1.3 = 0.00715; × 1.25 = 0.0089375; × 0.46 = 0.00411125 → 0.00 (V > 0 ama yuvarlanınca sıfır). tur sütunu hesaba girmez, aynen taşınır; girdi hücreleri değişmez; en sona carbon_t. table-xlsx-write: sayfa Karbon stoku, başlık ve 6 satır; hacim_m3, yogunluk, bef, kok_orani, karbon_orani, carbon_t sayı hücresi; bolme ve tur metin.",
+  "sayfa": "Karbon stoku",
+  "columns": [
+    "bolme",
+    "tur",
+    "hacim_m3",
+    "yogunluk",
+    "bef",
+    "kok_orani",
+    "karbon_orani",
+    "carbon_t"
+  ],
+  "rows": [
+    [
+      "B-01",
+      "cam",
+      "312.4",
+      "0.41",
+      "1.22",
+      "0.21",
+      "0.49",
+      "92.65"
+    ],
+    [
+      "B-02",
+      "kayin",
+      "180",
+      "0.57",
+      "1.35",
+      "0.23",
+      "0.48",
+      "81.78"
+    ],
+    [
+      "B-03",
+      "mese",
+      "0",
+      "0.62",
+      "1.4",
+      "0.25",
+      "0.47",
+      "0.00"
+    ],
+    [
+      "B-04",
+      "goknar",
+      "150",
+      "0.4",
+      "1.25",
+      "0.2",
+      "0.4825",
+      "43.43"
+    ],
+    [
+      "B-05",
+      "cam",
+      "96.8",
+      "0.43",
+      "1.18",
+      "0",
+      "0.5",
+      "24.56"
+    ],
+    [
+      "B-06",
+      "kayin",
+      "0.01",
+      "0.55",
+      "1.3",
+      "0.25",
+      "0.46",
+      "0.00"
+    ]
+  ]
+}

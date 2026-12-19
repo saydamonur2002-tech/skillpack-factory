@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: araç, stok, müşteri, satıcı ve galeri kodları, VIN'ler, tarihler, kilometreler, fiyatlar, komisyon oranları ve düzeltme yüzdeleri gerçek değer değildir; gerçek bir aracın, kişinin ya da galerinin verisinden alınmamıştır. csv-table-read (virgül): 12 sürüş kaydı. table-group-sum (keys [satici], sum_columns [surus, satis]; sonuç sütunları satici, surus, satis; ilk görülme sırası M-1, M-2, M-3, M-4; surus_no, tarih, sinif düşer): M-1 T-01, T-03, T-06, T-10, T-11: surus 5, satis 1 + 0 + 0 + 1 + 0 = 2. M-2 T-02, T-05, T-08: surus 3, satis 0 + 1 + 1 = 2. M-3 T-04, T-09, T-12: surus 3, satis 0. M-4 T-07: surus 1, satis 1. Her grup en az bir satırdan oluşur ve her satırda surus 1 olduğundan payda hiçbir zaman 0 olmaz (sıfır sürüşlü satıcı tabloda oluşamaz). table-column-divide (numerator satis, denominator column surus, 4 basamak half_up): M-1 2/5 = 0.4 → 0.4000; M-2 2/3 = 0.66666… → 0.6667 (yukarı yuvarlama); M-3 0/3 = 0 → 0.0000 (sınır: hiç satış yok, -0 yazılmaz); M-4 1/1 = 1 → 1.0000 (sınır: tam dönüşüm). Tam yarıda yuvarlama bu veride oluşmaz (paydalar 5, 3, 1). Denetim: surus toplamı 12 = kayıt sayısı; satis toplamı 5. table-xlsx-write: sayfa 'Test surusu', surus, satis, donusum_orani sayı hücresi.",
+  "sayfa": "Test surusu",
+  "columns": [
+    "satici",
+    "surus",
+    "satis",
+    "donusum_orani"
+  ],
+  "rows": [
+    [
+      "M-1",
+      "5",
+      "2",
+      "0.4000"
+    ],
+    [
+      "M-2",
+      "3",
+      "2",
+      "0.6667"
+    ],
+    [
+      "M-3",
+      "3",
+      "0",
+      "0.0000"
+    ],
+    [
+      "M-4",
+      "1",
+      "1",
+      "1.0000"
+    ]
+  ]
+}

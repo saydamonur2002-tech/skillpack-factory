@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; tur, rezervasyon ve kapasite değerleri gerçek değildir; çıktı fatura ya da rezervasyon onayı değildir. csv-table-read: rezervasyon 12 satır, kapasite 4 satır. table-group-count keys [tur], output_column rezervasyon_sayisi (rezervasyon ve tarih sütunları düşer; sayı sütunu adı girdideki rezervasyon sütunuyla çakışmasın diye farklıdır), gruplar ilk görülme sırasıyla: TR-14 (RZ-11, 13, 18, 24) 4; TR-12 (RZ-12, 22) 2; TR-17 (RZ-14, 17, 19, 21, 23) 5; TR-19 (RZ-16) 1. table-join left sayım, right kapasite, keys [tur], iç birleşim: sütunlar tur, rezervasyon_sayisi, kapasite; satırlar sol sırasıyla. TR-19 kapasite tablosunda olmadığı için DÜŞER (1 rezervasyonu raporda görünmez). TR-23 kapasite tablosunda var ama hiç rezervasyonu yok; sayım tablosunda grubu hiç oluşmaz, iç birleşimde de görünmez (doluluk 0 olarak raporlanmaz). Kalan: TR-14 (4, 4), TR-12 (2, 3), TR-17 (5, 32). table-column-divide doluluk = rezervasyon_sayisi / kapasite, 4 basamak half_up: TR-14 4/4 = 1 → 1.0000 (tam dolu, sınır); TR-12 2/3 = 0.6666… → 0.6667; TR-17 5/32 = 0.15625 → 5. kesir basamağı tam 5 (tam yarı sınır durumu), half_up sıfırdan uzağa → 0.1563 (half_even olsaydı 0.1562 olurdu). table-xlsx-write: sayfa Doluluk, rezervasyon_sayisi, kapasite, doluluk sayı hücresi.",
+  "sayfa": "Doluluk",
+  "columns": [
+    "tur",
+    "rezervasyon_sayisi",
+    "kapasite",
+    "doluluk"
+  ],
+  "rows": [
+    [
+      "TR-14",
+      "4",
+      "4",
+      "1.0000"
+    ],
+    [
+      "TR-12",
+      "2",
+      "3",
+      "0.6667"
+    ],
+    [
+      "TR-17",
+      "5",
+      "32",
+      "0.1563"
+    ]
+  ]
+}

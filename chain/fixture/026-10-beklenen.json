@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı (datetime ile denetlendi). Veriler uydurma örnektir; projeler, revizyonlar ve tarihler gerçek değer değildir ve imar yönetmeliği, yangın yönetmeliği, IBC/NFPA ya da resmi ücret tablosundan alınmamıştır. csv-table-read (virgül): 10 satır. date-diff-days donus_gun = teslim_tarihi − talep_tarihi (takvim günü, işaretli tam sayı), sona eklenir: KONUT-A R01 03-02→03-09 = 7; KONUT-A R02 04-06→04-20 = 14; OFIS-B R01 05-11→05-18 = 7; KONUT-A R03 2026-12-28→2027-01-04 = 7 (yıl geçişi: 3 + 4); OFIS-B R02 aynı gün = 0 (sınır); OKUL-C R01 2028-02-25→2028-03-03 = 7 (artık yıl: Şubat 2028 29 gün, 4 + 3; sınır); OFIS-B R03 07-13→07-27 = 14; OKUL-C R02 2028-03-10→2028-03-07 = -3 (teslim talepten önce; eksi sonuç, sınır); KONUT-A R04 2027-02-01→02-15 = 14; OKUL-C R03 04-03→04-10 = 7. table-group-count keys [proje, donus_gun], output revizyon_sayisi; gruplar birebir dizgi eşitliğiyle, ilk görülme sırasıyla; revizyon_no, revizyon_turu ve tarihler düşer: KONUT-A|7 (R01, R03) 2; KONUT-A|14 (R02, R04) 2; OFIS-B|7 (R01) 1; OFIS-B|0 (R02) 1; OKUL-C|7 (R01, R03) 2; OFIS-B|14 (R03) 1; OKUL-C|-3 (R02) 1. Toplam 10 revizyon. table-xlsx-write: sayfa 'Revizyon'; proje metin; donus_gun ve revizyon_sayisi sayı hücresi.",
+  "sayfa": "Revizyon",
+  "columns": [
+    "proje",
+    "donus_gun",
+    "revizyon_sayisi"
+  ],
+  "rows": [
+    [
+      "KONUT-A",
+      "7",
+      "2"
+    ],
+    [
+      "KONUT-A",
+      "14",
+      "2"
+    ],
+    [
+      "OFIS-B",
+      "7",
+      "1"
+    ],
+    [
+      "OFIS-B",
+      "0",
+      "1"
+    ],
+    [
+      "OKUL-C",
+      "7",
+      "2"
+    ],
+    [
+      "OFIS-B",
+      "14",
+      "1"
+    ],
+    [
+      "OKUL-C",
+      "-3",
+      "1"
+    ]
+  ]
+}

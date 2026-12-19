@@ -1,0 +1,78 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir; S = N·(1 − (1 − 1/N)^P), H = N − Σ_{i=1}^{N−1} (i/N)^P, RTT = 2·H·(d_f/v) + (S + 1)·t_s + 2·P·t_p, aralık = RTT/L, HC5 = 300·P·L/RTT; üçü de kesin değerden 2 basamak half_up). Veriler uydurma örnektir: grup ve bina kodları, kat sayıları, hızlar ve t_s = 9 s, t_p = 1.1 s gerçek ya da standart (EN 81, CIBSE) değer değildir. csv-table-read: 5 satır. AS-1 (P 10, N 12, d_f 3.2, v 1.6 → d_f/v = 2, L 3): S = 12·(1 − (11/12)^10) = 35979939623/5159780352 ≈ 6.97315; H = 12 − Σ(i/12)^10 = 351078302081/30958682112 ≈ 11.34022; RTT = 4·H + 9·(S + 1) + 22 = 45.36088 + 71.75838 + 22 = 139.11926… → 139.12; aralık 46.37308… → 46.37; HC5 = 9000/RTT = 64.69269… → 64.69. AS-2 (N = 1 sınır durumu; P 6, d_f 4.5, v 1, L 1): 0^6 = 0, toplam boş → S = 1, H = 1; RTT = 2·4.5 + 2·9 + 2·6·1.1 = 9 + 18 + 13.2 = 40.2 → 40.20; aralık 40.20; HC5 = 1800/40.2 = 44.7761… → 44.78. AS-3 (tam yarı sınır durumu; P 4, N 5, d_f 3.5, v 1.6 → 2.1875, L 2): S = 5·369/625 = 2.952; H = 5 − 354/625 = 4.4336; RTT = 8.8672·2.1875 + 3.952·9 + 8.8 = 19.397 + 35.568 + 8.8 = 63.765 kesin → tam yarı, half_up → 63.77 (half_even olsaydı 63.76); aralık 31.8825 → 31.88; HC5 = 2400/63.765 = 160000/4251 = 37.6382… → 37.64. AS-4 (P 13, N 20, d_f 3.4, v 2.5 → 1.36, L 6): S = 20·(1 − (19/20)^13) ≈ 9.73316; H = 20 − Σ(i/20)^13 ≈ 19.01756; RTT = 2.72·H + 9·(S + 1) + 28.6 = 51.72776 + 96.59843 + 28.6 = 176.92618… → 176.93; aralık 29.48770… → 29.49; HC5 = 23400/RTT = 132.25855… → 132.26. AS-5 (P '8.0' = 8, aynen taşınır; N 8, d_f 3, v 1, L 2): S = 8·(1 − (7/8)^8) = 11012415/2097152 ≈ 5.25113; H = 8 − Σ(i/8)^8 = 31577583/4194304 ≈ 7.52868; RTT = 6·H + 9·(S + 1) + 17.6 = 45.17209 + 56.26016 + 17.6 = 119.03225… → 119.03; aralık 59.51613… → 59.52; HC5 = 4800/RTT = 40.32521… → 40.33. Girdi sütunları ve hücreleri değişmez, rtt_s, interval_s, hc5 sona eklenir. table-xlsx-write: sayfa 'Asansor kapasite', başlık ve 5 satır; yolcu, kat, kat_h, hiz, adet, rtt_s, interval_s, hc5 sayı hücresi; grup ve bina metin.",
+  "sayfa": "Asansor kapasite",
+  "columns": [
+    "grup",
+    "bina",
+    "yolcu",
+    "kat",
+    "kat_h",
+    "hiz",
+    "adet",
+    "rtt_s",
+    "interval_s",
+    "hc5"
+  ],
+  "rows": [
+    [
+      "AS-1",
+      "B-01 ofis kulesi",
+      "10",
+      "12",
+      "3.2",
+      "1.6",
+      "3",
+      "139.12",
+      "46.37",
+      "64.69"
+    ],
+    [
+      "AS-2",
+      "B-02 otopark mekiği",
+      "6",
+      "1",
+      "4.5",
+      "1",
+      "1",
+      "40.20",
+      "40.20",
+      "44.78"
+    ],
+    [
+      "AS-3",
+      "B-03 konut bloğu",
+      "4",
+      "5",
+      "3.5",
+      "1.6",
+      "2",
+      "63.77",
+      "31.88",
+      "37.64"
+    ],
+    [
+      "AS-4",
+      "B-04 iş merkezi",
+      "13",
+      "20",
+      "3.4",
+      "2.5",
+      "6",
+      "176.93",
+      "29.49",
+      "132.26"
+    ],
+    [
+      "AS-5",
+      "B-05 hastane ek binası",
+      "8.0",
+      "8",
+      "3",
+      "1",
+      "2",
+      "119.03",
+      "59.52",
+      "40.33"
+    ]
+  ]
+}

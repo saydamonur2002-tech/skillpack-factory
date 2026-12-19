@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir; ondalık açılımlar kısaltıldı). Veriler uydurma örnektir; ısıl değerler, katsayılar, tarife kademeleri ve eşikler gerçek değer değildir. Atmosfer basıncı 1000 mbar da uydurmadır (yüksek rakımlı örnek tesis). csv-table-read: 6 satır. gas-volume-correction (mbar_gauge, P = (p_g + 1000)/1000 bar, T = t + 273.15, Pn = 1.01325, Tn = 288.15, C = (P/Pn)·(Tn/T)/r, Vn = V·C; hacim 3, katsayı 6 basamak half_up): SY-A P 1.021, T 281.15, r 0.998 → C 1.0348064438… → 1.034806; Vn 1241.7677326… → 1241.768. SY-B P 1.3, T 269.65, r 0.995 → C 1.3779131932… → 1.377913; Vn 482.9585742… → 482.959. SY-C V 0 (sınır) → P 1.021, T 288.15 → C 1.0076486553… → 1.007649; Vn 0 → 0.000. SY-D P = (13.25 + 1000)/1000 = 1.01325 = Pn, T = Tn, r 1 → C tam 1 (sınır) → 1.000000; Vn 980 → 980.000. SY-E eksi gösterge basıncı (vakum, sınır) P 0.98, T 295.55, r 1.002 → C 0.9410861934… → 0.941086; Vn 70.8167360… → 70.817. SY-F P 2, T 278.15, r 0.99 → C 2.0654645633… → 2.065465; Vn 8261.8582533… → 8261.858. Hiçbir yazım yarım noktaya yakın değil (en yakını SY-A katsayısı, son basamağın 0.056'sı). Yeni sütunlar corrected_volume, correction_factor sona eklenir. table-xlsx-write: sayfa Hacim duzeltme, başlık ve 6 satır; sayac metin, diğerleri sayı hücresi.",
+  "sayfa": "Hacim duzeltme",
+  "columns": [
+    "sayac",
+    "hacim_m3",
+    "basinc_mbar",
+    "sicaklik_c",
+    "z_orani",
+    "corrected_volume",
+    "correction_factor"
+  ],
+  "rows": [
+    [
+      "SY-A",
+      "1200",
+      "21",
+      "8",
+      "0.998",
+      "1241.768",
+      "1.034806"
+    ],
+    [
+      "SY-B",
+      "350.5",
+      "300",
+      "-3.5",
+      "0.995",
+      "482.959",
+      "1.377913"
+    ],
+    [
+      "SY-C",
+      "0",
+      "21",
+      "15",
+      "1",
+      "0.000",
+      "1.007649"
+    ],
+    [
+      "SY-D",
+      "980",
+      "13.25",
+      "15",
+      "1",
+      "980.000",
+      "1.000000"
+    ],
+    [
+      "SY-E",
+      "75.25",
+      "-20",
+      "22.4",
+      "1.002",
+      "70.817",
+      "0.941086"
+    ],
+    [
+      "SY-F",
+      "4000",
+      "1000",
+      "5",
+      "0.99",
+      "8261.858",
+      "2.065465"
+    ]
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: şube, ürün, raf ve kasa kodları, tarihler, tutarlar, fiyatlar ve adetler gerçek değer değildir; gerçek bir market zincirinin verisi değildir. csv-table-read: 10 satır, hücreler metin ('Süt', 'Fırın' Türkçe harfli metin). date-to-period month → ay: 2026-11-28 → 2026-11, 2026-11-30 → 2026-11, 2026-12-01 → 2026-12, 2026-12-15 → 2026-12, 2026-12-31 → 2026-12, 2027-01-01 → 2027-01 (yıl geçişi: bir gün arayla farklı ay ve yıl), 2026-12-31 → 2026-12, 2027-01-02 → 2027-01, 2027-01-15 → 2027-01, 2026-12-20 → 2026-12. table-group-sum keys [ay, kategori], sum [adet, tutar_tl]; çıkış sütunları ay, kategori, adet, tutar_tl (tarih ve urun düşer); gruplar ilk görülme sırasıyla, sıralama yok: (2026-11, Süt) 3 / 37.50; (2026-11, Meyve) 2 / 48.90; (2026-12, Süt) 5 + 2 = 7 / 62.50 + 90 = 152.50 (kesir basamağı en çok 2); (2026-12, Meyve) 1 + 4 = 5 / 24.45 + 31.20 = 55.65; (2027-01, Süt) 1 + (−1) = 0 / 45 + (−12.50) = 32.50 (iade satırı, sınır: adet toplamı 0, '-0' değil '0'); (2027-01, Meyve) 2 / 48.90; (2026-12, Fırın) 6 / 30 (son satırda ilk kez görüldüğü için en sonda; Aralık satırlarının yanına taşınmaz). table-xlsx-write sayfa 'Aylik satis'; adet ve tutar_tl sayı hücresi.",
+  "sayfa": "Aylik satis",
+  "columns": [
+    "ay",
+    "kategori",
+    "adet",
+    "tutar_tl"
+  ],
+  "rows": [
+    [
+      "2026-11",
+      "Süt",
+      "3",
+      "37.50"
+    ],
+    [
+      "2026-11",
+      "Meyve",
+      "2",
+      "48.90"
+    ],
+    [
+      "2026-12",
+      "Süt",
+      "7",
+      "152.50"
+    ],
+    [
+      "2026-12",
+      "Meyve",
+      "5",
+      "55.65"
+    ],
+    [
+      "2027-01",
+      "Süt",
+      "0",
+      "32.50"
+    ],
+    [
+      "2027-01",
+      "Meyve",
+      "2",
+      "48.90"
+    ],
+    [
+      "2026-12",
+      "Fırın",
+      "6",
+      "30"
+    ]
+  ]
+}

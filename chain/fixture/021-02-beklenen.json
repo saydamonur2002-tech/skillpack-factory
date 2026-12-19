@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; tonajlar, birim değerler, kapasiteler, C/N değerleri ve eşikler gerçek değer değildir. csv-table-read (ayraç virgül): 9 satır, hücreler metin. table-group-sum keys [akim], sum_columns [toplanan_ton, geri_donusen_ton], ilk görülme sırası kagit, plastik, tekstil, cam, metal; hafta sütunu düşer; kesir basamağı gruptaki en çok basamak: kagit 4.20 + 3.80 + 4.0 = 12.00, 3.15 + 2.85 + 3.00 = 9.00; plastik 2.5 + 2.5 = 5.0, 0.9 + 1.1 = 2.0; tekstil 1.6 + 1.6 = 3.2, 0.05 + 0.05 = 0.10; cam 0.75, 0.75 (tek satır, aynen); metal 1.2, 0. table-column-divide geri_donusum_orani = geri_donusen_ton / toplanan_ton (payda zincirde toplanan sütun, sabit yok), 4 basamak half_up, tam 4 kesir basamağıyla: kagit 9.00/12.00 = 3/4 = 0.75 → 0.7500; plastik 2.0/5.0 = 0.4 → 0.4000; tekstil 0.10/3.2 = 1/32 = 0.03125 → tam yarı, half_up → 0.0313 (sınır durumu; half_even olsaydı 0.0312); cam 0.75/0.75 = 1 → 1.0000 (üst uç); metal 0/1.2 = 0 → 0.0000 (sıfır pay, -0 yazılmaz). Hiçbir grupta payda sıfır değil. table-xlsx-write: sayfa 'Geri dönüşüm', başlık ve 5 satır; toplanan_ton, geri_donusen_ton, geri_donusum_orani sayı hücresi, akim metin.",
+  "sayfa": "Geri dönüşüm",
+  "columns": [
+    "akim",
+    "toplanan_ton",
+    "geri_donusen_ton",
+    "geri_donusum_orani"
+  ],
+  "rows": [
+    [
+      "kagit",
+      "12.00",
+      "9.00",
+      "0.7500"
+    ],
+    [
+      "plastik",
+      "5.0",
+      "2.0",
+      "0.4000"
+    ],
+    [
+      "tekstil",
+      "3.2",
+      "0.10",
+      "0.0313"
+    ],
+    [
+      "cam",
+      "0.75",
+      "0.75",
+      "1.0000"
+    ],
+    [
+      "metal",
+      "1.2",
+      "0",
+      "0.0000"
+    ]
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: şube, ürün, raf ve kasa kodları, tarihler, tutarlar, fiyatlar ve adetler gerçek değer değildir; gerçek bir market zincirinin verisi değildir. csv-table-read: 12 satır. date-to-period iso_week (sözleşmedeki algoritma: g haftanın günü, P = tarih + (4 − g), yıl = P'nin yılı, hafta = ⌊(s − 1)/7⌋ + 1; dayanak sözleşmenin '2026-12-31 perşembe' örneği): 2026-12-27 pazar (g 7) → P 2026-12-24, s 358 → ⌊357/7⌋ + 1 = 52 → 2026-W52; 2026-12-28 pazartesi → P 2026-12-31, s 365 → 53 → 2026-W53 (pazar/pazartesi sınırı); 2026-12-31 perşembe → 2026-W53; 2027-01-01 cuma → P 2026-12-31 → 2026-W53 (takvim yılı 2027, ISO hafta yılı 2026); 2027-01-03 pazar → P 2026-12-31 → 2026-W53; 2027-01-04 pazartesi → P 2027-01-07, s 7 → 2027-W01. table-group-sum keys [sube, hafta], sum [tutar_tl, fis_sayisi], ilk görülme sırası; çıkış sütunları sube, hafta, tutar_tl, fis_sayisi (tarih düşer): (SB-1, 2026-W52) 18250.40 / 310; (SB-3, 2026-W52) 9875.00 / 172; (SB-1, 2026-W53) 15400.60 + 24310.00 + 8900 + 12000.00 = 60610.60 / 288 + 402 + 150 + 205 = 1045; (SB-3, 2026-W53) 10120.5 + 13005.25 + 6050.75 = 29176.50 (kesir basamağı gruptaki en çok, 2; sondaki sıfır korunur) / 180 + 221 + 98 = 499; (SB-1, 2027-W01) 14250.30 / 260; (SB-3, 2027-W01) 9800.00 / 170; (SB-2, 2027-W01) 7400.10 / 130 (SB-2'nin tek satırı). table-xlsx-write sayfa 'Haftalik sube'; tutar_tl ve fis_sayisi sayı hücresi.",
+  "sayfa": "Haftalik sube",
+  "columns": [
+    "sube",
+    "hafta",
+    "tutar_tl",
+    "fis_sayisi"
+  ],
+  "rows": [
+    [
+      "SB-1",
+      "2026-W52",
+      "18250.40",
+      "310"
+    ],
+    [
+      "SB-3",
+      "2026-W52",
+      "9875.00",
+      "172"
+    ],
+    [
+      "SB-1",
+      "2026-W53",
+      "60610.60",
+      "1045"
+    ],
+    [
+      "SB-3",
+      "2026-W53",
+      "29176.50",
+      "499"
+    ],
+    [
+      "SB-1",
+      "2027-W01",
+      "14250.30",
+      "260"
+    ],
+    [
+      "SB-3",
+      "2027-W01",
+      "9800.00",
+      "170"
+    ],
+    [
+      "SB-2",
+      "2027-W01",
+      "7400.10",
+      "130"
+    ]
+  ]
+}

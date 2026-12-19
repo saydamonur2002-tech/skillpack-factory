@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read 9 satır. date-to-period (month): ay = YYYY-MM; ay sınırı 2026-10-31 → 2026-10, 2026-11-02 → 2026-11, 2026-12-01 → 2026-12. table-column-stats (value_columns [kur], group_column ay, decimals 4; beceri gruplamayı kendisi yapar, tarih sütunu çıkışta düşer). 2026-10: 34.2130, 34.2470, 34.2210, 34.2890; n 4; min 34.213, max 34.289 (en kısa biçim, sondaki sıfır atılır); μ = 136.97 / 4 = 34.2425 → 34.2425; V = Σ(x − μ)² / 3 = 0.003515 / 3 = 703/600000; s = 0.0342296… → 0.0342. 2026-11: 34.3001, 34.3002, 34.4120, 34.3963; n 4; min 34.3001, max 34.412; μ = 137.4086 / 4 = 34.35215 → tam yarı → half_up 34.3522 (sınır durumu); V = 43757/12000000; s = 0.0603855… → 0.0604. 2026-12: tek gün 34.4480; n 1; min = max = 34.448; μ 34.4480; stdev boş hücre (n = 1, hata değil; sınır durumu). Satırlar ilk görülme sırasıyla, her ay için tek satır (column = kur). table-xlsx-write: sayfa Kur takibi; count, min, max, mean sayı hücresi; stdev boş hücre ondalık metin olmadığından number_columns dışında, metin hücresidir. Veriler uydurmadır; kurlar resmî ya da piyasa kuru değildir; sonuç kur kotasyonu, alım-satım işlemi, yasal bildirim ya da vergi hesabı değildir.",
+  "sayfa": "Kur takibi",
+  "columns": [
+    "ay",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev"
+  ],
+  "rows": [
+    [
+      "2026-10",
+      "kur",
+      "4",
+      "34.213",
+      "34.289",
+      "34.2425",
+      "0.0342"
+    ],
+    [
+      "2026-11",
+      "kur",
+      "4",
+      "34.3001",
+      "34.412",
+      "34.3522",
+      "0.0604"
+    ],
+    [
+      "2026-12",
+      "kur",
+      "1",
+      "34.448",
+      "34.448",
+      "34.4480",
+      ""
+    ]
+  ]
+}

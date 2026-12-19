@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 10 satır. timestamp-to-shift (vardiyalar [start, end): A 06:00–14:00, B 14:00–22:00, C 22:00–06:00; C gece yarısını aşar, 00:00 ve sonrası bir önceki güne yazılır; saniye karşılaştırmaya girer): 2026-12-01 06:00:00 → A, 2026-12-01; 2026-12-01 13:59:59 → A, 2026-12-01; 2026-12-01 14:00 → B, 2026-12-01; 2026-12-01 21:59:59 → B, 2026-12-01; 2026-12-01 22:00 → C, 2026-12-01; 2026-12-02 00:00 → C, 2026-12-01; 2026-12-02 03:40:10 → C, 2026-12-01; 2026-12-01 23:10 → C, 2026-12-01; 2026-12-02 06:00 → A, 2026-12-02; 2026-12-01 08:30 → A, 2026-12-01. Sınır durumları: 06:00:00 ve 06:00 → A (başlangıç dahil), 13:59:59 → A, 14:00 → B (A'nın bitişi hariç), 21:59:59 → B, 22:00 → C aynı gün, 2026-12-02 00:00 ve 03:40:10 → C, vardiya günü 2026-12-01. table-group-sum (anahtar istasyon, vardiya_gunu, vardiya; zaman sütunu düşer; toplam yuvarlanmaz, kesir basamağı gruptaki en çok basamak; sıra ilk görülme): BZ-14/2026-12-01/A: 12.4 + 18.25 = 30.65; BZ-14/2026-12-01/B: 21.6 = 21.6; BZ-17/2026-12-01/B: 9.75 = 9.75; BZ-17/2026-12-01/C: 7.2 + 2.35 = 9.55; BZ-14/2026-12-01/C: 3.1 + 6.8 = 9.9; BZ-14/2026-12-02/A: 11.9 = 11.9; BZ-17/2026-12-01/A: 14 = 14. table-xlsx-write: sayfa Vardiya trafik, başlık ve 7 satır; trafik_gb sayı hücresi. Bu çıktı fatura, tarife taahhüdü, şebeke planlama onayı, cihaz kayıt sorgusu, SLA ya da mühendislik onayı değildir; veriler uydurma örnektir.",
+  "sayfa": "Vardiya trafik",
+  "columns": [
+    "istasyon",
+    "vardiya_gunu",
+    "vardiya",
+    "trafik_gb"
+  ],
+  "rows": [
+    [
+      "BZ-14",
+      "2026-12-01",
+      "A",
+      "30.65"
+    ],
+    [
+      "BZ-14",
+      "2026-12-01",
+      "B",
+      "21.6"
+    ],
+    [
+      "BZ-17",
+      "2026-12-01",
+      "B",
+      "9.75"
+    ],
+    [
+      "BZ-17",
+      "2026-12-01",
+      "C",
+      "9.55"
+    ],
+    [
+      "BZ-14",
+      "2026-12-01",
+      "C",
+      "9.9"
+    ],
+    [
+      "BZ-14",
+      "2026-12-02",
+      "A",
+      "11.9"
+    ],
+    [
+      "BZ-17",
+      "2026-12-01",
+      "A",
+      "14"
+    ]
+  ]
+}

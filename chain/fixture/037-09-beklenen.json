@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 7 satır (parti, cesit, ekim_tarihi, fide_gun), hücreler metin. date-add-days date_column ekim_tarihi, days {column: fide_gun}, output_column dikim_tarihi (proleptik Gregoryen): E-04 2026-11-15 + 40 = (Kasım 30 gün: +15 → 11-30, +25) 2026-12-25; E-02 2026-12-10 + 28 = (+21 → 12-31, +7) 2027-01-07 (yıl sınırı); E-03 2026-12-01 + 21 = 2026-12-22; E-01 2026-11-20 + 35 = (+10 → 11-30, +25) 2026-12-25; E-05 2028-02-01 + 30 = (2028 artık yıl: +28 → 02-29, +29 → 03-01) 2028-03-02 (ay sınırı ve 29 Şubat); E-06 2026-12-15 + 21 = (+16 → 12-31, +5) 2027-01-05; E-07 2026-12-30 + 3 = 2027-01-02 (yıl sınırı). table-sort-rows keys [dikim_tarihi asc text, parti asc text]: YYYY-MM-DD dört haneli yılla kod noktası sırası takvim sırasıdır. Sıra: 2026-12-22 E-03; 2026-12-25 E-01 ve E-04 eşit → ikinci anahtar parti: E-01 < E-04 (girdide E-04 önce geldiği için kararlılık tek başına E-04'ü öne koyardı; sınır durumu); 2027-01-02 E-07; 2027-01-05 E-06; 2027-01-07 E-02; 2028-03-02 E-05. table-xlsx-write: sayfa 'Ekim takvimi', başlık + 7 satır; fide_gun sayı hücresi; tarihler metin hücresi. Sera, çeşit, parti, bitki, gübre ve tank kodları ile bütün değerler (nem, boy, stok, fide süresi, hedef derişim, besin yüzdesi, eşikler) uydurma örnektir; gerçek ölçüm, tohum kataloğu, gübre etiketi ya da resmî tablo değeri değildir.",
+  "sayfa": "Ekim takvimi",
+  "columns": [
+    "parti",
+    "cesit",
+    "ekim_tarihi",
+    "fide_gun",
+    "dikim_tarihi"
+  ],
+  "rows": [
+    [
+      "E-03",
+      "C-03",
+      "2026-12-01",
+      "21",
+      "2026-12-22"
+    ],
+    [
+      "E-01",
+      "C-01",
+      "2026-11-20",
+      "35",
+      "2026-12-25"
+    ],
+    [
+      "E-04",
+      "C-01",
+      "2026-11-15",
+      "40",
+      "2026-12-25"
+    ],
+    [
+      "E-07",
+      "C-03",
+      "2026-12-30",
+      "3",
+      "2027-01-02"
+    ],
+    [
+      "E-06",
+      "C-02",
+      "2026-12-15",
+      "21",
+      "2027-01-05"
+    ],
+    [
+      "E-02",
+      "C-02",
+      "2026-12-10",
+      "28",
+      "2027-01-07"
+    ],
+    [
+      "E-05",
+      "C-04",
+      "2028-02-01",
+      "30",
+      "2028-03-02"
+    ]
+  ]
+}

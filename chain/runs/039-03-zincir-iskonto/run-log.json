@@ -1,0 +1,325 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261217T175630Z-5765c435",
+  "plan": {
+    "name": "039-03-zincir-iskonto",
+    "version": "0.1.0",
+    "sha256": "a0e1bd319e56022dea4e05e45bfb0865117824aee20a3cdf7dfc364b7363f0e8"
+  },
+  "inputs": {
+    "fiyat_csv": {
+      "sha256": "0b4f49492e54ed0d18ae8e811cde8d1a698c9f6a4c2bc7dc9ea830851332c56d"
+    }
+  },
+  "validation": [],
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {
+        "name": "csv-table-read",
+        "version": "0.1.0",
+        "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696"
+      },
+      "request_bytes": 182,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 280,
+          "wall_ms": 258,
+          "response_sha256": "acda34ae4ad5c00e7dcc98b7366c33bcf7410319641dcda591d6ac0bad092ac5",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 117,
+          "max_rss_kb": 20728
+        }
+      ],
+      "request_sha256": "5bc9da46fda6c34fcab90599d7ab1600cd064c1206d118ae75166e1d0946e97c",
+      "started_at": "2026-12-17T17:56:30.370Z",
+      "wall_ms": 259,
+      "cpu_ms": 117,
+      "max_rss_kb": 20728,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "acda34ae4ad5c00e7dcc98b7366c33bcf7410319641dcda591d6ac0bad092ac5",
+      "finished_at": "2026-12-17T17:56:30.628Z"
+    },
+    {
+      "id": "iskonto",
+      "skill": {
+        "name": "chain-discount",
+        "version": "0.1.0",
+        "archive_sha256": "6e9b384e04981071ce2c5f71c2898870fa81ea9060ddaa01e0075991f355d99a"
+      },
+      "request_bytes": 403,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 407,
+          "wall_ms": 257,
+          "response_sha256": "0662fde6befea6e2b071aa1709ddc920d2e2963937905302b1e674fd9bccc8bb",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 113,
+          "max_rss_kb": 20648
+        }
+      ],
+      "request_sha256": "a411d50aaf8daba9eb177dc83393b5bd2dc65c2bf02f9cb598ed05b54dfafeb3",
+      "started_at": "2026-12-17T17:56:30.628Z",
+      "wall_ms": 257,
+      "cpu_ms": 113,
+      "max_rss_kb": 20648,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "0662fde6befea6e2b071aa1709ddc920d2e2963937905302b1e674fd9bccc8bb",
+      "finished_at": "2026-12-17T17:56:30.885Z"
+    },
+    {
+      "id": "yaz",
+      "skill": {
+        "name": "table-xlsx-write",
+        "version": "0.1.0",
+        "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b"
+      },
+      "request_bytes": 493,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 5524,
+          "wall_ms": 253,
+          "response_sha256": "f2ace2e0a4bf90ae34d8391a1122d7c16d1d7528153ea222ec37da02605a1f9a",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 119,
+          "max_rss_kb": 20664
+        }
+      ],
+      "request_sha256": "e24312d509a3329b122036a36d5e7026a5bf1631d3266723d255295f5f9da851",
+      "started_at": "2026-12-17T17:56:30.886Z",
+      "wall_ms": 253,
+      "cpu_ms": 119,
+      "max_rss_kb": 20664,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "f2ace2e0a4bf90ae34d8391a1122d7c16d1d7528153ea222ec37da02605a1f9a",
+      "finished_at": "2026-12-17T17:56:31.138Z"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "tablo",
+      "file": "tablo.json",
+      "bytes": 780,
+      "sha256": "20bb6fc962ecadc809934ee534a40a906cfc20f19d5f98e21d24472cbfa850cb"
+    },
+    {
+      "name": "calisma_kitabi",
+      "file": "zincir-iskonto.xlsx",
+      "bytes": 4112,
+      "sha256": "6ffb6c6a35d1b619689b72b39551f432ee052b8c79a10e5d851b9a36997de7cc"
+    }
+  ],
+  "status": "completed",
+  "report": {
+    "total_wall_ms": 792,
+    "counts": {
+      "basarili": 3,
+      "basarisiz": 0,
+      "atlandi": 0,
+      "iptal": 0
+    },
+    "steps": [
+      {
+        "step": "oku",
+        "skill": "csv-table-read 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 259
+      },
+      {
+        "step": "iskonto",
+        "skill": "chain-discount 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 257
+      },
+      {
+        "step": "yaz",
+        "skill": "table-xlsx-write 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 253
+      }
+    ]
+  },
+  "events": [
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 1,
+      "at": "2026-12-17T17:56:30.346Z",
+      "event": "run_started",
+      "plan": "039-03-zincir-iskonto",
+      "plan_version": "0.1.0"
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 2,
+      "at": "2026-12-17T17:56:30.370Z",
+      "event": "step_started",
+      "step": "oku",
+      "skill": "csv-table-read",
+      "skill_version": "0.1.0",
+      "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 3,
+      "at": "2026-12-17T17:56:30.370Z",
+      "event": "attempt_started",
+      "step": "oku",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 4,
+      "at": "2026-12-17T17:56:30.628Z",
+      "event": "attempt_finished",
+      "step": "oku",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 5,
+      "at": "2026-12-17T17:56:30.628Z",
+      "event": "step_finished",
+      "step": "oku",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 259
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 6,
+      "at": "2026-12-17T17:56:30.628Z",
+      "event": "step_started",
+      "step": "iskonto",
+      "skill": "chain-discount",
+      "skill_version": "0.1.0",
+      "archive_sha256": "6e9b384e04981071ce2c5f71c2898870fa81ea9060ddaa01e0075991f355d99a",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 7,
+      "at": "2026-12-17T17:56:30.629Z",
+      "event": "attempt_started",
+      "step": "iskonto",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 8,
+      "at": "2026-12-17T17:56:30.885Z",
+      "event": "attempt_finished",
+      "step": "iskonto",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 9,
+      "at": "2026-12-17T17:56:30.885Z",
+      "event": "step_finished",
+      "step": "iskonto",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 257
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 10,
+      "at": "2026-12-17T17:56:30.886Z",
+      "event": "step_started",
+      "step": "yaz",
+      "skill": "table-xlsx-write",
+      "skill_version": "0.1.0",
+      "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 11,
+      "at": "2026-12-17T17:56:30.886Z",
+      "event": "attempt_started",
+      "step": "yaz",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 12,
+      "at": "2026-12-17T17:56:31.138Z",
+      "event": "attempt_finished",
+      "step": "yaz",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 13,
+      "at": "2026-12-17T17:56:31.138Z",
+      "event": "step_finished",
+      "step": "yaz",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 253
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 14,
+      "at": "2026-12-17T17:56:31.139Z",
+      "event": "output_written",
+      "output": "tablo",
+      "file": "tablo.json"
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 15,
+      "at": "2026-12-17T17:56:31.139Z",
+      "event": "output_written",
+      "output": "calisma_kitabi",
+      "file": "zincir-iskonto.xlsx"
+    },
+    {
+      "run_id": "run-20261217T175630Z-5765c435",
+      "seq": 16,
+      "at": "2026-12-17T17:56:31.139Z",
+      "event": "run_finished",
+      "status": "completed"
+    }
+  ],
+  "worker_starts": 3,
+  "resources": {
+    "workers_cpu_ms": 349,
+    "workers_max_rss_kb": 20728,
+    "executor_cpu_ms": 175,
+    "executor_max_rss_kb": 27908,
+    "output_bytes": 4892,
+    "external_calls": 0
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı (gün farkı datetime ile, tutar eşitliği kesin kesirle denetlendi). Veriler uydurma örnektir: müşteri, fatura, tutar, tarih, oran ve tahsilat değerleri gerçek değildir; kısa kodlar kullanılmıştır. Çıktı hukuki, icra ya da muhasebe görüşü değildir. csv-table-read iki kez: tahsilat 5 satır (banka), fatura 5 satır (defter). bank-reconciliation-match max_day_gap 5; gün farkı = vade − tahsilat tarihi; tahsilatlar girdi sırasıyla bir kez işlenir, adaylar eşleşmemiş, tutarı kesin eşit ve |fark| ≤ 5 olan faturalar; en küçük |fark|, eşitlikte fatura tablosunda önce gelen. T-31 (2750.00, 11-03): F-301 (2750, vade 10-29) fark −5 = sınır, dahil → eşleşti. T-32 (4800, 11-12): adaylar F-304 (fark −2) ve F-307 (fark +2); |−2| = |+2| → fatura sırasında önce gelen F-304 seçilir. T-32'nin açıklaması 'F-307 odemesi' olsa da açıklama eşleştirmede kullanılmaz. T-33 (4800.00, 11-16): kalan F-307 fark 11-14 − 11-16 = −2 → eşleşti (açıklaması F-304 dese de). Açgözlü seçim geri alınmaz. T-34 (1500.50, 11-20): F-309 (1500) tarihçe 1 gün uzakta ama tutar kesin eşit değil (tolerans yok) → bankada_acik. T-35 (6420, 11-27): F-310 (6420.00) fark 0 → eşleşti. Defterde açık: F-309. Çıkış sırası: önce tahsilatlar tahsilat sırasıyla, sonra eşleşmemiş faturalar. Tutar en kısa biçimde (2750.00 → 2750, 1500.50 → 1500.5, 6420.00 → 6420); açık satırlarda karşı kimlik, karşı tarih ve gün farkı boş metin. musteri ve aciklama sütunları çıktıya taşınmaz. table-xlsx-write: sayfa Eslestirme; yalnız tutar sayı hücresi (gun_farki açık satırlarda boş olduğundan metin kalır).",
+  "sayfa": "Eslestirme",
+  "columns": [
+    "durum",
+    "tahsilat_no",
+    "fatura_no",
+    "tahsilat_tarihi",
+    "fatura_vade",
+    "tutar",
+    "gun_farki"
+  ],
+  "rows": [
+    [
+      "eslesti",
+      "T-31",
+      "F-301",
+      "2026-11-03",
+      "2026-10-29",
+      "2750",
+      "-5"
+    ],
+    [
+      "eslesti",
+      "T-32",
+      "F-304",
+      "2026-11-12",
+      "2026-11-10",
+      "4800",
+      "-2"
+    ],
+    [
+      "eslesti",
+      "T-33",
+      "F-307",
+      "2026-11-16",
+      "2026-11-14",
+      "4800",
+      "-2"
+    ],
+    [
+      "bankada_acik",
+      "T-34",
+      "",
+      "2026-11-20",
+      "",
+      "1500.5",
+      ""
+    ],
+    [
+      "eslesti",
+      "T-35",
+      "F-310",
+      "2026-11-27",
+      "2026-11-27",
+      "6420",
+      "0"
+    ],
+    [
+      "defterde_acik",
+      "",
+      "F-309",
+      "",
+      "2026-11-21",
+      "1500",
+      ""
+    ]
+  ]
+}

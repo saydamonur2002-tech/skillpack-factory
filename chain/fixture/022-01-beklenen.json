@@ -1,0 +1,27 @@
+{
+  "aciklama": "Elle hesaplandı (Decimal ile denetlendi). Faaliyet miktarları, emisyon faktörleri, GWP değerleri, şebeke faktörü, karbon fiyatları, birim çarpanları ve koordinatlar uydurma örnek değerlerdir; IPCC/DEFRA/EPA/AB tablolarından alınmamıştır, gerçek değer değildir. csv-table-read (ayraç virgül): 7 satır, hücreler metin. emission-factor-apply (anahtar kaynak, faaliyet miktar, gazlar CO2, CH4, N2O; faktörler kg/birim: dogalgaz 1.95 / 0.00004 / 0.000004, dizel 2.61 / 0.0003 / 0.00002, elektrik 0.43 / 0 / 0, lpg 2.94 / 0.002 / 0.0001 — lpg hiçbir satırda yok ama sözleşme gereği doğrulanır; GWP CO2 1, CH4 26, N2O 280; 3 basamak half_up; CO2e yuvarlanmamış gaz emisyonlarından): Gebze dogalgaz 12500: CO2 24375 → 24375.000, CH4 0.5 → 0.500, N2O 0.05 → 0.050, CO2e 24375 + 13 + 14 = 24402 → 24402.000. Gebze dizel 842.5: CO2 2198.925, CH4 0.25275 → tam yarı → 0.253, N2O 0.01685 → 0.017, CO2e 2198.925 + 6.5715 + 4.718 = 2210.2145 → tam yarı → 2210.215 (yuvarlanmış sütunlardan 2210.263 çıkardı; yanlış). Gebze elektrik 96000: CO2 41280.000, CH4 0.000, N2O 0.000, CO2e 41280.000. Manisa dogalgaz 8300.25: CO2 16185.4875 → tam yarı → 16185.488, CH4 0.33201 → 0.332, N2O 0.033201 → 0.033, CO2e 16185.4875 + 8.63226 + 9.29628 = 16203.41604 → 16203.416. Manisa dizel 0 (sınır durumu: sıfır faaliyet): hepsi 0.000. Manisa elektrik 71250: CO2 30637.500, CO2e 30637.500. Gebze dogalgaz 3125.5: CO2 6094.725, CH4 0.12502 → 0.125, N2O 0.012502 → 0.013, CO2e 6094.725 + 3.25052 + 3.50056 = 6101.47608 → 6101.476. table-group-sum (keys [tesis], yuvarlanmış 3 basamaklı metinler kesin toplanır, sıra ilk görülme): Gebze CO2 24375.000 + 2198.925 + 41280.000 + 6094.725 = 73948.650; CH4 0.500 + 0.253 + 0.000 + 0.125 = 0.878; N2O 0.050 + 0.017 + 0.000 + 0.013 = 0.080; CO2e 24402.000 + 2210.215 + 41280.000 + 6101.476 = 73993.691. Manisa CO2 16185.488 + 0.000 + 30637.500 = 46822.988; CH4 0.332; N2O 0.033; CO2e 16203.416 + 0.000 + 30637.500 = 46840.916. Diğer sütunlar (kapsam, kaynak, birim, miktar) gruplamada düşer. table-xlsx-write: sayfa Kapsam 1-2, başlık ve 2 satır; CO2_kg, CH4_kg, N2O_kg, co2e_kg sayı hücresi, tesis metin.",
+  "sayfa": "Kapsam 1-2",
+  "columns": [
+    "tesis",
+    "CO2_kg",
+    "CH4_kg",
+    "N2O_kg",
+    "co2e_kg"
+  ],
+  "rows": [
+    [
+      "Gebze",
+      "73948.650",
+      "0.878",
+      "0.080",
+      "73993.691"
+    ],
+    [
+      "Manisa",
+      "46822.988",
+      "0.332",
+      "0.033",
+      "46840.916"
+    ]
+  ]
+}

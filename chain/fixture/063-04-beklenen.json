@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (virgül): 7 satır, hücreler metin. table-group-sum keys [sinif, portfoy_toplam], sum_columns [deger]: portfoy_toplam her satırda 90000 olduğundan gruplar yalnız sinif'e göre oluşur; varlik sütunu düşer. Sütun sırası sinif, portfoy_toplam, deger; grup sırası ilk görülme: hisse, tahvil, altin, nakit. hisse: 22500.50 + 17499.50 = 40000.00 (iki basamaklı girdiler, kesir basamağı korunur: 40000.00); tahvil: 18000 + 12000 = 30000; altin: tek satır 13000 (sınır: tek üyeli sınıf); nakit: 4000.25 + 2999.75 = 7000.00. Toplam 40000 + 30000 + 13000 + 7000 = 90000 = portfoy_toplam. table-column-divide agirlik = deger / portfoy_toplam, 4 basamak half_up: hisse 40000/90000 = 4/9 = 0.4444… → 0.4444; tahvil 30000/90000 = 1/3 → 0.3333; altin 13000/90000 = 13/90 = 0.14444… → 0.1444; nakit 7000/90000 = 7/90 = 0.07777… → 0.0778. Yuvarlanmış ağırlıkların toplamı 0.4444 + 0.3333 + 0.1444 + 0.0778 = 0.9999; kesin ağırlıkların toplamı 1'dir; 0.0001'lik fark yalnız ayrı ayrı yuvarlamadan gelir, zincir dağıtmaz. table-xlsx-write: sayfa Dagilim, başlık ve 4 satır; portfoy_toplam, deger, agirlik sayı hücresi, sinif metin.",
+  "sayfa": "Dagilim",
+  "columns": [
+    "sinif",
+    "portfoy_toplam",
+    "deger",
+    "agirlik"
+  ],
+  "rows": [
+    [
+      "hisse",
+      "90000",
+      "40000.00",
+      "0.4444"
+    ],
+    [
+      "tahvil",
+      "90000",
+      "30000",
+      "0.3333"
+    ],
+    [
+      "altin",
+      "90000",
+      "13000",
+      "0.1444"
+    ],
+    [
+      "nakit",
+      "90000",
+      "7000.00",
+      "0.0778"
+    ]
+  ]
+}

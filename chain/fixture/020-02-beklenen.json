@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Standart, ideal, ağırlık ve sınıf bantları uydurma örnektir, gerçek değer ya da mevzuat limiti değildir. csv-table-read (ayraç virgül): 6 satır, hücreler metin. water-quality-index: parametreler pH (S 9, ideal 7, w 2), bulanıklık (S 4, ideal 0, w 1), nitrat (S 40, ideal 0, w 1); q = 100·|V − ideal|/|S − ideal|, yani q_ph = 50·|pH − 7|, q_ntu = 25·NTU, q_no3 = 2.5·nitrat; Σw = 4; WQI = (2·q_ph + q_ntu + q_no3)/4, decimals 2, half_up; sınıf yazılan (yuvarlanmış) WQI ile: ≤25 Çok iyi, (25, 50] İyi, (50, 75] Orta, (75, 100] Kötü, >100 İçilemez. N1: q 25, 25, 25 → (50 + 25 + 25)/4 = 25 → 25.00 → üst sınır dahil → Çok iyi (sınır durumu). N2: pH 6.2 idealin altında, q_ph = 50·0.8 = 40 (mutlak değer); q_ntu 50; q_no3 50 → (80 + 50 + 50)/4 = 45 → 45.00 → İyi. N3: q 50, 75, 75 → (100 + 75 + 75)/4 = 62.5 → 62.50 → Orta. N4: q 125, 150, 130 → (250 + 150 + 130)/4 = 132.5 → 132.50 → 100'ü aşar → İçilemez. N5: q 0, 12.5, 10 → 22.5/4 = 5.625 → tam yarı, half_up 5.63 (half_even 5.62 verirdi) → Çok iyi. N6: q_ph 50, q_ntu 50, q_no3 = 2.5·20.0064 = 50.016 → (100 + 50 + 50.016)/4 = 50.004 → 50.00; sınıf yazılan 50.00 ile → İyi (kesin 50.004 ile Orta olurdu; sınır durumu). Sütunlar girdi sırası + wqi + sinif. table-xlsx-write: sayfa Su kalitesi, başlık ve 6 satır; ph, bulaniklik_ntu, nitrat_mg_l, wqi sayı hücresi, numune ve sinif metin.",
+  "sayfa": "Su kalitesi",
+  "columns": [
+    "numune",
+    "ph",
+    "bulaniklik_ntu",
+    "nitrat_mg_l",
+    "wqi",
+    "sinif"
+  ],
+  "rows": [
+    [
+      "N1",
+      "7.5",
+      "1",
+      "10",
+      "25.00",
+      "Çok iyi"
+    ],
+    [
+      "N2",
+      "6.2",
+      "2",
+      "20",
+      "45.00",
+      "İyi"
+    ],
+    [
+      "N3",
+      "8",
+      "3",
+      "30",
+      "62.50",
+      "Orta"
+    ],
+    [
+      "N4",
+      "9.5",
+      "6",
+      "52",
+      "132.50",
+      "İçilemez"
+    ],
+    [
+      "N5",
+      "7",
+      "0.5",
+      "4",
+      "5.63",
+      "Çok iyi"
+    ],
+    [
+      "N6",
+      "8",
+      "2",
+      "20.0064",
+      "50.00",
+      "İyi"
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Uydurma örnek veridir; çıktı SLA sözleşmesi, fatura, garanti belgesi, güvenlik denetimi, kapasite planlama onayı ya da ağ yapılandırma onayı değildir, yalnız aritmetik hesaptır. csv-table-read: 10 satır. date-diff-days cozum_gun = cozum − acilis (takvim günü): TK-11 aynı gün → 0 (sınır); TK-12 3; TK-13 4; TK-14 1; TK-16 2026-11-28 → 2026-12-02 ay geçişi: kasımda 2 gün + aralıkta 2 gün = 4; TK-17 2; TK-18 3; TK-19 2026-11-24 → 2026-12-07: 6 + 7 = 13; TK-20 3; TK-21 1. table-threshold-flag yalnız upper 3 (eşik dahil, sayısal karşılaştırma): > 3 → high, aksi halde ok (lower yok, low yazılmaz): TK-12, TK-18, TK-20 tam 3 = eşik → ok (sınır); TK-13 4, TK-16 4, TK-19 13 → high; 0, 1, 2 → ok. table-group-count keys [oncelik, sla_durum], output talep_sayisi; talep, acilis, cozum, cozum_gun düşer; gruplar ilk görülme sırasıyla: (yuksek, ok) TK-11, TK-17, TK-20 = 3; (normal, ok) TK-12, TK-18, TK-21 = 3; (yuksek, high) TK-13 = 1; (dusuk, ok) TK-14 = 1; (normal, high) TK-16 = 1; (dusuk, high) TK-19 = 1; toplam 10. table-xlsx-write: sayfa Destek SLA, başlık ve 6 satır; talep_sayisi sayı hücresi.",
+  "sayfa": "Destek SLA",
+  "columns": [
+    "oncelik",
+    "sla_durum",
+    "talep_sayisi"
+  ],
+  "rows": [
+    [
+      "yuksek",
+      "ok",
+      "3"
+    ],
+    [
+      "normal",
+      "ok",
+      "3"
+    ],
+    [
+      "yuksek",
+      "high",
+      "1"
+    ],
+    [
+      "dusuk",
+      "ok",
+      "1"
+    ],
+    [
+      "normal",
+      "high",
+      "1"
+    ],
+    [
+      "dusuk",
+      "high",
+      "1"
+    ]
+  ]
+}

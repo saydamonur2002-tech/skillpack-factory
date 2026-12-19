@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler uydurma örnektir: tank, pompa, istasyon, ürün ve belge kodları, tarihler, litreler, sıcaklıklar, katsayılar, fiyatlar ve vergi tutarları gerçek değer değildir. csv-table-read: 10 satır. table-group-sum (keys [tank], sum_columns [dolum_l, satis_l]); ilk görülme sırası T-1, T-2, T-3, T-4; her grupta iki sütunun en çok kesir basamağı aynı tutuldu: T-1 dolum 20000.00 + 0 + 0 = 20000.00; satış 6350.5 + 7015.25 + 6890 = 20255.75 (2 basamak). T-2 dolum 0 + 12000 + 0 = 12000; satış 4120 + 5230 + 1650 = 11000. T-3 dolum 15000.0 + 0 = 15000.0; satış 2980 + 3105.5 = 6085.5. T-4 dolum 5000 + 0 = 5000; satış 2500 + 2500 = 5000. tarih sütunu düşer. table-column-subtract (net_degisim_l = dolum_l − satis_l, iki işlenenin büyük kesir basamağıyla): T-1 20000.00 − 20255.75 = −255.75 (eksi net değişim, sınır durumu). T-2 12000 − 11000 = 1000. T-3 15000.0 − 6085.5 = 8914.5. T-4 5000 − 5000 = 0 (sıfır net). table-xlsx-write: sayfa Stok; dolum_l, satis_l, net_degisim_l sayı hücresi.",
+  "sayfa": "Stok",
+  "columns": [
+    "tank",
+    "dolum_l",
+    "satis_l",
+    "net_degisim_l"
+  ],
+  "rows": [
+    [
+      "T-1",
+      "20000.00",
+      "20255.75",
+      "-255.75"
+    ],
+    [
+      "T-2",
+      "12000",
+      "11000",
+      "1000"
+    ],
+    [
+      "T-3",
+      "15000.0",
+      "6085.5",
+      "8914.5"
+    ],
+    [
+      "T-4",
+      "5000",
+      "5000",
+      "0"
+    ]
+  ]
+}

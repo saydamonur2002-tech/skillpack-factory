@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Kiralama verileri uydurma örnektir; kiralar, endeks ve tavan oranları, depozitolar, kesintiler, doluluk, kiracı kodları ve tarihler gerçek değer değildir, resmi TÜFE/ÜFE tablosundan ya da kanun metninden kopyalanmamıştır; kişi adı yerine kod kullanılır. csv-table-read (ayraç virgül): 9 satır, hücreler metin. date-add-days baslangic + sure_gun (sütun) → bitis (proleptik Gregoryen): S-01: 2024-02-29 + 365 → 2025-02-28 (artık gün başlangıç; 2025'te 29 Şubat yok, 365 gün 28 Şubat'a düşer, sınır). S-02: 2025-09-01 + 365 → 2026-09-01 (arada 29 Şubat yok). S-03: 2025-07-01 + 730 → 2027-07-01 (iki 365 günlük yıl). S-04: 2026-01-15 + 365 → 2027-01-15. S-05: 2025-12-31 + 181 → 2026-06-30 (Oca 31 + Şub 28 + Mar 31 + Nis 30 + May 31 + Haz 30 = 181; yıl geçişi). S-06: 2024-03-01 + 1095 → 2027-03-01 (2024-03-01'den sonra 29 Şubat yok; 3 × 365). S-07: 2026-03-01 + 365 → 2027-03-01. S-08: 2026-07-01 + 364 → 2027-06-30. S-09: 2026-10-01 + 730 → 2027-10-01 (+365) sonra 2028-02-29'u içeren yıl 366 gün, 365 gün daha → 2028-09-30. table-filter-rows bitis lt 2027-07-01 (date): S-03 2027-07-01 eşit → lt sağlanmaz, elenir (sınır); S-09 2028-09-30 elenir; kalan 7 satır girdi sırasıyla S-01, S-02, S-04, S-05, S-06, S-07, S-08. table-sort-rows bitis asc, type text (YYYY-MM-DD sabit genişlik, kod noktası sırası tarih sırasıyla aynı): 2025-02-28 S-01, 2026-06-30 S-05, 2026-09-01 S-02, 2027-01-15 S-04, 2027-03-01 S-06, 2027-03-01 S-07 (eşit; kararlı sıralama süzme çıktısındaki sırayı korur: S-06 önce), 2027-06-30 S-08. table-xlsx-write: sayfa Yenileme takvimi, başlık ve 7 satır; sure_gun sayı hücresi; tarihler ve kodlar metin.",
+  "sayfa": "Yenileme takvimi",
+  "columns": [
+    "sozlesme",
+    "birim",
+    "baslangic",
+    "sure_gun",
+    "bitis"
+  ],
+  "rows": [
+    [
+      "S-01",
+      "A-101",
+      "2024-02-29",
+      "365",
+      "2025-02-28"
+    ],
+    [
+      "S-05",
+      "C-01",
+      "2025-12-31",
+      "181",
+      "2026-06-30"
+    ],
+    [
+      "S-02",
+      "A-102",
+      "2025-09-01",
+      "365",
+      "2026-09-01"
+    ],
+    [
+      "S-04",
+      "B-202",
+      "2026-01-15",
+      "365",
+      "2027-01-15"
+    ],
+    [
+      "S-06",
+      "C-02",
+      "2024-03-01",
+      "1095",
+      "2027-03-01"
+    ],
+    [
+      "S-07",
+      "A-103",
+      "2026-03-01",
+      "365",
+      "2027-03-01"
+    ],
+    [
+      "S-08",
+      "A-104",
+      "2026-07-01",
+      "364",
+      "2027-06-30"
+    ]
+  ]
+}

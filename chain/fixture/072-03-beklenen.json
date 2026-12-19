@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı (beceri kodu çalıştırılmadı). Veriler uydurmadır: iş emri, cihaz ve parça kodları ile adetler gerçek değildir; stok ya da tüketim eşiği mevzuattan, standarttan ya da üretici belgesinden alınmamıştır; çıktı cihaz güvenliği, uygunluk, kalibrasyon sertifikası ya da klinik karar değildir. csv-table-read: 10 satır. table-group-sum (keys [parca], sum_columns [adet]): sonuç sütunları parca, adet; is_emri ve cihaz düşer; gruplar ilk görülme sırasıyla PR-11, PR-12, PR-13, PR-14, PR-16; toplamlar kesin, hepsi tam sayı: PR-11 2 + 1 + 2 = 5; PR-12 1 + 2 = 3; PR-13 4 + 1 = 5; PR-14 3; PR-16 6 + 6 = 12. table-sort-rows (adet desc, type decimal; kararlı): sayısal sıra 12 > 5 = 5 > 3 = 3. Eşitlikte girdi sırası korunur: PR-11 ve PR-13 (ikisi 5) group-sum çıkışındaki sırayla PR-11, PR-13; PR-12 ve PR-14 (ikisi 3) PR-12, PR-14. Sonuç: PR-16 12, PR-11 5, PR-13 5, PR-12 3, PR-14 3. (text türüyle '12' < '3' < '5' olurdu ve PR-16 sona düşerdi; bu yüzden decimal.) table-xlsx-write: sayfa 'Parca tuketimi', başlık ve 5 satır; adet sayı hücresi.",
+  "sayfa": "Parca tuketimi",
+  "columns": [
+    "parca",
+    "adet"
+  ],
+  "rows": [
+    [
+      "PR-16",
+      "12"
+    ],
+    [
+      "PR-11",
+      "5"
+    ],
+    [
+      "PR-13",
+      "5"
+    ],
+    [
+      "PR-12",
+      "3"
+    ],
+    [
+      "PR-14",
+      "3"
+    ]
+  ]
+}

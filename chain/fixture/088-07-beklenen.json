@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır; çıktı fatura ya da tarife taahhüdü değildir. csv-table-read: 8 satır, hücreler metin. Dal 1, table-group-sum keys [segment], sum_columns [gelir_tl] (hat sütunu düşer; toplam kesin, kesir basamağı gruptaki en çok basamak): Bireysel 189.90 + 214.36 + 176.20 + 233.80 = 814.26; Kurumsal 642.40 + 718 + 903.60 = 2264.00 (718 tam sayı, yazım 2 basamak); Genc 99.99. Sıra ilk görülme: Bireysel, Kurumsal, Genc. Dal 2, table-group-count keys [segment], output_column hat_sayisi (aynı okunan tablodan): Bireysel 4, Kurumsal 3, Genc 1 (tek hatlı segment, sınır durumu). table-join left topla, right say, keys [segment], iç birleşim: sütunlar segment, gelir_tl, hat_sayisi; sol sırayla; her segment iki dalda da var, düşen yok. table-column-divide arpu_tl = gelir_tl / hat_sayisi, 2 basamak half_up: Bireysel 814.26 / 4 = 203.565 kesin, tam yarı → sıfırdan uzağa 203.57 (sınır durumu); Kurumsal 2264.00 / 3 = 754.666… → 754.67; Genc 99.99 / 1 = 99.99. Katalog taramasından sapma: doğrusal group-sum → group-count zinciri yerine aynı tablodan iki dal ve table-join (group-count, group-sum çıktısını sayarsa her segmente 1 yazar ve gelir_tl'yi düşürür). table-xlsx-write: sayfa ARPU; gelir_tl, hat_sayisi, arpu_tl sayı hücresi, segment metin.",
+  "sayfa": "ARPU",
+  "columns": [
+    "segment",
+    "gelir_tl",
+    "hat_sayisi",
+    "arpu_tl"
+  ],
+  "rows": [
+    [
+      "Bireysel",
+      "814.26",
+      "4",
+      "203.57"
+    ],
+    [
+      "Kurumsal",
+      "2264.00",
+      "3",
+      "754.67"
+    ],
+    [
+      "Genc",
+      "99.99",
+      "1",
+      "99.99"
+    ]
+  ]
+}

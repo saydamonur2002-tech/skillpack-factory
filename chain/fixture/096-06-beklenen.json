@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (temsilci, takım, çağrı, kuyruk, süre ve puan değerleri gerçek değildir); çıktı resmî personel planı, iş sözleşmesi, performans değerlendirmesi ya da hizmet seviyesi taahhüdü değildir. Taramadan sapma: tarama csv-table-read → table-group-count → table-column-divide → table-xlsx-write diyor; tek group-count pay ile paydayı aynı tabloda veremez, bu yüzden iki dal kuruldu: say_tum (bütün satırlar) ve table-filter-rows (ilk_temas_cozum eq 'evet', text, birebir) → say_cozulen, sonra table-join. csv-table-read 11 satır, hücreler metin. say_tum keys [temsilci] → toplam, ilk görülme sırası TM-17 3, TM-12 4, TM-23 2, TM-31 2 (diğer sütunlar düşer). suz 6 satır bırakır (CG-22, CG-24, CG-26, CG-27, CG-31, CG-33); ilk evet satırı TM-12 olduğundan say_cozulen sırası TM-12 3, TM-31 2, TM-17 1. Sınır durumu: TM-23'ün iki çağrısı da 'hayir', süzmede grubu hiç oluşmaz; table-join (iç birleşim, left say_tum, keys [temsilci]) TM-23 satırını DÜŞÜRÜR, oran 0 olarak raporlanmaz, tabloda hiç görünmez. Birleşim sütunları temsilci, toplam, cozulen; satırlar sol sırasıyla TM-17, TM-12, TM-31. table-column-divide fcr_orani = cozulen / toplam, 4 basamak half_up: TM-17 1/3 = 0.33333… → 0.3333; TM-12 3/4 = 0.75 → 0.7500; TM-31 2/2 = 1 → 1.0000 (bütün çağrılar ilk temasta çözülmüş, üst sınır). Payda sıfır olamaz: her grup en az bir satırdan oluşur. Paydalar 2, 3, 4 olduğundan tam yarıda yuvarlama bu veride oluşmaz. table-xlsx-write sayfa 'İlk temas çözüm', toplam, cozulen, fcr_orani sayı hücresi, temsilci metin.",
+  "sayfa": "İlk temas çözüm",
+  "columns": [
+    "temsilci",
+    "toplam",
+    "cozulen",
+    "fcr_orani"
+  ],
+  "rows": [
+    [
+      "TM-17",
+      "3",
+      "1",
+      "0.3333"
+    ],
+    [
+      "TM-12",
+      "4",
+      "3",
+      "0.7500"
+    ],
+    [
+      "TM-31",
+      "2",
+      "2",
+      "1.0000"
+    ]
+  ]
+}

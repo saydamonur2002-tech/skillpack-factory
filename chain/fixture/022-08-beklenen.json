@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. Emisyon faktörleri ve GWP değerleri (CO2 1, CH4 31, N2O 285) uydurma örnektir; IPCC/DEFRA/EPA/AB tablolarından kopyalanmamıştır, gerçek değer değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. emission-factor-apply (activity miktar, key kaynak, gases [CO2, CH4, N2O], decimals 3 half_up; co2e = Σ kesin gaz × GWP, sonra yuvarlanır). Faktörler (kg/birim): dogalgaz_m3 1.93 / 0.00017 / 0.0000035; dizel_l 2.61 / 0.00011 / 0.000135; lpg_kg 2.95 / 0.0002 / 0.00001; elektrik_kwh 0.44 / 0 / 0. Satırlar: (1) Gebze dogalgaz 15200: CO2 29336 → 29336.000; CH4 2.584 → 2.584; N2O 0.0532 → 0.053; CO2e 29336 + 2.584×31 (80.104) + 0.0532×285 (15.162) = 29431.266 → 29431.266. (2) Gebze dizel 830.5: CO2 2167.605; CH4 0.091355 → 0.091; N2O 0.1121175 → 0.112; CO2e 2167.605 + 2.832005 + 31.9534875 = 2202.3904925 → 2202.390 (yuvarlanmış gaz sütunlarından 2167.605 + 2.821 + 31.920 = 2202.346 çıkardı; yanlış, sınır durumu). (3) Gebze elektrik 48250: CO2 21230 → 21230.000; CH4 0 → 0.000; N2O 0 → 0.000; CO2e 21230.000. (4) Manisa dogalgaz 9600: CO2 18528.000; CH4 1.632; N2O 0.0336 → 0.034; CO2e 18528 + 50.592 + 9.576 = 18588.168. (5) Manisa lpg 0: hepsi 0.000 (sıfır faaliyet). (6) Manisa elektrik 22100: CO2 9724.000; CH4 0.000; N2O 0.000; CO2e 9724.000. (7) Gebze dizel 120.25: CO2 313.8525 → tam yarı, half_up → 313.853 (sınır durumu); CH4 0.0132275 → 0.013; N2O 0.01623375 → 0.016; CO2e 313.8525 + 0.4100525 + 4.62661875 = 318.88917125 → 318.889. (8) Manisa dizel 415: CO2 1083.15 → 1083.150; CH4 0.04565 → 0.046; N2O 0.056025 → 0.056; CO2e 1083.15 + 1.41515 + 15.967125 = 1100.532275 → 1100.532. Çıkış: girdi sütunları + CO2_kg, CH4_kg, N2O_kg, co2e_kg. table-group-sum keys [tesis, kapsam], sum_columns [CO2_kg, CH4_kg, N2O_kg, co2e_kg]; yuvarlanmış 3 basamaklı metinler kesin toplanır, sonuç 3 kesir basamaklı; ilk görülme sırası: (Gebze, Kapsam 1) satır 1+2+7: CO2 29336.000 + 2167.605 + 313.853 = 31817.458; CH4 2.584 + 0.091 + 0.013 = 2.688; N2O 0.053 + 0.112 + 0.016 = 0.181; co2e 29431.266 + 2202.390 + 318.889 = 31952.545. (Gebze, Kapsam 2) satır 3: 21230.000, 0.000, 0.000, 21230.000. (Manisa, Kapsam 1) satır 4+5+8: CO2 18528.000 + 0.000 + 1083.150 = 19611.150; CH4 1.632 + 0.000 + 0.046 = 1.678; N2O 0.034 + 0.000 + 0.056 = 0.090; co2e 18588.168 + 0.000 + 1100.532 = 19688.700. (Manisa, Kapsam 2) satır 6: 9724.000, 0.000, 0.000, 9724.000. kaynak ve miktar sütunları gruplamada düşer. table-xlsx-write: sayfa Karbon ayak izi, başlık ve 4 satır; dört emisyon sütunu sayı hücresi, tesis ve kapsam metin.",
+  "sayfa": "Karbon ayak izi",
+  "columns": [
+    "tesis",
+    "kapsam",
+    "CO2_kg",
+    "CH4_kg",
+    "N2O_kg",
+    "co2e_kg"
+  ],
+  "rows": [
+    [
+      "Gebze",
+      "Kapsam 1",
+      "31817.458",
+      "2.688",
+      "0.181",
+      "31952.545"
+    ],
+    [
+      "Gebze",
+      "Kapsam 2",
+      "21230.000",
+      "0.000",
+      "0.000",
+      "21230.000"
+    ],
+    [
+      "Manisa",
+      "Kapsam 1",
+      "19611.150",
+      "1.678",
+      "0.090",
+      "19688.700"
+    ],
+    [
+      "Manisa",
+      "Kapsam 2",
+      "9724.000",
+      "0.000",
+      "0.000",
+      "9724.000"
+    ]
+  ]
+}

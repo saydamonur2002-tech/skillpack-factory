@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı (proleptik Gregoryen takvim; datetime ile denetlendi). Bütün veriler uydurma örnektir: sözleşme, kiracı, ekipman, poliçe kodları, tutarlar, oranlar, tarihler ve vadeler gerçek değildir; oranlar mevzuattan, IFRS 16/TFRS 16 metninden ya da BDDK verilerinden alınmamıştır. Hiçbir çıktı muhasebe, denetim, vergi ya da hukuki görüş değildir. 365 gün eklemek takvim yılı yenilemesiyle (aynı ay ve gün, bir yıl sonra) aynı değildir: araya 29 Şubat giren dönemlerde sonuç bir gün önceye düşer; bu çıktı poliçe koşullarındaki gerçek yenileme tarihi değildir. csv-table-read 8 satır. date-add-days days constant 365, output_column yenileme (sona eklenir): P-204 2028-02-29 (artık gün başlangıç) → 2029-02-28 (2029 artık değil; takvim yılı karşılığı yok, sınır durumu); P-207 2026-11-20 → 2027-11-20; P-202 2027-09-01 → 2028-08-31 (araya 2028-02-29 girer, takvim yılı 2028-09-01 olurdu; sınır durumu); P-209 2026-07-01 → 2027-07-01; P-201 2026-03-15 → 2027-03-15; P-206 2027-03-01 → 2028-02-29 (araya 29 Şubat girer, sonuç tam 29 Şubat'a düşer; takvim yılı 2028-03-01 olurdu); P-203 2026-11-20 → 2027-11-20; P-208 2026-12-31 → 2027-12-31. 2026-2027 aralığındaki dönemlerde 29 Şubat yoktur, 365 gün takvim yılına eşittir. table-sort-rows yenileme asc text (ISO tarih metninde kod noktası sırası tarih sırasıdır), kararlı: 2027-03-15 P-201, 2027-07-01 P-209, 2027-11-20 P-207 ve P-203 (aynı tarih; girdide P-207 önce olduğundan önce kalır, poliçe numarasına göre sıralanmaz; sınır durumu), 2027-12-31 P-208, 2028-02-29 P-206, 2028-08-31 P-202, 2029-02-28 P-204. table-xlsx-write: sayfa Yenileme takvimi, başlık ve 8 satır; bütün hücreler metin (number_columns yok).",
+  "sayfa": "Yenileme takvimi",
+  "columns": [
+    "police",
+    "sozlesme",
+    "ekipman",
+    "baslangic",
+    "yenileme"
+  ],
+  "rows": [
+    [
+      "P-201",
+      "L-11",
+      "Ekskavator",
+      "2026-03-15",
+      "2027-03-15"
+    ],
+    [
+      "P-209",
+      "L-19",
+      "Kompresor",
+      "2026-07-01",
+      "2027-07-01"
+    ],
+    [
+      "P-207",
+      "L-17",
+      "Forklift",
+      "2026-11-20",
+      "2027-11-20"
+    ],
+    [
+      "P-203",
+      "L-13",
+      "Forklift",
+      "2026-11-20",
+      "2027-11-20"
+    ],
+    [
+      "P-208",
+      "L-18",
+      "Vinc",
+      "2026-12-31",
+      "2027-12-31"
+    ],
+    [
+      "P-206",
+      "L-16",
+      "Kamyon",
+      "2027-03-01",
+      "2028-02-29"
+    ],
+    [
+      "P-202",
+      "L-12",
+      "Jenerator",
+      "2027-09-01",
+      "2028-08-31"
+    ],
+    [
+      "P-204",
+      "L-14",
+      "Vinc",
+      "2028-02-29",
+      "2029-02-28"
+    ]
+  ]
+}

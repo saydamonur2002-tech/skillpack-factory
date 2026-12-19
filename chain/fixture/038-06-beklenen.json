@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: mağaza, kasa, fiş, ürün, personel ve müşteri kodları, tarihler, tutarlar, prim ve puan dilimleri gerçek değer değildir; gerçek bir zincirin verisi ya da resmî oran tablosu değildir. csv-table-read (ayraç virgül): SMM 6 satır, stok 6 satır, hücreler metin. table-join (keys [urun], iç birleşim): sütunlar urun, smm_tl, ortalama_stok_tl; satırlar sol (SMM) sırasıyla. Sınır durumu: U-16 stok tablosunda yok, U-18 SMM tablosunda yok; ikisi de düşer, 5 satır kalır. table-column-divide devir_hizi = smm_tl / ortalama_stok_tl, 2 basamak half_up: U-11 48000/12000 = 4 → 4.00; U-12 4125/1000 = 4.125 → tam yarı, sıfırdan uzağa → 4.13 (half_even 4.12 verirdi; sınır durumu); U-13 90000.50/36000 = 2.500013… → 2.50; U-14 15600/4800 = 3.25 → 3.25; U-15 7200/9600 = 0.75 → 0.75 (devir 1'in altında). Hücreler değişmeden taşınır (90000.50 olduğu gibi). table-xlsx-write: sayfa 'Stok devir hızı', başlık ve 5 satır; smm_tl, ortalama_stok_tl, devir_hizi sayı hücresi, urun metin.",
+  "sayfa": "Stok devir hızı",
+  "columns": [
+    "urun",
+    "smm_tl",
+    "ortalama_stok_tl",
+    "devir_hizi"
+  ],
+  "rows": [
+    [
+      "U-11",
+      "48000",
+      "12000",
+      "4.00"
+    ],
+    [
+      "U-12",
+      "4125",
+      "1000",
+      "4.13"
+    ],
+    [
+      "U-13",
+      "90000.50",
+      "36000",
+      "2.50"
+    ],
+    [
+      "U-14",
+      "15600",
+      "4800",
+      "3.25"
+    ],
+    [
+      "U-15",
+      "7200",
+      "9600",
+      "0.75"
+    ]
+  ]
+}

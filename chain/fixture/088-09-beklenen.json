@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır; çıktı SLA ya da hizmet taahhüdü ölçümü değildir. csv-table-read: 9 satır. date-diff-days sure_gun = kapanis − acilis (takvim günü): AR-101 2026-11-02 → 2026-11-02 = 0 (aynı gün, sınır durumu); AR-102 11-03 → 11-04 = 1; AR-103 11-06 → 11-09 = 3; AR-104 11-10 → 11-17 = 7; AR-106 11-28 → 12-03 = 2 + 3 = 5 (ay değişimi; Kasım 30 gün); AR-107 11-12 → 11-14 = 2; AR-108 11-20 → 11-20 = 0; AR-109 11-24 → 12-08 = 6 + 8 = 14; AR-110 12-01 → 12-03 = 2. table-bucketize breaks [1, 3, 7], labels [ayni-gun, 1-2-gun, 3-6-gun, 7+gun]; alt sınır dahil, üst sınır hariç (x < 1 → ayni-gun; 1 ≤ x < 3 → 1-2-gun; 3 ≤ x < 7 → 3-6-gun; x ≥ 7 → 7+gun): 0 → ayni-gun; 1 → 1-2-gun (sınıra eşit, üst kova); 3 → 3-6-gun (sınıra eşit); 7 → 7+gun (sınıra eşit); 5 → 3-6-gun; 2 → 1-2-gun; 0 → ayni-gun; 14 → 7+gun; 2 → 1-2-gun. table-group-count keys [sure_kovasi], output_column ariza_sayisi, ilk görülme sırası (diğer sütunlar düşer): ayni-gun 2 (AR-101, AR-108), 1-2-gun 3 (AR-102, AR-107, AR-110), 3-6-gun 2 (AR-103, AR-106), 7+gun 2 (AR-104, AR-109); toplam 9. Hiç değeri düşmeyen kova olsaydı satırı oluşmazdı (bu veride her kova dolu). table-xlsx-write: sayfa 'Ariza suresi'; ariza_sayisi sayı hücresi.",
+  "sayfa": "Ariza suresi",
+  "columns": [
+    "sure_kovasi",
+    "ariza_sayisi"
+  ],
+  "rows": [
+    [
+      "ayni-gun",
+      "2"
+    ],
+    [
+      "1-2-gun",
+      "3"
+    ],
+    [
+      "3-6-gun",
+      "2"
+    ],
+    [
+      "7+gun",
+      "2"
+    ]
+  ]
+}

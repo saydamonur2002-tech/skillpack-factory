@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır; çıktı resmî fatura, vergi beyanı ya da ticari karar değildir. csv-table-read (ayraç virgül): 8 satır; giriş 14:00, çıkış 12:00 uydurma saatleri. schedule-conflict-check (resource oda, job rezervasyon, start giris, end cikis; aralık [başlangıç, bitiş), a.başlangıç < b.bitiş ve b.başlangıç < a.bitiş ise çakışma): OD-12: RZ-11 çıkışı 2026-12-20 12:00, RZ-12 girişi aynı gün 14:00 → çıkış günü giriş günüyle aynı ama 12:00 < 14:00, kesişim yok (otelcilikte çakışma değil, sınır durumu); RZ-12 çıkışı 2026-12-23 12:00 = RZ-15 girişi 2026-12-23 12:00 → uç uca değme, sözleşmeye göre çakışma değil (sınır durumu); RZ-11 ile RZ-15 ayrık. OD-14: RZ-13 [12-19 14:00, 12-22 12:00) ile RZ-14 [12-21 14:00, 12-24 12:00) → kesişim 2026-12-21 14:00 – 2026-12-22 12:00 = 22 saat = 1320 dakika. OD-16: RZ-16 [12-22 14:00, 12-24 12:00) ile RZ-17 [12-20 14:00, 12-22 15:00) (geç çıkış) → kesişim başlangıç büyüğü 2026-12-22 14:00, bitiş küçüğü 2026-12-22 15:00 = 60 dakika; RZ-16 tabloda önce geldiği için job_a RZ-16, job_b RZ-17. OD-21: RZ-18 tek; RZ-13 ile aynı saatler ama farklı oda, çakışma yok. Satır sırası job_a satırının tablo sırası: RZ-13 (3. satır), RZ-16 (6. satır). Çıkış sütunları oda, job_a, job_b, overlap_start, overlap_end, overlap_minutes. table-xlsx-write: sayfa Rezervasyon cakismasi, başlık ve 2 satır; overlap_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Rezervasyon cakismasi",
+  "columns": [
+    "oda",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "OD-14",
+      "RZ-13",
+      "RZ-14",
+      "2026-12-21 14:00",
+      "2026-12-22 12:00",
+      "1320"
+    ],
+    [
+      "OD-16",
+      "RZ-16",
+      "RZ-17",
+      "2026-12-22 14:00",
+      "2026-12-22 15:00",
+      "60"
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (temsilci, takım, çağrı, kuyruk, süre ve puan değerleri gerçek değildir); çıktı resmî personel planı, iş sözleşmesi, performans değerlendirmesi ya da hizmet seviyesi taahhüdü değildir. Taramadaki sıra aynen kuruldu; değerlendirme sayısı için puan CSV'sinde her satırı 1 olan adet sütunu bulunur (table-group-sum sayım yapmaz, adet toplanarak sayı elde edilir). csv-table-read: puan 10 satır, takım 5 satır, hücreler metin. table-join (left puan, right takım, keys [temsilci], iç birleşim): sütunlar degerlendirme, temsilci, puan, adet, takim; satırlar puan sırasıyla. Sınır durumu: DG-14 / TM-44 (puan 93, en yüksek tek puan) takım tablosunda yok, birleşimde DÜŞER ve sıralamada hiç görünmez; TM-38'in değerlendirmesi yok, o da görünmez. table-group-sum keys [temsilci, takim], sum_columns [puan, adet] (degerlendirme sütunu düşer; kesir basamağı gruptaki en çok basamak): TM-12/TK-A 88.25 + 87 = 175.25, adet 2; TM-17/TK-B 91 + 86 + 88 = 265, adet 3; TM-23/TK-A 84 + 84 = 168, adet 2; TM-31/TK-B 78.5 + 89.5 = 168.0 (bir kesir basamağı korunur), adet 2. Sıra ilk görülme: TM-12, TM-17, TM-23, TM-31. table-column-divide ort_puan = puan / adet, 2 basamak half_up: TM-12 175.25 / 2 = 87.625 → tam yarı → 87.63 (sınır durumu; half_even 87.62 verirdi); TM-17 265 / 3 = 88.333… → 88.33; TM-23 168 / 2 = 84 → 84.00; TM-31 168.0 / 2 = 84 → 84.00. table-sort-rows ort_puan desc (decimal), eşitlikte temsilci asc (text): 88.33 TM-17, 87.63 TM-12, 84.00 TM-23 ve TM-31 eşit, ikinci anahtarla TM-23 < TM-31 (sınır durumu: eşit puan). Sütunlar temsilci, takim, puan, adet, ort_puan. table-xlsx-write sayfa 'Kalite puanı', puan, adet, ort_puan sayı hücresi.",
+  "sayfa": "Kalite puanı",
+  "columns": [
+    "temsilci",
+    "takim",
+    "puan",
+    "adet",
+    "ort_puan"
+  ],
+  "rows": [
+    [
+      "TM-17",
+      "TK-B",
+      "265",
+      "3",
+      "88.33"
+    ],
+    [
+      "TM-12",
+      "TK-A",
+      "175.25",
+      "2",
+      "87.63"
+    ],
+    [
+      "TM-23",
+      "TK-A",
+      "168",
+      "2",
+      "84.00"
+    ],
+    [
+      "TM-31",
+      "TK-B",
+      "168.0",
+      "2",
+      "84.00"
+    ]
+  ]
+}

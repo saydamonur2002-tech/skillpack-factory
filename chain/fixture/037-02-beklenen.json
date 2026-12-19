@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (parti G-01…G-08 kısa kod; çimlenme sayıları gerçek test sonucu değildir). csv-table-read: 8 satır, hücreler metin. table-column-divide cimlenme_orani = cimlenen / toplam_tohum, kesin bölüm, 4 basamak half_up, tam 4 kesir basamağıyla: G-01 368/400 = 0.92 → 0.9200; G-02 340/400 = 0.85 → 0.8500; G-03 333/400 = 0.8325; G-04 137/160 = 0.85625 → tam yarı → 0.8563 (sınır durumu); G-05 245/300 = 0.81666… → 0.8167; G-06 47/50 = 0.94 → 0.9400; G-07 339/400 = 0.8475; G-08 0/200 = 0 → 0.0000 (pay sıfır geçerli, payda sıfır değil; -0 yazılmaz). table-threshold-flag cimlenme_orani, yalnız lower 0.85 (dahil, upper yok): değer < 0.85 → low, aksi halde ok: G-01 ok; G-02 0.8500 = eşik → ok (sınır durumu, 0.8500 = 0.85 sayısal eşit); G-03 low; G-04 ok; G-05 low; G-06 ok; G-07 low; G-08 low. Satır sırası değişmez. table-xlsx-write: sayfa Çimlenme; cimlenen, toplam_tohum, cimlenme_orani sayı hücresi, parti ve durum metin.",
+  "sayfa": "Çimlenme",
+  "columns": [
+    "parti",
+    "cimlenen",
+    "toplam_tohum",
+    "cimlenme_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "G-01",
+      "368",
+      "400",
+      "0.9200",
+      "ok"
+    ],
+    [
+      "G-02",
+      "340",
+      "400",
+      "0.8500",
+      "ok"
+    ],
+    [
+      "G-03",
+      "333",
+      "400",
+      "0.8325",
+      "low"
+    ],
+    [
+      "G-04",
+      "137",
+      "160",
+      "0.8563",
+      "ok"
+    ],
+    [
+      "G-05",
+      "245",
+      "300",
+      "0.8167",
+      "low"
+    ],
+    [
+      "G-06",
+      "47",
+      "50",
+      "0.9400",
+      "ok"
+    ],
+    [
+      "G-07",
+      "339",
+      "400",
+      "0.8475",
+      "low"
+    ],
+    [
+      "G-08",
+      "0",
+      "200",
+      "0.0000",
+      "low"
+    ]
+  ]
+}

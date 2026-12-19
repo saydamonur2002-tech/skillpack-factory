@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; tarihler, ekipman, denetçi ve müşteri kodları, katsayılar, sınır değerleri ve ücret kademeleri gerçek değer değildir, hiçbir standart ya da yönetmelik tablosundan alınmamıştır; kişi adı yerine kod kullanılır. Referans tarih 2026-12-01 (sabit). csv-table-read: 8 satır. date-diff-days start sabit 2026-12-01, end bitis_tarihi: kalan_gun = bitiş − referans. SR-01 2026-11-30 → -1 (bir gün önce dolmuş, sınır); SR-02 2026-12-01 → 0 (aynı gün, sınır); SR-03 2026-12-31 → 30 (sınır); SR-04 2027-03-01: 12-01→01-01 31, →02-01 31, →03-01 28 (2027 artık yıl değil) → 90 (sınır); SR-05 2026-08-15: 08-15→09-15 31, →10-15 30, →11-15 31, →12-01 16 = 108 → -108; SR-06 2027-02-28 → 89; SR-07 2026-12-30 → 29; SR-08 2028-02-29 (artık gün): 2026-12-01→2027-12-01 365, →2028-01-01 31, →02-01 31, →02-29 28 → 455. table-bucketize breaks [0, 30, 90], labels [suresi_gecmis, 0-29, 30-89, 90+], alt sınır dahil üst hariç: x < 0 → suresi_gecmis (-1, -108); 0 ≤ x < 30 → 0-29 (0, 29); 30 ≤ x < 90 → 30-89 (30, 89); x ≥ 90 → 90+ (90, 455). Bitiş günü referansa eşit sertifika (0) 0-29'a düşer, süresi geçmiş sayılmaz. Bütün sütunlar ve satır sırası korunur, sona kalan_gun ve durum eklenir. table-xlsx-write sayfa 'Sertifika', kalan_gun sayı hücresi (eksi değerler dahil), diğerleri metin.",
+  "sayfa": "Sertifika",
+  "columns": [
+    "sertifika_no",
+    "ekipman",
+    "bitis_tarihi",
+    "kalan_gun",
+    "durum"
+  ],
+  "rows": [
+    [
+      "SR-01",
+      "ASN-03",
+      "2026-11-30",
+      "-1",
+      "suresi_gecmis"
+    ],
+    [
+      "SR-02",
+      "BK-01",
+      "2026-12-01",
+      "0",
+      "0-29"
+    ],
+    [
+      "SR-03",
+      "KL-04",
+      "2026-12-31",
+      "30",
+      "30-89"
+    ],
+    [
+      "SR-04",
+      "ASN-07",
+      "2027-03-01",
+      "90",
+      "90+"
+    ],
+    [
+      "SR-05",
+      "KZ-02",
+      "2026-08-15",
+      "-108",
+      "suresi_gecmis"
+    ],
+    [
+      "SR-06",
+      "TP-05",
+      "2027-02-28",
+      "89",
+      "30-89"
+    ],
+    [
+      "SR-07",
+      "BK-04",
+      "2026-12-30",
+      "29",
+      "0-29"
+    ],
+    [
+      "SR-08",
+      "ASN-12",
+      "2028-02-29",
+      "455",
+      "90+"
+    ]
+  ]
+}

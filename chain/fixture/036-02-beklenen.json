@@ -1,0 +1,56 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; havuz/kafes kodları, sayılar ve oranlar gerçek değer değildir, katalog, tür kılavuzu ya da resmî tablodan alınmamıştır. csv-table-read: 10 satır, hücreler metin. table-column-stats (value_columns [ph], group_column havuz, decimals 2; gruplar ilk görülme sırası H-01, H-02, H-03, H-04; tarih ve sicaklik_c düşer): H-01: 7.2, 7.40, 7.1 → n 3, min 7.1, max 7.40 → en kısa biçim 7.4; μ = 21.7 / 3 = 7.2333… → 7.23; V = (0.0011… + 0.0277… + 0.0177…) / 2 = 0.02333…; s = 0.15275… → 0.15. H-02: 8.4, 8.6, 8.5, 8.5 → n 4, min 8.4, max 8.6; μ = 34 / 4 = 8.5 → 8.50; V = (0.01 + 0.01 + 0 + 0) / 3 = 0.00666…; s = 0.08164… → 0.08. H-03: 6.3, 6.6 → n 2; μ = 6.45 → 6.45; V = 0.045; s = 0.21213… → 0.21. H-04: tek ölçüm 8.9 → n 1, min = max = 8.9, μ 8.90, stdev boş hücre (sınır durumu). table-threshold-flag (column mean, lower 6.5, upper 8.5, eşikler dahil, sayısal karşılaştırma): H-01 7.23 → ok; H-02 8.50 = üst eşik (sınır durumu) → ok; H-03 6.45 < 6.5 → low; H-04 8.90 > 8.5 → high. table-xlsx-write: sayfa Su kalitesi, başlık ve 4 satır; count, min, max, mean sayı hücresi; stdev H-04'te boş olduğundan number_columns dışında, metin hücresi; havuz, column, stdev, durum metin.",
+  "sayfa": "Su kalitesi",
+  "columns": [
+    "havuz",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev",
+    "durum"
+  ],
+  "rows": [
+    [
+      "H-01",
+      "ph",
+      "3",
+      "7.1",
+      "7.4",
+      "7.23",
+      "0.15",
+      "ok"
+    ],
+    [
+      "H-02",
+      "ph",
+      "4",
+      "8.4",
+      "8.6",
+      "8.50",
+      "0.08",
+      "ok"
+    ],
+    [
+      "H-03",
+      "ph",
+      "2",
+      "6.3",
+      "6.6",
+      "6.45",
+      "0.21",
+      "low"
+    ],
+    [
+      "H-04",
+      "ph",
+      "1",
+      "8.9",
+      "8.9",
+      "8.90",
+      "",
+      "high"
+    ]
+  ]
+}

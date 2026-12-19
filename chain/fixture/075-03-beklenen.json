@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): kayıt tablosu 10 satır (kursiyer, sinif), kapasite tablosu 4 satır (sinif, kapasite); hücreler metin. table-group-count keys [sinif], output_column kayitli: ilk görülme sırasıyla SN-07 (K-311, K-313, K-317, K-321) 4; SN-09 (K-312, K-318, K-322) 3; SN-11 (K-314, K-319) 2; SN-12 (K-316) 1; kursiyer sütunu düşer; 4 + 3 + 2 + 1 = 10. table-join left sayım, right kapasite, keys [sinif], iç birleşim: sütunlar sinif, kayitli, ardından sağın anahtar olmayan sütunu kapasite; satırlar sol sırasıyla. Düşen sınıflar: SN-12'nin kapasite satırı yok, eşleşmediği için DÜŞER (K-316'nın kaydı tabloda görünmez, uyarı yazılmaz); kapasite tablosundaki SN-14'ün (6) hiç kaydı yok, o da DÜŞER (doluluk 0 olarak raporlanmaz). Kalan: SN-07 4 / 4, SN-09 3 / 8, SN-11 2 / 5. table-column-divide doluluk = kayitli / kapasite, 2 basamak half_up: SN-07 4/4 = 1 → 1.00 (tam dolu sınıf, sınır durumu); SN-09 3/8 = 0.375 → tam yarı, sıfırdan uzağa → 0.38; SN-11 2/5 = 0.4 → 0.40. Kapasiteler uydurmadır; veriler uydurma örnektir. Çıktı resmî kayıt ya da karar değildir. table-xlsx-write: sayfa Doluluk, başlık ve 3 satır; kayitli, kapasite, doluluk sayı hücresi, sinif metin.",
+  "sayfa": "Doluluk",
+  "columns": [
+    "sinif",
+    "kayitli",
+    "kapasite",
+    "doluluk"
+  ],
+  "rows": [
+    [
+      "SN-07",
+      "4",
+      "4",
+      "1.00"
+    ],
+    [
+      "SN-09",
+      "3",
+      "8",
+      "0.38"
+    ],
+    [
+      "SN-11",
+      "2",
+      "5",
+      "0.40"
+    ]
+  ]
+}

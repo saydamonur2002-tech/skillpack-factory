@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı (kesin bölüm, sonda bir kez 3 basamak half_up). Veriler uydurma örnektir: parsel kodları, net sulama ihtiyaçları ve uygulanan su miktarları gerçek değer değildir; FAO-56 Kc tablosu, toprak tablosu ya da birlik tarifesinden değer kopyalanmadı; çiftçi adı yerine kod kullanıldı. Uygulanan suyu 0 olan parsel veriye konmadı: table-column-divide sözleşmesine göre tek bir sıfır payda bütün girdiyi INVALID_INPUT yapar; böyle bir kayıt bozuk veri olarak zincir dışında ayrı tutulmalıdır. csv-table-read: 7 satır, hücreler metin. table-column-divide (verimlilik = net_ihtiyac_mm / uygulanan_mm): PR-01: 420/600 = 0.7 → 0.700. PR-02: 315/400 = 0.7875 → tam yarı, half_up → 0.788 (sınır durumu; half_even da 0.788 verirdi). PR-03: 512.4/731 = 0.70095759… → 0.701. PR-04: 380/380 = 1 → 1.000 (sınır: net ihtiyaç = uygulanan). PR-05: 268.9/455.5 = 0.59034028… → 0.590. PR-06: 455/910.5 = 0.49972542… → 0.500 (yarıya yakın ama tam yarı değil). PR-07: 610/1205.75 = 0.50590918… → 0.506. Girdi hücreleri aynen kalır. table-xlsx-write: sayfa 'Sulama verimi', başlık ve 7 satır; net_ihtiyac_mm, uygulanan_mm, verimlilik sayı hücresi, parsel metin.",
+  "sayfa": "Sulama verimi",
+  "columns": [
+    "parsel",
+    "net_ihtiyac_mm",
+    "uygulanan_mm",
+    "verimlilik"
+  ],
+  "rows": [
+    [
+      "PR-01",
+      "420",
+      "600",
+      "0.700"
+    ],
+    [
+      "PR-02",
+      "315",
+      "400",
+      "0.788"
+    ],
+    [
+      "PR-03",
+      "512.4",
+      "731",
+      "0.701"
+    ],
+    [
+      "PR-04",
+      "380",
+      "380",
+      "1.000"
+    ],
+    [
+      "PR-05",
+      "268.9",
+      "455.5",
+      "0.590"
+    ],
+    [
+      "PR-06",
+      "455",
+      "910.5",
+      "0.500"
+    ],
+    [
+      "PR-07",
+      "610",
+      "1205.75",
+      "0.506"
+    ]
+  ]
+}

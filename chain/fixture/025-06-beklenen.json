@@ -1,0 +1,71 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir; karışım, dayanım, sıcaklık, mesafe, hız, kapasite, elek ve kütle değerleri gerçek değildir ve TS EN 206, ACI 211 ya da ASTM tablolarından alınmamıştır. csv-table-read (virgül): 4 satır, 9 sütun, hücreler metin. truck-cycle-count (decimals 2): T_ç = yükleme + boşaltma + bekleme + 2 × mesafe / hız; N = ⌈Q × T_ç / K⌉, N kesin T_ç'den. DP-01: 0.2 + 0.3 + 0.25 + 2 × 18 / 36 = 0.75 + 1 = 1.75 → 1.75; 45 × 1.75 / 9 = 8.75 (tam bölünmüyor) → tavan 9. DP-02: 0.15 + 0.25 + 0.1 + 2 × 10 / 40 = 0.5 + 0.5 = 1 → 1.00 (sıfırla doldurma); 30 × 1 / 7.5 = 4 tam sayı → tavan değiştirmez → 4 (sınır durumu). DP-03 (mesafe 0, santral içi): 0.125 + 0.25 + 0.25 + 0 = 0.625 → tam yarı, half_up → 0.63 (half_even 0.62 verirdi; sınır durumu); 20 × 0.625 / 8 = 1.5625 → 2. DP-04: 0.2 + 0.3 + 0.2 + 2 × 25 / 30 = 0.7 + 5/3 = 71/30 = 2.3666… → 2.37; 55 × (71/30) / 10 = 781/60 = 13.0166… → 14. Girdi sütunları aynen taşınır, sonra cycle_time ve truck_count. table-xlsx-write: sayfa Sevkiyat; plan ve santiye metin, diğer bütün sütunlar sayı hücresi.",
+  "sayfa": "Sevkiyat",
+  "columns": [
+    "plan",
+    "santiye",
+    "dokum_hizi_m3sa",
+    "arac_kapasite_m3",
+    "mesafe_km",
+    "ortalama_hiz_kmsa",
+    "yukleme_sa",
+    "bosaltma_sa",
+    "bekleme_sa",
+    "cycle_time",
+    "truck_count"
+  ],
+  "rows": [
+    [
+      "DP-01",
+      "Blok A temel",
+      "45",
+      "9",
+      "18",
+      "36",
+      "0.2",
+      "0.3",
+      "0.25",
+      "1.75",
+      "9"
+    ],
+    [
+      "DP-02",
+      "Blok B döşeme",
+      "30",
+      "7.5",
+      "10",
+      "40",
+      "0.15",
+      "0.25",
+      "0.1",
+      "1.00",
+      "4"
+    ],
+    [
+      "DP-03",
+      "Santral içi prekast",
+      "20",
+      "8",
+      "0",
+      "30",
+      "0.125",
+      "0.25",
+      "0.25",
+      "0.63",
+      "2"
+    ],
+    [
+      "DP-04",
+      "Köprü ayağı",
+      "55",
+      "10",
+      "25",
+      "30",
+      "0.2",
+      "0.3",
+      "0.2",
+      "2.37",
+      "14"
+    ]
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı (Fraction ve 50 basamaklı Decimal kök denetimi kendi betiğimle). Hacim değerleri uydurmadır. Veriler uydurma örnektir; çıktı tıbbi değerlendirme, egzersiz reçetesi, antrenman programı, diyet ya da sağlık tavsiyesi değildir. csv-table-read: 9 satır. table-group-sum keys [uye, hafta], sum_columns [hacim_kg], ilk görülme sırası: (U-041, W48) 4200 + 3860.25 = 8060.25; (U-042, W48) 2900; (U-041, W49) 4600; (U-043, W48) 1800 + 1640 = 3440; (U-042, W49) 3100; (U-041, W50) 4350.75; (U-042, W50) 3320. Tek seanslı grupların toplamı kendi yazımıyla kalır; anahtar ve toplam dışı sütun yok, başka sütun düşmez. table-column-stats value_columns [hacim_kg], group_column uye, decimals 2; gruplar ilk görülme U-041, U-042, U-043. U-041: 8060.25, 4600, 4350.75; n 3; min 4350.75, max 8060.25; μ = 17011/3 = 5670.333… → 5670.33; V = Σ(xi − μ)²/2 = 206366767/48 = 4299307.645…; s = 2073.4771… → 2073.48. U-042: 2900, 3100, 3320; n 3; min 2900, max 3320; μ = 9320/3 = 3106.666… → 3106.67; V = 132400/3 = 44133.33…; s = 210.0793… → 210.08. U-043: tek hafta 3440 (iki seansın toplamı), n 1; min ve max 3440; μ 3440.00; stdev boş (n = 1, hata değil; sınır durumu). table-xlsx-write sayfa 'Antrenman hacmi'; count, min, max, mean sayı hücresi; uye, column ve stdev metin (boş stdev ondalık olmadığından number_columns'ta değil).",
+  "sayfa": "Antrenman hacmi",
+  "columns": [
+    "uye",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev"
+  ],
+  "rows": [
+    [
+      "U-041",
+      "hacim_kg",
+      "3",
+      "4350.75",
+      "8060.25",
+      "5670.33",
+      "2073.48"
+    ],
+    [
+      "U-042",
+      "hacim_kg",
+      "3",
+      "2900",
+      "3320",
+      "3106.67",
+      "210.08"
+    ],
+    [
+      "U-043",
+      "hacim_kg",
+      "1",
+      "3440",
+      "3440",
+      "3440.00",
+      ""
+    ]
+  ]
+}

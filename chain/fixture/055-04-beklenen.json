@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; hat, sefer, durak, araç kodları, yolcu sayıları, kapasiteler, süreler, saatler ve tarihler gerçek değer değildir. Hiçbir çıktı işletme, iş hukuku ya da ücret görüşü değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. schedule-conflict-check (kaynak arac, iş gorev, aralık [başlangıç, bitiş); a.başlangıç < b.bitiş ve b.başlangıç < a.bitiş ise çakışır): A-4 görevleri G-1 06:00–09:30, G-2 09:30–12:00, G-3 11:00–14:00, G-8 08:00–08:45. G-1/G-2: G-1 bitişi = G-2 başlangıcı 09:30, uç uca değme, çakışma değil (sınır durumu). G-1/G-3: 11:00 < 09:30 değil, yok. G-1/G-8: 06:00 < 08:45 ve 08:00 < 09:30 → çakışır; başlangıç max(06:00, 08:00) = 08:00, bitiş min(09:30, 08:45) = 08:45, 45 dk (G-8 tümüyle G-1 içinde). G-2/G-3: 09:30 < 14:00 ve 11:00 < 12:00 → çakışır; 11:00–12:00, 60 dk. G-2/G-8, G-3/G-8: yok. A-7 görevleri G-4 06:00–10:00, G-6 2026-12-07 22:30–2026-12-08 01:00, G-7 2026-12-07 23:40–2026-12-08 02:00. G-4/G-6, G-4/G-7: yok. G-6/G-7: çakışır; başlangıç 2026-12-07 23:40, bitiş 2026-12-08 01:00 (gece yarısı geçişi): 20 + 60 = 80 dk. A-9 (G-5 07:00–09:00) tek görev; G-4 ile saatleri çakışır ama araç farklı, çakışma değil. Çıkış sütunları arac, job_a, job_b, overlap_start, overlap_end, overlap_minutes; job_a tabloda önce gelen satırın işi (G-1 satır 1, G-8 satır 8 → job_a G-1); satırlar job_a satır sırasıyla: G-1 (1), G-2 (2), G-6 (6). table-xlsx-write: sayfa 'Araç çakışma', başlık ve 3 satır; overlap_minutes sayı hücresi, öteki sütunlar metin.",
+  "sayfa": "Araç çakışma",
+  "columns": [
+    "arac",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "A-4",
+      "G-1",
+      "G-8",
+      "2026-12-07 08:00",
+      "2026-12-07 08:45",
+      "45"
+    ],
+    [
+      "A-4",
+      "G-2",
+      "G-3",
+      "2026-12-07 11:00",
+      "2026-12-07 12:00",
+      "60"
+    ],
+    [
+      "A-7",
+      "G-6",
+      "G-7",
+      "2026-12-07 23:40",
+      "2026-12-08 01:00",
+      "80"
+    ]
+  ]
+}

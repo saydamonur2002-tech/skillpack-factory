@@ -1,0 +1,66 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir: mevduat/hesap/müşteri/hareket kodları, tutarlar, faiz ve stopaj oranları ile tarihler gerçek değer değildir; oranlar BDDK, TCMB, TMSF kararlarından ya da vergi mevzuatından alınmamıştır. Çıktı yatırım, vergi ya da hukuki görüş değildir. csv-table-read: 5 satır. compound-interest: i = r / m, n = m × y; FV = P × (1 + i)^n + C × ((1 + i)^n − 1) / i (i = 0 ise P + C × n; n = 0 ise P); I = FV − P − C × n kesin FV'den; E = (1 + i)^m − 1; FV ve I 2, E 4 basamağa kesin değerden half_up. compounding 12, C = aylik_katki (her ay sonunda). BH-01: i = 0.025, n = 24; 1.025^24 = 1.80872594…; P × a = 18087.25949582…; C × (a − 1)/i = 1000 × 32.34903798… = 32349.03798330…; FV = 50436.29747912… → 50436.30; C × n = 24000; I = 50436.29747912… − 10000 − 24000 = 16436.29747912… → 16436.30; E = 1.025^12 − 1 = 0.34488882… → 0.3449. BH-02 (sınır durumu, anapara 0, yalnız katkı): i = 0.03, n = 36; 1.03^36 = 2.89827833…; FV = 2500 × (1.03^36 − 1)/0.03 = 158189.86066688… → 158189.86; C × n = 90000; I = 68189.86066688… → 68189.86; E = 1.03^12 − 1 = 0.42576088… → 0.4258. BH-03 (sınır durumu, oran 0, katkılı): i = 0 → FV = 5000 + 500 × 24 = 17000 → 17000.00; I = 17000 − 5000 − 12000 = 0 → 0.00; E = 0 → 0.0000. BH-04 (katkı 0): i = 0.02, n = 60; 1.02^60 = 3.28103078…; FV = 65620.61576730… → 65620.62; I = 45620.61576730… → 45620.62; E = 1.02^12 − 1 = 0.26824179… → 0.2682. BH-05 (anapara 0, kesirli katkı): i = 0.035, n = 12; 1.035^12 = 1.51106865…; FV = 1500.50 × (1.035^12 − 1)/0.035 = 1500.50 × 14.60196164… = 21910.24343852… → 21910.24; C × n = 18006; I = 3904.24343852… → 3904.24; E = 0.51106865… → 0.5111. Girdi hücreleri olduğu gibi (1500.50 kalır); üç yeni sütun sona eklenir. table-xlsx-write: sayfa Birikim hedefi; anapara, oran, yil, aylik_katki, vade_sonu, toplam_faiz, efektif_oran sayı hücresi; plan metin.",
+  "sayfa": "Birikim hedefi",
+  "columns": [
+    "plan",
+    "anapara",
+    "oran",
+    "yil",
+    "aylik_katki",
+    "vade_sonu",
+    "toplam_faiz",
+    "efektif_oran"
+  ],
+  "rows": [
+    [
+      "BH-01",
+      "10000",
+      "0.30",
+      "2",
+      "1000",
+      "50436.30",
+      "16436.30",
+      "0.3449"
+    ],
+    [
+      "BH-02",
+      "0",
+      "0.36",
+      "3",
+      "2500",
+      "158189.86",
+      "68189.86",
+      "0.4258"
+    ],
+    [
+      "BH-03",
+      "5000",
+      "0",
+      "2",
+      "500",
+      "17000.00",
+      "0.00",
+      "0.0000"
+    ],
+    [
+      "BH-04",
+      "20000",
+      "0.24",
+      "5",
+      "0",
+      "65620.62",
+      "45620.62",
+      "0.2682"
+    ],
+    [
+      "BH-05",
+      "0",
+      "0.42",
+      "1",
+      "1500.50",
+      "21910.24",
+      "3904.24",
+      "0.5111"
+    ]
+  ]
+}

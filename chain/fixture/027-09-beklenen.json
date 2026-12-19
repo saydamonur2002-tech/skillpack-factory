@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir; satış fiyatları, metrekareler, tarihler ve bölge adları (Merkez, Sahil, Koru) gerçek değer değildir; hiçbir resmi endeksten, tapu ya da ekspertiz kaydından alınmamıştır. csv-table-read (ayraç virgül): 10 satır, hücreler metin. date-to-period (satis_tarihi, quarter, n = ⌊(ay − 1)/3⌋ + 1, yeni sütun donem en sona): 01-15, 02-03, 03-31, 03-20, 02-11, 01-29 → 2026-Q1; 04-01, 05-18, 06-30, 04-14 → 2026-Q2. Sınır durumu: 2026-03-31 → 2026-Q1, ertesi gün 2026-04-01 → 2026-Q2; 2026-06-30 → 2026-Q2. table-group-sum (keys [bolge, donem], sum_columns [fiyat_tl, m2]; sütunlar bolge, donem, fiyat_tl, m2; satis_tarihi düşer; gruplar ilk görülme sırasıyla; toplam kesin, kesir basamağı gruptaki en çok basamak): (Merkez, 2026-Q1) satır 1, 3, 10: 6250000 + 4100000 + 5750000 = 16100000; 125 + 82.5 + 110 = 317.5. (Sahil, 2026-Q1) satır 2, 5: 8400000 + 7150000 = 15550000; 120 + 110 = 230. (Merkez, 2026-Q2) satır 4, 7: 5300000 + 3900000 = 9200000; 100 + 75 = 175. (Koru, 2026-Q1) tek satış (sınır durumu: tek satırlı grup): 4000010; 80. (Sahil, 2026-Q2) satır 8, 9: 9000000.50 + 6600000 = 15600000.50 (iki basamak korunur); 135 + 118.5 = 253.5. Sıra: Merkez/Q1 (satır 1), Sahil/Q1 (2), Merkez/Q2 (4), Koru/Q1 (6), Sahil/Q2 (8). table-column-divide (m2_fiyat_tl = fiyat_tl / m2, 2 basamak half_up): Merkez Q1 16100000/317.5 = 6440000/127 = 50708.6614… → 50708.66; Sahil Q1 15550000/230 = 1555000/23 = 67608.6956… → 67608.70; Merkez Q2 9200000/175 = 368000/7 = 52571.4285… → 52571.43; Koru Q1 4000010/80 = 50000.125 tam yarı → half_up 50000.13 (sınır durumu; half_even 50000.12 verirdi); Sahil Q2 15600000.50/253.5 = 31200001/507 = 61538.4635… → 61538.46. table-xlsx-write: sayfa Bolge endeksi, başlık ve 5 satır; fiyat_tl, m2, m2_fiyat_tl sayı hücresi, bolge ve donem metin.",
+  "sayfa": "Bolge endeksi",
+  "columns": [
+    "bolge",
+    "donem",
+    "fiyat_tl",
+    "m2",
+    "m2_fiyat_tl"
+  ],
+  "rows": [
+    [
+      "Merkez",
+      "2026-Q1",
+      "16100000",
+      "317.5",
+      "50708.66"
+    ],
+    [
+      "Sahil",
+      "2026-Q1",
+      "15550000",
+      "230",
+      "67608.70"
+    ],
+    [
+      "Merkez",
+      "2026-Q2",
+      "9200000",
+      "175",
+      "52571.43"
+    ],
+    [
+      "Koru",
+      "2026-Q1",
+      "4000010",
+      "80",
+      "50000.13"
+    ],
+    [
+      "Sahil",
+      "2026-Q2",
+      "15600000.50",
+      "253.5",
+      "61538.46"
+    ]
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Uydurma veri (proje, müşteri, gelir, maliyet gerçek değildir); çıktı muhasebe kaydı ya da resmî maliyet raporu değildir. csv-table-read: gelir 6 satır, maliyet 6 satır. table-join (keys [proje], iç birleşim): sütunlar proje, musteri, gelir, maliyet; satırlar gelir sırasıyla. Sınır durumları: PR-44 (MS-42, 12750) maliyet tablosunda yok, DÜŞER; PR-47 yalnız maliyet tablosunda, sonuca girmez; maliyet tablosunun farklı sırası çıkış sırasını değiştirmez. table-column-subtract kar = gelir − maliyet, kesin, kesir basamağı iki işlenenin büyüğü: PR-12 48000 − 39360 = 8640; PR-17 16000 − 14999.2 = 1000.8 (1 basamak); PR-23 27500 − 30250 = -2750 (zarar); PR-31 19800 − 19800 = 0 (sıfır kâr; -0 yazılmaz); PR-38 64000 − 51200 = 12800. table-column-divide marj = kar / gelir, 4 basamak half_up: PR-12 8640/48000 = 0.18 → 0.1800; PR-17 1000.8/16000 = 0.06255 → tam yarı, half_up → 0.0626 (sınır durumu); PR-23 -2750/27500 = -0.1 → -0.1000 (eksi marj); PR-31 0/19800 = 0 → 0.0000; PR-38 12800/64000 = 0.2 → 0.2000. Gelirin sıfır olduğu satır konmadı: sözleşmede sıfır payda bütün girdiyi INVALID_INPUT yapar, zincir tablo üretmezdi. table-xlsx-write: sayfa 'Kar marji', gelir, maliyet, kar, marj sayı hücresi; proje, musteri metin.",
+  "sayfa": "Kar marji",
+  "columns": [
+    "proje",
+    "musteri",
+    "gelir",
+    "maliyet",
+    "kar",
+    "marj"
+  ],
+  "rows": [
+    [
+      "PR-12",
+      "MS-21",
+      "48000",
+      "39360",
+      "8640",
+      "0.1800"
+    ],
+    [
+      "PR-17",
+      "MS-21",
+      "16000",
+      "14999.2",
+      "1000.8",
+      "0.0626"
+    ],
+    [
+      "PR-23",
+      "MS-34",
+      "27500",
+      "30250",
+      "-2750",
+      "-0.1000"
+    ],
+    [
+      "PR-31",
+      "MS-34",
+      "19800",
+      "19800",
+      "0",
+      "0.0000"
+    ],
+    [
+      "PR-38",
+      "MS-42",
+      "64000",
+      "51200",
+      "12800",
+      "0.2000"
+    ]
+  ]
+}

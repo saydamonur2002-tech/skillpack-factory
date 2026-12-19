@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı (kesin ondalık). csv-table-read: kalem 9 satır, fiyat 5 satır. table-join keys [kalem], iç birleşim: sütunlar is, kalem, miktar, birim_fiyat; satırlar sol sırasıyla; IS-62'nin LK-9 kalemi fiyat tablosunda olmadığı için DÜŞER (sıfır tutarla görünmez, toplamda yoktur): 8 satır. table-column-multiply tutar = miktar × birim_fiyat, 2 kesir half_up: IS-61 KG-7 4853 × 2.36 = 11453.08; IS-62 KG-7 1017 × 2.36 = 2400.12; IS-61 KL-2 8 × 140 = 1120 → 1120.00; IS-63 KG-7 2550 × 2.36 = 6018 → 6018.00; IS-61 MK-3 3.5 × 820 = 2870 → 2870.00; IS-62 KL-2 4 × 140 = 560 → 560.00; IS-63 CL-1 2550 × 0.18 = 459 → 459.00; IS-61 MR-4 1.3 × 36.25 = 47.125 → tam yarı, half_up 47.13. table-group-sum keys [is], sum_columns [tutar]; sütunlar is, tutar; gruplar ilk görülme sırasıyla IS-61, IS-62, IS-63; bütün tutarlar 2 kesirli olduğundan toplam 2 kesir: IS-61 = 11453.08 + 1120.00 + 2870.00 + 47.13 = 15490.21; IS-62 = 2400.12 + 560.00 = 2960.12; IS-63 = 6018.00 + 459.00 = 6477.00. table-xlsx-write: sayfa 'Maliyet'; tutar sayı hücresi, is metin. Kalem kodları ve birim fiyatlar uydurmadır; para birimi verilmez. Çıktı resmî fiyat teklifi değildir. Veriler uydurma örnektir; hiçbir çıktı resmî fiyat teklifi, renk yönetimi (ICC profili) sonucu, prova onayı, sipariş taahhüdü ya da tedarikçi belgesi değildir.",
+  "sayfa": "Maliyet",
+  "columns": [
+    "is",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "IS-61",
+      "15490.21"
+    ],
+    [
+      "IS-62",
+      "2960.12"
+    ],
+    [
+      "IS-63",
+      "6477.00"
+    ]
+  ]
+}

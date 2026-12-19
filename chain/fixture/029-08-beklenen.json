@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kodlar kişi adı yerine kullanılır, değerler gerçek ya da yönetmelikten alınmış değildir. Birim tarife 42.50 TL/m³ yalnız örnek değeridir. csv-table-read: 9 satır. table-group-sum (keys daire, toplam tuketim_l; sayac sütunu düşer; sıra ilk görülme): D01 4250 + 6100 = 10350; D02 3800 + 8500 = 12300; D03 0 + 0 = 0 (boş daire, sınır durumu); D04 5000 + 7346 = 12346; D05 7125 (tek sayaç). table-column-divide (anlamı: litreyi m³'e çevirme, tuketim_l / 1000, 3 basamak, half_up; tam litre olduğundan bölüm kesindir, yuvarlama olmaz): 10.350, 12.300, 0.000, 12.346, 7.125. table-column-multiply (anlamı: m³ × birim tarife = daire su bedeli, 2 basamak, half_up): D01 10.350 × 42.50 = 439.875 → tam yarı, half_up → 439.88 (sınır durumu; son tutulan basamak 7 tek olduğundan half_even de 439.88 verirdi); D02 12.300 × 42.50 = 522.75 → 522.75; D03 0.000 × 42.50 = 0 → 0.00; D04 12.346 × 42.50 = 524.705 → tam yarı, half_up → 524.71 (half_even olsaydı 524.70); D05 7.125 × 42.50 = 302.8125 → 302.81. Denetim: toplam tüketim 42.121 m³ × 42.50 = 1790.1425; yazılan bedeller toplamı 439.88 + 522.75 + 0.00 + 524.71 + 302.81 = 1790.15. table-xlsx-write: sayfa Su paylastirma, başlık ve 5 satır; tuketim_l, tuketim_m3, tutar_tl sayı hücresi.",
+  "sayfa": "Su paylastirma",
+  "columns": [
+    "daire",
+    "tuketim_l",
+    "tuketim_m3",
+    "tutar_tl"
+  ],
+  "rows": [
+    [
+      "D01",
+      "10350",
+      "10.350",
+      "439.88"
+    ],
+    [
+      "D02",
+      "12300",
+      "12.300",
+      "522.75"
+    ],
+    [
+      "D03",
+      "0",
+      "0.000",
+      "0.00"
+    ],
+    [
+      "D04",
+      "12346",
+      "12.346",
+      "524.71"
+    ],
+    [
+      "D05",
+      "7125",
+      "7.125",
+      "302.81"
+    ]
+  ]
+}

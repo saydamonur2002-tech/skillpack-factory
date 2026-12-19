@@ -1,0 +1,78 @@
+{
+  "aciklama": "Elle hesaplandı (koşu 2, girdi 093-03-dengesiz.csv). Bütün veriler uydurma örnektir; gerçek mükellef, firma, fatura ya da resmî değer değildir. Bu çıktı vergi danışmanlığı, beyanname, resmî defter kaydı, e-fatura denetimi, bordro, mali müşavir raporu ya da vergi idaresine bildirim değildir. trial-balance-check tabloya tek bir özet satırı ekler; bu yüzden dengeli ve dengesiz mizan aynı tabloda olamaz, aynı plan iki ayrı koşuyla çalışır: koşu 1 csv_text = 093-03-dengeli.csv (beklenen 093-03-beklenen.json), koşu 2 csv_text = 093-03-dengesiz.csv (beklenen 093-03-dengesiz-beklenen.json). Hesap kodları (HS-…) ve tutarlar uydurmadır. csv-table-read: 7 satır, hücreler metin; kesir basamakları karışık (0, 1, 2, 3 basamak). Bakiye = borç − alacak kesin, 2 basamak half_up; yön kesin bakiyeye göre; hesap satırlarının borç/alacak hücreleri yeniden biçimlenmez. HS-10 1250.75 − 381.2 = 869.55 borc; HS-12 9800 − 2140.125 = 7659.875 → tam yarı → 7659.88 borc; HS-20 4620.4 − 4620.4 = 0 → 0.00 sifir (sınır); HS-32 1800 − 6311.6 = −4511.60 alacak; HS-60 0 − 9000 = −9000.00 alacak; Tek fark HS-62 borcu 4168.879 (dengeliye göre +0.004): bakiye 4168.879 → 4168.88 borc (görünüşte aynı). Toplam borç 22453.329 → 22453.33; toplam alacak 22453.325 → 22453.33; kesin fark 0.004 → 2 basamakta 0.00; ama |0.004| > 0.00 → dengesiz (sınır durumu: yuvarlanmış toplamlar ve fark eşit görünür, karşılaştırma yuvarlamadan önce kesin değerlerle yapılır). table-xlsx-write: sayfa 'Mizan', borc, alacak, bakiye sayı hücresi.",
+  "sayfa": "Mizan",
+  "columns": [
+    "hesap",
+    "ad",
+    "borc",
+    "alacak",
+    "bakiye",
+    "yon"
+  ],
+  "rows": [
+    [
+      "HS-10",
+      "Kasa",
+      "1250.75",
+      "381.2",
+      "869.55",
+      "borc"
+    ],
+    [
+      "HS-12",
+      "Banka",
+      "9800",
+      "2140.125",
+      "7659.88",
+      "borc"
+    ],
+    [
+      "HS-20",
+      "Alicilar",
+      "4620.4",
+      "4620.4",
+      "0.00",
+      "sifir"
+    ],
+    [
+      "HS-32",
+      "Saticilar",
+      "1800",
+      "6311.6",
+      "-4511.60",
+      "alacak"
+    ],
+    [
+      "HS-60",
+      "Satislar",
+      "0",
+      "9000",
+      "-9000.00",
+      "alacak"
+    ],
+    [
+      "HS-62",
+      "Satis maliyeti",
+      "4168.879",
+      "0",
+      "4168.88",
+      "borc"
+    ],
+    [
+      "HS-77",
+      "Genel gider",
+      "813.3",
+      "0",
+      "813.30",
+      "borc"
+    ],
+    [
+      "TOPLAM",
+      "",
+      "22453.33",
+      "22453.33",
+      "0.00",
+      "dengesiz"
+    ]
+  ]
+}

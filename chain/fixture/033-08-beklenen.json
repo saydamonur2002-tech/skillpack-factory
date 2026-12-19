@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: inek kodları, verimler, ölçümler, skorlar, stoklar, eşikler ve tarihler gerçek değer değildir; ICAR, ırk standardı ya da resmi süt kalite yönetmeliği tablosundan alınmamıştır. csv-table-read: kondisyon 8 satır, durum 6 satır. table-join (keys [inek], iç birleşim, left kondisyon, right durum): sütunlar inek, tarih, bcs, ardından durum, laktasyon; satırlar sol sırasıyla. IN-063 durum tablosunda yok → düşer (sınır durumu); IN-071'in skoru yok → çıkışta görünmez. Kalan 7 satır. table-threshold-flag column bcs, lower 2.75, upper 3.50 (ikisi de dahil, sayısal karşılaştırma): IN-012 3.25 ok; IN-027 2.50 < 2.75 low; IN-031 3.50 = üst eşik → ok (sınır); IN-044 2.75 = alt eşik → ok (sınır); IN-050 3.75 > 3.50 high; IN-012 3.00 ok; IN-027 2.25 low. Eşik bütün inekler için sabittir (kuru/sağmal ayrımı yapılmaz). table-xlsx-write: sayfa 'Kondisyon', başlık ve 7 satır; bcs ve laktasyon sayı hücresi, diğerleri metin.",
+  "sayfa": "Kondisyon",
+  "columns": [
+    "inek",
+    "tarih",
+    "bcs",
+    "durum",
+    "laktasyon",
+    "bcs_isaret"
+  ],
+  "rows": [
+    [
+      "IN-012",
+      "2026-11-02",
+      "3.25",
+      "sagmal",
+      "2",
+      "ok"
+    ],
+    [
+      "IN-027",
+      "2026-11-02",
+      "2.50",
+      "sagmal",
+      "1",
+      "low"
+    ],
+    [
+      "IN-031",
+      "2026-11-02",
+      "3.50",
+      "kuru",
+      "3",
+      "ok"
+    ],
+    [
+      "IN-044",
+      "2026-11-02",
+      "2.75",
+      "sagmal",
+      "1",
+      "ok"
+    ],
+    [
+      "IN-050",
+      "2026-11-02",
+      "3.75",
+      "kuru",
+      "4",
+      "high"
+    ],
+    [
+      "IN-012",
+      "2026-11-30",
+      "3.00",
+      "sagmal",
+      "2",
+      "ok"
+    ],
+    [
+      "IN-027",
+      "2026-11-30",
+      "2.25",
+      "sagmal",
+      "1",
+      "low"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı (decimal ile kesin denetlendi). Bütün veriler uydurma örnektir: müşteri ve fatura kodları, tutarlar, tarihler, vadeler ve eşikler gerçek değildir. Gecikme faizi hesaplanmaz; zincirde faiz oranı yoktur ve hiçbir değer mevzuattan (ör. 3095 sayılı Kanun, ticari gecikme faizi) alınmamıştır. Hiçbir çıktı hukuki, icra ya da muhasebe görüşü değildir. csv-table-read: 8 satır. date-to-period (month, YYYY-MM; ay sütunu en sona): F-411 2027-01, F-412 2026-12, F-413 2027-02, F-414 2027-01, F-416 2027-04, F-417 2026-12, F-418 2027-02, F-419 2027-04. table-group-sum (keys [ay], sum_columns [tutar]; fatura, musteri, beklenen_tarih düşer; sıra ilk görülme: 2027-01, 2026-12, 2027-02, 2027-04): 2027-01 = 2500.00 + 780.60 = 3280.60; 2026-12 = 1200.40 + 640.25 = 1840.65; 2027-02 = 3100 + (−200.00) = 2900.00 (iki basamak); 2027-04 = 1900.00 + 410.10 = 2310.10. table-sort-rows (ay asc, text): 2026-12, 2027-01, 2027-02, 2027-04 (yıl sınırı: 2026-12 < 2027-01). table-running-total (tutar, grup yok; kesir basamağı o satıra kadarki en çok basamak = 2): 1840.65; 1840.65 + 3280.60 = 5121.25; 5121.25 + 2900.00 = 8021.25; 8021.25 + 2310.10 = 10331.35. Sınır durumu: 2027-03 ayında beklenen tahsilat yok; group-sum o ay için satır üretmez, running-total 2027-02'den doğrudan 2027-04'e geçer (2027-03 için sıfırlı satır yazılmaz). table-xlsx-write: sayfa Nakit akisi, başlık ve 4 satır; tutar ve kumulatif sayı hücresi, ay metin.",
+  "sayfa": "Nakit akisi",
+  "columns": [
+    "ay",
+    "tutar",
+    "kumulatif"
+  ],
+  "rows": [
+    [
+      "2026-12",
+      "1840.65",
+      "1840.65"
+    ],
+    [
+      "2027-01",
+      "3280.60",
+      "5121.25"
+    ],
+    [
+      "2027-02",
+      "2900.00",
+      "8021.25"
+    ],
+    [
+      "2027-04",
+      "2310.10",
+      "10331.35"
+    ]
+  ]
+}

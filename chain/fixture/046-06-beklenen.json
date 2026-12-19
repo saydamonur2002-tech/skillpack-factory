@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler uydurma örnektir: ürün, kasa ve para birimi kodları, gramlar, has gram fiyatları, döviz kurları, işçilik ve tutarlar gerçek değer değildir; gerçek piyasa fiyatı ya da kur değildir. csv-table-read (ayraç virgül): 9 satır, hücreler metin. date-to-period month: 2026-10-29/30/31 → 2026-10; 2026-11-02…05 → 2026-11; 2026-12-01/02 → 2026-12 (ay geçişi: 31 ekim → 2026-10, 2 kasım → 2026-11; 30 kasım → 1 aralık). table-column-stats value_columns [has_gram_fiyat], group_column ay, decimals 2; gruplar ilk görülme sırasıyla 2026-10, 2026-11, 2026-12; çıkış sütunları ay, column, count, min, max, mean, stdev; column hücresi değer sütununun adı has_gram_fiyat. 2026-10: 3000.00, 3012.50, 3006.25; n 3; min 3000.00 → en kısa biçim 3000; max 3012.50 → 3012.5; μ = 9018.75 / 3 = 3006.25 → 3006.25; sapmalar −6.25, +6.25, 0 → V = (39.0625 + 39.0625 + 0) / 2 = 39.0625, s = 6.25 → 6.25. 2026-11: 3020.00, 3030.50, 3025.00, 3039.00; n 4; min 3020, max 3039; μ = 12114.50 / 4 = 3028.625 → tam yarı, half_up → 3028.63 (sınır durumu; yarımda çift 3028.62 verirdi, bu yanlış olur); sapmalar −8.625, 1.875, −3.625, 10.375 → kareler 74.390625 + 3.515625 + 13.140625 + 107.640625 = 198.6875; V = 198.6875 / 3 = 66.2291666…; s = 8.13813041… → 8.14. 2026-12: 3050.00, 3060.00; n 2; min 3050, max 3060; μ = 3055 → 3055.00; V = (25 + 25) / 1 = 50; s = 7.07106781… → 7.07. table-xlsx-write: sayfa Altin fiyat ozeti, başlık satırı ve 3 satır; count, min, max, mean, stdev sayı hücresi (bütün n ≥ 2, stdev boş değil), ay ve column metin.",
+  "sayfa": "Altin fiyat ozeti",
+  "columns": [
+    "ay",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev"
+  ],
+  "rows": [
+    [
+      "2026-10",
+      "has_gram_fiyat",
+      "3",
+      "3000",
+      "3012.5",
+      "3006.25",
+      "6.25"
+    ],
+    [
+      "2026-11",
+      "has_gram_fiyat",
+      "4",
+      "3020",
+      "3039",
+      "3028.63",
+      "8.14"
+    ],
+    [
+      "2026-12",
+      "has_gram_fiyat",
+      "2",
+      "3050",
+      "3060",
+      "3055.00",
+      "7.07"
+    ]
+  ]
+}

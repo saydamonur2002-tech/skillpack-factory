@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Uydurma danışman ataması; çıktı resmî plan ya da onay değildir. csv-table-read 10 satır (zaman hücreleri içinde boşluk var, tırnak gerekmez). schedule-conflict-check: aralık [başlangıç, bitiş); aynı danışmanda a.başlangıç < b.bitiş ve b.başlangıç < a.bitiş ise çakışma; job_a tabloda önce gelen satır. DN-01 (AT-11 09:00–12:00, AT-12 11:00–14:00, AT-13 14:00–17:00, AT-20 12:00–13:00; hepsi 2026-12-14): AT-11/AT-12 çakışır, 11:00–12:00, 60 dk; AT-11/AT-13 hayır; AT-11/AT-20 uç uca değer (12:00 = 12:00), çakışma DEĞİL (sınır); AT-12/AT-13 uç uca değer (14:00), çakışma değil; AT-12/AT-20 çakışır, 12:00–13:00, 60 dk; AT-13/AT-20 hayır. DN-02: AT-14 (2026-12-14 09:00–12:00) DN-01'in AT-11'iyle aynı saatte ama farklı danışman, çakışma değil; AT-14 diğer DN-02 atamalarıyla kesişmez; AT-18 (2026-12-17 01:00–03:00) tabloda AT-19'dan (2026-12-16 22:00 – 2026-12-17 02:00, gece yarısını aşar) önce gelir, job_a = AT-18: başlangıç max = 2026-12-17 01:00, bitiş min = 2026-12-17 02:00, 60 dk. DN-03 (2026-12-15): AT-15 08:30–17:30 AT-16 10:15–11:45'i tam kapsar → 10:15–11:45, 90 dk; AT-15/AT-17 16:45–17:30, 45 dk; AT-16/AT-17 hayır. Sıra job_a satır sırası, eşitlikte job_b satır sırası: (AT-11, AT-12), (AT-12, AT-20), (AT-15, AT-16), (AT-15, AT-17), (AT-18, AT-19). Çıkış sütun adı resource_column adıdır (danisman). table-xlsx-write: sayfa 'Cakisma'; overlap_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Cakisma",
+  "columns": [
+    "danisman",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "DN-01",
+      "AT-11",
+      "AT-12",
+      "2026-12-14 11:00",
+      "2026-12-14 12:00",
+      "60"
+    ],
+    [
+      "DN-01",
+      "AT-12",
+      "AT-20",
+      "2026-12-14 12:00",
+      "2026-12-14 13:00",
+      "60"
+    ],
+    [
+      "DN-03",
+      "AT-15",
+      "AT-16",
+      "2026-12-15 10:15",
+      "2026-12-15 11:45",
+      "90"
+    ],
+    [
+      "DN-03",
+      "AT-15",
+      "AT-17",
+      "2026-12-15 16:45",
+      "2026-12-15 17:30",
+      "45"
+    ],
+    [
+      "DN-02",
+      "AT-18",
+      "AT-19",
+      "2026-12-17 01:00",
+      "2026-12-17 02:00",
+      "60"
+    ]
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün sayılar (parsel ve kat alanları, TAKS/KAKS sınırları, otopark ölçütleri, kat yükseklikleri, Blondel aralığı, koordinatlar) uydurma örnektir; imar ya da yangın yönetmeliğinden kopyalanmış gerçek değer değildir. csv-table-read: 6 satır. table-column-divide (alan_m2 / birim_alan_m2, 8 basamak, half_up, sonuç arac_sayisi): B1 1440/120 = 12 → 12.00000000; B2 1500/120 = 12.5 → 12.50000000; C1 330/50 = 6.6 → 6.60000000; C2 410/50 = 8.2 → 8.20000000; D1 250/75 = 10/3 = 3.333… → 3.33333333; D2 35/100 = 0.35 → 0.35000000. Ara değerlerde ikinci yuvarlamayı değiştirecek 8 basamak kaybı yok (bölümler ya tam ya 3.333…). table-column-round (arac_sayisi, 0 basamak, yalnız half_up): 12 → 12; 12.5 tam yarı → 13; 6.6 → 7; 8.2 → 8; 3.33333333 → 3; 0.35 → 0. half_up yukarı yuvarlama (tavan) değildir: tavanla C2 9, D1 4, D2 1 olurdu; bu zincir 8, 3, 0 yazar (sınır durumu, tam yarı olmayan C2, D1, D2 satırları farkı gösterir). B2 tam yarı satırında ikisi aynı (13). table-xlsx-write: sayfa Otopark, başlık ve 6 satır; alan_m2, birim_alan_m2, arac_sayisi sayı hücresi; bolum, kullanim metin.",
+  "sayfa": "Otopark",
+  "columns": [
+    "bolum",
+    "kullanim",
+    "alan_m2",
+    "birim_alan_m2",
+    "arac_sayisi"
+  ],
+  "rows": [
+    [
+      "B1",
+      "konut",
+      "1440",
+      "120",
+      "12"
+    ],
+    [
+      "B2",
+      "konut",
+      "1500",
+      "120",
+      "13"
+    ],
+    [
+      "C1",
+      "ticaret",
+      "330",
+      "50",
+      "7"
+    ],
+    [
+      "C2",
+      "ticaret",
+      "410",
+      "50",
+      "8"
+    ],
+    [
+      "D1",
+      "ofis",
+      "250",
+      "75",
+      "3"
+    ],
+    [
+      "D2",
+      "depo",
+      "35",
+      "100",
+      "0"
+    ]
+  ]
+}

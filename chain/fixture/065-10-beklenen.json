@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (hasta, hekim, hemşire, servis, oda ve tarih değerleri gerçek değildir); çıktı klinik karar, tanı, kodlama denetimi, geri ödeme ya da kalite raporu değildir. Triyaj puanları ve 4/8 sınırları uydurmadır, klinik bir ölçek değildir, mevzuattan ya da klinik kılavuzdan alınmamıştır. csv-table-read: 9 satır. table-bucketize puan, breaks [4, 8], labels [dusuk, orta, yuksek] (alt sınır dahil, üst hariç; sayısal karşılaştırma): B-31 3 → dusuk; B-32 8 = 8 → yuksek (sınır); B-33 4 = 4 → orta (sınır); B-34 6.5 → orta; B-36 0 → dusuk; B-37 10 → yuksek; B-38 7.99 < 8 → orta; B-39 4.0 = 4 sayısal olarak → orta (sınır); B-41 2 → dusuk. table-group-count keys [dilim], output basvuru_sayisi: basvuru ve puan düşer; ilk görülme sırası dusuk (B-31), yuksek (B-32), orta (B-33); dusuk 3 (B-31, B-36, B-41), yuksek 2 (B-32, B-37), orta 4 (B-33, B-34, B-38, B-39); toplam 9. table-xlsx-write: sayfa 'Triyaj dilim', basvuru_sayisi sayı hücresi.",
+  "sayfa": "Triyaj dilim",
+  "columns": [
+    "dilim",
+    "basvuru_sayisi"
+  ],
+  "rows": [
+    [
+      "dusuk",
+      "3"
+    ],
+    [
+      "yuksek",
+      "2"
+    ],
+    [
+      "orta",
+      "4"
+    ]
+  ]
+}

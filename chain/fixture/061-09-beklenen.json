@@ -1,0 +1,16 @@
+{
+  "aciklama": "Elle hesaplandı (Fraction ile kesin). Bütün veriler uydurma örnektir: sözleşme, kiracı, ekipman, poliçe kodları, tutarlar, oranlar, tarihler ve vadeler gerçek değildir; oranlar mevzuattan, IFRS 16/TFRS 16 metninden ya da BDDK verilerinden alınmamıştır. Hiçbir çıktı muhasebe, denetim, vergi ya da hukuki görüş değildir. Finanse tutarı, kira tutarları ve 0.10 yıllık iskonto oranı uydurmadır; kiralar eşit anaparalı uydurma ödeme planıyla (her yıl 20000 anapara + kalan bakiyenin 0.10'u) kurulmuştur. csv-table-read 6 satır (donem 0–5); aciklama sütunu npv-irr-calc çıkışına aktarılmaz. Ödeme planı: bakiye 100000; yıl 1 faiz 10000 + anapara 20000 = 30000 (bakiye 80000); yıl 2 8000 + 20000 = 28000 (60000); yıl 3 6000 + 20000 = 26000 (40000); yıl 4 4000 + 20000 = 24000 (20000); yıl 5 2000 + 20000 = 22000 (0). Dolayısıyla 0.10'da bugünkü değer tam 100000'dir. npv-irr-calc (rate 0.10, decimals 4): NBD = −100000 + 30000/1.1 + 28000/1.21 + 26000/1.331 + 24000/1.4641 + 22000/1.1⁵ = 0 kesin → 0.0000 (sıfır, -0 yazılmaz; sınır durumu). İşaret değişimi 1 (−, +, +, +, +, +), σ = +; f(0) = 30000 > 0 → K(0) doğru, ρ ≥ 0; f(0.1) = 0 → ρ = 0.1 kesin; ikiye bölmede K((1000 − ½)·10⁻⁴) doğru, K((1001 − ½)·10⁻⁴) yanlış → m = 1000 → 0.1000. Kümülatif −100000, −70000, −42000, −16000, 8000 → k = 4: 3 + 16000/24000 = 3.6666… → 3.6667. table-xlsx-write: sayfa Sozlesme IVO, başlık ve 1 satır; npv, irr, payback_period sayı hücresi.",
+  "sayfa": "Sozlesme IVO",
+  "columns": [
+    "npv",
+    "irr",
+    "payback_period"
+  ],
+  "rows": [
+    [
+      "0.0000",
+      "0.1000",
+      "3.6667"
+    ]
+  ]
+}

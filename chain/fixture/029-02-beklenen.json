@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (gerçek değer değildir); kişi adı yerine kod kullanılmıştır. csv-table-read: 10 satır, hücreler metin. date-to-period (period month, output_column ay): her okuma_tarihi YYYY-MM etiketine; 2026-01-31 → 2026-01, ertesi gün 2026-02-01 → 2026-02 (ay sınırı: S-ASN'nin 31 Ocak ve 1 Şubat okumaları ayrı aylara düşer — sınır durumu); 2026-02-28 → 2026-02 (2026 artık yıl değil, şubatın son günü). table-group-sum (keys [sayac, ay], sum_columns [tuketim_kwh]): sonuç sütunları sayac, ay, tuketim_kwh (okuma_tarihi düşer); gruplar ilk görülme sırasıyla: (S-ASN, 2026-01) = 312.5 + 298 = 610.5; (S-HDR, 2026-01) = 140.25; (S-ASN, 2026-02) = 10.5 + 287 = 297.5; (S-ORT, 2026-01) = 85 + 92.40 = 177.40 (kesir basamağı gruptaki en çok basamak kadar, 2 — sınır durumu); (S-HDR, 2026-02) = 151.75 + 139.5 = 291.25; (S-ORT, 2026-02) = 0 (tek okuma, sıfır tüketim, yazımı 0). Toplam kontrol: 610.5 + 140.25 + 297.5 + 177.40 + 291.25 + 0 = 1516.90 = girdideki 10 değerin toplamı. table-xlsx-write: sayfa Enerji, başlık + 6 satır; tuketim_kwh sayı hücresi, sayac ve ay metin.",
+  "sayfa": "Enerji",
+  "columns": [
+    "sayac",
+    "ay",
+    "tuketim_kwh"
+  ],
+  "rows": [
+    [
+      "S-ASN",
+      "2026-01",
+      "610.5"
+    ],
+    [
+      "S-HDR",
+      "2026-01",
+      "140.25"
+    ],
+    [
+      "S-ASN",
+      "2026-02",
+      "297.5"
+    ],
+    [
+      "S-ORT",
+      "2026-01",
+      "177.40"
+    ],
+    [
+      "S-HDR",
+      "2026-02",
+      "291.25"
+    ],
+    [
+      "S-ORT",
+      "2026-02",
+      "0"
+    ]
+  ]
+}

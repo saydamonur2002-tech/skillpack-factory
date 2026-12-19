@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 6 satır, hücreler metin. table-group-sum keys [kampanya], sum_columns [gosterim, tiklama, harcama, gelir]: tarih ve kanal sütunları düşer; sütunlar kampanya, gosterim, tiklama, harcama, gelir; gruplar ilk görülme sırasıyla KMP-7, KMP-9, MS-21; kesir basamağı her sütunda gruptaki en uzun kesir kadar. KMP-7: gösterim 12000 + 6000 + 2000 = 20000; tıklama 150 + 70 + 29 = 249; harcama 312.4 + 60 + 27.6 = 400.0 (en uzun kesir 1 basamak); gelir 980.25 + 200 + 69.75 = 1250.00 (2 basamak). KMP-9: gösterim 6400 + 1600 = 8000; tıklama 80 + 0 = 80 (sınır durumu: tıklaması 0 olan satır; payda satırda değil grup toplamında kullanıldığından sıfıra bölme yok); harcama 61.25 + 36.75 = 98.00; gelir 196 + 0 = 196. MS-21 (tek satır): 3000, 45, 72.9, 0. Sözleşme tek table-column-divide adımında tek oran verdiği için üç bölme adımı art arda kurulur (taramada tek adım). table-column-divide ctr = tiklama / gosterim, 4 basamak half_up: KMP-7 249 / 20000 = 0.01245 → 5. basamakta tam yarı, sıfırdan uzağa → 0.0125 (half_even olsaydı 0.0124); KMP-9 80 / 8000 = 0.01 → 0.0100; MS-21 45 / 3000 = 0.015 → 0.0150. cpc = harcama / tiklama, 2 basamak half_up: KMP-7 400.0 / 249 = 1.6064… → 1.61; KMP-9 98.00 / 80 = 1.225 → tam yarı → 1.23 (half_even olsaydı 1.22); MS-21 72.9 / 45 = 1.62 → 1.62. roas = gelir / harcama, 2 basamak half_up: KMP-7 1250.00 / 400.0 = 3.125 → tam yarı → 3.13; KMP-9 196 / 98.00 = 2 → 2.00; MS-21 0 / 72.9 = 0 → 0.00 (pay sıfır, payda sıfır değil; negatif sıfır yok). Bütün paydalar sıfırdan büyük. table-xlsx-write sayfa Kampanya; gosterim, tiklama, harcama, gelir, ctr, cpc, roas sayı hücresi, kampanya metin. Veriler uydurma örnektir (kampanya ve kanal kodları, sayılar gerçek değil). Hiçbir çıktı reklam bütçesi kararı, istatistik danışmanlığı, denetlenmiş kampanya raporu ya da yatırım tavsiyesi değildir.",
+  "sayfa": "Kampanya",
+  "columns": [
+    "kampanya",
+    "gosterim",
+    "tiklama",
+    "harcama",
+    "gelir",
+    "ctr",
+    "cpc",
+    "roas"
+  ],
+  "rows": [
+    [
+      "KMP-7",
+      "20000",
+      "249",
+      "400.0",
+      "1250.00",
+      "0.0125",
+      "1.61",
+      "3.13"
+    ],
+    [
+      "KMP-9",
+      "8000",
+      "80",
+      "98.00",
+      "196",
+      "0.0100",
+      "1.23",
+      "2.00"
+    ],
+    [
+      "MS-21",
+      "3000",
+      "45",
+      "72.9",
+      "0",
+      "0.0150",
+      "1.62",
+      "0.00"
+    ]
+  ]
+}

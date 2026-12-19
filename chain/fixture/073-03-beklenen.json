@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 9 satır. schedule-conflict-check resource ogretmen, job ders_kodu; aralık [başlangıç, bitiş), a.baş < b.bit ve b.baş < a.bit ise çakışma; derslik sütunu kullanılmaz ve çıktıya geçmez. T-01: DK-11 08:30–09:10 ile DK-12 09:10–09:50 uç uca değer (a.bitiş = b.başlangıç), sözleşmeye göre çakışma değil (sınır durumu), satır yok. T-02: DK-21 (3. satır) 2026-12-21 10:00–10:40 ile DK-22 (5. satır) 10:20–11:00 çakışır: overlap_start = max(10:00, 10:20) = 10:20, overlap_end = min(10:40, 11:00) = 10:40, 20 dk; DK-23 ertesi gün (2026-12-22) olduğundan çakışmaz. T-03: satır sırası DK-33 (4.), DK-31 (6.), DK-32 (7.). (DK-33, DK-31): max(14:00, 13:00) = 14:00, min(14:40, 14:20) = 14:20 → 20 dk; job_a tabloda önce gelen DK-33. (DK-33, DK-32): max(14:00, 13:40) = 14:00, min(14:40, 14:20) = 14:20 → 20 dk. (DK-31, DK-32): max(13:00, 13:40) = 13:40, min(14:20, 14:20) = 14:20 → 40 dk. T-04 DK-41 T-02 ile aynı saatte ama farklı kaynak, çakışmaz. Satır sırası job_a satırının tablo sırası (3, 4, 4, 6), eşitlikte job_b satırının sırası (DK-31 6. satır, DK-32 7. satır). table-xlsx-write sayfa 'Cakisma', overlap_minutes sayı hücresi, zamanlar metin.",
+  "sayfa": "Cakisma",
+  "columns": [
+    "ogretmen",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "T-02",
+      "DK-21",
+      "DK-22",
+      "2026-12-21 10:20",
+      "2026-12-21 10:40",
+      "20"
+    ],
+    [
+      "T-03",
+      "DK-33",
+      "DK-31",
+      "2026-12-21 14:00",
+      "2026-12-21 14:20",
+      "20"
+    ],
+    [
+      "T-03",
+      "DK-33",
+      "DK-32",
+      "2026-12-21 14:00",
+      "2026-12-21 14:20",
+      "20"
+    ],
+    [
+      "T-03",
+      "DK-31",
+      "DK-32",
+      "2026-12-21 13:40",
+      "2026-12-21 14:20",
+      "40"
+    ]
+  ]
+}

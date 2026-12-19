@@ -1,0 +1,51 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 10 satır (katman), hücreler metin. u-value-calc (group eleman, d_m, lambda_w_mk, Rsi 0.13 ve Rse 0.04 örnek değer, carry [alan_m2, dT_K], 4 basamak half_up, U kesin R'den): DUVAR-K: 0.02/0.5 = 0.04; 0.2/0.4 = 0.5; 0.025/0.032 = 0.78125; Σ = 1.32125; R = 0.13 + 1.32125 + 0.04 = 1.49125 tam yarı → '1.4913' (sınır durumu: half_even 1.4912 verirdi); U = 1/1.49125 = 800/1193 = 0.670578… → '0.6706'. CATI: 0.15/2.5 = 0.06; 0.1/0.04 = 2.5; R = 2.73 → '2.7300'; U = 100/273 = 0.366300… → '0.3663'. DUVAR-G: 0.04 + 0.5 + 1.5 + 0.02 = 2.06; R = 2.23 → '2.2300'; U = 100/223 = 0.448430… → '0.4484'. KAPI (tek katmanlı eleman): 0.05/0.025 = 2; R = 2.17 → '2.1700'; U = 100/217 = 0.460829… → '0.4608'. Çıkış sütunları eleman, alan_m2, dT_K, r_total, u_value; sıra ilk görülme DUVAR-K, CATI, DUVAR-G, KAPI; katman sütunu düşer. table-column-multiply UA_W_K = u_value (yuvarlanmış metin) × alan_m2, 6 basamak half_up (kesin, yuvarlama gerekmez): 0.6706 × 84.5 = 56.6657 → '56.665700'; 0.3663 × 120 = 43.956 → '43.956000'; 0.4484 × 62.25 = 27.9129 → '27.912900'; 0.4608 × 4.2 = 1.93536 → '1.935360'. table-column-multiply isi_kaybi_W = UA_W_K × dT_K, 1 basamak half_up: 56.6657 × 22 = 1246.6454 → '1246.6'; 43.956 × 22 = 967.032 → '967.0'; 27.9129 × 22 = 614.0838 → '614.1'; 1.93536 × 22 = 42.57792 → '42.6'. Not: u_value 4 basamağa yuvarlandıktan sonra çarpıldığı için (sözleşmedeki zincir kuralı) DUVAR-K'nin kesin U'dan ısı kaybı 1246.6052… olurdu; yazılan değer yuvarlanmış U'dan 1246.6'dır. table-xlsx-write sayfa 'Isi kaybi', alan_m2, dT_K, r_total, u_value, UA_W_K, isi_kaybi_W sayı hücresi, eleman metin.",
+  "sayfa": "Isi kaybi",
+  "columns": [
+    "eleman",
+    "alan_m2",
+    "dT_K",
+    "r_total",
+    "u_value",
+    "UA_W_K",
+    "isi_kaybi_W"
+  ],
+  "rows": [
+    [
+      "DUVAR-K",
+      "84.5",
+      "22",
+      "1.4913",
+      "0.6706",
+      "56.665700",
+      "1246.6"
+    ],
+    [
+      "CATI",
+      "120",
+      "22",
+      "2.7300",
+      "0.3663",
+      "43.956000",
+      "967.0"
+    ],
+    [
+      "DUVAR-G",
+      "62.25",
+      "22",
+      "2.2300",
+      "0.4484",
+      "27.912900",
+      "614.1"
+    ],
+    [
+      "KAPI",
+      "4.2",
+      "22",
+      "2.1700",
+      "0.4608",
+      "1.935360",
+      "42.6"
+    ]
+  ]
+}

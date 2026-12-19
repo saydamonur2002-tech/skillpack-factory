@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read 9 satır. date-diff-days start sabit 2026-12-18 (bugün), end bitis_tarihi, kalan_gun = bitiş − bugün: SR-21 2026-12-06 → −12 (süresi geçmiş); SR-22 2027-01-17 → 13 (Aralık kalanı) + 17 = 30; SR-23 2027-03-14 → 13 + 31 + 28 + 14 = 86; SR-26 2026-12-30 → 12; SR-25 2026-12-27 → 9; SR-24 2026-12-30 → 12 (SR-26 ile aynı gün); SR-27 2027-01-18 → 31; SR-28 2026-12-18 → 0 (bugün); SR-29 2026-12-11 → −7. table-filter-rows kalan_gun le 30 (decimal, sayısal; eşik dahil): SR-22 (30, eşiğe tam eşit) kalır, SR-27 (31) ve SR-23 (86) düşer; eksi değerler 30'dan küçük, kalır. table-sort-rows kalan_gun asc decimal, kararlı: −12 SR-21, −7 SR-29, 0 SR-28, 9 SR-25, 12 SR-26, 12 SR-24, 30 SR-22; aynı günlü SR-26 ve SR-24 girdi sırasını korur (ada göre sıralanmaz). Metin türüyle sıralansaydı 9, 30'dan sonra gelirdi; sayısal tür bunu önler. table-xlsx-write sayfa Sertifika; kalan_gun sayı hücresi. Uydurma örnek veridir; güvenlik denetimi değildir.",
+  "sayfa": "Sertifika",
+  "columns": [
+    "sertifika",
+    "sunucu",
+    "bitis_tarihi",
+    "kalan_gun"
+  ],
+  "rows": [
+    [
+      "SR-21",
+      "SV-41",
+      "2026-12-06",
+      "-12"
+    ],
+    [
+      "SR-29",
+      "SV-49",
+      "2026-12-11",
+      "-7"
+    ],
+    [
+      "SR-28",
+      "SV-48",
+      "2026-12-18",
+      "0"
+    ],
+    [
+      "SR-25",
+      "SV-45",
+      "2026-12-27",
+      "9"
+    ],
+    [
+      "SR-26",
+      "SV-44",
+      "2026-12-30",
+      "12"
+    ],
+    [
+      "SR-24",
+      "SV-46",
+      "2026-12-30",
+      "12"
+    ],
+    [
+      "SR-22",
+      "SV-42",
+      "2027-01-17",
+      "30"
+    ]
+  ]
+}

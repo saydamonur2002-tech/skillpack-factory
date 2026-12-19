@@ -1,0 +1,76 @@
+{
+  "aciklama": "Elle hesaplandı. Stok verileri uydurma örnektir: depo, ürün, lot ve tedarikçi kodları, tarihler, miktarlar, maliyetler, talep ve z değerleri gerçek değer değildir; gerçek bir firmanın verisi ya da resmî bir tablo kullanılmadı. csv-table-read (ayraç virgül): 6 satır, bütün hücreler metin. table-column-multiply max_seviye = gunluk_ort_tuketim × gun_sayisi, kesin çarpım, 0 kesir basamağı, half_up: U-11 12 × 10 = 120 → 120; U-12 7.5 × 3 = 22.5 → tam yarı → 23 (half_even olsaydı 22); U-23 4.2 × 15 = 63.0 → 63; U-31 0 × 30 = 0 → 0 (tüketimsiz ürün); U-40 9.25 × 14 = 129.5 → tam yarı → 130; U-52 30 × 7 = 210 → 210. table-column-subtract fark = eldeki_miktar − max_seviye, kesin, kesir basamağı iki işlenenin yazılı basamağının büyüğü: U-11 150 − 120 = 30; U-12 23 − 23 = 0 (sınır: yuvarlanmış seviyeye eşit; kesin 22.5 kullanılsaydı fark 0.5 olur ve high çıkardı); U-23 40 − 63 = -23; U-31 12 − 0 = 12; U-40 129.5 − 130 = -0.5 (bir kesir basamağı, 129.5'ten); U-52 211 − 210 = 1. table-threshold-flag column fark, yalnız upper 0 (eşik dahil; lower yok, low yazılmaz): 30 > 0 → high; 0 = eşik → ok (sınır durumu); -23 → ok; 12 > 0 → high (sıfır tüketimli üründe her stok fazladır); -0.5 → ok; 1 > 0 → high. Not: yalnız maksimum seviye denetlenir; minimum seviye bu zincirde hesaplanmaz. table-xlsx-write: sayfa 'Min max', başlık ve 6 satır; gunluk_ort_tuketim, gun_sayisi, eldeki_miktar, max_seviye, fark sayı hücresi; urun, depo, durum metin.",
+  "sayfa": "Min max",
+  "columns": [
+    "urun",
+    "depo",
+    "gunluk_ort_tuketim",
+    "gun_sayisi",
+    "eldeki_miktar",
+    "max_seviye",
+    "fark",
+    "durum"
+  ],
+  "rows": [
+    [
+      "U-11",
+      "D-1",
+      "12",
+      "10",
+      "150",
+      "120",
+      "30",
+      "high"
+    ],
+    [
+      "U-12",
+      "D-1",
+      "7.5",
+      "3",
+      "23",
+      "23",
+      "0",
+      "ok"
+    ],
+    [
+      "U-23",
+      "D-2",
+      "4.2",
+      "15",
+      "40",
+      "63",
+      "-23",
+      "ok"
+    ],
+    [
+      "U-31",
+      "D-2",
+      "0",
+      "30",
+      "12",
+      "0",
+      "12",
+      "high"
+    ],
+    [
+      "U-40",
+      "D-3",
+      "9.25",
+      "14",
+      "129.5",
+      "130",
+      "-0.5",
+      "ok"
+    ],
+    [
+      "U-52",
+      "D-3",
+      "30",
+      "7",
+      "211",
+      "210",
+      "1",
+      "high"
+    ]
+  ]
+}

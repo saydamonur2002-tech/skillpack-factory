@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler, oranlar ve tablolar uydurma örnektir; mevzuattan, Teknik Karşılıklar Yönetmeliği'nden, TRAMER'den ya da yayımlanmış mortalite tablolarından alınmamıştır. Çıktı aktüer görüşü, rezerv yeterlilik raporu ya da hukuki görüş değildir. csv-table-read: sigortalı 7 satır, tarife 4 satır, hücreler metin. table-join (keys [sinif], iç birleşim): sütunlar police, sinif, bedel, ardından tarifenin anahtar olmayan sütunları aciklama, oran; satırlar sigortalı sırasıyla. Sınır durumu: P-17'nin sınıfı A9 tarifede yok, iç birleşimde DÜŞER (primi hesaplanmaz, tabloda görünmez); A4 (Motosiklet) sınıfının poliçesi yok, o da çıktıda yer almaz. Sonuç 6 satır. table-column-multiply prim = bedel × oran, 2 kesir, half_up: P-11 850000 × 0.0215 = 18275 → 18275.00; P-12 1245000 × 0.0248 = 30876 → 30876.00; P-13 612650 × 0.0215 = 13171.975 → tam yarı, half_up → 13171.98 (sınır durumu); P-14 975400 × 0.0312 = 30432.48; P-16 433760 × 0.0248 = 10757.248 → 10757.25; P-18 1180000 × 0.0312 = 36816 → 36816.00. Girdi hücreleri olduğu gibi taşınır (oran 0.0215 dört basamakla kalır). table-xlsx-write: sayfa Prim, başlık ve 6 satır; bedel, oran, prim sayı hücresi, diğerleri metin.",
+  "sayfa": "Prim",
+  "columns": [
+    "police",
+    "sinif",
+    "bedel",
+    "aciklama",
+    "oran",
+    "prim"
+  ],
+  "rows": [
+    [
+      "P-11",
+      "A1",
+      "850000",
+      "Binek oto",
+      "0.0215",
+      "18275.00"
+    ],
+    [
+      "P-12",
+      "A2",
+      "1245000",
+      "Hafif ticari",
+      "0.0248",
+      "30876.00"
+    ],
+    [
+      "P-13",
+      "A1",
+      "612650",
+      "Binek oto",
+      "0.0215",
+      "13171.98"
+    ],
+    [
+      "P-14",
+      "A3",
+      "975400",
+      "Kamyonet",
+      "0.0312",
+      "30432.48"
+    ],
+    [
+      "P-16",
+      "A2",
+      "433760",
+      "Hafif ticari",
+      "0.0248",
+      "10757.25"
+    ],
+    [
+      "P-18",
+      "A3",
+      "1180000",
+      "Kamyonet",
+      "0.0312",
+      "36816.00"
+    ]
+  ]
+}

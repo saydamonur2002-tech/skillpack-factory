@@ -1,0 +1,33 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; fiş ve ürün kodları gerçek değer değildir. csv-table-read: 11 satır. market-basket-pairs (transaction_column fis, item_column urun, min_count 2, decimals 1; adet sütunu denetlenmez, hesaba girmez): T = 5 fiş. Ürün kümeleri: F-1021 {U-11, U-12} (U-11 iki satırda, bir kez sayılır; sınır durumu), F-1022 {U-11, U-12, U-15}, F-1023 {U-12, U-15}, F-1024 {U-11, U-20}, F-1025 {U-12} (tek ürün: T'ye ve n_U-12'ye katılır, çift üretmez). n_U-11 = 3, n_U-12 = 4, n_U-15 = 2, n_U-20 = 1. Çiftler: (U-11, U-12) 2 [F-1021, F-1022]; (U-12, U-15) 2 [F-1022, F-1023]; (U-11, U-15) 1 [F-1022] ve (U-11, U-20) 1 [F-1024] eşiğin hemen altında (1 < 2), yazılmaz. (U-11, U-12): support 2/5 = 0.4; confidence_a_b 2/3 = 0.666… → 0.7; confidence_b_a 2/4 = 0.5; lift 2×5/(3×4) = 5/6 = 0.833… → 0.8. (U-12, U-15): support 2/5 = 0.4; confidence_a_b 2/4 = 0.5; confidence_b_a 2/2 = 1 → 1.0; lift 2×5/(4×2) = 5/4 = 1.25 → tam yarı, half_up → 1.3. Sıra: pair_count eşit (2), item_a artan: U-11 < U-12. Çıktı yeni tablo; fis, urun, adet taşınmaz. table-xlsx-write: sayfa 'Sepet', pair_count ve dört ölçü sayı hücresi.",
+  "sayfa": "Sepet",
+  "columns": [
+    "item_a",
+    "item_b",
+    "pair_count",
+    "support",
+    "confidence_a_b",
+    "confidence_b_a",
+    "lift"
+  ],
+  "rows": [
+    [
+      "U-11",
+      "U-12",
+      "2",
+      "0.4",
+      "0.7",
+      "0.5",
+      "0.8"
+    ],
+    [
+      "U-12",
+      "U-15",
+      "2",
+      "0.4",
+      "0.5",
+      "1.0",
+      "1.3"
+    ]
+  ]
+}

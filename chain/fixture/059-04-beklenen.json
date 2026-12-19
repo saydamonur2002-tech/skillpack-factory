@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı (gün farkları kendi betiğimle datetime ile denetlendi). Bütün oran, tavan, dilim, damga oranı, kıdem tavanı, asgari gün, ihbar bandı ve haftalık sınır değerleri uydurma örnek değerdir; İş Kanunu, SGK ya da Gelir Vergisi mevzuatından alınmamıştır. Çalışan, sicil, departman kodları, ücretler ve tarihler uydurmadır. Hiçbir çıktı hukuki, vergi ya da SGK görüşü değildir. Uydurma bantlar (gün): 180'den az 2_hafta, 180–539 4_hafta, 540–1079 6_hafta, 1080 ve üstü 8_hafta; alt sınır dahil, üst sınır hariç. Bantlar yasal ihbar süresi değildir. csv-table-read: 7 satır. date-diff-days (bitiş − başlangıç): I-01 2026-03-02 → 2026-07-15 = 135 → < 180 → 2_hafta. I-02 2025-10-01 → 2026-03-30 = 30 + 30 + 31 + 31 + 28 + 30 = 180 → sınıra tam eşit, alt sınır dahil → 4_hafta. I-03 2025-03-03 → 2026-08-24 = 539 → 4_hafta (540'ın bir gün altı). I-04 2024-11-04 → 2026-04-28 = 540 → sınıra tam eşit → 6_hafta. I-05 2023-07-17 → 2026-07-01 = 1080 (2024-02-29 içinde) → sınıra tam eşit → 8_hafta. I-06 2019-05-20 → 2026-09-30 = 2690 → 8_hafta. I-07 aynı gün → 0 → 2_hafta. table-xlsx-write: sayfa İhbar, başlık ve 7 satır; hizmet_gunu sayı hücresi, diğerleri metin.",
+  "sayfa": "İhbar",
+  "columns": [
+    "sicil",
+    "giris",
+    "cikis",
+    "hizmet_gunu",
+    "ihbar_bandi"
+  ],
+  "rows": [
+    [
+      "I-01",
+      "2026-03-02",
+      "2026-07-15",
+      "135",
+      "2_hafta"
+    ],
+    [
+      "I-02",
+      "2025-10-01",
+      "2026-03-30",
+      "180",
+      "4_hafta"
+    ],
+    [
+      "I-03",
+      "2025-03-03",
+      "2026-08-24",
+      "539",
+      "4_hafta"
+    ],
+    [
+      "I-04",
+      "2024-11-04",
+      "2026-04-28",
+      "540",
+      "6_hafta"
+    ],
+    [
+      "I-05",
+      "2023-07-17",
+      "2026-07-01",
+      "1080",
+      "8_hafta"
+    ],
+    [
+      "I-06",
+      "2019-05-20",
+      "2026-09-30",
+      "2690",
+      "8_hafta"
+    ],
+    [
+      "I-07",
+      "2026-05-11",
+      "2026-05-11",
+      "0",
+      "2_hafta"
+    ]
+  ]
+}

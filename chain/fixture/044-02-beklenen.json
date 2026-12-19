@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: ürün, parti, hasta ve eczane kodları, tarihler, miktarlar, fiyatlar gerçek değer değildir; ilaç adı yazılmamış, ürün kodu kullanılmıştır. csv-table-read: 11 satır. table-group-sum keys [urun], sum_columns [adet, tutar_tl]; sonuç sütunları urun, adet, tutar_tl (tarih düşer); gruplar ilk görülme sırasıyla U-12, U-07, U-31, U-05, U-22, U-18; kesir basamağı gruptaki en çok basamak: U-12 adet 8+9+3 = 20, tutar 96.00+108.00+36.00 = 240.00; U-07 adet 15+5+2 = 22, tutar 187.50+62.50+25.00 = 275.00; U-31 adet 4+(−1) = 3, tutar 58.4+(−14.6) = 43.8 (iade satırı); U-05 adet 30, tutar 90; U-22 adet 21, tutar 52.50; U-18 adet 12, tutar 144. table-filter-rows adet gt 20 decimal: koşul hücre > 20; U-12 (20, eşiğe tam eşit) gt'de sağlanmaz ve DÜŞER; U-31 3, U-18 12 düşer; U-07 22, U-05 30, U-22 21 (eşiğin hemen üstü) kalır, girdideki sırayla. table-xlsx-write: sayfa Satis, başlık ve 3 satır; adet ve tutar_tl sayı hücresi.",
+  "sayfa": "Satis",
+  "columns": [
+    "urun",
+    "adet",
+    "tutar_tl"
+  ],
+  "rows": [
+    [
+      "U-07",
+      "22",
+      "275.00"
+    ],
+    [
+      "U-05",
+      "30",
+      "90"
+    ],
+    [
+      "U-22",
+      "21",
+      "52.50"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Çıktı madde seçme ya da atma kararı, resmî not ya da ölçme değerlendirme kararı değildir. csv-table-read: 12 satır (N = 12), hücreler metin. item-analysis item_columns [m1..m5], decimals 2. g = round_half_up(N × 27 / 100) = round_half_up(324/100 = 3.24) = 3; 2g = 6 ≤ 12. Toplam puanlar (girdi sırasıyla): O-311 5, O-312 2, O-313 4, O-314 3, O-315 1, O-316 4, O-317 3, O-318 2, O-319 4, O-320 2, O-321 3, O-322 2. Azalan, eşitlikte girdi sırası (kararlı): O-311 (5); O-313, O-316, O-319 (4); O-314, O-317, O-321 (3); O-312, O-318, O-320, O-322 (2); O-315 (1). Üst grup ilk 3: O-311, O-313, O-316 (sınır eşitliği: toplamı 4 olan O-319 girdi sırasında sonra geldiği için dışarıda). Alt grup son 3: O-320, O-322, O-315 (sınır eşitliği: toplamı 2 olan dört öğrenciden O-312 ve O-318 dışarıda; O-312 alt gruba girseydi m2'nin A değeri değişirdi). m1: herkes doğru, 12/12 → p 1.00 (p = 1 durumu); Ü 3, A 3 → D 0/3 → 0.00. m2: doğrular O-311, O-312, O-313, O-314, O-316, O-317, O-319, O-321 → 8/12 = 0.666… → 0.67; Ü 3, A 0 → D 3/3 → 1.00. m3: doğrular O-311, O-313, O-314, O-316, O-319 → 5/12 = 0.4166… → 0.42; Ü 3, A 0 → 1.00. m4: doğrular O-311, O-317, O-318, O-320, O-322 → 5/12 → 0.42; Ü 1 (O-311), A 2 (O-320, O-322) → D = −1/3 = −0.333… → -0.33 (eksi D durumu). m5: doğrular O-311, O-313, O-316, O-319, O-321 → 5/12 → 0.42; Ü 3, A 0 → 1.00. Satır sırası item_columns sırası. table-xlsx-write sayfa 'Madde analizi', p ve D sayı hücresi, madde metin.",
+  "sayfa": "Madde analizi",
+  "columns": [
+    "madde",
+    "p",
+    "D"
+  ],
+  "rows": [
+    [
+      "m1",
+      "1.00",
+      "0.00"
+    ],
+    [
+      "m2",
+      "0.67",
+      "1.00"
+    ],
+    [
+      "m3",
+      "0.42",
+      "1.00"
+    ],
+    [
+      "m4",
+      "0.42",
+      "-0.33"
+    ],
+    [
+      "m5",
+      "0.42",
+      "1.00"
+    ]
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı (datetime ile denetlendi). Bütün veriler uydurma örnektir: müşteri ve fatura kodları, tutarlar, tarihler, vadeler ve eşikler gerçek değildir. Gecikme faizi hesaplanmaz; zincirde faiz oranı yoktur ve hiçbir değer mevzuattan (ör. 3095 sayılı Kanun, ticari gecikme faizi) alınmamıştır. Hiçbir çıktı hukuki, icra ya da muhasebe görüşü değildir. csv-table-read: 8 satır. date-add-days (date_column fatura_tarihi, days sütun vade_gun; 2028 artık yıl, şubat 29 gün): F-311 2028-01-31 + 30 → şubat 29 gün (+29 = 02-29) + 1 → 2028-03-01 (artık günü geçer); F-312 2027-12-22 + 60 → aralık kalan 9, ocak 31 (40), +20 → 2028-02-20; F-313 2028-01-15 + 45 → ocak kalan 16, +29 → 2028-02-29 (artık gün); F-314 2028-02-01 + 30 → 02-29 +28, 03-01 +29 → 2028-03-02; F-316 2027-12-16 + 90 → 15 + 31 + 29 = 75 → 2028-02-29, +15 → 2028-03-15; F-317 2028-02-14 + 30 → 02-29 +15, +15 → 2028-03-15; F-318 2028-02-16 + 30 → 2028-03-17; F-319 2027-11-30 + 60 → 2027-12-31 +31, +29 → 2028-01-29. vade_tarihi en sona eklenir. table-filter-rows (date, gt 2028-02-20): F-312 (2028-02-20, rapor tarihine tam eşit, sınır durumu) ve F-319 düşer. table-filter-rows (date, le 2028-03-15): F-318 (2028-03-17) düşer; F-316 ve F-317 ufka tam eşit, kalır. Kalan girdi sırası: F-311 03-01, F-313 02-29, F-314 03-02, F-316 03-15, F-317 03-15. table-sort-rows (vade_tarihi asc, text; aynı biçimli ISO metinde kod noktası sırası tarih sırasıdır): F-313 2028-02-29, F-311 2028-03-01, F-314 2028-03-02, F-316 2028-03-15, F-317 2028-03-15; aynı vadeli F-316 ile F-317 kararlı sıralamada girdi sırasını korur. table-xlsx-write: sayfa Vadesi yaklasan, başlık ve 5 satır; vade_gun ve tutar sayı hücresi, tarihler metin.",
+  "sayfa": "Vadesi yaklasan",
+  "columns": [
+    "fatura",
+    "musteri",
+    "fatura_tarihi",
+    "vade_gun",
+    "tutar",
+    "vade_tarihi"
+  ],
+  "rows": [
+    [
+      "F-313",
+      "M-23",
+      "2028-01-15",
+      "45",
+      "3300.00",
+      "2028-02-29"
+    ],
+    [
+      "F-311",
+      "M-21",
+      "2028-01-31",
+      "30",
+      "2400.00",
+      "2028-03-01"
+    ],
+    [
+      "F-314",
+      "M-21",
+      "2028-02-01",
+      "30",
+      "870.00",
+      "2028-03-02"
+    ],
+    [
+      "F-316",
+      "M-24",
+      "2027-12-16",
+      "90",
+      "4100.00",
+      "2028-03-15"
+    ],
+    [
+      "F-317",
+      "M-22",
+      "2028-02-14",
+      "30",
+      "1625.30",
+      "2028-03-15"
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir; katman kalınlıkları, ısıl iletkenlikler ve yüzey dirençleri (Rsi 0.12, Rse 0.05) gerçek değer değildir ve imar yönetmeliği, yangın yönetmeliği, IBC/NFPA ya da resmi ücret tablosundan alınmamıştır. csv-table-read (virgül): 12 satır, 3 eleman × 4 katman; satırlar karışık sırada (aynı elemanın katmanları art arda değil, sözleşmeye göre hepsi toplanır). u-value-calc (Rsi 0.12, Rse 0.05, Rsi + Rse = 0.17; decimals 3, half_up; carry_columns []): DD-1: 0.02/0.8 = 0.025; 0.19/0.4 = 0.475; 0.06/0.04 = 1.5; 0.008/0.8 = 0.01; Σ = 2.01; R = 2.18 → 2.180; U = 1/2.18 = 50/109 = 0.458715… → 0.459. DD-2: 0.01/0.8 = 0.0125; 0.2/2.5 = 0.08; 0.05/0.04 = 1.25; 0.02/1 = 0.02; Σ = 1.3625; R = 1.5325 → tam yarı, half_up → 1.533 (half_even 1.532 verirdi; sınır durumu); U kesin R'den: 1/1.5325 = 400/613 = 0.652528… → 0.653. DD-3: 0.01/0.4 = 0.025; 0.2/0.25 = 0.8; 0.08/0.035 = 16/7 = 2.285714…; 0.03/1 = 0.03; Σ = 4397/1400 = 3.140714…; R = 927/280 = 3.310714… → 3.311; U = 280/927 = 0.302049… → 0.302. Çıkış sütunları eleman, r_total, u_value (katman, d_m, lambda_w_mk düşer); sıra ilk görülme DD-1, DD-2, DD-3. table-xlsx-write: sayfa 'U değeri'; eleman metin, r_total ve u_value sayı hücresi.",
+  "sayfa": "U değeri",
+  "columns": [
+    "eleman",
+    "r_total",
+    "u_value"
+  ],
+  "rows": [
+    [
+      "DD-1",
+      "2.180",
+      "0.459"
+    ],
+    [
+      "DD-2",
+      "1.533",
+      "0.653"
+    ],
+    [
+      "DD-3",
+      "3.311",
+      "0.302"
+    ]
+  ]
+}

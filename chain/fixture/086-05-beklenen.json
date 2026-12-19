@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. Metinler bu test için yazılmış uydurma cümlelerdir, alıntı değildir; çıktı eğitim düzeyi belgesi ya da sınıf düzeyi değerlendirmesi değildir. csv-table-read (ayraç virgül): 7 satır, 2 sütun. readability-index (text_column metin, decimals 2): hece = sesli harf sayısı; kelime = ayırıcılarla bölünen ve harf ya da rakam taşıyan parça; cümle sonu . ! ? … (art arda işaretler tek sınır; sonda işaret yoksa son parça 1 cümle; kısaltma noktası da sınır). Puan = 198.825 − 40.175 × H/K − 2.610 × K/C, kesin kesir, half_up. M1 (tek cümle) 'Çocuklar parkta top oynadı.': Çocuklar 3, parkta 2, top 1, oynadı 3 → H 9, K 4, C 1; puan = 198.825 − 40.175 × 9/4 − 2.610 × 4 = 198.825 − 90.39375 − 10.44 = 97.99125 → 97.99. M2 (çok cümle) 'Sabah erken kalktım. Kahvaltı hazırdı! Sen de gelir misin?': Sabah 2, erken 2, kalktım 2, Kahvaltı 3, hazırdı 3, Sen 1, de 1, gelir 2, misin 2 → H 18, K 9, C 3 (. ! ?); puan = 198.825 − 40.175 × 2 − 2.610 × 3 = 198.825 − 80.35 − 7.83 = 110.645, tam yarı → half_up 110.65. M3 (kesme işaretli) 'İzmir'de deniz çok sakin.': İzmir'de tek kelime, sesliler İ, i, e → 3; deniz 2, çok 1, sakin 2 → H 8, K 4, C 1; puan = 198.825 − 40.175 × 2 − 2.610 × 4 = 198.825 − 80.35 − 10.44 = 108.035, tam yarı → 108.04. M4 (sonda noktalama yok) 'Kitabın son bölümü biraz uzun': Kitabın 3, son 1, bölümü 3, biraz 2, uzun 2 → H 11, K 5; son parça 1 cümle → C 1; puan = 198.825 − 40.175 × 11/5 − 2.610 × 5; 40.175 × 11/5 = 88.385 ve 2.610 × 5 = 261/20, puan = 110.44 − 261/20 = 9739/100 = 97.39 → 97.39. M5 (art arda noktalama) 'Bekle... Ne oldu?! Hiçbir şey.': kelimeler Bekle..., Ne, oldu?!, Hiçbir, şey. → K 5; Bekle 2, Ne 1, oldu 2, Hiçbir 2, şey 1 → H 8; cümle: '...' tek sınır 1, '?!' tek sınır 2, '.' 3 → C 3; puan = 198.825 − 40.175 × 8/5 − 2.610 × 5/3 = 198.825 − 64.28 − 4.35 = 130.195, tam yarı → 130.20. M6 (rakamlı kelime) 'Toplantı 2 saat sürdü.': Toplantı 3, 2 → 0 hece ama 1 kelime, saat 2, sürdü 2 → H 7, K 4, C 1; puan = 198.825 − 40.175 × 7/4 − 2.610 × 4 = 198.825 − 70.30625 − 10.44 = 118.07875 → 118.08. M7 (kısaltma) 'Dr. ekibi geldi.': Dr. kelime ama sesli yok (0 hece); ekibi 3, geldi 2 → H 5, K 3; 'Dr.' noktası sözleşme gereği cümle sınırıdır → C 2; puan = 198.825 − 40.175 × 5/3 − 2.610 × 3/2 = 198.825 − 66.958333… − 3.915 = 127.951666… → 127.95. Sütunlar no, metin, syllables, words, sentences, atesman_score. Kelimesiz metin konmadı (puan boş hücre olur ve sayı hücresine yazılamaz). table-xlsx-write: sayfa Okunabilirlik, başlık ve 7 satır; syllables, words, sentences, atesman_score sayı hücresi, no ve metin metin.",
+  "sayfa": "Okunabilirlik",
+  "columns": [
+    "no",
+    "metin",
+    "syllables",
+    "words",
+    "sentences",
+    "atesman_score"
+  ],
+  "rows": [
+    [
+      "M1",
+      "Çocuklar parkta top oynadı.",
+      "9",
+      "4",
+      "1",
+      "97.99"
+    ],
+    [
+      "M2",
+      "Sabah erken kalktım. Kahvaltı hazırdı! Sen de gelir misin?",
+      "18",
+      "9",
+      "3",
+      "110.65"
+    ],
+    [
+      "M3",
+      "İzmir'de deniz çok sakin.",
+      "8",
+      "4",
+      "1",
+      "108.04"
+    ],
+    [
+      "M4",
+      "Kitabın son bölümü biraz uzun",
+      "11",
+      "5",
+      "1",
+      "97.39"
+    ],
+    [
+      "M5",
+      "Bekle... Ne oldu?! Hiçbir şey.",
+      "8",
+      "5",
+      "3",
+      "130.20"
+    ],
+    [
+      "M6",
+      "Toplantı 2 saat sürdü.",
+      "7",
+      "4",
+      "1",
+      "118.08"
+    ],
+    [
+      "M7",
+      "Dr. ekibi geldi.",
+      "5",
+      "3",
+      "2",
+      "127.95"
+    ]
+  ]
+}

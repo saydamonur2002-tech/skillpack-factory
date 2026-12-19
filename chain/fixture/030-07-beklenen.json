@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; tarihler, ekipman, denetçi ve müşteri kodları, katsayılar, sınır değerleri ve ücret kademeleri gerçek değer değildir, hiçbir standart ya da yönetmelik tablosundan alınmamıştır; kişi adı yerine kod kullanılır. csv-table-read: 11 satır. table-group-count keys [denetci], ilk görülme sırası D-02 (DN-101), D-01 (DN-102), D-03 (DN-104), D-04 (DN-107): D-02 = DN-101, DN-105, DN-109 → 3; D-01 = DN-102, DN-103, DN-106, DN-108, DN-111 → 5; D-03 = DN-104 → 1; D-04 = DN-107, DN-110 → 2; toplam 11. Diğer sütunlar düşer. table-column-divide gunluk_ortalama = denetim_sayisi / 20, 1 kesir basamağı, half_up. Bölmenin anlamı: dönemin iş günü sayısı uydurma olarak 20 varsayıldı; sonuç denetçinin iş günü başına ortalama denetim sayısıdır (gerçek çalışma günü, izin ya da takvim hesaba katılmaz). D-02: 3/20 = 0.15 → tam yarı → 0.2; D-01: 5/20 = 0.25 → tam yarı → 0.3 (sınır durumu: half_even 0.2 verirdi); D-03: 1/20 = 0.05 → tam yarı → 0.1 (half_even 0.0 verirdi); D-04: 2/20 = 0.10 → 0.1. table-xlsx-write sayfa 'Denetci is yuku', denetim_sayisi ve gunluk_ortalama sayı hücresi.",
+  "sayfa": "Denetci is yuku",
+  "columns": [
+    "denetci",
+    "denetim_sayisi",
+    "gunluk_ortalama"
+  ],
+  "rows": [
+    [
+      "D-02",
+      "3",
+      "0.2"
+    ],
+    [
+      "D-01",
+      "5",
+      "0.3"
+    ],
+    [
+      "D-03",
+      "1",
+      "0.1"
+    ],
+    [
+      "D-04",
+      "2",
+      "0.1"
+    ]
+  ]
+}

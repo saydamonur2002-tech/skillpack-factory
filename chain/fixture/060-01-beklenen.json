@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı (kesir aritmetiğiyle denetlendi). Bütün poliçe, prim, hasar, araç değeri ve oran değerleri uydurma örnektir; mevzuattan, Teknik Karşılıklar Yönetmeliği'nden, TRAMER'den ya da yayımlanmış tablolardan alınmamıştır. Çıktı aktüer görüşü, rezerv yeterlilik raporu ya da hukuki görüş değildir. csv-table-read (ayraç virgül): 9 satır, bütün hücreler metin. table-group-sum keys [brans], sum_columns [kazanilmis_prim, odenen_hasar]; kesin toplam, kesir basamağı gruptaki en uzun kadar; gruplar ilk görülme sırasıyla Kasko, Trafik, Yangin, Nakliyat. Kasko (P-11, P-14, P-19): prim 12500.00 + 18500.40 + 0 = 31000.40; hasar 11200.60 + 9799.75 + 0 = 21000.35. P-19'un primi 0 olsa da bölme grup toplamında yapıldığı için payda sıfır değildir (sınır durumu: satır düzeyinde sıfır prim). Trafik (P-12, P-16): prim 9000 + 6000 = 15000; hasar 10350 + 6900 = 17250 (tam sayılar, kesir basamağı yok). Yangin (P-13, P-18): prim 8000.00 + 12000 = 20000.00; hasar 1000.00 + 1469 = 2469.00. Nakliyat (P-17, P-21): prim 4200.00 + 3800.00 = 8000.00; hasar 0 + 0.00 = 0.00. table-column-divide hasar_prim_orani = odenen_hasar / kazanilmis_prim, 4 basamak half_up: Kasko 21000.35 / 31000.40 = 420007/620008 = 0.67742190… → 0.6774; Trafik 17250 / 15000 = 1.15 → 1.1500 (oran 1'i aşıyor); Yangin 2469.00 / 20000.00 = 0.12345, tam yarı → half_up yukarı → 0.1235 (half_even olsaydı 0.1234); Nakliyat 0.00 / 8000.00 = 0 → 0.0000 (hasarsız branş; -0 yazılmaz). table-xlsx-write: sayfa 'Hasar prim orani', başlık ve 4 satır; kazanilmis_prim, odenen_hasar, hasar_prim_orani sayı hücresi, brans metin.",
+  "sayfa": "Hasar prim orani",
+  "columns": [
+    "brans",
+    "kazanilmis_prim",
+    "odenen_hasar",
+    "hasar_prim_orani"
+  ],
+  "rows": [
+    [
+      "Kasko",
+      "31000.40",
+      "21000.35",
+      "0.6774"
+    ],
+    [
+      "Trafik",
+      "15000",
+      "17250",
+      "1.1500"
+    ],
+    [
+      "Yangin",
+      "20000.00",
+      "2469.00",
+      "0.1235"
+    ],
+    [
+      "Nakliyat",
+      "8000.00",
+      "0.00",
+      "0.0000"
+    ]
+  ]
+}

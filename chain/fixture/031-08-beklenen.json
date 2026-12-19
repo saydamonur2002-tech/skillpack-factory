@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: parseller, tarihler ve hastalık kayıtları gerçek değildir; üretici/çiftçi bilgisi tabloda yok. csv-table-read: 12 satır, hücreler metin. table-group-count (keys [urun, hastalik], output_column kayit_sayisi; birebir dizgi eşitliği, gruplar ilk görülme sırasıyla): (domates, erken yanıklık) satır 1 → 1; (domates, mildiyö) satır 2, 7, 11 → 3; (bugday, sarı pas) satır 3, 5, 8 → 3; (bugday, septorya) satır 4, 10 → 2; (elma, kara leke) satır 6, 9 → 2; (bugday, Sarı pas) satır 12 → 1 (büyük harfli yazım ayrı grup; harf duyarlı eşitlik, sınır durumu). tarih, parsel, siddet düşer. table-sort-rows (kayit_sayisi desc, decimal; kararlı): 3'lük iki grup kendi aralarında ilk görülme sırasını korur: domates/mildiyö, sonra bugday/sarı pas (alfabetik değil; eşit sayı sınır durumu); 2'lik iki grup: bugday/septorya, sonra elma/kara leke; 1'lik iki grup: domates/erken yanıklık, sonra bugday/Sarı pas. table-xlsx-write: sayfa 'Hastalik kaydi', başlık ve 6 satır; kayit_sayisi sayı hücresi.",
+  "sayfa": "Hastalik kaydi",
+  "columns": [
+    "urun",
+    "hastalik",
+    "kayit_sayisi"
+  ],
+  "rows": [
+    [
+      "domates",
+      "mildiyö",
+      "3"
+    ],
+    [
+      "bugday",
+      "sarı pas",
+      "3"
+    ],
+    [
+      "bugday",
+      "septorya",
+      "2"
+    ],
+    [
+      "elma",
+      "kara leke",
+      "2"
+    ],
+    [
+      "domates",
+      "erken yanıklık",
+      "1"
+    ],
+    [
+      "bugday",
+      "Sarı pas",
+      "1"
+    ]
+  ]
+}

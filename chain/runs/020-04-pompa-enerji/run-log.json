@@ -1,0 +1,325 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261213T043733Z-f062be63",
+  "plan": {
+    "name": "020-04-pompa-enerji",
+    "version": "0.1.0",
+    "sha256": "0e5d48fb9a1582cabfd1594fcaca32b57756f36adde3143b1543f26139c4a8a8"
+  },
+  "inputs": {
+    "pompa_csv": {
+      "sha256": "501281927338cdc9267d5f69681e88caba2e89eca29b61bdfc4f5d7525d8bbc1"
+    }
+  },
+  "validation": [],
+  "steps": [
+    {
+      "id": "oku",
+      "skill": {
+        "name": "csv-table-read",
+        "version": "0.1.0",
+        "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696"
+      },
+      "request_bytes": 204,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 303,
+          "wall_ms": 279,
+          "response_sha256": "f389e5faf78b59234ef63694c5a765a973ed43cb3fa5f8d6a339ba8f25cd6fed",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 131,
+          "max_rss_kb": 20456
+        }
+      ],
+      "request_sha256": "3f7e7b99a8fb43bcd087f0835cefde204d58b89f7420c213254cf765db720fae",
+      "started_at": "2026-12-13T04:37:33.450Z",
+      "wall_ms": 279,
+      "cpu_ms": 131,
+      "max_rss_kb": 20456,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "f389e5faf78b59234ef63694c5a765a973ed43cb3fa5f8d6a339ba8f25cd6fed",
+      "finished_at": "2026-12-13T04:37:33.729Z"
+    },
+    {
+      "id": "hesapla",
+      "skill": {
+        "name": "pump-power-calc",
+        "version": "0.1.0",
+        "archive_sha256": "c1b2fa20972c24e2ec95acaf221768d9b6badeadf5b439f8676730acc41c8469"
+      },
+      "request_bytes": 472,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 526,
+          "wall_ms": 299,
+          "response_sha256": "1ef6c2f53683a242a866c7f092793b09b10951b02262d405f5885ed5a9361e70",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 131,
+          "max_rss_kb": 20628
+        }
+      ],
+      "request_sha256": "ca9074e484cd232b42cb829588fe752d7d6abbc0a1df818d0e76451667e4eda2",
+      "started_at": "2026-12-13T04:37:33.729Z",
+      "wall_ms": 299,
+      "cpu_ms": 131,
+      "max_rss_kb": 20628,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "1ef6c2f53683a242a866c7f092793b09b10951b02262d405f5885ed5a9361e70",
+      "finished_at": "2026-12-13T04:37:34.028Z"
+    },
+    {
+      "id": "yaz",
+      "skill": {
+        "name": "table-xlsx-write",
+        "version": "0.1.0",
+        "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b"
+      },
+      "request_bytes": 667,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 6048,
+          "wall_ms": 303,
+          "response_sha256": "a0865791252ec48fe161573d67e45cfb2a0254c09741a5c224fc6e274615766f",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 132,
+          "max_rss_kb": 20712
+        }
+      ],
+      "request_sha256": "e3790b530e4181d772db4097a3fd7e73c296f147e0505aa8688b1ba627ef53c1",
+      "started_at": "2026-12-13T04:37:34.029Z",
+      "wall_ms": 304,
+      "cpu_ms": 132,
+      "max_rss_kb": 20712,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "a0865791252ec48fe161573d67e45cfb2a0254c09741a5c224fc6e274615766f",
+      "finished_at": "2026-12-13T04:37:34.332Z"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "tablo",
+      "file": "tablo.json",
+      "bytes": 960,
+      "sha256": "5804fd7b28f178c990525e4615288dbdb5b028f543bdb5d2b532869bc2ee4072"
+    },
+    {
+      "name": "calisma_kitabi",
+      "file": "pompa-enerji.xlsx",
+      "bytes": 4505,
+      "sha256": "6815e6186691faa507936445686a4ec4a294d9376d6671ea8c42a3905aa803b2"
+    }
+  ],
+  "status": "completed",
+  "report": {
+    "total_wall_ms": 905,
+    "counts": {
+      "basarili": 3,
+      "basarisiz": 0,
+      "atlandi": 0,
+      "iptal": 0
+    },
+    "steps": [
+      {
+        "step": "oku",
+        "skill": "csv-table-read 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 279
+      },
+      {
+        "step": "hesapla",
+        "skill": "pump-power-calc 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 299
+      },
+      {
+        "step": "yaz",
+        "skill": "table-xlsx-write 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 304
+      }
+    ]
+  },
+  "events": [
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 1,
+      "at": "2026-12-13T04:37:33.428Z",
+      "event": "run_started",
+      "plan": "020-04-pompa-enerji",
+      "plan_version": "0.1.0"
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 2,
+      "at": "2026-12-13T04:37:33.450Z",
+      "event": "step_started",
+      "step": "oku",
+      "skill": "csv-table-read",
+      "skill_version": "0.1.0",
+      "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 3,
+      "at": "2026-12-13T04:37:33.450Z",
+      "event": "attempt_started",
+      "step": "oku",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 4,
+      "at": "2026-12-13T04:37:33.729Z",
+      "event": "attempt_finished",
+      "step": "oku",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 5,
+      "at": "2026-12-13T04:37:33.729Z",
+      "event": "step_finished",
+      "step": "oku",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 279
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 6,
+      "at": "2026-12-13T04:37:33.729Z",
+      "event": "step_started",
+      "step": "hesapla",
+      "skill": "pump-power-calc",
+      "skill_version": "0.1.0",
+      "archive_sha256": "c1b2fa20972c24e2ec95acaf221768d9b6badeadf5b439f8676730acc41c8469",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 7,
+      "at": "2026-12-13T04:37:33.729Z",
+      "event": "attempt_started",
+      "step": "hesapla",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 8,
+      "at": "2026-12-13T04:37:34.028Z",
+      "event": "attempt_finished",
+      "step": "hesapla",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 9,
+      "at": "2026-12-13T04:37:34.028Z",
+      "event": "step_finished",
+      "step": "hesapla",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 299
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 10,
+      "at": "2026-12-13T04:37:34.029Z",
+      "event": "step_started",
+      "step": "yaz",
+      "skill": "table-xlsx-write",
+      "skill_version": "0.1.0",
+      "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 11,
+      "at": "2026-12-13T04:37:34.029Z",
+      "event": "attempt_started",
+      "step": "yaz",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 12,
+      "at": "2026-12-13T04:37:34.332Z",
+      "event": "attempt_finished",
+      "step": "yaz",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 13,
+      "at": "2026-12-13T04:37:34.332Z",
+      "event": "step_finished",
+      "step": "yaz",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 304
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 14,
+      "at": "2026-12-13T04:37:34.333Z",
+      "event": "output_written",
+      "output": "tablo",
+      "file": "tablo.json"
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 15,
+      "at": "2026-12-13T04:37:34.333Z",
+      "event": "output_written",
+      "output": "calisma_kitabi",
+      "file": "pompa-enerji.xlsx"
+    },
+    {
+      "run_id": "run-20261213T043733Z-f062be63",
+      "seq": 16,
+      "at": "2026-12-13T04:37:34.333Z",
+      "event": "run_finished",
+      "status": "completed"
+    }
+  ],
+  "worker_starts": 3,
+  "resources": {
+    "workers_cpu_ms": 394,
+    "workers_max_rss_kb": 20712,
+    "executor_cpu_ms": 187,
+    "executor_max_rss_kb": 27576,
+    "output_bytes": 5465,
+    "external_calls": 0
+  }
+}

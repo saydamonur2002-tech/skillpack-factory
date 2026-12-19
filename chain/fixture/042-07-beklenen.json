@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: şube, ürün, kasa, raf ve personel kodları, tarihler, tutarlar, fiyatlar, adetler ve müşteri sayıları gerçek değer değildir; gerçek bir market zincirinin verisinden alınmamıştır. csv-table-read (ayraç virgül): fiyat 8 satır, maliyet 8 satır, hücreler metin. table-join left fiyat, right maliyet, keys [urun], iç birleşim: sütunlar urun, reyon, satis_fiyati, ardından birim_maliyet; satırlar fiyat sırasıyla. Sınır durumu: U-19 (Şarküteri) maliyet tablosunda yok, düşer; U-17 yalnız maliyette, düşer. Kalan 7 ürün: U-11, U-12, U-13, U-14, U-15, U-16, U-18. table-column-subtract marj = satis_fiyati − birim_maliyet, kesir basamağı iki işlenenin büyüğü: U-11 24.90 − 18.40 = 6.50; U-12 16.00 − 16.50 = -0.50 (eksi marj); U-13 7.5 − 4.80 = 2.70; U-14 39.90 − 26 = 13.90; U-15 3.00 − 2.1 = 0.90; U-16 32.00 − 27.00 = 5.00; U-18 11.25 − 11.25 = 0.00 (sıfır marj, -0 yazılmaz). table-column-divide marj_orani = marj / satis_fiyati, 4 basamak half_up: U-11 6.50/24.90 = 65/249 = 0.261044… → 0.2610 (tam bölünmez); U-12 -0.50/16.00 = -1/32 = -0.03125 → tam yarı, sıfırdan uzağa → -0.0313 (sınır durumu); U-13 2.70/7.5 = 0.36 → 0.3600; U-14 13.90/39.90 = 139/399 = 0.348370… → 0.3484 (tam bölünmez); U-15 0.90/3.00 = 0.3 → 0.3000; U-16 5.00/32.00 = 5/32 = 0.15625 → tam yarı, half_up → 0.1563 (half_even 0.1562 verirdi); U-18 0.00/11.25 = 0 → 0.0000. table-xlsx-write: sayfa Ürün marjı, başlık ve 7 satır; satis_fiyati, birim_maliyet, marj, marj_orani sayı hücresi; urun, reyon metin.",
+  "sayfa": "Ürün marjı",
+  "columns": [
+    "urun",
+    "reyon",
+    "satis_fiyati",
+    "birim_maliyet",
+    "marj",
+    "marj_orani"
+  ],
+  "rows": [
+    [
+      "U-11",
+      "Bakliyat",
+      "24.90",
+      "18.40",
+      "6.50",
+      "0.2610"
+    ],
+    [
+      "U-12",
+      "Temizlik",
+      "16.00",
+      "16.50",
+      "-0.50",
+      "-0.0313"
+    ],
+    [
+      "U-13",
+      "Manav",
+      "7.5",
+      "4.80",
+      "2.70",
+      "0.3600"
+    ],
+    [
+      "U-14",
+      "Kahvaltılık",
+      "39.90",
+      "26",
+      "13.90",
+      "0.3484"
+    ],
+    [
+      "U-15",
+      "Fırın",
+      "3.00",
+      "2.1",
+      "0.90",
+      "0.3000"
+    ],
+    [
+      "U-16",
+      "İçecek",
+      "32.00",
+      "27.00",
+      "5.00",
+      "0.1563"
+    ],
+    [
+      "U-18",
+      "Atıştırmalık",
+      "11.25",
+      "11.25",
+      "0.00",
+      "0.0000"
+    ]
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı (kesir hesabıyla denetlendi). Bütün veriler uydurma örnektir: tank, pompa, istasyon, ürün ve belge kodları, tarihler, litreler, sıcaklıklar, katsayılar, fiyatlar ve vergi tutarları gerçek değer değildir. Cetvel uydurma dik silindir benzeridir (cm → litre): (0, 0), (10, 1180) dipteki bombe 118 L/cm; (50, 6100), (100, 12250), (150, 18400), (200, 24550) sabit kesit 123 L/cm; (250, 30650) üstte 122 L/cm. csv-table-read: 8 satır, hücreler metin. tank-strapping-lookup (level_column seviye_cm, output_column litre, decimals 1, half_up): 0 ilk noktaya eşit (alt sınır) → 0.0. 5.5: 0 + 5.5 · 1180 / 10 = 649 → 649.0. 37.25: 1180 + 27.25 · 4920 / 40 = 1180 + 3351.75 = 4531.75 → tam yarı, half_up → 4531.8 (sınır durumu). 100 noktaya eşit → 12250.0. 150.0 noktaya sayısal değerce eşit (150) → 18400.0; seviye hücresi 150.0 olarak aynen kalır. 123.4: 12250 + 23.4 · 6150 / 50 = 12250 + 2878.2 = 15128.2 → 15128.2. 212.5: 24550 + 12.5 · 6100 / 50 = 24550 + 1525 = 26075 → 26075.0. 250 son noktaya eşit (üst sınır) → 30650.0. Aralık dışı seviye yok (cetvel dışı seviye bütün girdiyi geçersiz yapardı). table-xlsx-write: sayfa Tank kalibrasyon, başlık ve 8 satır; seviye_cm ve litre sayı hücresi, tarih ve tank metin.",
+  "sayfa": "Tank kalibrasyon",
+  "columns": [
+    "tarih",
+    "tank",
+    "seviye_cm",
+    "litre"
+  ],
+  "rows": [
+    [
+      "2026-12-01",
+      "T-1",
+      "0",
+      "0.0"
+    ],
+    [
+      "2026-12-02",
+      "T-1",
+      "5.5",
+      "649.0"
+    ],
+    [
+      "2026-12-03",
+      "T-1",
+      "37.25",
+      "4531.8"
+    ],
+    [
+      "2026-12-04",
+      "T-1",
+      "100",
+      "12250.0"
+    ],
+    [
+      "2026-12-05",
+      "T-1",
+      "150.0",
+      "18400.0"
+    ],
+    [
+      "2026-12-06",
+      "T-1",
+      "123.4",
+      "15128.2"
+    ],
+    [
+      "2026-12-07",
+      "T-1",
+      "212.5",
+      "26075.0"
+    ],
+    [
+      "2026-12-08",
+      "T-1",
+      "250",
+      "30650.0"
+    ]
+  ]
+}

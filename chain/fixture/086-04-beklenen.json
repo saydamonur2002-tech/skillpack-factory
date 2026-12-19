@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (kısa kodlar gerçek kitap, yazar, yayınevi, matbaa ya da kişi değildir); çıktı dağıtım ya da iade sözleşmesi, fatura ya da ticari karar değildir. csv-table-read (ayraç virgül): satış 6 satır (KT-41…KT-46), iade 6 satır (KT-42, KT-41, KT-43, KT-46, KT-48, KT-44). table-join (keys [kitap], iç birleşim, sol = satış): sütunlar kitap, satis_adet, iade_adet; satırlar satış sırasıyla. KT-45 (1500 satış) iade tablosunda yok → DÜŞER (sınır durumu: iadesi olmayan kitap, oranı 0 olarak raporlanmaz, tabloda hiç görünmez); KT-48 satış tablosunda yok → düşer. Kalan sıra KT-41, KT-42, KT-43, KT-44, KT-46. table-column-divide (iade_orani = iade_adet / satis_adet, 4 basamak half_up, tam 4 kesir basamağıyla yazılır): KT-41 96/1200 = 2/25 = 0.08 → 0.0800; KT-42 10/320 = 1/32 = 0.03125, 5. kesir basamağında tam yarı → half_up 0.0313 (sınır durumu: yuvarlama); KT-43 0/850 = 0 → 0.0000 (sınır durumu: sıfır iade; pay sıfır geçerli, payda sıfır değil); KT-44 40/640 = 1/16 = 0.0625 → 0.0625; KT-46 127/410 = 0.309756… → 0.3098. Bütün paydalar sıfırdan büyüktür. table-xlsx-write: sayfa İade oranı, başlık ve 5 satır; satis_adet, iade_adet, iade_orani sayı hücresi, kitap metin.",
+  "sayfa": "İade oranı",
+  "columns": [
+    "kitap",
+    "satis_adet",
+    "iade_adet",
+    "iade_orani"
+  ],
+  "rows": [
+    [
+      "KT-41",
+      "1200",
+      "96",
+      "0.0800"
+    ],
+    [
+      "KT-42",
+      "320",
+      "10",
+      "0.0313"
+    ],
+    [
+      "KT-43",
+      "850",
+      "0",
+      "0.0000"
+    ],
+    [
+      "KT-44",
+      "640",
+      "40",
+      "0.0625"
+    ],
+    [
+      "KT-46",
+      "410",
+      "127",
+      "0.3098"
+    ]
+  ]
+}

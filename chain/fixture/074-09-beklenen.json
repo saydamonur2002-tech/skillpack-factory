@@ -1,0 +1,38 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): 8 satır, hücreler metin. schedule-conflict-check resource gozetmen, job sinav, aralık [baslangic, bitis): OU-03: SN-11 [09:00, 11:00), SN-13 [11:00, 12:30), SN-18 [14:00, 16:00) (2027-01-11). SN-11 bitişi = SN-13 başlangıcı (11:00): uç uca değme, çakışma DEĞİL (sınır durumu); SN-13 ile SN-18 arasında boşluk var. OU-07 (2027-01-11): SN-12 [10:00, 12:00), SN-15 [11:30, 13:00), SN-16 [11:45, 12:15): üçü birbiriyle çakışır (ortak kesişim [11:45, 12:00)). SN-12/SN-15: başlangıçların büyüğü 11:30, bitişlerin küçüğü 12:00 → 30 dk; SN-12/SN-16: 11:45–12:00 → 15 dk; SN-15/SN-16: 11:45–12:15 → 30 dk. OU-12: SN-14 2027-01-11 [10:00, 12:00) ile SN-17 2027-01-12 [09:00, 10:30) farklı günde, çakışmaz. SN-14 OU-07'nin SN-12'siyle aynı saatte ama gözetmen farklı, çakışmaz. Çıkış sütunları gozetmen, job_a, job_b, overlap_start, overlap_end, overlap_minutes (ders sütunu yeni tabloda yok); job_a tabloda önce gelen satır; sıra job_a satır sırası (SN-12 satır 2, SN-15 satır 5), eşitlikte job_b satır sırası (SN-15 satır 5, SN-16 satır 6): (SN-12, SN-15), (SN-12, SN-16), (SN-15, SN-16). Çizelge uydurmadır; veriler uydurma örnektir. Çıktı resmî sınav programı ya da görevlendirme değildir. table-xlsx-write: sayfa Sinav cakisma, başlık satırı ve 3 satır; overlap_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Sinav cakisma",
+  "columns": [
+    "gozetmen",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "OU-07",
+      "SN-12",
+      "SN-15",
+      "2027-01-11 11:30",
+      "2027-01-11 12:00",
+      "30"
+    ],
+    [
+      "OU-07",
+      "SN-12",
+      "SN-16",
+      "2027-01-11 11:45",
+      "2027-01-11 12:00",
+      "15"
+    ],
+    [
+      "OU-07",
+      "SN-15",
+      "SN-16",
+      "2027-01-11 11:45",
+      "2027-01-11 12:15",
+      "30"
+    ]
+  ]
+}

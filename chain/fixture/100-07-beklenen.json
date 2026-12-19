@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veri uydurmadır; TRL değerleri ve hedefler gerçek değildir; bu çıktı resmî rapor ya da teşvik başvurusu değildir. csv-table-read: trl 6 satır, hedef 6 satır, hücreler metin. table-join (left trl, right hedef, keys [proje], iç birleşim): sütunlar proje, alan, trl, ardından sağın anahtar olmayan sütunu hedef_trl (ad çakışması yok); satırlar sol sırasıyla PJ-11, PJ-12, PJ-13, PJ-14, PJ-17. Sınır durumu: PJ-16 hedef tablosunda yok, iç birleşimde sessizce DÜŞER (raporda görünmez); sağdaki PJ-18 solda yok, o da düşer. Hedef tablosu farklı sırada olsa da çıkış sol sırasıdır. Sapma: table-threshold-flag yalnız sabit eşik aldığından satır başına hedef karşılaştırması için table-column-subtract eklendi: fark = trl − hedef_trl, tam sayı işlenenler → kesir basamağı yok: PJ-11 4 − 5 = -1; PJ-12 6 − 6 = 0; PJ-13 3 − 6 = -3; PJ-14 7 − 6 = 1; PJ-17 8 − 8 = 0. table-threshold-flag (column fark, yalnız lower 0, dahil): -1 < 0 → low; 0 = eşik → ok (TRL hedefe tam eşit, sınır durumu, PJ-12 ve PJ-17); -3 → low; 1 → ok (upper yok, high yazılmaz). table-xlsx-write: sayfa TRL, başlık ve 5 satır; trl, hedef_trl, fark sayı hücresi; proje, alan, durum metin.",
+  "sayfa": "TRL",
+  "columns": [
+    "proje",
+    "alan",
+    "trl",
+    "hedef_trl",
+    "fark",
+    "durum"
+  ],
+  "rows": [
+    [
+      "PJ-11",
+      "malzeme",
+      "4",
+      "5",
+      "-1",
+      "low"
+    ],
+    [
+      "PJ-12",
+      "yazilim",
+      "6",
+      "6",
+      "0",
+      "ok"
+    ],
+    [
+      "PJ-13",
+      "sensor",
+      "3",
+      "6",
+      "-3",
+      "low"
+    ],
+    [
+      "PJ-14",
+      "enerji",
+      "7",
+      "6",
+      "1",
+      "ok"
+    ],
+    [
+      "PJ-17",
+      "optik",
+      "8",
+      "8",
+      "0",
+      "ok"
+    ]
+  ]
+}

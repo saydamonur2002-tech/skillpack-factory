@@ -1,0 +1,86 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: tesisat kodları, ölçüm noktaları, dirençler ve sınır değerler gerçek ya da yönetmelik değeri değildir. csv-table-read: ölçüm 8 satır, sınır 4 satır, hücreler metin. table-join (left ölçüm, right sınır, keys [tesisat_kodu], iç birleşim): sütunlar tesisat_kodu, nokta, olcum_tarihi, direnc_ohm, tesisat_adi, sinir_ohm; satırlar ölçüm sırasıyla. TS-E/N1 sınır tablosunda yok, DÜŞER (7 satır kalır); TS-D (Jeneratör odası) ölçümü olmadığı için görünmez. table-column-subtract fark_ohm = direnc_ohm − sinir_ohm, kesin, kesir basamağı iki işlenenin büyüğü: TS-A/N1 1.84 − 2.5 = -0.66; TS-A/N2 2.50 − 2.5 = 0.00 (sınır durumu, ölçüm sınıra tam eşit; negatif sıfır yok); TS-B/N1 6.35 − 6 = 0.35; TS-C/N1 9.7 − 15 = -5.3; TS-B/N2 4.1 − 6 = -1.9; TS-C/N2 15.01 − 15 = 0.01; TS-A/N3 2.6 − 2.5 = 0.1. table-threshold-flag fark_ohm, yalnız upper 0 (dahil): fark > 0 → high (TS-B/N1, TS-C/N2, TS-A/N3); fark ≤ 0 → ok (TS-A/N1, TS-A/N2 eşit = eşik → ok, TS-C/N1, TS-B/N2). table-xlsx-write: sayfa 'Topraklama', başlık ve 7 satır; direnc_ohm, sinir_ohm, fark_ohm sayı hücresi, diğerleri metin.",
+  "sayfa": "Topraklama",
+  "columns": [
+    "tesisat_kodu",
+    "nokta",
+    "olcum_tarihi",
+    "direnc_ohm",
+    "tesisat_adi",
+    "sinir_ohm",
+    "fark_ohm",
+    "durum"
+  ],
+  "rows": [
+    [
+      "TS-A",
+      "N1",
+      "2026-11-03",
+      "1.84",
+      "Trafo köşkü",
+      "2.5",
+      "-0.66",
+      "ok"
+    ],
+    [
+      "TS-A",
+      "N2",
+      "2026-11-03",
+      "2.50",
+      "Trafo köşkü",
+      "2.5",
+      "0.00",
+      "ok"
+    ],
+    [
+      "TS-B",
+      "N1",
+      "2026-11-05",
+      "6.35",
+      "Ana dağıtım panosu",
+      "6",
+      "0.35",
+      "high"
+    ],
+    [
+      "TS-C",
+      "N1",
+      "2026-11-06",
+      "9.7",
+      "Paratoner hattı",
+      "15",
+      "-5.3",
+      "ok"
+    ],
+    [
+      "TS-B",
+      "N2",
+      "2026-11-05",
+      "4.1",
+      "Ana dağıtım panosu",
+      "6",
+      "-1.9",
+      "ok"
+    ],
+    [
+      "TS-C",
+      "N2",
+      "2026-11-06",
+      "15.01",
+      "Paratoner hattı",
+      "15",
+      "0.01",
+      "high"
+    ],
+    [
+      "TS-A",
+      "N3",
+      "2026-11-04",
+      "2.6",
+      "Trafo köşkü",
+      "2.5",
+      "0.1",
+      "high"
+    ]
+  ]
+}

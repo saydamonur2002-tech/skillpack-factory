@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 6 satır (segment, siparis_tutari, siklik, marj, tutma), hücreler metin. clv-calc d = 0.09 (uydurma iskonto oranı), 2 basamak half_up; m = tutar·sıklık·marj, CLV = m·r/(1 + d − r); girdi sütunları aynen kalır, clv en sona eklenir, satır sırası değişmez. SG-1: m = 250·4·0.3 = 300; çarpan 0.8/(1.09 − 0.8) = 0.8/0.29 = 80/29; CLV = 24000/29 = 827.586… → 827.59. SG-2: r = 0 (sınır) → CLV 0 → 0.00. SG-3: marj 0 (sınır) → m = 0 → 0.00. SG-4: marj 1 (sınır; marj sipariş cirosunun tamamı), sıklık 2.4 (tam sayı değil): m = 40·2.4·1 = 96; çarpan 0.6/0.49 = 60/49; CLV = 5760/49 = 117.5510… → 117.55. SG-5: yüksek elde tutma r = 0.96: m = 320·12·0.25 = 960; çarpan 0.96/0.13 = 96/13 = 7.3846…; CLV = 92160/13 = 7089.2307… → 7089.23. SG-6: m = 75·2·0.3 = 45; çarpan 0.69/0.4 = 1.725; CLV = 77.625 → 3. basamakta tam yarı, sıfırdan uzağa → 77.63 (half_even olsaydı 77.62). Payda 1 + d − r her satırda > 0. Sonuç basit bir model hesabıdır, gelecekteki geliri öngörmez. table-xlsx-write sayfa CLV; siparis_tutari, siklik, marj, tutma, clv sayı hücresi, segment metin. Veriler uydurma örnektir (kampanya ve kanal kodları, sayılar gerçek değil). Hiçbir çıktı reklam bütçesi kararı, istatistik danışmanlığı, denetlenmiş kampanya raporu ya da yatırım tavsiyesi değildir.",
+  "sayfa": "CLV",
+  "columns": [
+    "segment",
+    "siparis_tutari",
+    "siklik",
+    "marj",
+    "tutma",
+    "clv"
+  ],
+  "rows": [
+    [
+      "SG-1",
+      "250",
+      "4",
+      "0.3",
+      "0.8",
+      "827.59"
+    ],
+    [
+      "SG-2",
+      "180",
+      "6",
+      "0.4",
+      "0",
+      "0.00"
+    ],
+    [
+      "SG-3",
+      "90",
+      "3",
+      "0",
+      "0.7",
+      "0.00"
+    ],
+    [
+      "SG-4",
+      "40",
+      "2.4",
+      "1",
+      "0.6",
+      "117.55"
+    ],
+    [
+      "SG-5",
+      "320",
+      "12",
+      "0.25",
+      "0.96",
+      "7089.23"
+    ],
+    [
+      "SG-6",
+      "75",
+      "2",
+      "0.3",
+      "0.69",
+      "77.63"
+    ]
+  ]
+}

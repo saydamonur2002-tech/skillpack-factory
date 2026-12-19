@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (gerçek kira, depozito, gider, mülk değeri, tarih değildir); kiracı ve bölüm adları yerine kod kullanıldı. csv-table-read (ayraç virgül): 8 satır, hücreler metin. table-group-sum keys [kiraci, depozito], sum_columns [kesinti]; çıkış sütunları kiraci, depozito, kesinti; gruplar ilk görülme sırasıyla K01, K02, K03, K04 (K01 satırları ardışık değil). K01: 2500 + 750.50 = 3250.50 (kesir basamağı gruptaki en çok, 2). K02: 0 (tek satır, kesinti yok). K03: 1800 + 945.25 + 10000 = 12745.25. K04: 350 + 1200.75 = 1550.75. table-column-subtract iade = depozito − kesinti, kesir basamağı iki işlenenin büyüğü: K01 15000 − 3250.50 = 11749.50; K02 20000 − 0 = 20000; K03 12000 − 12745.25 = −745.25 (sınır durumu: kesinti depozitoyu aşar, eksi iade = kiracıdan alacak); K04 18000 − 1550.75 = 16449.25. kalem sütunu gruplamada düşer. table-xlsx-write: sayfa Depozito, başlık ve 4 satır; depozito, kesinti, iade sayı hücresi.",
+  "sayfa": "Depozito",
+  "columns": [
+    "kiraci",
+    "depozito",
+    "kesinti",
+    "iade"
+  ],
+  "rows": [
+    [
+      "K01",
+      "15000",
+      "3250.50",
+      "11749.50"
+    ],
+    [
+      "K02",
+      "20000",
+      "0",
+      "20000"
+    ],
+    [
+      "K03",
+      "12000",
+      "12745.25",
+      "-745.25"
+    ],
+    [
+      "K04",
+      "18000",
+      "1550.75",
+      "16449.25"
+    ]
+  ]
+}

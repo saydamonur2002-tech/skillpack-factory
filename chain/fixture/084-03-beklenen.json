@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Kalemler ve tutarlar uydurmadır; çıktı ticari karar değildir. csv-table-read: bütçe 6 satır, gerçekleşen 6 satır, hücreler metin. table-join left bütçe, right gerçekleşen, keys [kalem], iç birleşim: sütunlar kalem, butce, gerceklesen; satırlar sol sırasıyla. ulasim (bütçe 6400.00) gerçekleşen tablosunda yok → iç birleşimde DÜŞER (sıfır gerçekleşen ya da −100 % sapma olarak raporlanmaz, tabloda hiç görünmez); danismanlik (gerçekleşen 1800.00) bütçede yok → kullanılmaz, düşer. Kalan sıra: salon, ikram, ses-isik, baski, guvenlik. table-column-subtract sapma = gerceklesen − butce, iki işlenen 2 kesir basamaklı → 2 basamak: salon 20000.00 − 20000.00 = 0.00 (sıfır sapma, eksi işaretsiz); ikram 9200.00 − 8000.00 = 1200.00; ses-isik 10800.00 − 12000.00 = −1200.00 (eksi sapma); baski 3470.00 − 3000.00 = 470.00; guvenlik 1753.10 − 2000.00 = −246.90 (eksi sapma). table-column-divide sapma_orani = sapma / butce, 4 basamak, half_up (tam yarıda sıfırdan uzağa): salon 0.00 / 20000.00 = 0 → 0.0000; ikram 1200 / 8000 = 0.15 → 0.1500; ses-isik −1200 / 12000 = −0.1 → −0.1000; baski 470 / 3000 = 0.156666… → 0.1567 (tam çıkmayan bölme, yukarı yuvarlanır); guvenlik −246.90 / 2000 = −0.12345 kesin → tam yarı → half_up sıfırdan uzağa → −0.1235 (sınır). Oran kesir olarak verilir (yüzde değil). table-xlsx-write: sayfa 'Butce sapmasi', butce, gerceklesen, sapma, sapma_orani sayı hücresi, kalem metin.",
+  "sayfa": "Butce sapmasi",
+  "columns": [
+    "kalem",
+    "butce",
+    "gerceklesen",
+    "sapma",
+    "sapma_orani"
+  ],
+  "rows": [
+    [
+      "salon",
+      "20000.00",
+      "20000.00",
+      "0.00",
+      "0.0000"
+    ],
+    [
+      "ikram",
+      "8000.00",
+      "9200.00",
+      "1200.00",
+      "0.1500"
+    ],
+    [
+      "ses-isik",
+      "12000.00",
+      "10800.00",
+      "-1200.00",
+      "-0.1000"
+    ],
+    [
+      "baski",
+      "3000.00",
+      "3470.00",
+      "470.00",
+      "0.1567"
+    ],
+    [
+      "guvenlik",
+      "2000.00",
+      "1753.10",
+      "-246.90",
+      "-0.1235"
+    ]
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. Debi, doz, ürün etkin madde oranı (%11.5) ve yoğunluğu (1.19 kg/L) uydurma örnektir. csv-table-read (ayraç virgül): 6 satır, hücreler metin. chlorine-dose-calc (flow_unit m3/h → Q_gün = Q × 24; kg/gün = Q_gün × doz / 1000; L/saat = kg/gün / 0.115 / 1.19 / 24, kesin kg/gün'den; decimals 2 half_up): Giris: 250 × 24 = 6000; 6000 × 1.8 / 1000 = 10.8 → 10.80; 10.8 / 0.115 = 93.913…; / 1.19 = 78.9185…; / 24 = 3.28827… → 3.29. Depo-1: 80 × 24 = 1920; × 0.6 / 1000 = 1.152 → 1.15; 1.152 / 0.115 / 1.19 / 24 = 0.350749… → 0.35. Depo-2: debi 0 → 0.00 ve 0.00 (sınır durumu). Hat-A: 45.5 × 24 = 1092; × 2.25 / 1000 = 2.457 → 2.46; 2.457 / 0.115 / 1.19 / 24 = 0.748081… → 0.75. Hat-B: doz 0 → 0.00 ve 0.00 (sınır durumu). Hat-C: 21.5 × 24 = 516; × 1.25 / 1000 = 0.645 → tam yarı, half_up 0.65 (half_even 0.64 verirdi); L/saat yazılan 0.65'ten değil kesin 0.645'ten: 0.645 / 0.115 / 1.19 / 24 = 0.196382… → 0.20. Sütunlar nokta, debi_m3h, doz_mg_l, chlorine_kg_per_day, product_l_per_h; satır sırası aynı. table-xlsx-write: sayfa Klor dozu, başlık ve 6 satır; nokta metin, diğer dört sütun sayı hücresi.",
+  "sayfa": "Klor dozu",
+  "columns": [
+    "nokta",
+    "debi_m3h",
+    "doz_mg_l",
+    "chlorine_kg_per_day",
+    "product_l_per_h"
+  ],
+  "rows": [
+    [
+      "Giris",
+      "250",
+      "1.8",
+      "10.80",
+      "3.29"
+    ],
+    [
+      "Depo-1",
+      "80",
+      "0.6",
+      "1.15",
+      "0.35"
+    ],
+    [
+      "Depo-2",
+      "0",
+      "1.2",
+      "0.00",
+      "0.00"
+    ],
+    [
+      "Hat-A",
+      "45.5",
+      "2.25",
+      "2.46",
+      "0.75"
+    ],
+    [
+      "Hat-B",
+      "120",
+      "0",
+      "0.00",
+      "0.00"
+    ],
+    [
+      "Hat-C",
+      "21.5",
+      "1.25",
+      "0.65",
+      "0.20"
+    ]
+  ]
+}

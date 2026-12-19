@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı (sözleşmedeki ln/exp işlem sırasıyla, prec 50 ROUND_HALF_EVEN bağlamında kendi küçük decimal hesabımla). Veriler uydurma örnektir: bölme ve örnek alan kodları, ağaç/tomruk numaraları, çaplar, boylar, açılar, mesafeler, katsayılar ve odun/kömür ağırlıkları gerçek değer değildir; hiçbir resmî tablodan değer alınmamıştır. Katsayılar a = 0.00006, b = 1.9, c = 0.95 uydurmadır, hiçbir türün denklemi değildir. csv-table-read: 7 satır. tree-volume-table decimals 4; her satırda La = ln a, Ld = ln d, Lh = ln h, x1 = b×Ld, x2 = c×Lh, s1 = La + x1, s2 = s1 + x2, V50 = exp(s2), sonra half_up: A-01 d 24, h 17.5: V50 = 0.38145099835048623190074827780522975396225734292750 → 0.3815. A-02 d 31.5, h 21: V50 = 0.76041317445699178943480930977675430481526520030474 → 0.7604. A-03 d 18, h 13.2: V50 = 0.16893290282020718448126901448902696051379372557647 → 0.1689. A-04 d 42, h 24.5: V50 = 1.5206619609333674405141998583322470529666030824924 → 1.5207. A-05 ve A-06 d 27, h 19: V50 = 0.51589144160247173387676330168743239314971702172285 → 0.5159. A-07 (sınır: ince ağaç) d 12, h 9.5: V50 = 0.057204875256649260061866905960739605089533320054049 → 0.0572. (Kaba denetim A-04: 42^1.9 ≈ 1214, 24.5^0.95 ≈ 20.9; 0.00006 × 1218 × 20.8 ≈ 1.52.) Hiçbir V50 beşinci kesir basamağında tam yarıda değil. table-group-sum keys [bolme], sum_columns [volume_m3]; anahtar metin olarak karşılaştırılır, harf duyarlıdır (sınır durumu: A-06'nın bölme kodu küçük harfli 'b-05', 'B-05' ile aynı grup DEĞİLDİR, ayrı grup olur). İlk görülme sırası B-02, B-05, b-05, B-09: B-02 = 0.3815 + 0.7604 + 0.1689 = 1.3108; B-05 = 1.5207 + 0.5159 = 2.0366; b-05 = 0.5159; B-09 = 0.0572. table-xlsx-write: sayfa 'Ağaç hacmi', başlık ve 4 satır; volume_m3 sayı hücresi.",
+  "sayfa": "Ağaç hacmi",
+  "columns": [
+    "bolme",
+    "volume_m3"
+  ],
+  "rows": [
+    [
+      "B-02",
+      "1.3108"
+    ],
+    [
+      "B-05",
+      "2.0366"
+    ],
+    [
+      "b-05",
+      "0.5159"
+    ],
+    [
+      "B-09",
+      "0.0572"
+    ]
+  ]
+}

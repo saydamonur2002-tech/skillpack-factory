@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (gerçek kira, depozito, gider, mülk değeri, tarih değildir); kiracı ve bölüm adları yerine kod kullanıldı. csv-table-read (ayraç virgül): 6 satır, hücreler metin. table-allocate-by-weight (weight_column m2, amount 8437.50, decimals 2, output_column pay_tl): W = 85 + 110 + 110 + 72.5 + 140 + 62.5 = 580; U = 8437.50 × 100 = 843750 kuruş. Kotalar q = 843750 × w / 580: D1 85 → 123653 1/58 (b 123653, r 1/58 ≈ 0.017); D2 110 → 160021 16/29 (b 160021, r 16/29 ≈ 0.552); D3 110 → aynı, 160021 16/29; D4 72.5 → 105468 3/4 (r 0.75); D5 140 → 203663 23/29 (r ≈ 0.793); D6 62.5 → 90921 39/116 (r ≈ 0.336). Σb = 843747, L = 3. Kalan sırası: D5 (23/29), D4 (3/4), sonra D2 ve D3 eşit (16/29) → eşitlikte tablo sırasında önce gelen D2 üçüncü birimi alır, D3 almaz (sınır durumu: aynı m²'li iki bölümün payı 1 kuruş farklı). Paylar: D1 1236.53, D2 1600.22, D3 1600.21, D4 1054.69, D5 2036.64, D6 909.21; denetim 1236.53 + 1600.22 + 1600.21 + 1054.69 + 2036.64 + 909.21 = 8437.50 (tam tutar). Sütunlar ve satır sırası aynen kalır, pay_tl sona eklenir, her pay tam 2 kesir basamağıyla. table-xlsx-write: sayfa Ortak gider, başlık ve 6 satır; m2 ve pay_tl sayı hücresi, bolum metin.",
+  "sayfa": "Ortak gider",
+  "columns": [
+    "bolum",
+    "m2",
+    "pay_tl"
+  ],
+  "rows": [
+    [
+      "D1",
+      "85",
+      "1236.53"
+    ],
+    [
+      "D2",
+      "110",
+      "1600.22"
+    ],
+    [
+      "D3",
+      "110",
+      "1600.21"
+    ],
+    [
+      "D4",
+      "72.5",
+      "1054.69"
+    ],
+    [
+      "D5",
+      "140",
+      "2036.64"
+    ],
+    [
+      "D6",
+      "62.5",
+      "909.21"
+    ]
+  ]
+}

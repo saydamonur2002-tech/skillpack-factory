@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (temsilci, takım, çağrı, kuyruk, süre ve puan değerleri gerçek değildir); çıktı resmî personel planı, iş sözleşmesi, performans değerlendirmesi ya da hizmet seviyesi taahhüdü değildir. Taramadan sapma: tarama csv-table-read → table-group-count → table-column-divide → table-threshold-flag → table-xlsx-write diyor; tek group-count pay ile paydayı aynı tabloda veremez ve kuyruk başına toplam değiştiği için sabit payda kullanılamaz, bu yüzden iki dal kuruldu: say_tum (bütün satırlar) ve table-filter-rows (sonuc eq 'terk', text, birebir) → say_terk, sonra table-join. csv-table-read 12 satır, hücreler metin. say_tum keys [kuyruk] → toplam, ilk görülme sırası KY-2 3, KY-1 4, KY-3 4+1 = 5. suz 4 satır bırakır (CG-61 KY-2, CG-66 KY-3, CG-68 KY-1, CG-71 KY-2); say_terk sırası KY-2 2, KY-3 1, KY-1 1. table-join (iç birleşim, left say_tum, keys [kuyruk]): sütunlar kuyruk, toplam, terk; satırlar sol sırasıyla KY-2, KY-1, KY-3; her kuyruğun en az bir terk çağrısı olduğundan düşen yok (terk sayısı 0 olan kuyruk olsaydı düşerdi). table-column-divide terk_orani = terk / toplam, 4 basamak half_up: KY-2 2/3 = 0.66666… → 0.6667; KY-1 1/4 = 0.25 → 0.2500; KY-3 1/5 = 0.2 → 0.2000. table-threshold-flag terk_orani, yalnız upper 0.25 (uydurma eşik, dahil; karşılaştırma yuvarlanmış 4 basamaklı değerle sayısal): KY-2 0.6667 > 0.25 → high; KY-1 0.2500 = üst eşik → ok (sınır durumu); KY-3 0.2000 → ok (lower yok, low yazılmaz). table-xlsx-write sayfa 'Terk oranı', toplam, terk, terk_orani sayı hücresi, kuyruk ve durum metin.",
+  "sayfa": "Terk oranı",
+  "columns": [
+    "kuyruk",
+    "toplam",
+    "terk",
+    "terk_orani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "KY-2",
+      "3",
+      "2",
+      "0.6667",
+      "high"
+    ],
+    [
+      "KY-1",
+      "4",
+      "1",
+      "0.2500",
+      "ok"
+    ],
+    [
+      "KY-3",
+      "5",
+      "1",
+      "0.2000",
+      "ok"
+    ]
+  ]
+}

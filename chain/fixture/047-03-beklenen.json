@@ -1,0 +1,61 @@
+{
+  "aciklama": "Elle hesaplandı ve kendi küçük hesabımla (kurallar sözleşmeden yeniden yazıldı) denetlendi. Bu bir yorum ya da hukuki değerlendirme aracı değildir; yalnız sözleşmedeki aritmetik kuralları uygular, günlük ve haftalık dinlenme denetlenmez, gün takvim günüyle yaklaşıklanır. Veriler uydurma örnektir; kodlar, ölçüler, ağırlıklar, tarihler ve fiyatlar gerçek değer değildir. csv-table-read: 12 satır; arac sütunu adı geçmediği için denetlenmez ve çıktıya taşınmaz. Sınırlar: max_continuous 270, break_full 45, split 15 + 30, daily_max 540, daily_ext 600, ext_per_week 2, weekly_max 3360, fortnight_max 5400. Sürücüler ilk görülme sırasıyla: S-7 (1. satır), S-3. Mola sayacı (girdi sırasıyla, sürücü başına): S-7: drive 200 (2026-12-02) → c = 200; tarih değişir ama sayaç sıfırlanmaz (arada rest yok, gece yarısını geçen sefer); drive 100 (2026-12-03) → c = 300 > 270 → ihlal ilk aşılan kaydın tarihi 2026-12-03'e yazılır (12-02 ok); break 45 → sıfırla. S-3: drive 250 → c = 250; break 15 (< 45, ≥ 15) → ilk parça; drive 20 → c = 270 (= sınır, ihlal değil); break 30 (ilk parça var, ≥ 30) → bölünmüş mola, sıfırla; drive 270 → c = 270 (= sınır); break 45 → sıfırla; drive 50 → c = 50; rest 600 → sıfırla; drive 240 (2026-12-07) → c = 240. S-3'te ihlal yok. Günlük: S-7 12-02 d = 200 ok; 12-03 d = 100 ok. S-3 2026-11-30 d = 250 + 20 + 270 + 50 = 590 → 540 < 590 ≤ 600 → 2026-W49'un 1. uzatması ≤ 2 → extended; 2026-12-07 d = 240 ok. ISO haftası: 2026-11-30 pazartesi, 12-02, 12-03 → 2026-W49; 2026-12-07 pazartesi → 2026-W50. Haftalık: S-7 W49 w = 300 ≤ 3360 ok; S-3 W49 w = 590 ok; S-3 W50 w = 240 ok. İki haftalık: S-7 W49 + W48 (kayıt yok, 0) = 300 ok; S-3 W49 + W48 (0) = 590 ok; S-3 W50 + W49 = 240 + 590 = 830 ≤ 5400 ok. Çıkış sabit dokuz sütun, satırlar sürücü ilk görülme sırası, her sürücüde tarih artan. table-xlsx-write: sayfa 'Surus denetimi', drive_minutes ve week_minutes sayı hücresi.",
+  "sayfa": "Surus denetimi",
+  "columns": [
+    "driver",
+    "date",
+    "iso_week",
+    "drive_minutes",
+    "daily_status",
+    "break_status",
+    "week_minutes",
+    "week_status",
+    "fortnight_status"
+  ],
+  "rows": [
+    [
+      "S-7",
+      "2026-12-02",
+      "2026-W49",
+      "200",
+      "ok",
+      "ok",
+      "300",
+      "ok",
+      "ok"
+    ],
+    [
+      "S-7",
+      "2026-12-03",
+      "2026-W49",
+      "100",
+      "ok",
+      "missing",
+      "300",
+      "ok",
+      "ok"
+    ],
+    [
+      "S-3",
+      "2026-11-30",
+      "2026-W49",
+      "590",
+      "extended",
+      "ok",
+      "590",
+      "ok",
+      "ok"
+    ],
+    [
+      "S-3",
+      "2026-12-07",
+      "2026-W50",
+      "240",
+      "ok",
+      "ok",
+      "240",
+      "ok",
+      "ok"
+    ]
+  ]
+}

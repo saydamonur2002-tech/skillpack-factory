@@ -1,0 +1,22 @@
+{
+  "aciklama": "Elle hesaplandı. Veri ve TEU katsayıları uydurma örnektir. csv-table-read: hareket 9 satır, tip 4 satır, hücreler metin. table-join (keys [tip], yalnız iç birleşim, birebir dizgi eşitliği): sütunlar gemi, konteyner, tip, teu; satırlar hareket sırasıyla: V-3 K-201 T20 1; V-3 K-202 T40 2; V-5 K-203 T45 2.25; V-3 K-204 T40 2; V-5 K-205 't40' tip tablosundaki 'T40' ile harf duyarlı eşleşmez → DÜŞER (sınır durumu); V-7 K-206 'T53' tip tablosunda yok → DÜŞER, V-7'nin başka hareketi olmadığından gemi sonuçta hiç görünmez (0 TEU olarak raporlanmaz); V-5 K-207 T20 1; V-9 K-208 T45 2.25; V-9 K-209 T45 2.25. Tip tablosundaki T20R hiç kullanılmaz, etkisi yok. 7 satır kalır. table-group-sum keys [gemi], sum_columns [teu] (kesin, yuvarlamasız; kesir basamağı gruptaki en çok kesir basamağı): ilk görülme sırası V-3, V-5, V-9: V-3 1 + 2 + 2 = 5 (hepsi tam sayı → '5'); V-5 2.25 + 1 = 3.25; V-9 2.25 + 2.25 = 4.5 → '4.50' (iki kesir basamağı korunur). konteyner ve tip sütunları düşer. table-xlsx-write sayfa 'TEU'; teu sayı hücresi.",
+  "sayfa": "TEU",
+  "columns": [
+    "gemi",
+    "teu"
+  ],
+  "rows": [
+    [
+      "V-3",
+      "5"
+    ],
+    [
+      "V-5",
+      "3.25"
+    ],
+    [
+      "V-9",
+      "4.50"
+    ]
+  ]
+}

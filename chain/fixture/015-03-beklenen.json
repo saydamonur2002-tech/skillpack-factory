@@ -1,0 +1,60 @@
+{
+  "aciklama": "Elle hesaplandı, kesin kesirle. UYARI: A1 = 0.66 ve B = 0.009 yalnız hesap kuralını sınamak için seçilmiş örnek katsayılardır; belirli bir yakıtın doğrulanmış katsayısı değildir. csv-table-read: 5 satır. boiler-efficiency-indirect (qA = (tA − tL)·(0.66/(21 − O2) + 0.009); η = 100 − qA − diger_kayip, η kesin qA'dan; ikisi ayrı ayrı 2 basamağa half_up): K1: 167 · (0.66/17.8 + 0.009) = 684867/89000 = 7.695134… → 7.70; η = 100 − 7.695134… − 1.5 = 90.804865… → 90.80. K2: 95 · (0.66/11 + 0.009) = 95 · 0.069 = 6.555 kesin, tam yarı → 6.56; η = 100 − 6.555 − 1.2 = 92.245 kesin, tam yarı → 92.25 (sınır durumu: iki değer de tam yarı; yazılı 6.56 + 92.25 + 1.2 = 100.01, sözleşmeye göre beklenen sapma). K3: tL eksi (−8): 238 · (0.66/14 + 0.009) = 11.22 + 2.142 = 13.362 → 13.36; η = 100 − 13.362 − 2.0 = 84.638 → 84.64. K4: tA = tL = 20 → qA = 0 → 0.00 (O2 = 0 geçerli, 21 − 0 = 21); η = 100 − 0 − 0.8 = 99.2 → 99.20 (sınır durumu). K5: 173.4 · (0.66/16.4 + 0.009) = 1750473/205000 = 8.538892… → 8.54; η = 100 − 8.538892… − 1.8 = 89.661107… → 89.66. table-xlsx-write: sayfa Kazan verimi, başlık ve 5 satır; kazan metin, diğerleri sayı hücresi.",
+  "sayfa": "Kazan verimi",
+  "columns": [
+    "kazan",
+    "t_baca",
+    "t_hava",
+    "o2",
+    "diger_kayip",
+    "flue_gas_loss",
+    "efficiency"
+  ],
+  "rows": [
+    [
+      "K1",
+      "185",
+      "18",
+      "3.2",
+      "1.5",
+      "7.70",
+      "90.80"
+    ],
+    [
+      "K2",
+      "117",
+      "22",
+      "10",
+      "1.2",
+      "6.56",
+      "92.25"
+    ],
+    [
+      "K3",
+      "230",
+      "-8",
+      "7",
+      "2.0",
+      "13.36",
+      "84.64"
+    ],
+    [
+      "K4",
+      "20",
+      "20",
+      "0",
+      "0.8",
+      "0.00",
+      "99.20"
+    ],
+    [
+      "K5",
+      "198.4",
+      "25",
+      "4.6",
+      "1.8",
+      "8.54",
+      "89.66"
+    ]
+  ]
+}

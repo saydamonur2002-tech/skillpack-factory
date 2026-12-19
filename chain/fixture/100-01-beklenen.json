@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı; proje kodları, bütçe ve harcama tutarları uydurmadır, çıktı resmî rapor ya da denetim görüşü değildir. csv-table-read (ayraç virgül): bütçe 6 satır, gerçekleşen 6 satır, hücreler metin. table-join (keys [proje], iç birleşim; left bütçe, right gerçekleşen): sütunlar proje, butce_tl, gerceklesen_tl; satırlar bütçe sırasıyla PJ-11, PJ-12, PJ-13, PJ-14, PJ-16. Sınır durumu: PJ-17 gerçekleşen tablosunda yok, PJ-18 bütçe tablosunda yok; ikisi de iç birleşimde sessizce düşer. table-column-subtract (sapma_tl = gerceklesen_tl − butce_tl, kesin; kesir basamağı iki işlenenin büyüğü): PJ-11 269628 − 240000 = 29628; PJ-12 162000 − 180000 = −18000 (eksi sapma, bütçe altı); PJ-13 77500 − 80000 = −2500; PJ-14 96000 − 96000.00 = 0.00 (sıfır sapma; kesir basamağı 2, negatif sıfır yok); PJ-16 348800 − 320000 = 28800. table-column-divide (sapma_orani = sapma_tl / butce_tl, 4 basamak, half_up = tam yarıda sıfırdan uzağa): PJ-11 29628 / 240000 = 0.12345 → tam yarı → 0.1235; PJ-12 −18000 / 180000 = −0.1 → −0.1000; PJ-13 −2500 / 80000 = −0.03125 → eksi tam yarı, sıfırdan uzağa → −0.0313; PJ-14 0.00 / 96000.00 = 0 → 0.0000; PJ-16 28800 / 320000 = 0.09 → 0.0900. Bütçede sıfır payda yok. table-xlsx-write: sayfa Butce sapmasi, başlık ve 5 satır; butce_tl, gerceklesen_tl, sapma_tl, sapma_orani sayı hücresi, proje metin.",
+  "sayfa": "Butce sapmasi",
+  "columns": [
+    "proje",
+    "butce_tl",
+    "gerceklesen_tl",
+    "sapma_tl",
+    "sapma_orani"
+  ],
+  "rows": [
+    [
+      "PJ-11",
+      "240000",
+      "269628",
+      "29628",
+      "0.1235"
+    ],
+    [
+      "PJ-12",
+      "180000",
+      "162000",
+      "-18000",
+      "-0.1000"
+    ],
+    [
+      "PJ-13",
+      "80000",
+      "77500",
+      "-2500",
+      "-0.0313"
+    ],
+    [
+      "PJ-14",
+      "96000.00",
+      "96000",
+      "0.00",
+      "0.0000"
+    ],
+    [
+      "PJ-16",
+      "320000",
+      "348800",
+      "28800",
+      "0.0900"
+    ]
+  ]
+}

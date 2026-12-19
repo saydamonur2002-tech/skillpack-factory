@@ -1,0 +1,70 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır: kalem ve müvekkil kodları, tutarlar ve yıllık 0.30 oranı gerçek değildir; oran kanuni, temerrüt ya da başka resmî faiz oranı değildir. csv-table-read: 7 satır, hücreler metin. late-interest-simple (principal_column anapara, days_column gun, annual_rate 0.30, day_basis 360, decimals 2): faiz = anapara × 0.30 × gün / 360 kesin kesirle, 2 basamağa half_up; toplam = anapara + yazılan faiz; toplam her zaman 2 kesir basamaklı yazılır. FK-01: 2400 × 0.30 × 30 / 360 = 60 → 60.00; toplam 2460.00. FK-02: 1250.6 × 0.30 × 30 / 360 = 1250.6 × 0.025 = 31.265 kesin (tam yarı) → half_up 31.27 (half_even olsaydı 31.26); toplam 1250.6 + 31.27 = 1281.87 (anapara tek kesir basamaklı). FK-03: gün 60.0 (sözleşmeye göre 60 sayılır, hücre değişmeden kalır); 1875.5 × 0.30 × 60 / 360 = 1875.5 / 20 = 93.775 kesin (tam yarı) → 93.78; toplam 1969.28. FK-04: gün 0 → faiz 0.00; toplam 960.25 (sınır durumu). FK-06: 3200.00 × 0.30 × 365 / 360 = 350400/360 = 973.333… → 973.33; toplam 4173.33 (gün tabanından uzun süre). FK-07: 15000 × 0.30 × 1 / 360 = 12.5 → 12.50; toplam 15012.50. FK-08: 7340.75 × 0.30 × 97 / 360 = 213615.825/360 = 593.377… → 593.38; toplam 7934.13. Satır sırası girdiyle aynı; sona interest, total eklenir. table-xlsx-write: sayfa Faiz, başlık ve 7 satır; anapara, gun, interest, total sayı hücresi. Bu sonuç hukuki görüş, avukatlık hizmeti, mahkeme kararı, bilirkişi raporu, resmî süre tespiti, resmî faiz ya da harç hesabı değildir; yalnız sözleşmedeki kuralların uydurma girdiye mekanik uygulamasıdır ve yetkili kişinin (dosyadan sorumlu avukatın) denetlemesi gerekir.",
+  "sayfa": "Faiz",
+  "columns": [
+    "kalem",
+    "muvekkil",
+    "anapara",
+    "gun",
+    "interest",
+    "total"
+  ],
+  "rows": [
+    [
+      "FK-01",
+      "MV-03",
+      "2400",
+      "30",
+      "60.00",
+      "2460.00"
+    ],
+    [
+      "FK-02",
+      "MV-03",
+      "1250.6",
+      "30",
+      "31.27",
+      "1281.87"
+    ],
+    [
+      "FK-03",
+      "MV-08",
+      "1875.5",
+      "60.0",
+      "93.78",
+      "1969.28"
+    ],
+    [
+      "FK-04",
+      "MV-11",
+      "960.25",
+      "0",
+      "0.00",
+      "960.25"
+    ],
+    [
+      "FK-06",
+      "MV-08",
+      "3200.00",
+      "365",
+      "973.33",
+      "4173.33"
+    ],
+    [
+      "FK-07",
+      "MV-14",
+      "15000",
+      "1",
+      "12.50",
+      "15012.50"
+    ],
+    [
+      "FK-08",
+      "MV-11",
+      "7340.75",
+      "97",
+      "593.38",
+      "7934.13"
+    ]
+  ]
+}

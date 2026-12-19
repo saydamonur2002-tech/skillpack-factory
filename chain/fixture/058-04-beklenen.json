@@ -1,0 +1,66 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir; kalem ve cari kodları, döviz tutarları, kayıtlı TL değerleri gerçek değil; kurlar uydurma değerdir, resmî kurlardan ya da mevzuattan alınmamıştır. Çıktı denetim görüşü, vergi ya da hukuki görüş değildir. csv-table-read: kalem 6, kur 4 satır. table-join (keys [para_birimi], iç birleşim): sütunlar kalem, cari, para_birimi, doviz_tutar, kayitli_tl, donem_sonu_kur; satırlar kalem sırasıyla. Sınır durumu: K-05 (CHF) kur tablosunda yok → iç birleşimde düşer; JPY kuru hiçbir kalemle eşleşmez, sonuca girmez. table-column-multiply (degerleme_tl = doviz_tutar × donem_sonu_kur, 2 kesir, half_up): K-01 12500.00 × 34.8750 = 435937.5 → 435937.50; K-02 8000.00 × 36.6125 = 292900 → 292900.00; K-03 3200.12 × 34.8750 = 111604.185 → tam yarı → 111604.19 (sınır durumu); K-04 1500.00 × 44.1050 = 66157.5 → 66157.50; K-06 950.00 × 36.6125 = 34781.875 → tam yarı → 34781.88. table-column-subtract (kur_farki = degerleme_tl − kayitli_tl, kesir basamağı iki işlenenin büyüğü = 2): K-01 435937.50 − 425000.00 = 10937.50; K-02 292900.00 − 295000.00 = -2100.00 (negatif kur farkı); K-03 111604.19 − 112500.00 = -895.81 (negatif); K-04 66157.50 − 65000.00 = 1157.50; K-06 34781.88 − 34000.00 = 781.88. table-xlsx-write: sayfa Kur farkı, başlık satırı ve 5 satır; doviz_tutar, kayitli_tl, donem_sonu_kur, degerleme_tl, kur_farki sayı hücresi, kalem, cari, para_birimi metin.",
+  "sayfa": "Kur farkı",
+  "columns": [
+    "kalem",
+    "cari",
+    "para_birimi",
+    "doviz_tutar",
+    "kayitli_tl",
+    "donem_sonu_kur",
+    "degerleme_tl",
+    "kur_farki"
+  ],
+  "rows": [
+    [
+      "K-01",
+      "C-04",
+      "USD",
+      "12500.00",
+      "425000.00",
+      "34.8750",
+      "435937.50",
+      "10937.50"
+    ],
+    [
+      "K-02",
+      "C-07",
+      "EUR",
+      "8000.00",
+      "295000.00",
+      "36.6125",
+      "292900.00",
+      "-2100.00"
+    ],
+    [
+      "K-03",
+      "C-04",
+      "USD",
+      "3200.12",
+      "112500.00",
+      "34.8750",
+      "111604.19",
+      "-895.81"
+    ],
+    [
+      "K-04",
+      "C-11",
+      "GBP",
+      "1500.00",
+      "65000.00",
+      "44.1050",
+      "66157.50",
+      "1157.50"
+    ],
+    [
+      "K-06",
+      "C-15",
+      "EUR",
+      "950.00",
+      "34000.00",
+      "36.6125",
+      "34781.88",
+      "781.88"
+    ]
+  ]
+}

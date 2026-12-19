@@ -1,0 +1,27 @@
+{
+  "aciklama": "Elle hesaplandı (çarpım ve yuvarlama kendi betiğimle Decimal ile denetlendi). Bütün oran, tavan, dilim, damga oranı, kıdem tavanı, asgari gün, ihbar bandı ve haftalık sınır değerleri uydurma örnek değerdir; İş Kanunu, SGK ya da Gelir Vergisi mevzuatından alınmamıştır. Çalışan, sicil, departman kodları, ücretler ve tarihler uydurmadır. Hiçbir çıktı hukuki, vergi ya da SGK görüşü değildir. Uydurma parametreler: haftalık sınır 45 saat; zamlı saat ücreti veride hazır verilir (uydurma saatlik ücret × uydurma katsayı 1.5: 301.60 × 1.5 = 452.40, 274.90 × 1.5 = 412.35); fazla mesai ücreti 2 kesir basamağı, half_up. csv-table-read: 12 satır. table-group-sum 1 (keys [calisan, hafta, zamli_saat_ucreti], sum [saat]; tarih düşer; toplam en çok kesir basamağıyla): (P-11, 2026-W10, 452.40) 9 × 5 = 45; (P-12, 2026-W10, 412.35) 11 + 11 + 10.5 + 11 + 4 = 47.5; (P-12, 2026-W11, 412.35) 11 + 10.5 = 21.5. overtime-hours (weekly_limit 45, en kısa yazım): P-11 W10 45 = sınır → normal 45, fazla 0 (eşiğe tam eşit hafta); P-12 W10 normal 45, fazla 47.5 − 45 = 2.5; P-12 W11 21.5 < 45 → normal 21.5, fazla 0. table-column-multiply (overtime_hours × zamli_saat_ucreti, 2 basamak, half_up): P-11 0 × 452.40 = 0 → 0.00; P-12 W10 2.5 × 412.35 = 1030.875 → tam yarı → 1030.88; P-12 W11 0 → 0.00. table-group-sum 2 (keys [calisan], sum [saat, normal_hours, overtime_hours, fazla_mesai_ucreti]): P-11: saat 45, normal 45, fazla 0, ücret 0.00. P-12: saat 47.5 + 21.5 = 69.0 (en çok 1 kesir basamağı), normal 45 + 21.5 = 66.5, fazla 2.5 + 0 = 2.5, ücret 1030.88 + 0.00 = 1030.88. Sıra ilk görülme: P-11, P-12. table-xlsx-write: sayfa Fazla mesai, başlık ve 2 satır; dört toplam sütunu sayı hücresi, calisan metin.",
+  "sayfa": "Fazla mesai",
+  "columns": [
+    "calisan",
+    "saat",
+    "normal_hours",
+    "overtime_hours",
+    "fazla_mesai_ucreti"
+  ],
+  "rows": [
+    [
+      "P-11",
+      "45",
+      "45",
+      "0",
+      "0.00"
+    ],
+    [
+      "P-12",
+      "69.0",
+      "66.5",
+      "2.5",
+      "1030.88"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Tedarikçi adları kurgusaldır; harcama tutarları ve tedarikçi başına harcama bazlı faktörler (kg CO2e/TRY) uydurma örnektir, IPCC/DEFRA/EPA/AB tablolarından kopyalanmamıştır, gerçek değer değildir. csv-table-read (ayraç virgül): 8 satır, hücreler metin. emission-factor-apply (activity harcama_try, key tedarikci, gases [CO2e], gwp yok, decimals 2 half_up; çıkış sütunu CO2e_kg). Faktörler: Delta Celik 0.0485, Kuzey Lojistik 0.0312, Anadolu Ambalaj 0.0264, Gokyolu Seyahat 0.0198, Ege Atik 0.0415. Satırlar: Delta Celik 482500 × 0.0485 = 23401.25 → 23401.25; Kuzey Lojistik 96300.75 × 0.0312 = 3004.5834 → 3004.58; Anadolu Ambalaj 153200 × 0.0264 = 4044.48 → 4044.48; Kuzey Lojistik 41850.25 × 0.0312 = 1305.7278 → 1305.73; Gokyolu Seyahat 27640 × 0.0198 = 547.272 → 547.27; Delta Celik 0 → 0.00 (sıfır harcama, sınır durumu); Ege Atik 18900.5 × 0.0415 = 784.37075 → 784.37; Gokyolu Seyahat 12375 × 0.0198 = 245.025 → tam yarı, half_up → 245.03 (sınır durumu). table-group-sum keys [kategori], sum_columns [harcama_try, CO2e_kg]; kesin toplam, kesir basamağı gruptaki en çok basamak; ilk görülme sırası K1, K4, K6, K5: K1 Satın alınan mal harcama 482500 + 153200 + 0 = 635700 (tam sayı, basamaksız), CO2e 23401.25 + 4044.48 + 0.00 = 27445.73; K4 Taşımacılık harcama 96300.75 + 41850.25 = 138151.00 (2 basamak korunur, sınır durumu), CO2e 3004.58 + 1305.73 = 4310.31; K6 İş seyahati harcama 27640 + 12375 = 40015, CO2e 547.27 + 245.03 = 792.30; K5 Atık harcama 18900.5, CO2e 784.37. tedarikci sütunu gruplamada düşer. table-xlsx-write: sayfa Kapsam 3, başlık ve 4 satır; harcama_try ve CO2e_kg sayı hücresi, kategori metin.",
+  "sayfa": "Kapsam 3",
+  "columns": [
+    "kategori",
+    "harcama_try",
+    "CO2e_kg"
+  ],
+  "rows": [
+    [
+      "K1 Satın alınan mal",
+      "635700",
+      "27445.73"
+    ],
+    [
+      "K4 Taşımacılık",
+      "138151.00",
+      "4310.31"
+    ],
+    [
+      "K6 İş seyahati",
+      "40015",
+      "792.30"
+    ],
+    [
+      "K5 Atık",
+      "18900.5",
+      "784.37"
+    ]
+  ]
+}

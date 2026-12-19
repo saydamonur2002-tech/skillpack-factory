@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): osos 7 satır (sayac_no, bolge, osos_kwh), saha 7 satır (sayac_no, saha_kwh); hücreler metin. table-join (left osos, right saha, keys [sayac_no], iç birleşim, birebir dizgi eşitliği): sütunlar sayac_no, bolge, osos_kwh, ardından saha_kwh; satırlar sol (osos) sırasıyla, saha dosyasının karışık sırası sonucu etkilemez. Sınır durumu: SY-106 sahada yok, SY-108 OSOS'ta yok; ikisi de düşer, tabloda 6 satır kalır. table-column-divide oran = saha_kwh / osos_kwh, 4 basamak, half_up, tam o kadar kesir basamağıyla: SY-101 1250.0/1250.0 = 1 → 1.0000; SY-102 960.4/980 = 0.98 → 0.9800; SY-103 816.04/800 = 1.02005, tam yarı → half_up 1.0201 (half_even 1.0200 verirdi; sınır durumu); SY-104 1530/1500 = 1.02 → 1.0200; SY-105 1900/2000 = 0.95 → 0.9500; SY-107 431.1/432 = 0.997916… → 0.9979. table-threshold-flag oran, lower 0.98, upper 1.02, eşikler dahil, karşılaştırma yazılan (yuvarlanmış) oran metniyle: SY-101 ok; SY-102 0.9800 = alt eşik → ok (sınır); SY-103 1.0201 > 1.02 → high; SY-104 1.0200 = üst eşik → ok (sınır); SY-105 0.9500 < 0.98 → low; SY-107 ok. table-xlsx-write: sayfa 'Sayac tutarlilik', başlık + 6 satır; osos_kwh, saha_kwh, oran sayı hücresi (1250.0 gibi değerler sayı olarak yazılır), sayac_no, bolge, durum metin.",
+  "sayfa": "Sayac tutarlilik",
+  "columns": [
+    "sayac_no",
+    "bolge",
+    "osos_kwh",
+    "saha_kwh",
+    "oran",
+    "durum"
+  ],
+  "rows": [
+    [
+      "SY-101",
+      "Merkez",
+      "1250.0",
+      "1250.0",
+      "1.0000",
+      "ok"
+    ],
+    [
+      "SY-102",
+      "Merkez",
+      "980",
+      "960.4",
+      "0.9800",
+      "ok"
+    ],
+    [
+      "SY-103",
+      "Sanayi",
+      "800",
+      "816.04",
+      "1.0201",
+      "high"
+    ],
+    [
+      "SY-104",
+      "Sanayi",
+      "1500",
+      "1530",
+      "1.0200",
+      "ok"
+    ],
+    [
+      "SY-105",
+      "Kuzey",
+      "2000",
+      "1900",
+      "0.9500",
+      "low"
+    ],
+    [
+      "SY-107",
+      "Merkez",
+      "432",
+      "431.1",
+      "0.9979",
+      "ok"
+    ]
+  ]
+}

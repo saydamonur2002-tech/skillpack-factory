@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı (datetime ile denetlendi). csv-table-read (ayraç virgül): 8 satır. date-diff-days (start sabit 2027-01-20 uydurma rapor günü, end bitis_tarihi; fark = bitiş − rapor, bitiş önce ise eksi, aynı gün 0): SZ-21 2027-03-06: Ocak'ta kalan 11 gün + Şubat 28 + 6 = 45; SZ-22 2027-01-11: −9 (süresi geçmiş); SZ-23 2027-02-28: 11 + 28 = 39; SZ-24 2027-07-01: 162; SZ-26 2027-01-20: 0 (aynı gün); SZ-27 2027-03-07: 46; SZ-28 2026-12-31: −20 (süresi geçmiş, yıl dönümü); SZ-29 2027-12-31: 345. Yeni sütun kalan_gun en sonda. table-filter-rows (kalan_gun lt 45, decimal, uydurma eşik): kalanlar SZ-22 (−9), SZ-23 (39), SZ-26 (0), SZ-28 (−20) girdi sırasıyla. Sınır durumu: SZ-21 tam 45 gün, 45 < 45 yanlış → düşer; SZ-27 46 düşer; eksi günlü süresi geçmiş sözleşmeler lt koşulunu sağlar ve kalır. table-xlsx-write: sayfa Sozlesme suresi, başlık ve 4 satır; kalan_gun sayı hücresi, diğerleri metin. Bütün idare, istekli, ihale, kalem, teklif, tutar, puan ve tarih değerleri uydurmadır; katsayılar, eşikler ve süreler uydurma ya da bellekten alınmıştır ve yürürlükteki mevzuatla karşılaştırılmamıştır. Çıktı resmî ihale kararı, hukuki görüş, teklif tavsiyesi ya da usulsüzlük tespiti değildir.",
+  "sayfa": "Sozlesme suresi",
+  "columns": [
+    "sozlesme",
+    "yuklenici",
+    "bitis_tarihi",
+    "kalan_gun"
+  ],
+  "rows": [
+    [
+      "SZ-22",
+      "YK-12",
+      "2027-01-11",
+      "-9"
+    ],
+    [
+      "SZ-23",
+      "YK-13",
+      "2027-02-28",
+      "39"
+    ],
+    [
+      "SZ-26",
+      "YK-16",
+      "2027-01-20",
+      "0"
+    ],
+    [
+      "SZ-28",
+      "YK-18",
+      "2026-12-31",
+      "-20"
+    ]
+  ]
+}

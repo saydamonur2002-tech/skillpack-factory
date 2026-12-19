@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; mükellef, kayıt, firma, fatura, hesap ve banka hareketi kodları, tutarlar, gün sayıları, oranlar, dilimler ve tarihler gerçek değer değildir ve gerçek bir kişiye, şirkete ya da bankaya ait değildir. Hiçbir çıktı vergi danışmanlığı, beyanname, resmî defter kaydı, e-fatura denetimi, bordro, mali müşavir raporu ya da vergi idaresine bildirim değildir. Tablo yalnız verilen numaralardaki aritmetik boşluk ve yinelemeyi listeler; nedeni (iptal, hatalı giriş, başka dönem) yorumlanmaz ve e-fatura denetimi değildir. Sapma: katalog zinciri csv-table-read → table-sort-rows → transfer-detect → table-xlsx-write; transfer-detect toplu taşıma aktarma becerisidir, yanlış eşleşmedir ve üretilmemiştir; yerine sequence-gap-detect kullanıldı. table-sort-rows adımı sequence-gap-detect için gereksizdir (beceri seriyi kendi gruplar ve numaraları sayıca kendi dizer, girdi sırası sonucu değiştirmez); katalog zincirini korumak için seri (text) ve fatura_no (decimal) anahtarlarıyla sıralayan bir adım olarak bırakıldı. csv-table-read (ayraç virgül): 12 satır, sırasız. table-sort-rows: seri asc text, fatura_no asc decimal → FA 7, 8, 9, 11, 12, 12, FB 13, 14, 14, 14, 19, 20 (decimal sayıca: 9 < 11 < 12; metin sırası olsaydı 11 < 12 < 7 < 8 < 9 olurdu; eşit FA 12 ve FB 14 satırları girdi sırasını korur). sequence-gap-detect: FA → geçişler 7, 8, 9, 11, 12, 12; tekrarsız {7, 8, 9, 11, 12}; 9 → 11 arası tek eksik: boşluk ilk 10, son 10, adet 1; 12 iki kez: mükerrer ilk = son = 12, adet 2 − 1 = 1; 7 öncesi raporlanmaz. Denetim: (12 − 7 + 1) − 1 + 1 = 6 geçiş. FB → geçişler 13, 14, 14, 14, 19, 20; tekrarsız {13, 14, 19, 20}; 14 üç kez: mükerrer ilk = son = 14, adet 3 − 1 = 2; 14 → 19 arası ardışık eksikler tek satırda: boşluk ilk 15, son 18, adet 18 − 15 + 1 = 4; 19 → 20 bitişik. Denetim: (20 − 13 + 1) − 4 + 2 = 6 geçiş. cari sütunu denetlenmez ve çıktıya kopyalanmaz. Sıra: seri kod noktası FA (U+0041) < FB (U+0042); seri içinde ilk değerine göre sayıca: FA 10 (boşluk), 12 (mükerrer); FB 14 (mükerrer), 15 (boşluk). table-xlsx-write: sayfa Numara boşluğu, başlık ve 4 satır; ilk, son, adet sayı hücresi, seri ve tur metin.",
+  "sayfa": "Numara boşluğu",
+  "columns": [
+    "seri",
+    "tur",
+    "ilk",
+    "son",
+    "adet"
+  ],
+  "rows": [
+    [
+      "FA",
+      "boşluk",
+      "10",
+      "10",
+      "1"
+    ],
+    [
+      "FA",
+      "mükerrer",
+      "12",
+      "12",
+      "1"
+    ],
+    [
+      "FB",
+      "mükerrer",
+      "14",
+      "14",
+      "2"
+    ],
+    [
+      "FB",
+      "boşluk",
+      "15",
+      "18",
+      "4"
+    ]
+  ]
+}

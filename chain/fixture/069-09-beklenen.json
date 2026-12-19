@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; hasta, personel ve ilaç kodları gerçek kişi, kurum ya da ürün değildir. Hiçbir çıktı tıbbi tanı, bakım planı, ilaç dozu önerisi ya da klinik karar değildir. Sıvı miktarları uydurma değerdir, kılavuzdan alınmamıştır. csv-table-read: 9 satır. table-group-sum keys [hasta], sum [alinan_ml, cikarilan_ml] (zaman düşer; sıra ilk görülme H-041, H-042, H-043; kesir basamağı gruptaki en çok): H-041 alınan 400 + 600 + 300 = 1300, çıkarılan 250 + 700 + 200 = 1150; H-042 alınan 300 + 200 + 150 = 650, çıkarılan 350 + 400 + 100 = 850; H-043 alınan 250 + 362.5 + 250 = 862.5, çıkarılan 0 + 600 + 262.5 = 862.5 (ikisi de 1 kesir basamağı). table-column-subtract denge_ml = alinan_ml − cikarilan_ml (kesin; kesir basamağı iki işlenenin büyüğü): H-041 1300 − 1150 = 150; H-042 650 − 850 = −200 → '-200' (eksi denge, sınır durumu); H-043 862.5 − 862.5 = 0 → '0.0' (sıfır denge; negatif sıfır yazılmaz). table-xlsx-write: sayfa 'Sivi dengesi'; alinan_ml, cikarilan_ml, denge_ml sayı hücresi.",
+  "sayfa": "Sivi dengesi",
+  "columns": [
+    "hasta",
+    "alinan_ml",
+    "cikarilan_ml",
+    "denge_ml"
+  ],
+  "rows": [
+    [
+      "H-041",
+      "1300",
+      "1150",
+      "150"
+    ],
+    [
+      "H-042",
+      "650",
+      "850",
+      "-200"
+    ],
+    [
+      "H-043",
+      "862.5",
+      "862.5",
+      "0.0"
+    ]
+  ]
+}

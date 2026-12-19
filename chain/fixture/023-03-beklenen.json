@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı (fractions ile denetlendi). Madencilik verileri uydurma örnektir; tonajlar gerçek değer değildir. csv-table-read: 6 satır. table-group-sum keys [pano], sum [ortu_t, cevher_t], ilk görülme sırası P1, P2, P3; ay sütunu düşer. P1 örtü 48250 + 52100.5 + 45000 = 145350.5 (en çok 1 kesir), cevher 9650 + 10200 + 8150 = 28000; P2 örtü 31500 + 0 = 31500 (sınır: 2026-10 ayında yalnız cevher kazıldı, örtü 0), cevher 12600 + 8400 = 21000; P3 tek satır: örtü 16500, cevher 4000. table-column-divide ortu_orani = ortu_t / cevher_t, 2 kesir, half_up: P1 145350.5 / 28000 = 5.191089… → 5.19; P2 31500 / 21000 = 1.5 → 1.50 (tam bölünür, sıfırla doldurulur); P3 16500 / 4000 = 4.125 → 4.13 (sınır: tam yarı, half_up yukarı; half_even olsaydı 4.12). Oran aylık oranların ortalaması değil, toplamların oranıdır. table-xlsx-write sayfa 'Örtü kazı oranı', başlık + 3 satır; ortu_t, cevher_t, ortu_orani sayı hücresi, pano metin.",
+  "sayfa": "Örtü kazı oranı",
+  "columns": [
+    "pano",
+    "ortu_t",
+    "cevher_t",
+    "ortu_orani"
+  ],
+  "rows": [
+    [
+      "P1",
+      "145350.5",
+      "28000",
+      "5.19"
+    ],
+    [
+      "P2",
+      "31500",
+      "21000",
+      "1.50"
+    ],
+    [
+      "P3",
+      "16500",
+      "4000",
+      "4.13"
+    ]
+  ]
+}

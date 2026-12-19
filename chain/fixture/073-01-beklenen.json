@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Ağırlıklar (yazılı %35, proje %30) ve harf aralıkları uydurmadır, yönetmelikten alınmadı; çıktı resmî not ya da karne değildir. csv-table-read: 11 satır, hücreler metin. table-column-multiply agirlikli = puan × agirlik, 0 basamak half_up (tam sayı çarpımı, yuvarlama etkisiz): 84×35 = 2940, 80×35 = 2800, 49×35 = 1715, 85×35 = 2975, 80×35 = 2800, 70×35 = 2450, 65×35 = 2275, 50×35 = 1750, 86×30 = 2580, 75×30 = 2250, 90×30 = 2700. table-group-sum keys [ogrenci], sum_columns [agirlikli, agirlik]: degerlendirme ve puan sütunları düşer; ilk görülme sırası O-111, O-112, O-113, O-114, O-115; tam sayılar toplandığı için kesir basamağı yok. O-111: 2940 + 2975 + 2580 = 8495, 35 + 35 + 30 = 100. O-112: 2800 + 2450 + 2250 = 7500, 100. O-113 (proje yok, sınır durumu: ağırlık toplamı 70): 1715 + 1750 = 3465, 70. O-114 (yazili1 yok): 2800 + 2700 = 5500, 65. O-115 (tek not): 2275, 35. table-column-divide ortalama = agirlikli / agirlik, 1 basamak half_up: O-111 8495/100 = 84.95 → tam yarı → 85.0; O-112 7500/100 = 75 → 75.0; O-113 3465/70 = 49.5 → 49.5; O-114 5500/65 = 84.6153… → 84.6; O-115 2275/35 = 65 → 65.0. table-bucketize breaks [50, 65, 75, 85], labels [F, D, C, B, A] (alt sınır dahil, üst hariç), yazılı (yuvarlanmış) ortalama sütunu karşılaştırılır: aralıklar: x < 50 → F, 50 ≤ x < 65 → D, 65 ≤ x < 75 → C, 75 ≤ x < 85 → B, x ≥ 85 → A. O-111 85.0 ≥ 85 → A (kesin ortalama 84.95 < 85 olduğu halde yuvarlanmış değer sınıra eşit; sınır ve tam yarı durumu); O-112 75.0 = 75 → B (sınıra tam eşit, alt sınır dahil olduğundan üst kovaya düşer); O-113 49.5 < 50 → F; O-114 75 ≤ 84.6 < 85 → B; O-115 65.0 = 65 → C (sınıra tam eşit, üst kovaya düşer). table-xlsx-write sayfa 'Not ortalamasi', agirlikli, agirlik, ortalama sayı hücresi; ogrenci ve harf metin.",
+  "sayfa": "Not ortalamasi",
+  "columns": [
+    "ogrenci",
+    "agirlikli",
+    "agirlik",
+    "ortalama",
+    "harf"
+  ],
+  "rows": [
+    [
+      "O-111",
+      "8495",
+      "100",
+      "85.0",
+      "A"
+    ],
+    [
+      "O-112",
+      "7500",
+      "100",
+      "75.0",
+      "B"
+    ],
+    [
+      "O-113",
+      "3465",
+      "70",
+      "49.5",
+      "F"
+    ],
+    [
+      "O-114",
+      "5500",
+      "65",
+      "84.6",
+      "B"
+    ],
+    [
+      "O-115",
+      "2275",
+      "35",
+      "65.0",
+      "C"
+    ]
+  ]
+}

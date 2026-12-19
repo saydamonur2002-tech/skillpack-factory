@@ -1,0 +1,76 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): sayaç 7 satır, bakım planı 4 satır, hücreler metin. table-join (keys [tip], iç birleşim, birebir dizgi eşitliği): sütunlar arac, tip, son_bakim_km, guncel_km, ardından planın anahtar olmayan sütunu periyot_km; satırlar sayaç sırasıyla. Sınır durumu: X-901'in tipi TIP-X planda yok → sözleşmeye göre eşleşmeyen satır düşer, tabloda hiç görünmez (işaretlenmez); plandaki TIP-D'nin aracı yok, satır üretmez. Kalan 6 satır: A-101, A-102, B-201, A-103, B-202, C-301. table-column-subtract kat_edilen_km = guncel_km − son_bakim_km (kesin, kesir basamağı işlenenlerin büyüğü): A-101 171500 − 120000 = 51500; A-102 298000 − 240000 = 58000; B-201 133100 − 90000 = 43100; A-103 121250.5 − 60000 = 61250.5; B-202 12000 − 0 = 12000; C-301 210000 − 210000 = 0. table-column-subtract kalan_km = periyot_km − kat_edilen_km (sonraki bakım km − güncel km ile aynı: son_bakim + periyot − guncel): A-101 60000 − 51500 = 8500; A-102 60000 − 58000 = 2000; B-201 45000 − 43100 = 1900; A-103 60000 − 61250.5 = -1250.5 (bakımı geçmiş, eksi; 1 kesir basamağı); B-202 45000 − 12000 = 33000; C-301 30000 − 0 = 30000. table-threshold-flag (kalan_km, yalnız lower 2000, eşik dahil): A-101 8500 → ok; A-102 2000 = eşik → ok (sınır durumu); B-201 1900 < 2000 → low; A-103 -1250.5 → low (bakımı geçmiş); B-202 → ok; C-301 → ok (upper yok, high yazılmaz). table-xlsx-write: sayfa Km bakım, başlık ve 6 satır; son_bakim_km, guncel_km, periyot_km, kat_edilen_km, kalan_km sayı hücresi; arac, tip, durum metin. Veriler uydurma örnektir: vagon, tren, sefer, hat, istasyon, durak ve bakım kodları, UIC numaraları, ağırlıklar, dingil sayıları, hat sınıfı sınırları, kilometreler, enerji değerleri, tarihler ve saatler gerçek değer değildir; hat sınıfı sınırları EN 15528'den alınmamıştır; gerçek işletme ya da istasyon adı ve kişi adı yoktur.",
+  "sayfa": "Km bakım",
+  "columns": [
+    "arac",
+    "tip",
+    "son_bakim_km",
+    "guncel_km",
+    "periyot_km",
+    "kat_edilen_km",
+    "kalan_km",
+    "durum"
+  ],
+  "rows": [
+    [
+      "A-101",
+      "TIP-A",
+      "120000",
+      "171500",
+      "60000",
+      "51500",
+      "8500",
+      "ok"
+    ],
+    [
+      "A-102",
+      "TIP-A",
+      "240000",
+      "298000",
+      "60000",
+      "58000",
+      "2000",
+      "ok"
+    ],
+    [
+      "B-201",
+      "TIP-B",
+      "90000",
+      "133100",
+      "45000",
+      "43100",
+      "1900",
+      "low"
+    ],
+    [
+      "A-103",
+      "TIP-A",
+      "60000",
+      "121250.5",
+      "60000",
+      "61250.5",
+      "-1250.5",
+      "low"
+    ],
+    [
+      "B-202",
+      "TIP-B",
+      "0",
+      "12000",
+      "45000",
+      "12000",
+      "33000",
+      "ok"
+    ],
+    [
+      "C-301",
+      "TIP-C",
+      "210000",
+      "210000",
+      "30000",
+      "0",
+      "30000",
+      "ok"
+    ]
+  ]
+}

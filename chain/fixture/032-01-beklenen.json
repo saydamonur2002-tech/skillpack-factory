@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir aritmetiği). Veriler uydurma örnektir: iklim değerleri, ET0, Kc, yağış, TAW, tükenme oranı, nem ölçümleri, parsel, istasyon ve üretici kodları ile tarihler gerçek değer değildir; FAO-56 Kc tablosu, toprak tablosu ya da birlik tarifesinden alınmadı; çiftçi adı yerine üretici kodu (U-..) kullanıldı. csv-table-read: 8 satır, hücreler metin. crop-water-requirement (et0_column et0_mm, kc_column kc, effective_rainfall_column pe_mm, decimals 1; ETc = ET0 × Kc kesin, N = kesin ETc − Pe, net = max(0, N); etc ve net_irrigation ayrı ayrı bir kez half_up): PS-01/05: 142.6 × 0.55 = 78.43 → 78.4; N = 78.43 − 38.4 = 40.03 → 40.0. PS-02/05: 138.5 × 0.42 = 58.17 → 58.2; N = 58.17 − 64.3 = −6.13 < 0 → 0.0 (Pe > ETc, sınır durumu). PS-01/06: 171.3 × 0.95 = 162.735 → 162.7; N = 150.235 → 150.2. PS-02/06: 165.0 × 0.85 = 140.25 → tam yarı, half_up → 140.3; N = 140.25 − 20.25 = 120 → 120.0 (yazılan 140.3 − 20.25 = 120.05 → 120.1 olurdu; bu yol yanlış). PS-03/06: 160.5 × 0.7 = 112.35 → tam yarı → 112.4; N = 112.35 − 112.35 = 0 → 0.0 (Pe = ETc, sınır durumu; ayrı yuvarlama nedeniyle etc 112.4 iken net 0.0). PS-01/07: 190.8 × 1.12 = 213.696 → 213.7; Pe 0 → N = 213.696 → 213.7. PS-02/07: 185.5 × 1.05 = 194.775 → 194.8; net 194.8. PS-03/07: 182.0 × 0.95 = 172.9; N = 172.9 − 5.5 = 167.4. table-group-sum (keys parsel, uretici; sum_columns etc, net_irrigation; yazılmış 1 basamaklı metinler kesin toplanır, gruplar ilk görülme sırasıyla): PS-01/U-21: etc 78.4 + 162.7 + 213.7 = 454.8; net 40.0 + 150.2 + 213.7 = 403.9. PS-02/U-22: etc 58.2 + 140.3 + 194.8 = 393.3; net 0.0 + 120.0 + 194.8 = 314.8. PS-03/U-23: etc 112.4 + 172.9 = 285.3; net 0.0 + 167.4 = 167.4. Çıkış sütunları önce keys sonra sum_columns: parsel, uretici, etc, net_irrigation; ay, et0_mm, kc, pe_mm düşer. table-xlsx-write: sayfa 'Su ihtiyaci', başlık ve 3 satır; etc ve net_irrigation sayı hücresi, parsel ve uretici metin.",
+  "sayfa": "Su ihtiyaci",
+  "columns": [
+    "parsel",
+    "uretici",
+    "etc",
+    "net_irrigation"
+  ],
+  "rows": [
+    [
+      "PS-01",
+      "U-21",
+      "454.8",
+      "403.9"
+    ],
+    [
+      "PS-02",
+      "U-22",
+      "393.3",
+      "314.8"
+    ],
+    [
+      "PS-03",
+      "U-23",
+      "285.3",
+      "167.4"
+    ]
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: şube, ürün, raf ve kasa kodları, tarihler, tutarlar, fiyatlar ve adetler gerçek değer değildir; gerçek bir market zincirinin verisi değildir. csv-table-read: etiket 7 satır, kasa 7 satır. table-join left etiket, right kasa, keys [urun], iç birleşim; sütunlar raf, urun, etiket_fiyat_tl, kasa_fiyat_tl; satırlar etiket sırasıyla. Etiketteki U-50 kasada yok, kasadaki U-60 etikette yok: ikisi de düşer. table-column-subtract fark_tl = kasa_fiyat_tl − etiket_fiyat_tl, kesin; kesir basamağı satırdaki iki işlenenin büyüğü: U-12 25.40 − 24.90 = 0.50; U-14 45 − 45.00 = 0.00 (sıfır fark; '-0' yok, iki basamak); U-31 19.75 − 18.75 = 1.00; U-33 7.30 − 7.80 = −0.50; U-40 11.99 − 12.5 = −0.51 (basamak 2); U-41 89.90 − 99.90 = −10.00. table-threshold-flag lower −0.50, upper 0.50, eşikler dahil, sayısal karşılaştırma: 0.50 = upper → ok (sınır); 0.00 → ok; 1.00 > 0.50 → high; −0.50 = lower → ok (sınır); −0.51 < −0.50 → low; −10.00 → low. table-xlsx-write sayfa 'Fiyat kontrol'; etiket_fiyat_tl, kasa_fiyat_tl, fark_tl sayı hücresi.",
+  "sayfa": "Fiyat kontrol",
+  "columns": [
+    "raf",
+    "urun",
+    "etiket_fiyat_tl",
+    "kasa_fiyat_tl",
+    "fark_tl",
+    "durum"
+  ],
+  "rows": [
+    [
+      "R-01",
+      "U-12",
+      "24.90",
+      "25.40",
+      "0.50",
+      "ok"
+    ],
+    [
+      "R-01",
+      "U-14",
+      "45.00",
+      "45",
+      "0.00",
+      "ok"
+    ],
+    [
+      "R-02",
+      "U-31",
+      "18.75",
+      "19.75",
+      "1.00",
+      "high"
+    ],
+    [
+      "R-02",
+      "U-33",
+      "7.80",
+      "7.30",
+      "-0.50",
+      "ok"
+    ],
+    [
+      "R-03",
+      "U-40",
+      "12.5",
+      "11.99",
+      "-0.51",
+      "low"
+    ],
+    [
+      "R-03",
+      "U-41",
+      "99.90",
+      "89.90",
+      "-10.00",
+      "low"
+    ]
+  ]
+}

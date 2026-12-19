@@ -1,0 +1,83 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir; karışım, dayanım, sıcaklık, mesafe, hız, kapasite, elek ve kütle değerleri gerçek değildir ve TS EN 206, ACI 211 ya da ASTM tablolarından alınmamıştır. Girdiler: csv_text = 025-09-olcum.csv, datum_sicaklik = \"-5\" (025-09-datum.txt, satır sonu yok). csv-table-read (virgül): 10 satır, iki numune iç içe. maturity-method (T_0 = -5, decimals 1): aralık katkısı = max(0, T_a − T_0) × Δt, T_a ardışık iki okumanın ortalaması. S1 (0, 6, 12, 24, 27 saat): ilk okuma 0 → 0.0; [0,6] T_a = (18 + 22)/2 = 20 → 25 × 6 = 150 → 150.0; [6,12] T_a = 24 → 29 × 6 = 174 → 324.0; [12,24] T_a = 23 → 28 × 12 = 336 → 660.0; [24,27] T_a = (20 + 15.5)/2 = 17.75 → 22.75 × 3 = 68.25 → M = 728.25 → tam yarı, half_up → 728.3 (half_even 728.2 verirdi; sınır durumu). S2 (0, 4, 8, 12, 20 saat): 0 → 0.0; [0,4] T_a = (2 + (−9))/2 = −3.5 ≥ −5 → 1.5 × 4 = 6 → 6.0 (okuma −9 datumun altında ama kırpma ortalamaya uygulanır); [4,8] T_a = (−9 + (−7))/2 = −8 < −5 → katkı 0 → 6.0 (datum altı aralık, sınır durumu); [8,12] T_a = (−7 + (−1.5))/2 = −4.25 → 0.75 × 4 = 3 → 9.0; [12,20] T_a = (−1.5 + 3.3)/2 = 0.9 → 5.9 × 8 = 47.2 → 56.2. Satır sırası girdiyle aynı; girdi sütunları aynen, sonra maturity. table-xlsx-write: sayfa Olgunluk; numune ve konum metin, saat, sicaklik_c, maturity sayı hücresi.",
+  "sayfa": "Olgunluk",
+  "columns": [
+    "numune",
+    "konum",
+    "saat",
+    "sicaklik_c",
+    "maturity"
+  ],
+  "rows": [
+    [
+      "S1",
+      "Kolon C3",
+      "0",
+      "18",
+      "0.0"
+    ],
+    [
+      "S2",
+      "Döşeme D2",
+      "0",
+      "2",
+      "0.0"
+    ],
+    [
+      "S1",
+      "Kolon C3",
+      "6",
+      "22",
+      "150.0"
+    ],
+    [
+      "S2",
+      "Döşeme D2",
+      "4",
+      "-9",
+      "6.0"
+    ],
+    [
+      "S1",
+      "Kolon C3",
+      "12",
+      "26",
+      "324.0"
+    ],
+    [
+      "S2",
+      "Döşeme D2",
+      "8",
+      "-7",
+      "6.0"
+    ],
+    [
+      "S2",
+      "Döşeme D2",
+      "12",
+      "-1.5",
+      "9.0"
+    ],
+    [
+      "S1",
+      "Kolon C3",
+      "24",
+      "20",
+      "660.0"
+    ],
+    [
+      "S2",
+      "Döşeme D2",
+      "20",
+      "3.3",
+      "56.2"
+    ],
+    [
+      "S1",
+      "Kolon C3",
+      "27",
+      "15.5",
+      "728.3"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Uydurma örnek veridir; çıktı SLA sözleşmesi, fatura, garanti belgesi, güvenlik denetimi, kapasite planlama onayı ya da ağ yapılandırma onayı değildir, yalnız aritmetik hesaptır. csv-table-read (ayraç virgül): 9 satır, hücreler metin. table-group-sum keys [hizmet], sum_columns [calisma_dk, toplam_dk]: kayit sütunu düşer; sütunlar hizmet, calisma_dk, toplam_dk; gruplar ilk görülme sırasıyla HZ-12, HZ-11, HZ-13, HZ-14. HZ-12: çalışma 14400 + 14310 + 14328 = 43038, toplam 3 × 14400 = 43200. HZ-11: 10080 + 10080 = 20160, toplam 20160. HZ-13 (karışık kesir basamağı): çalışma 1438.25 + 1439.75 = 2878 → gruptaki en çok kesir basamağı 2 → 2878.00; toplam 1440.00 + 1440 = 2880 → 2880.00 (iki sütunda da en çok kesir basamağı 2 olduğundan yazım, kuralın sütun başına ya da grup başına okunmasından bağımsızdır). HZ-14: 9720 + 10080 = 19800, toplam 20160. table-column-divide erisilebilirlik = calisma_dk / toplam_dk, 4 basamak half_up: HZ-12 43038 / 43200 = 797/800 = 0.99625 tam → 5. basamak tam yarı → half_up 0.9963 (sınır durumu; half_even olsaydı 0.9962). HZ-11 20160 / 20160 = 1 → 1.0000 (yüzde 100, sınır durumu). HZ-13 2878.00 / 2880.00 = 1439/1440, 0.99930 ile 0.99931 arasında → 0.9993. HZ-14 19800 / 20160 = 55/56 = 0.98214… → 0.9821. Payda hiçbir satırda sıfır değil. table-xlsx-write: sayfa Erişilebilirlik, başlık ve 4 satır; calisma_dk, toplam_dk, erisilebilirlik sayı hücresi, hizmet metin. Oran yüzde değil, 0–1 arası orandır (yüzde = oran × 100; çarpma becerisi zincirde yok).",
+  "sayfa": "Erişilebilirlik",
+  "columns": [
+    "hizmet",
+    "calisma_dk",
+    "toplam_dk",
+    "erisilebilirlik"
+  ],
+  "rows": [
+    [
+      "HZ-12",
+      "43038",
+      "43200",
+      "0.9963"
+    ],
+    [
+      "HZ-11",
+      "20160",
+      "20160",
+      "1.0000"
+    ],
+    [
+      "HZ-13",
+      "2878.00",
+      "2880.00",
+      "0.9993"
+    ],
+    [
+      "HZ-14",
+      "19800",
+      "20160",
+      "0.9821"
+    ]
+  ]
+}

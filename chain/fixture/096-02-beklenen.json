@@ -1,0 +1,34 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 12 satır. say_tum (table-group-count, kuyruk, ilk görülme sırası): KY-1 5 (CG-21, CG-23, CG-26, CG-29, CG-33), KY-2 3 (CG-22, CG-27, CG-32), KY-3 4 (CG-24, CG-28, CG-31, CG-34). suz_cevap (durum eq cevaplandi, metin): CG-26 (terk) düşer, 11 satır. suz_hedef (bekleme_sn le 20, ondalık): CG-27 (21 sn, eşiğin hemen üstü) düşer; CG-23 (tam 20 sn) eşitlik dahil olduğu için kalır; 10 satır. CG-26 terk edildiği için 12 sn beklemesine rağmen hedefte sayılmaz (bu yüzden ikinci süzme gerekir). say_hedef: KY-1 4 (CG-21 8, CG-23 20, CG-29 16, CG-33 3), KY-2 2 (CG-22 19, CG-32 7), KY-3 4 (11, 6, 14, 9). birlestir (iç birleşim, kuyruk; sol say_tum sırası): her kuyrukta en az bir hedefte çağrı olduğu için satır düşmez → KY-1 5 4, KY-2 3 2, KY-3 4 4. oran (hedefte / toplam, 4 basamak, half_up): KY-1 4/5 = 0.8 → 0.8000; KY-2 2/3 = 0.6666… → 0.6667; KY-3 4/4 = 1 → 1.0000. isaret (lower 0.80; değer < 0.80 → low, aksi ok; eşik dahil): KY-1 0.8000 = eşik → ok (sınır durumu); KY-2 → low; KY-3 → ok. table-xlsx-write: sayfa Servis seviyesi, başlık ve 3 satır; toplam, hedefte, servis_seviyesi sayı hücresi, kuyruk ve isaret metin. Veriler uydurma örnektir: kuyruk, temsilci, çağrı, süre, vardiya ve hacim değerleri gerçek değildir; kişi adı yerine kısa kodlar kullanılır. Çıktı resmî personel planı, iş sözleşmesi, performans değerlendirmesi ya da hizmet seviyesi taahhüdü değildir.",
+  "sayfa": "Servis seviyesi",
+  "columns": [
+    "kuyruk",
+    "toplam",
+    "hedefte",
+    "servis_seviyesi",
+    "isaret"
+  ],
+  "rows": [
+    [
+      "KY-1",
+      "5",
+      "4",
+      "0.8000",
+      "ok"
+    ],
+    [
+      "KY-2",
+      "3",
+      "2",
+      "0.6667",
+      "low"
+    ],
+    [
+      "KY-3",
+      "4",
+      "4",
+      "1.0000",
+      "ok"
+    ]
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır: dosya ve müvekkil kodları, tutarlar ve yıllık 0.18 oranı gerçek değildir; oran kanuni faiz, temerrüt faizi ya da başka resmî oran değildir. csv-table-read (ayraç virgül): 6 satır, hücreler metin. date-diff-days (start vade, end odeme_tarihi, output_column gecikme_gun): gün = ödeme günü sırası − vade günü sırası; vade günü sayılmaz, ödeme günü sayılır. DS-31: 2026-01-31 → 2026-03-01: şubat 2026 28 gün + 1 = 29. DS-32: 2024-01-31 → 2024-03-01: artık yıl, şubat 29 gün + 1 = 30 (DS-31 ile aynı tarih aralığı, bir gün fazla; sınır durumu). DS-33: 2025-12-16 → 2026-02-14: aralık 15 + ocak 31 + şubat 14 = 60 (yıl geçişi). DS-34: 2026-03-16 → 2026-03-16: aynı gün ödeme → 0 (sınır durumu). DS-36: 2026-02-10 → 2026-04-24: şubat 18 + mart 31 + nisan 24 = 73. DS-37: 2025-10-30 → 2026-03-18: ekim 1 + kasım 30 + aralık 31 + ocak 31 + şubat 28 + mart 18 = 139. late-interest-simple (principal_column alacak_tl, days_column gecikme_gun, annual_rate 0.18, day_basis 365, decimals 2): faiz = anapara × 0.18 × gün / 365, kesin kesirle, 2 basamağa half_up; toplam = anapara + yazılan faiz. DS-31: 12000 × 0.18 × 29 / 365 = 62640/365 = 12528/73 = 171.616… → 171.62; toplam 12171.62. DS-32: 12000 × 0.18 × 30 / 365 = 64800/365 = 12960/73 = 177.534… → 177.53; toplam 12177.53. DS-33: 6420.40 × 0.18 × 60 / 365 = 69340.32/365 = 189.973… → 189.97; toplam 6610.37. DS-34: gün 0 → faiz 0.00; toplam 3200.00. DS-36: 8756.25 × 0.18 × 73 / 365 = 8756.25 × 0.036 = 315.225 kesin (tam yarı) → half_up 315.23 (half_even olsaydı 315.22; sınır durumu); toplam 9071.48. DS-37: 46300 × 0.18 × 139 / 365 = 1158426/365 = 3173.769… → 3173.77; toplam 49473.77. Satır sırası girdiyle aynı; girdi hücreleri değişmeden kalır, sona gecikme_gun, interest, total eklenir. table-xlsx-write: sayfa Gecikme faizi, başlık ve 6 satır; alacak_tl, gecikme_gun, interest, total sayı hücresi, diğerleri metin. Bu sonuç hukuki görüş, avukatlık hizmeti, mahkeme kararı, bilirkişi raporu, resmî süre tespiti, resmî faiz ya da harç hesabı değildir; yalnız sözleşmedeki kuralların uydurma girdiye mekanik uygulamasıdır ve yetkili kişinin (dosyadan sorumlu avukatın) denetlemesi gerekir.",
+  "sayfa": "Gecikme faizi",
+  "columns": [
+    "dosya",
+    "muvekkil",
+    "alacak_tl",
+    "vade",
+    "odeme_tarihi",
+    "gecikme_gun",
+    "interest",
+    "total"
+  ],
+  "rows": [
+    [
+      "DS-31",
+      "MV-07",
+      "12000",
+      "2026-01-31",
+      "2026-03-01",
+      "29",
+      "171.62",
+      "12171.62"
+    ],
+    [
+      "DS-32",
+      "MV-12",
+      "12000",
+      "2024-01-31",
+      "2024-03-01",
+      "30",
+      "177.53",
+      "12177.53"
+    ],
+    [
+      "DS-33",
+      "MV-14",
+      "6420.40",
+      "2025-12-16",
+      "2026-02-14",
+      "60",
+      "189.97",
+      "6610.37"
+    ],
+    [
+      "DS-34",
+      "MV-07",
+      "3200",
+      "2026-03-16",
+      "2026-03-16",
+      "0",
+      "0.00",
+      "3200.00"
+    ],
+    [
+      "DS-36",
+      "MV-21",
+      "8756.25",
+      "2026-02-10",
+      "2026-04-24",
+      "73",
+      "315.23",
+      "9071.48"
+    ],
+    [
+      "DS-37",
+      "MV-18",
+      "46300",
+      "2025-10-30",
+      "2026-03-18",
+      "139",
+      "3173.77",
+      "49473.77"
+    ]
+  ]
+}

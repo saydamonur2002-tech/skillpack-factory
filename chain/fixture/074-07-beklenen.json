@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): istek tablosu 10 satır, ön koşul tablosu 4 satır; hücreler metin. table-join left istek, right onkosul, keys [ders], iç birleşim: sütunlar ogrenci, ders, onkosul_puani, ardından sağın anahtar olmayan sütunu onkosul; satırlar istek sırasıyla. Ön koşulu olmayan dersler: OG-114/TAR-101 ve OG-112/ING-101 ön koşul tablosunda yok, eşleşmediği için DÜŞER (kontrol edilmez, 'sağlıyor' diye de yazılmaz; tabloda hiç görünmez). Ön koşul tablosundaki KIM-301'i isteyen yok, o da düşer. Birleşimden 8 satır kalır: OG-111 BLM-214 72 BLM-112; OG-112 BLM-214 60 BLM-112; OG-113 MAT-201 59.5 MAT-101; OG-111 MAT-201 100 MAT-101; OG-116 BLM-214 0 BLM-112; OG-117 FIZ-202 60.0 FIZ-103; OG-118 FIZ-202 45 FIZ-103; OG-119 MAT-201 38 MAT-101. table-filter-rows onkosul_puani lt 60, type decimal (sayısal karşılaştırma): 72 hayır; 60 = 60 hayır (sınır durumu, 60 geçer); 59.5 < 60 evet; 100 hayır; 0 evet (ön koşul dersi alınmamış); 60.0 sayısal olarak 60'a eşit, hayır (sınır durumu, 1.0 = 1 kuralı); 45 evet; 38 evet. 4 satır kalır, girdi sırasıyla; hücreler değişmez (59.5, 0, 45, 38). Not: type text seçilseydi kod noktası sırasıyla '100' < '60' olur ve OG-111/MAT-201 yanlışlıkla listelenirdi; decimal doğru türdür. 60 geçme puanı uydurmadır, yönetmelikten alınmamıştır; veriler uydurma örnektir. Çıktı resmî kayıt kararı ya da transkript değildir. table-xlsx-write: sayfa Onkosul eksik, başlık satırı ve 4 satır; onkosul_puani sayı hücresi, diğerleri metin.",
+  "sayfa": "Onkosul eksik",
+  "columns": [
+    "ogrenci",
+    "ders",
+    "onkosul_puani",
+    "onkosul"
+  ],
+  "rows": [
+    [
+      "OG-113",
+      "MAT-201",
+      "59.5",
+      "MAT-101"
+    ],
+    [
+      "OG-116",
+      "BLM-214",
+      "0",
+      "BLM-112"
+    ],
+    [
+      "OG-118",
+      "FIZ-202",
+      "45",
+      "FIZ-103"
+    ],
+    [
+      "OG-119",
+      "MAT-201",
+      "38",
+      "MAT-101"
+    ]
+  ]
+}

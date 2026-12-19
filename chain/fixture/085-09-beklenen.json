@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler ve 6.5 eşiği uydurma örnektir, koruma standardı değildir; çıktı resmî envanter, sigorta değerlemesi, koruma raporu, fatura ya da ticari karar değildir. csv-table-read: 8 satır. table-threshold-flag column hasar_puani, yalnız upper 6.5, output_column koruma_durumu: değer > 6.5 → high, aksi ok; eşik dahil; lower verilmediği için low yazılmaz (KAPSAM upper-only). Karşılaştırma hücrede yazılı değerin kesin sayısal değeriyle yapılır, beceri yuvarlamaz (KAPSAM inclusive-upper: eşiğin 0.00000001 üstü high). ES-21 3.1 → ok; ES-22 6.5 = eşik → ok (sınır durumu); ES-23 7.2 → high; ES-24 6.51 > 6.5 → high (bir basamağa yuvarlansa 6.5 olur ve ok görünürdü; yuvarlanmadığı için high); ES-25 2.4 → ok; ES-26 6.49 < 6.5 → ok (yuvarlansa 6.5, yine ok); ES-27 8 → high; ES-28 4.75 → ok. table-group-count keys [salon, koruma_durumu], output_column eser_sayisi, demet eşitliği, ilk görülme sırası; eser_kodu ve hasar_puani düşer: (SG-07, ok) ES-21, ES-22, ES-25 → 3; (SG-08, high) ES-23, ES-24 → 2; (SG-09, ok) ES-26 → 1; (SG-09, high) ES-27 → 1; (SG-08, ok) ES-28 → 1. Toplam 3 + 2 + 1 + 1 + 1 = 8. table-xlsx-write: sayfa 'Koruma durumu', eser_sayisi sayı hücresi.",
+  "sayfa": "Koruma durumu",
+  "columns": [
+    "salon",
+    "koruma_durumu",
+    "eser_sayisi"
+  ],
+  "rows": [
+    [
+      "SG-07",
+      "ok",
+      "3"
+    ],
+    [
+      "SG-08",
+      "high",
+      "2"
+    ],
+    [
+      "SG-09",
+      "ok",
+      "1"
+    ],
+    [
+      "SG-09",
+      "high",
+      "1"
+    ],
+    [
+      "SG-08",
+      "ok",
+      "1"
+    ]
+  ]
+}

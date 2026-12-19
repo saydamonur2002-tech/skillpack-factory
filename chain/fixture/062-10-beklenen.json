@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı (decimal ile kesin denetlendi). Bütün veriler uydurma örnektir: müşteri ve fatura kodları, tutarlar, tarihler, vadeler ve eşikler gerçek değildir. Gecikme faizi hesaplanmaz; zincirde faiz oranı yoktur ve hiçbir değer mevzuattan (ör. 3095 sayılı Kanun, ticari gecikme faizi) alınmamıştır. Hiçbir çıktı hukuki, icra ya da muhasebe görüşü değildir. csv-table-read: 9 satır. table-group-sum (keys [musteri], sum_columns [tutar]; belge düşer; sıra ilk görülme M-41, M-42, M-43, M-44, M-45): M-41 = 4200.00 + (−1200.00) = 3000.00; M-42 = 2000 + 1000.00 = 3000.00 (iki basamak); M-43 = 1500.00 + (−2000.00) = -500.00 (eksi bakiye, müşteri alacaklı); M-44 = 800.00; M-45 = 6400.00 + (−400.00) = 6000.00. table-sort-rows (tutar desc, decimal, kararlı): M-45 6000.00; M-41 3000.00 ve M-42 3000.00 eşit, girdi sırası korunur (M-41 önce; sınır durumu); M-44 800.00; M-43 -500.00 en sonda. table-xlsx-write: sayfa Alacak hesaplari, başlık ve 5 satır; tutar sayı hücresi (eksi değer dahil).",
+  "sayfa": "Alacak hesaplari",
+  "columns": [
+    "musteri",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "M-45",
+      "6000.00"
+    ],
+    [
+      "M-41",
+      "3000.00"
+    ],
+    [
+      "M-42",
+      "3000.00"
+    ],
+    [
+      "M-44",
+      "800.00"
+    ],
+    [
+      "M-43",
+      "-500.00"
+    ]
+  ]
+}

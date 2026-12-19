@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; çıktı bilet, rezervasyon onayı ya da resmî uçuş bilgisi değildir. csv-table-read (ayraç virgül): 8 satır, sütunlar ucus, kalkis, varis, tarih, aktarma, fiyat; hücreler metin. table-filter-rows aktarma le 1, tür decimal (sayısal karşılaştırma; aktarma sütunundaki bütün hücreler 0–3 tam sayı, desene uyar): UC-11 (0), UC-13 (1, sınır: 1 ≤ 1 kalır), UC-14 (0), UC-17 (1), UC-18 (0), UC-19 (1) kalır; UC-12 (2) ve UC-16 (3) düşer. En ucuz iki uçuş (UC-16 1640, UC-12 1890) aktarma koşulunu sağlamadığı için listede yoktur: süzme sıralamadan önce gelir. Kalan 6 satır girdi sırasıyla UC-11, UC-13, UC-14, UC-17, UC-18, UC-19. table-sort-rows tek anahtar fiyat asc decimal: değerler 3420, 2760, 2760.00, 3980, 2312, 2148.90. Sıralı: 2148.90 (UC-19) < 2312 (UC-18) < 2760 (UC-13) = 2760.00 (UC-14) < 3420 (UC-11) < 3980 (UC-17). Eşit fiyat sınır durumu: sözleşmeye göre 2760 ile 2760.00 sayısal olarak eşittir (1.0 = 1) ve sıralama kararlıdır; bu yüzden girdide önce gelen UC-13 (aktarma 1) UC-14'ten (aktarma 0) önce kalır, aktarma sayısı ikinci anahtar olmadığı için sırayı değiştirmez. Hücreler değiştirilmeden döner (2760.00 ve 2148.90 metin olarak aynen). table-xlsx-write: sayfa Ucuslar, başlık ve 6 satır; aktarma ve fiyat sayı hücresi, diğerleri metin.",
+  "sayfa": "Ucuslar",
+  "columns": [
+    "ucus",
+    "kalkis",
+    "varis",
+    "tarih",
+    "aktarma",
+    "fiyat"
+  ],
+  "rows": [
+    [
+      "UC-19",
+      "İstanbul",
+      "Berlin",
+      "2027-03-14",
+      "1",
+      "2148.90"
+    ],
+    [
+      "UC-18",
+      "İstanbul",
+      "Berlin",
+      "2027-03-14",
+      "0",
+      "2312"
+    ],
+    [
+      "UC-13",
+      "İstanbul",
+      "Berlin",
+      "2027-03-14",
+      "1",
+      "2760"
+    ],
+    [
+      "UC-14",
+      "İstanbul",
+      "Berlin",
+      "2027-03-14",
+      "0",
+      "2760.00"
+    ],
+    [
+      "UC-11",
+      "İstanbul",
+      "Berlin",
+      "2027-03-14",
+      "0",
+      "3420"
+    ],
+    [
+      "UC-17",
+      "İstanbul",
+      "Berlin",
+      "2027-03-14",
+      "1",
+      "3980"
+    ]
+  ]
+}

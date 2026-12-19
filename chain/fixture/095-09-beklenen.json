@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı (tarih, kesir ve sayımlar ayrıca kendi datetime/Fraction betiğimle denetlendi; hiçbir beceri kodu çalıştırılmadı). Veriler uydurma örnektir: kanal, kampanya, gösterim, tıklama, harcama, gelir, dönüşüm, müşteri ve bütçe değerleri gerçek değildir. Hiçbir çıktı reklam bütçesi kararı, istatistik danışmanlığı, denetlenmiş kampanya raporu ya da yatırım tavsiyesi değildir. csv-table-read (ayraç virgül): 10 satır, hücreler metin. schedule-conflict-check (kaynak kanal, iş kampanya): arama (satır 1 KMP-11 12-01 00:00–12-10 00:00, satır 2 KMP-12 12-08 12:00–12-14 00:00, satır 3 KMP-13 12-14 00:00–12-20 00:00, satır 8 KMP-14 12-09 20:00–22:30): KMP-11/KMP-12 çakışır: max başlangıç 2026-12-08 12:00, min bitiş 2026-12-10 00:00 → 36 saat = 2160 dk. KMP-11/KMP-13: 12-10 < 12-14, çakışmaz. KMP-11/KMP-14: KMP-14 KMP-11'in içinde → 2026-12-09 20:00–22:30 = 150 dk. KMP-12/KMP-13: KMP-12 bitişi 2026-12-14 00:00 = KMP-13 başlangıcı → uç uca değme, çakışma değil (sınır durumu). KMP-12/KMP-14: KMP-14 KMP-12'nin içinde → 150 dk (üçlü çakışma: KMP-11, KMP-12, KMP-14 ikişer ikişer). KMP-13/KMP-14 çakışmaz. eposta: KMP-21 12-01 09:00–18:00 ile KMP-22 12-02 09:00–18:00 ayrı günler, çakışmaz. sosyal: KMP-31 12-03 00:00–12-31 23:59 içinde KMP-32 12-10 08:00–12-12 20:00 → 2 gün 12 saat = 60 saat = 3600 dk; KMP-33 12-31 23:59'da başlar = KMP-31 bitişi → uç uca, çakışmaz; KMP-32/KMP-33 çakışmaz. video: tek kampanya KMP-41 (12-15 10:00–12-16 10:00), arama KMP-13 ile aynı zamanda ama farklı kanal → çakışma değil. Sıra: job_a satırının tablo sırası, eşitlikte job_b satırı: (1,2), (1,8), (2,8), (6,7). İlk çıkış sütununun adı resource_column değeri olan kanal'dır. table-xlsx-write: sayfa Cakisma, başlık ve 4 satır; overlap_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Cakisma",
+  "columns": [
+    "kanal",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "arama",
+      "KMP-11",
+      "KMP-12",
+      "2026-12-08 12:00",
+      "2026-12-10 00:00",
+      "2160"
+    ],
+    [
+      "arama",
+      "KMP-11",
+      "KMP-14",
+      "2026-12-09 20:00",
+      "2026-12-09 22:30",
+      "150"
+    ],
+    [
+      "arama",
+      "KMP-12",
+      "KMP-14",
+      "2026-12-09 20:00",
+      "2026-12-09 22:30",
+      "150"
+    ],
+    [
+      "sosyal",
+      "KMP-31",
+      "KMP-32",
+      "2026-12-10 08:00",
+      "2026-12-12 20:00",
+      "3600"
+    ]
+  ]
+}

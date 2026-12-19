@@ -1,0 +1,87 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (kalem, adet ve katkı değerleri gerçek değil; popülerlik katsayısı 0.80 uydurmadır); sınıf yalnız iki karşılaştırmanın sonucudur, ticari karar ya da tavsiye değildir. csv-table-read: 8 satır, hücreler metin. menu-engineering (k = 0.80, decimals 2, kesin kesir): n = 8 (adedi 0 olan TL-11 de sayılır), Q = 90 + 40 + 25 + 70 + 15 + 60 + 0 + 100 = 400. Popülerlik eşiği P = k / n = 0.80 / 8 = 1/10 (yüzde 10); popüler ⇔ adet × 8 ≥ 0.80 × 400 = 320 ⇔ adet ≥ 40. GR-07: 40 × 8 = 320 = 320 → pay tam eşiğe eşit, eşitlik yüksek sayılır → popüler (sınır durumu; kesin karşılaştırma olmasaydı da yazılan pay 10.00 eşiğe eşittir). Popüler: MK-12 (720), GR-07 (320), MS-14 (560), KB-09 (480), PL-02 (800); az popüler: SP-21 (200), TT-03 (120), TL-11 (0). Σ(adet × katkı) = 5580 + 1360 + 1775 + 3360 + 330 + 1740 + 0 + 4100 = 18245; C = 18245 / 400 = 3649/80 = 45.6125; kârlı ⇔ katki × 400 ≥ 18245: MK-12 62 (24800) evet, GR-07 34 (13600) hayır, SP-21 71 (28400) evet, MS-14 48 (19200) evet, TT-03 22 (8800) hayır, KB-09 29 (11600) hayır, TL-11 38 (15200) hayır, PL-02 41 (16400) hayır. Sınıflar: MK-12 yıldız, GR-07 at, SP-21 bulmaca, MS-14 yıldız, TT-03 köpek, KB-09 at, TL-11 köpek, PL-02 at (dört sınıfın hepsi var). pay_yuzde = 100 × adet / 400: 22.50, 10.00, 6.25, 17.50, 3.75, 15.00, 0.00, 25.00 (toplam 100.00; hepsi tam, yuvarlama gerekmez). toplam_katki = adet × katki: 5580.00, 1360.00, 1775.00, 3360.00, 330.00, 1740.00, 0.00 (TL-11, 0 × 38.00; eksi sıfır yok), 4100.00. Eşikler tabloya yazılmaz; sütunlar girdi sütunları + pay_yuzde, toplam_katki, sinif; satır sırası girdiyle aynı. table-xlsx-write: sayfa Menu matrisi, başlık ve 8 satır; adet, katki, pay_yuzde, toplam_katki sayı hücresi; kod, kalem, sinif metin.",
+  "sayfa": "Menu matrisi",
+  "columns": [
+    "kod",
+    "kalem",
+    "adet",
+    "katki",
+    "pay_yuzde",
+    "toplam_katki",
+    "sinif"
+  ],
+  "rows": [
+    [
+      "MK-12",
+      "Mercimek çorbası",
+      "90",
+      "62.00",
+      "22.50",
+      "5580.00",
+      "yıldız"
+    ],
+    [
+      "GR-07",
+      "Tavuk ızgara",
+      "40",
+      "34.00",
+      "10.00",
+      "1360.00",
+      "at"
+    ],
+    [
+      "SP-21",
+      "Fırın makarna",
+      "25",
+      "71.00",
+      "6.25",
+      "1775.00",
+      "bulmaca"
+    ],
+    [
+      "MS-14",
+      "Etli pilav",
+      "70",
+      "48.00",
+      "17.50",
+      "3360.00",
+      "yıldız"
+    ],
+    [
+      "TT-03",
+      "Yayla çorbası",
+      "15",
+      "22.00",
+      "3.75",
+      "330.00",
+      "köpek"
+    ],
+    [
+      "KB-09",
+      "Köfte",
+      "60",
+      "29.00",
+      "15.00",
+      "1740.00",
+      "at"
+    ],
+    [
+      "TL-11",
+      "Sütlaç",
+      "0",
+      "38.00",
+      "0.00",
+      "0.00",
+      "köpek"
+    ],
+    [
+      "PL-02",
+      "Sebze yemeği",
+      "100",
+      "41.00",
+      "25.00",
+      "4100.00",
+      "at"
+    ]
+  ]
+}

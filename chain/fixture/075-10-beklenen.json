@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 10 satır. date-to-period tarih → ay (month, YYYY-MM), en sona eklenir: 2026-11-28, 2026-11-30, 2026-11-16 → 2026-11; 2026-12-01 (ay başı), 2026-12-14, 2026-12-20, 2026-12-31 (ay sonu) → 2026-12; 2027-01-01 (yıl geçişi), 2027-01-04, 2027-01-11 → 2027-01. table-group-sum keys [ay, kurs], sum_columns [tutar]; tahsilat ve tarih düşer; çıkış sütunları ay, kurs, tutar; ilk görülme sırası (2026-11, KR-21), (2026-11, KR-22), (2026-12, KR-21), (2026-12, KR-22), (2027-01, KR-21), (2027-01, KR-22), (2027-01, KR-23). Toplamlar kesin, kesir basamağı gruptaki en çok basamak: 2026-11/KR-21 = 1200; 2026-11/KR-22 = 950.25 + 950 = 1900.25 (karışık basamak); 2026-12/KR-21 = 1200 + 600.75 + (−300 iade) = 1500.75; 2026-12/KR-22 = 950.25; 2027-01/KR-21 = 1200; 2027-01/KR-22 = 950.25; 2027-01/KR-23 = 2400. table-xlsx-write: sayfa Gelir, tutar sayı hücresi. Veriler uydurma örnektir; özet muhasebe kaydı ya da mali tavsiye değildir.",
+  "sayfa": "Gelir",
+  "columns": [
+    "ay",
+    "kurs",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "2026-11",
+      "KR-21",
+      "1200"
+    ],
+    [
+      "2026-11",
+      "KR-22",
+      "1900.25"
+    ],
+    [
+      "2026-12",
+      "KR-21",
+      "1500.75"
+    ],
+    [
+      "2026-12",
+      "KR-22",
+      "950.25"
+    ],
+    [
+      "2027-01",
+      "KR-21",
+      "1200"
+    ],
+    [
+      "2027-01",
+      "KR-22",
+      "950.25"
+    ],
+    [
+      "2027-01",
+      "KR-23",
+      "2400"
+    ]
+  ]
+}

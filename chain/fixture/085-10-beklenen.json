@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; çıktı resmî envanter, sigorta değerlemesi, koruma raporu, fatura ya da ticari karar değildir. csv-table-read: 10 satır. Dal 1, table-group-count keys [bilet_turu], output_column bilet_sayisi (bilet_no ve tutar düşer), ilk görülme sırası tam, ogrenci, ucretsiz, indirimli: tam BL-31, BL-34, BL-38, BL-41 → 4; ogrenci BL-32, BL-36 → 2; ucretsiz BL-33, BL-37 → 2; indirimli BL-35, BL-39 → 2. Dal 2, table-group-sum keys [bilet_turu], sum_columns [tutar] (bilet_no düşer), aynı sıra: tam 240 + 240 + 240 + 260 = 980 (kesir basamağı 0); ogrenci 120 + 120 = 240; ucretsiz 0 + 0 = 0 (sınır durumu: sıfır tutarlı ücretsiz bilet; grupta kesir basamağı yok, '0' yazılır, -0 değil); indirimli 162.40 + 162.4 = 324.80 (KAPSAM mixed-scale: en çok kesir basamağı 2). table-join left say, right topla, keys [bilet_turu]: sütunlar bilet_turu, bilet_sayisi, ardından sağın anahtar olmayanı tutar; dört tür iki tarafta da var, satırlar sol sırasıyla, hiçbiri düşmez. table-xlsx-write: sayfa 'Bilet', bilet_sayisi ve tutar sayı hücresi. Denetim: bilet sayıları toplamı 4 + 2 + 2 + 2 = 10 = satır sayısı; tutar toplamı 980 + 240 + 0 + 324.80 = 1544.80 = bütün satırların toplamı.",
+  "sayfa": "Bilet",
+  "columns": [
+    "bilet_turu",
+    "bilet_sayisi",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "tam",
+      "4",
+      "980"
+    ],
+    [
+      "ogrenci",
+      "2",
+      "240"
+    ],
+    [
+      "ucretsiz",
+      "2",
+      "0"
+    ],
+    [
+      "indirimli",
+      "2",
+      "324.80"
+    ]
+  ]
+}

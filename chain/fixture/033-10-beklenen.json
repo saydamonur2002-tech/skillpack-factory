@@ -1,0 +1,42 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: inek kodları, verimler, ölçümler, skorlar, stoklar, eşikler ve tarihler gerçek değer değildir; ICAR, ırk standardı ya da resmi süt kalite yönetmeliği tablosundan alınmamıştır. csv-table-read: 12 satır. date-to-period (tarih, month, ay): 2026-09-29 ve 2026-09-30 → 2026-09; 2026-10-01, 2026-10-15, 2026-10-31 → 2026-10; 2026-11-01, 2026-11-30 → 2026-11 (ay sınırları 30 eylül/1 ekim ve 31 ekim/1 kasım sınır durumu). table-group-sum keys [inek, ay], sum_columns [sut_kg] (kesin toplam, kesir basamağı gruptaki en çok basamak; sütunlar inek, ay, sut_kg; ilk görülme sırası): IN-012/2026-09 14.5 + 13 = 27.5; IN-027/2026-09 11.25; IN-012/2026-10 15.0 + 12.4 = 27.4; IN-031/2026-10 9.8 + 8.2 = 18.0; IN-027/2026-10 10.75 + 12 = 22.75; IN-031/2026-11 10.6 + 9.4 = 20.0; IN-012/2026-11 14.6. table-column-stats (value_columns [sut_kg], group_column inek, decimals 2; gruplar ilk görülme sırası IN-012, IN-027, IN-031; her inekte en az 2 ay): IN-012: 27.5, 27.4, 14.6 → n 3; μ = 69.5/3 = 23.1666… → 23.17; V = (4.3333…² + 4.2333…² + 8.5666…²)/2 = 16513/300 = 55.0433…; s = 7.4191194… → 7.42; min 14.6, max 27.5. IN-027: 11.25, 22.75 → μ = 17 → 17.00; V = (5.75² + 5.75²)/1 = 66.125; s = 8.1317279… → 8.13; min 11.25, max 22.75. IN-031: 18.0, 20.0 → μ = 19 → 19.00; V = 2; s = 1.4142135… → 1.41; min 18.0 → 18, max 20.0 → 20 (en kısa biçim). table-xlsx-write: sayfa 'Sagim aylik', başlık ve 3 satır; count, min, max, mean, stdev sayı hücresi; inek ve column metin.",
+  "sayfa": "Sagim aylik",
+  "columns": [
+    "inek",
+    "column",
+    "count",
+    "min",
+    "max",
+    "mean",
+    "stdev"
+  ],
+  "rows": [
+    [
+      "IN-012",
+      "sut_kg",
+      "3",
+      "14.6",
+      "27.5",
+      "23.17",
+      "7.42"
+    ],
+    [
+      "IN-027",
+      "sut_kg",
+      "2",
+      "11.25",
+      "22.75",
+      "17.00",
+      "8.13"
+    ],
+    [
+      "IN-031",
+      "sut_kg",
+      "2",
+      "18",
+      "20",
+      "19.00",
+      "1.41"
+    ]
+  ]
+}

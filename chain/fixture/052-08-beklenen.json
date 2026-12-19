@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read 8 satır. table-group-sum (keys [kurye], sum_columns [km]; sonuç sütunları kurye, km; tarih düşer; toplam kesin, yuvarlanmaz, kesir basamağı gruptaki en uzun kadar; sıra ilk görülme K-1, K-2, K-3, K-4): K-1 42.5 + 51.2 + 47.3 = 141.0; K-2 38.0 + 40.75 = 78.75; K-3 12.3 + 0 = 12.3 (sıfır km'lik gün); K-4 8. table-column-multiply (km × sabit 3.75, sözleşmede sağ çarpan sütun ya da sabit olabilir; burada bütün kuryeler için aynı tarife olduğundan sabit; 2 basamak, half_up; çarpım kesin, sonda bir kez yuvarlama): K-1 141.0 × 3.75 = 528.750 → 528.75; K-2 78.75 × 3.75 = 295.3125 → 295.31; K-3 12.3 × 3.75 = 46.125 → tam yarı, half_up 46.13 (half_even 46.12 verirdi; sınır durumu); K-4 8 × 3.75 = 30 → 30.00. table-xlsx-write: sayfa Km tazminati, başlık ve 4 satır; km ve tazminat_tl sayı hücresi, kurye metin. Veriler uydurma örnektir: gönderi, kurye, bölge, depo, durak ve müşteri kodları, adresler, koordinatlar, mesafeler, ücretler, tutarlar, tarihler ve saatler gerçek değer değildir; kişi adı, gerçek adres ve telefon yoktur.",
+  "sayfa": "Km tazminati",
+  "columns": [
+    "kurye",
+    "km",
+    "tazminat_tl"
+  ],
+  "rows": [
+    [
+      "K-1",
+      "141.0",
+      "528.75"
+    ],
+    [
+      "K-2",
+      "78.75",
+      "295.31"
+    ],
+    [
+      "K-3",
+      "12.3",
+      "46.13"
+    ],
+    [
+      "K-4",
+      "8",
+      "30.00"
+    ]
+  ]
+}

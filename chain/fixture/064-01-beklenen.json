@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read (ayraç virgül): islem 7 satır, kur 4 satır; hücreler metin. table-join (keys [para_birimi], iç birleşim): sütunlar islem, para_birimi, tutar, ardından kur_try; satırlar işlem sırasıyla. Sınır durumu: I-13 CHF kur tablosunda yok, iç birleşimde DÜŞER (6 satır kalır); JPY kuru hiçbir işlemle eşleşmez, düşer. table-column-multiply tutar_try = tutar × kur_try, 6 kesir basamağı (2 + 4 basamaklı çarpım kesin, bu adımda yuvarlama olmaz): I-11 1200.00 × 34.8120 = 41774.400000; I-12 150.00 × 36.2233 = 5433.495000; I-14 75.40 × 43.9871 = 3316.627340; I-15 19.99 × 34.8120 = 695.891880; I-16 2400 × 36.2233 = 86935.920000; I-17 0.01 × 43.9871 = 0.439871. table-column-round [tutar_try], 2 basamak, half_up (yerinde): 41774.40; 5433.495 → tam yarı → half_up 5433.50 (sınır durumu; tam yarı atılsaydı 5433.49 olurdu); 3316.62734 → 3316.63; 695.89188 → 695.89; 86935.92; 0.439871 → 0.44. tutar ve kur_try hücreleri aynen taşınır (2400 ve 0.01 yazıldığı gibi). table-xlsx-write: sayfa Kur cevrimi, başlık ve 6 satır; tutar, kur_try, tutar_try sayı hücresi. Veriler uydurmadır; kurlar resmî ya da piyasa kuru değildir; sonuç kur kotasyonu, alım-satım işlemi, yasal bildirim ya da vergi hesabı değildir.",
+  "sayfa": "Kur cevrimi",
+  "columns": [
+    "islem",
+    "para_birimi",
+    "tutar",
+    "kur_try",
+    "tutar_try"
+  ],
+  "rows": [
+    [
+      "I-11",
+      "USD",
+      "1200.00",
+      "34.8120",
+      "41774.40"
+    ],
+    [
+      "I-12",
+      "EUR",
+      "150.00",
+      "36.2233",
+      "5433.50"
+    ],
+    [
+      "I-14",
+      "GBP",
+      "75.40",
+      "43.9871",
+      "3316.63"
+    ],
+    [
+      "I-15",
+      "USD",
+      "19.99",
+      "34.8120",
+      "695.89"
+    ],
+    [
+      "I-16",
+      "EUR",
+      "2400",
+      "36.2233",
+      "86935.92"
+    ],
+    [
+      "I-17",
+      "GBP",
+      "0.01",
+      "43.9871",
+      "0.44"
+    ]
+  ]
+}

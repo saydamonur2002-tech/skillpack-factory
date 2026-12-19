@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; hat, sefer, durak, araç kodları, yolcu sayıları, kapasiteler, süreler, saatler ve tarihler gerçek değer değildir. Hiçbir çıktı işletme, iş hukuku ya da ücret görüşü değildir. csv-table-read (ayraç virgül): 11 satır, hücreler metin. table-group-count keys [durak] → binis_sayisi; binis, hat, saat düşer; gruplar ilk görülme sırasıyla: D-7 (B-01, B-03, B-08) 3; D-3 (B-02, B-05, B-11) 3; D-11 (B-04, B-07, B-09, B-10) 4; D-2 (B-06) 1; toplam 11. table-sort-rows keys [binis_sayisi desc decimal]: 4 > 3 = 3 > 1 → D-11, sonra D-7 ve D-3 eşit (sınır durumu): sözleşmeye göre sıralama kararlıdır, eşit satırlar girdideki sıralarını korur (desc için de); sayım tablosunda D-7, D-3'ten önce olduğu için D-7, D-3 (metin sırası D-11 < D-2 < D-3 < D-7 olurdu, uygulanmaz); en son D-2. table-xlsx-write: sayfa 'Durak biniş', başlık ve 4 satır; binis_sayisi sayı hücresi, durak metin.",
+  "sayfa": "Durak biniş",
+  "columns": [
+    "durak",
+    "binis_sayisi"
+  ],
+  "rows": [
+    [
+      "D-11",
+      "4"
+    ],
+    [
+      "D-7",
+      "3"
+    ],
+    [
+      "D-3",
+      "3"
+    ],
+    [
+      "D-2",
+      "1"
+    ]
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "aciklama": "Elle hesaplandı (Fraction, kesin). csv-table-read 5 satır. battery-sizing (verim ve birim_ah sütunları verildi, decimals 2): C = E·gün / (DoD·η·V); kullanılabilir = C·V·DoD = E·gün/η; sayı = ceil(kesin C / birim_ah). Dağ evi: 3200·2 / (0.5·0.85·24) = 6400/10.2 = 627.4509… → 627.45; 6400/0.85 = 7529.4117… → 7529.41; 627.45…/200 = 3.137… → 4. Baz istasyonu: 2400·3 / (0.8·0.95·48) = 7200/36.48 = 197.3684… → 197.37; 7200/0.95 = 7578.9473… → 7578.95; 1.973… → 2. Sulama pompası: 4800·1 / (0.5·1·48) = 200 kesin → 200.00; 4800.00; 200/100 = 2 tam sayı → ceil 2 (sınır durumu: tam bölünen sayı yukarı atlamaz). Bağ evi: 1002·1.5 / (1·1·24) = 1503/24 = 62.625 kesin, tam yarı → 62.63 (half_up sınır durumu; DoD = 1 ve η = 1 aralık üst sınırları); 1503.00; 0.62625 → 1. Tarla kamerası: 180·4 / (0.6·0.9·12) = 720/6.48 = 111.1111… → 111.11; 720/0.9 = 800 → 800.00; 2.222… → 3. Sütunlar: girdi sütunları, sonra capacity_ah, usable_wh, battery_count. table-xlsx-write: sayfa 'Akü'; sayısal girdi sütunları ve üç çıkış sütunu sayı hücresi; sistem ve aku_tipi metin.",
+  "sayfa": "Akü",
+  "columns": [
+    "sistem",
+    "aku_tipi",
+    "gunluk_wh",
+    "otonomi_gun",
+    "dod",
+    "gerilim_v",
+    "verim",
+    "birim_ah",
+    "capacity_ah",
+    "usable_wh",
+    "battery_count"
+  ],
+  "rows": [
+    [
+      "Dağ evi",
+      "jel kurşun asit",
+      "3200",
+      "2",
+      "0.5",
+      "24",
+      "0.85",
+      "200",
+      "627.45",
+      "7529.41",
+      "4"
+    ],
+    [
+      "Baz istasyonu",
+      "LiFePO4",
+      "2400",
+      "3",
+      "0.8",
+      "48",
+      "0.95",
+      "100",
+      "197.37",
+      "7578.95",
+      "2"
+    ],
+    [
+      "Sulama pompası",
+      "LiFePO4",
+      "4800",
+      "1",
+      "0.5",
+      "48",
+      "1",
+      "100",
+      "200.00",
+      "4800.00",
+      "2"
+    ],
+    [
+      "Bağ evi",
+      "LiFePO4",
+      "1002",
+      "1.5",
+      "1",
+      "24",
+      "1",
+      "100",
+      "62.63",
+      "1503.00",
+      "1"
+    ],
+    [
+      "Tarla kamerası",
+      "AGM",
+      "180",
+      "4",
+      "0.6",
+      "12",
+      "0.9",
+      "50",
+      "111.11",
+      "800.00",
+      "3"
+    ]
+  ]
+}

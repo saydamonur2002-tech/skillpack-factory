@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. csv-table-read: 10 satır; genel_toplam_dk her satırda 1247.5 (145+90+312.5+85+60+120+240+30+120+45 = 1247.5, denetlendi). table-group-sum (anahtar neden + genel_toplam_dk; genel_toplam_dk her satırda aynı olduğundan gruplar yalnız nedene göre oluşur): ilk görülme sırası Pitch sistemi 145+85 = 230; Şebeke kesintisi 90+30 = 120; Dişli kutusu 312.5+240 = 552.5 (kesir basamağı 1); Yaw sistemi 60+45 = 105; Buzlanma 120; Jeneratör 120. Sütunlar: neden, genel_toplam_dk, durus_dk (tarih ve turbin düşer). table-sort-rows (durus_dk desc, decimal, kararlı): 552.5, 230, sonra üç eşit 120 girdideki sıralarıyla Şebeke kesintisi, Buzlanma, Jeneratör (sınır durumu: eşitlikte kararlılık), sonra 105. table-running-total: 552.5; 782.5; 902.5; 1022.5; 1142.5; 1247.5 (ilk hücre 1 kesir basamaklı olduğundan bütün ara toplamlar 1 basamakla yazılır). table-column-divide (kumulatif_dk / genel_toplam_dk, 4 basamak, half_up): 552.5/1247.5 = 0.44288… → 0.4429; 782.5/1247.5 = 0.62725… → 0.6273; 902.5/1247.5 = 0.72344… → 0.7234; 1022.5/1247.5 = 0.81963… → 0.8196; 1142.5/1247.5 = 0.91583… → 0.9158; 1247.5/1247.5 = 1 → 1.0000 (sınır durumu: son satır tam bir). Hiçbir bölüm tam yarıda değil. table-xlsx-write: sayfa Pareto, başlık + 6 satır; genel_toplam_dk, durus_dk, kumulatif_dk, kumulatif_pay sayı hücresi, neden metin.",
+  "sayfa": "Pareto",
+  "columns": [
+    "neden",
+    "genel_toplam_dk",
+    "durus_dk",
+    "kumulatif_dk",
+    "kumulatif_pay"
+  ],
+  "rows": [
+    [
+      "Dişli kutusu",
+      "1247.5",
+      "552.5",
+      "552.5",
+      "0.4429"
+    ],
+    [
+      "Pitch sistemi",
+      "1247.5",
+      "230",
+      "782.5",
+      "0.6273"
+    ],
+    [
+      "Şebeke kesintisi",
+      "1247.5",
+      "120",
+      "902.5",
+      "0.7234"
+    ],
+    [
+      "Buzlanma",
+      "1247.5",
+      "120",
+      "1022.5",
+      "0.8196"
+    ],
+    [
+      "Jeneratör",
+      "1247.5",
+      "120",
+      "1142.5",
+      "0.9158"
+    ],
+    [
+      "Yaw sistemi",
+      "1247.5",
+      "105",
+      "1247.5",
+      "1.0000"
+    ]
+  ]
+}

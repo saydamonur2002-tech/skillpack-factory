@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı (Fraction ile denetlendi). Bütün veriler uydurma örnektir: sözleşme, kiracı, ekipman, poliçe kodları, tutarlar, oranlar, tarihler ve vadeler gerçek değildir; oranlar mevzuattan, IFRS 16/TFRS 16 metninden ya da BDDK verilerinden alınmamıştır. Hiçbir çıktı muhasebe, denetim, vergi ya da hukuki görüş değildir. csv-table-read: 10 satır, hücreler metin. table-group-sum keys [sektor, portfoy_toplam], sum_columns [kalan_anapara]: çıkış sütunları sektor, portfoy_toplam, kalan_anapara (sozlesme ve kiraci düşer); gruplar ilk görülme sırasıyla Tarim, Lojistik, Turizm, Imalat, Insaat, Saglik; toplam kesin, 2 kesir basamağı: Tarim 12000.25 + 12689.75 = 24690.00; Lojistik 15000.00 + 25000.00 = 40000.00; Turizm 1306.63; Imalat 30000.00 + 40000.00 = 70000.00; Insaat 22500.50 + 17499.50 = 40000.00; Saglik 24003.37. Denetim: altı toplam 200000.00 = portfoy_toplam. table-column-divide pay = kalan_anapara / portfoy_toplam, 4 kesir, half_up: Tarim 24690/200000 = 0.12345 tam yarı → 0.1235 (sınır durumu); Lojistik 0.2 → 0.2000; Turizm 1306.63/200000 = 0.00653315 → 0.0065; Imalat 0.35 → 0.3500; Insaat 0.2 → 0.2000; Saglik 24003.37/200000 = 0.12001685 → 0.1200. table-sort-rows pay desc decimal, kararlı: Imalat 0.3500; Lojistik ve Insaat eşit 0.2000, girdideki sıralarını korur (Lojistik önce; alfabetik sıralama Insaat'ı öne alırdı, sınır durumu); Tarim 0.1235; Saglik 0.1200; Turizm 0.0065. table-xlsx-write: sayfa Sektor payi, başlık ve 6 satır; portfoy_toplam, kalan_anapara, pay sayı hücresi, sektor metin.",
+  "sayfa": "Sektor payi",
+  "columns": [
+    "sektor",
+    "portfoy_toplam",
+    "kalan_anapara",
+    "pay"
+  ],
+  "rows": [
+    [
+      "Imalat",
+      "200000.00",
+      "70000.00",
+      "0.3500"
+    ],
+    [
+      "Lojistik",
+      "200000.00",
+      "40000.00",
+      "0.2000"
+    ],
+    [
+      "Insaat",
+      "200000.00",
+      "40000.00",
+      "0.2000"
+    ],
+    [
+      "Tarim",
+      "200000.00",
+      "24690.00",
+      "0.1235"
+    ],
+    [
+      "Saglik",
+      "200000.00",
+      "24003.37",
+      "0.1200"
+    ],
+    [
+      "Turizm",
+      "200000.00",
+      "1306.63",
+      "0.0065"
+    ]
+  ]
+}

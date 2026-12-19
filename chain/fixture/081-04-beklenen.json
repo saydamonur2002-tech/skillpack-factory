@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (malzeme, sayım ve beklenen kullanım değerleri gerçek değil); çıktı resmî belge ya da ticari karar değildir. csv-table-read: sayım 6 satır, teorik (beklenen kullanım) 7 satır, hücreler metin. table-join left sayım, right teorik, keys [malzeme] (iç birleşim): sütunlar malzeme, sayim_kullanim_kg, beklenen_kg; satırlar sayım sırasıyla tavuk_but, kiyma, domates, pirinc, sut, sogan. Sınır durumu: maydanoz (beklenen 1.8) sayım tablosunda yok, sağda eşleşmez ve DÜŞER; fire oranı hesaplanmaz, tabloda görünmez. table-column-subtract fire_kg = sayim_kullanim_kg − beklenen_kg, kesin, kesir basamağı iki işlenenin büyüğü: tavuk_but 26.4 − 24.0 = 2.4; kiyma 18.250 − 17.600 = 0.650 (3 basamak); domates 14.0 − 14.0 = 0.0 (sıfır fireli kalem, sınır durumu); pirinc 9.60 − 10.00 = -0.40 (eksi fire, sayım fazlası, sınır durumu); sut 12 − 11.2 = 0.8; sogan 7.3 − 6.4 = 0.9. table-column-divide fire_orani = fire_kg / beklenen_kg, 4 basamak half_up (beklenen_kg hiçbir eşleşen satırda sıfır değil): tavuk_but 2.4 / 24.0 = 0.1 → 0.1000; kiyma 0.650 / 17.600 = 13/352 = 0.036931… → 0.0369; domates 0.0 / 14.0 = 0 → 0.0000; pirinc -0.40 / 10.00 = -0.04 → -0.0400 (tam bölünür, yuvarlama yok); sut 0.8 / 11.2 = 1/14 = 0.071428… → 0.0714; sogan 0.9 / 6.4 = 0.140625 → 0.1406. table-xlsx-write: sayfa Fire orani, başlık ve 6 satır; sayim_kullanim_kg, beklenen_kg, fire_kg, fire_orani sayı hücresi, malzeme metin.",
+  "sayfa": "Fire orani",
+  "columns": [
+    "malzeme",
+    "sayim_kullanim_kg",
+    "beklenen_kg",
+    "fire_kg",
+    "fire_orani"
+  ],
+  "rows": [
+    [
+      "tavuk_but",
+      "26.4",
+      "24.0",
+      "2.4",
+      "0.1000"
+    ],
+    [
+      "kiyma",
+      "18.250",
+      "17.600",
+      "0.650",
+      "0.0369"
+    ],
+    [
+      "domates",
+      "14.0",
+      "14.0",
+      "0.0",
+      "0.0000"
+    ],
+    [
+      "pirinc",
+      "9.60",
+      "10.00",
+      "-0.40",
+      "-0.0400"
+    ],
+    [
+      "sut",
+      "12",
+      "11.2",
+      "0.8",
+      "0.0714"
+    ],
+    [
+      "sogan",
+      "7.3",
+      "6.4",
+      "0.9",
+      "0.1406"
+    ]
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; tarihler, tutarlar ve para birimi seçimi gerçek bir zincirin verisi değildir. Girdi satis_csv = 038-01-satis.csv (değiştirilmedi). sales-csv-read 0.1.1 (ayraç virgül, date_column tarih, amount_column tutar): 7 kayıt, CSV sırasıyla, tutar metni olduğu gibi (2 kesir basamağı). Sınır durumları: 2026-11-30 (kasımın son günü) ve 2026-12-01 (aralığın ilk günü) ay sınırında; 2026-12-31 yılın son günü; 2026-12-01 satırı 2026-11-30'dan önce gelir (sales-monthly-total sözleşmesi: tarih sırası sonucu değiştirmez); -120.00 iade. sales-monthly-total 0.1.1 (currency TRY), ay sırasıyla: 2026-11 = 1250.40 + 980.15 + 615.30 − 120.00 = 2725.85; 2026-12 = 1430.20 + 870.35 + 1105.60 = 3406.15. Bütün tutarlar 2 kesir basamaklı ve toplamların son basamağı sıfır değil, böylece sözleşmenin yazmadığı ölçek/sıfır kırpma davranışına dayanılmaz. monthly-totals-table 0.1.0 (month_header Ay, total_header Toplam, currency_header Para birimi): sütunlar [Ay, Toplam, Para birimi], her öğe girdi sırasıyla bir satır [month, total, currency], değerler aynen kopyalanır: [2026-11, 2725.85, TRY], [2026-12, 3406.15, TRY]. table-xlsx-write 0.1.0: sayfa adı 'Aylık satış' (11 karakter, yasak karakter yok, kesme işareti yok); 1. satır başlık (metin), sonraki 2 satır tablo satırları; number_columns [Toplam]: 2725.85 ve 3406.15 ondalık desene uyar, 6 anlamlı basamak (≤ 15) → sayı hücresi; Ay ve Para birimi metin hücresi. Aşağıdaki rows tablonun metin değerleridir; Toplam sütunu XLSX'te sayı hücresi olarak yazılır.",
+  "sayfa": "Aylık satış",
+  "columns": [
+    "Ay",
+    "Toplam",
+    "Para birimi"
+  ],
+  "rows": [
+    [
+      "2026-11",
+      "2725.85",
+      "TRY"
+    ],
+    [
+      "2026-12",
+      "3406.15",
+      "TRY"
+    ]
+  ]
+}

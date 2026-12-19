@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir: sözleşme, kiracı, ekipman, kira, oran, tarih ve vade değerleri gerçek değildir; kısa kodlar kullanılmıştır. Bütün oranlar uydurma değerdir; mevzuattan, IFRS 16/TFRS 16 metninden ya da BDDK verilerinden alınmamıştır. Çıktı muhasebe, denetim, vergi ya da hukuki görüş değildir. csv-table-read: 6 satır. ifrs16-lease-liability: period_rate 0.03 (uydurma üç aylık oran), timing end (ödeme dönem sonunda; seçim bu zincirin varsayımıdır), decimals 2, factor_decimals 6. v = 1/1.03 = 100/103. timing end: L0 = Σ p_t·v^t = 0×v + 45000×(100/103)^2 + 45000×(100/103)^3 + 45000×(100/103)^4 + 45000×(100/103)^5 + 45000×(100/103)^6 = 200084.294586… → 200084.29. Dönem 1: açılış 200084.294586… → 200084.29; faiz = açılış × 0.03 = 6002.528838… → 6002.53; kapanış = açılış + faiz − 0 = 206086.823424… → 206086.82; faktör v^1 = 0.97087379… → 0.970874. Dönem 2: açılış 206086.823424… → 206086.82; faiz = açılış × 0.03 = 6182.604703… → 6182.60; kapanış = açılış + faiz − 45000 = 167269.428126… → 167269.43; faktör v^2 = 0.94259591… → 0.942596. Bir birimlik fark: yazılmış değerlerden 206086.82 + 6182.60 − 45000 = 167269.42, yazılan kapanış ise kesin değerden 167269.43 (sözleşme: her sütun kendi kesin değerinden ayrı yuvarlanır; sonraki açılış da 167269.43). Dönem 3: açılış 167269.428126… → 167269.43; faiz = açılış × 0.03 = 5018.082844… → 5018.08; kapanış = açılış + faiz − 45000 = 127287.510970… → 127287.51; faktör v^3 = 0.91514166… → 0.915142. Dönem 4: açılış 127287.510970… → 127287.51; faiz = açılış × 0.03 = 3818.625329… → 3818.63; kapanış = açılış + faiz − 45000 = 86106.136299… → 86106.14; faktör v^4 = 0.88848705… → 0.888487. Dönem 5: açılış 86106.136299… → 86106.14; faiz = açılış × 0.03 = 2583.184089… → 2583.18; kapanış = açılış + faiz − 45000 = 43689.320388… → 43689.32; faktör v^5 = 0.86260878… → 0.862609. Dönem 6: açılış 43689.320388… → 43689.32; faiz = açılış × 0.03 = 1310.679612… → 1310.68; kapanış = açılış + faiz − 45000 = 0.000000… → 0.00; faktör v^6 = 0.83748426… → 0.837484. Sınır durumu: dönem 1 ödemesi 0 (kira muafiyeti); faiz yine işler, kapanış açılıştan büyüktür. Son kapanış kesin 0 → 0.00. Ödeme ve not hücreleri aynen kopyalanır. table-xlsx-write: sayfa 'Kira yukumlulugu', başlık + 6 satır; donem, odeme, acilis, faiz, kapanis, iskonto sayı hücresi, not metin.",
+  "sayfa": "Kira yukumlulugu",
+  "columns": [
+    "donem",
+    "odeme",
+    "not",
+    "acilis",
+    "faiz",
+    "kapanis",
+    "iskonto"
+  ],
+  "rows": [
+    [
+      "1",
+      "0",
+      "kira muafiyeti",
+      "200084.29",
+      "6002.53",
+      "206086.82",
+      "0.970874"
+    ],
+    [
+      "2",
+      "45000",
+      "-",
+      "206086.82",
+      "6182.60",
+      "167269.43",
+      "0.942596"
+    ],
+    [
+      "3",
+      "45000",
+      "-",
+      "167269.43",
+      "5018.08",
+      "127287.51",
+      "0.915142"
+    ],
+    [
+      "4",
+      "45000",
+      "-",
+      "127287.51",
+      "3818.63",
+      "86106.14",
+      "0.888487"
+    ],
+    [
+      "5",
+      "45000",
+      "-",
+      "86106.14",
+      "2583.18",
+      "43689.32",
+      "0.862609"
+    ],
+    [
+      "6",
+      "45000",
+      "son",
+      "43689.32",
+      "1310.68",
+      "0.00",
+      "0.837484"
+    ]
+  ]
+}

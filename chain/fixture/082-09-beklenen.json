@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler ve saatler uydurmadır; sonuç ticari karar değildir. csv-table-read (ayraç virgül): 7 satır, hücreler metin. schedule-conflict-check (resource ekipman, job kiralama, aralık [başlangıç, bitiş)): EK-11: RK-21 [12-21 08:00, 14:00) ile RK-22 [12-21 12:30, 18:00) çakışır: 12:30 < 14:00 ve 08:00 < 18:00; overlap_start = büyük başlangıç 2026-12-21 12:30, overlap_end = küçük bitiş 2026-12-21 14:00, 90 dakika. RK-22 bitişi 18:00 = RK-23 başlangıcı 18:00: uç uca değme, çakışma değil (sınır durumu). RK-21 ile RK-23 ayrık. EK-12: RK-24 [12-21 12:30, 18:00) RK-22 ile aynı saatlerde ama farklı ekipman, çakışma değil; RK-24 ile RK-28 (12-22) ayrık. EK-14: RK-27 [12-23 07:30, 16:00) ile RK-26 [12-22 09:00, 12-23 11:00) gün aşan kiralamayla çakışır; RK-27 tabloda önce geldiği için job_a RK-27, job_b RK-26 (başlangıcı daha erken olsa da). overlap_start = 2026-12-23 07:30, overlap_end = 2026-12-23 11:00, 210 dakika. Satır sırası job_a satırının tablo sırası: RK-21 (1. satır), RK-27 (5. satır). table-xlsx-write: sayfa Kira takvimi, başlık ve 2 satır; overlap_minutes sayı hücresi, diğerleri metin.",
+  "sayfa": "Kira takvimi",
+  "columns": [
+    "ekipman",
+    "job_a",
+    "job_b",
+    "overlap_start",
+    "overlap_end",
+    "overlap_minutes"
+  ],
+  "rows": [
+    [
+      "EK-11",
+      "RK-21",
+      "RK-22",
+      "2026-12-21 12:30",
+      "2026-12-21 14:00",
+      "90"
+    ],
+    [
+      "EK-14",
+      "RK-27",
+      "RK-26",
+      "2026-12-23 07:30",
+      "2026-12-23 11:00",
+      "210"
+    ]
+  ]
+}

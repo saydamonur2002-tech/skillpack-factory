@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: danışan kodları, tarihler ve değerler gerçek değildir. Çıktı tıbbi tanı, diyet reçetesi, kilo verme ya da kalori kısıtlama hedefi ya da tedavi önerisi değildir; hedef ya da 'olması gereken' değer üretilmez. csv-table-read: 7 satır, hücreler metin. date-add-days sonraki_randevu = son_gorusme + aralik_gun (sütun; gün gün ekleme, proleptik Gregoryen): D-401 2024-01-30 + 30: Oca 31 +1, Şub 29 +30 → 2024-02-29 (2024 artık yıl, 29 Şubat'a düşer); D-402 2023-12-20 + 21: Ara 31 +11, Oca 10 +21 → 2024-01-10 (yıl geçişi); D-403 2024-01-17 + 14 → 2024-01-31 (ay sonu); D-404 2024-01-24 + 14: Oca 31 +7, Şub 7 +14 → 2024-02-07 (ay geçişi); D-406 2024-02-15 + 14 → 2024-02-29; D-407 2024-02-20 + 28: Şub 29 +9, Mar 19 +28 → 2024-03-19 (29 Şubat'ın üstünden geçer); D-408 2023-12-27 + 7: Ara 31 +4, Oca 3 +7 → 2024-01-03 (yıl geçişi). table-sort-rows keys [sonraki_randevu asc text]: table-sort-rows'ta tarih türü yok; YYYY-MM-DD sabit genişlikli, sıfır dolgulu ve büyükten küçüğe birim sırasında olduğundan Unicode kod noktası sırası tarih sırasıyla aynıdır. Sıra: 2024-01-03 D-408, 2024-01-10 D-402, 2024-01-31 D-403, 2024-02-07 D-404, 2024-02-29 D-401, 2024-02-29 D-406, 2024-03-19 D-407. Sınır durumu: D-401 ile D-406 aynı tarihte; kararlı sıralama girdi sırasını korur (D-401 önce). table-xlsx-write: sayfa 'Randevu', başlık + 7 satır; aralik_gun sayı hücresi, danisan ve tarihler metin.",
+  "sayfa": "Randevu",
+  "columns": [
+    "danisan",
+    "son_gorusme",
+    "aralik_gun",
+    "sonraki_randevu"
+  ],
+  "rows": [
+    [
+      "D-408",
+      "2023-12-27",
+      "7",
+      "2024-01-03"
+    ],
+    [
+      "D-402",
+      "2023-12-20",
+      "21",
+      "2024-01-10"
+    ],
+    [
+      "D-403",
+      "2024-01-17",
+      "14",
+      "2024-01-31"
+    ],
+    [
+      "D-404",
+      "2024-01-24",
+      "14",
+      "2024-02-07"
+    ],
+    [
+      "D-401",
+      "2024-01-30",
+      "30",
+      "2024-02-29"
+    ],
+    [
+      "D-406",
+      "2024-02-15",
+      "14",
+      "2024-02-29"
+    ],
+    [
+      "D-407",
+      "2024-02-20",
+      "28",
+      "2024-03-19"
+    ]
+  ]
+}

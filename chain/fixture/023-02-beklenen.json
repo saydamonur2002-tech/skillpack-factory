@@ -1,0 +1,66 @@
+{
+  "aciklama": "Elle hesaplandı; π sözleşmedeki 50 kesir basamaklı sabit, kesin kesir aritmetiği (fractions ile denetlendi), ara yuvarlama yok, her çıkış bir kez 3 basamağa half_up. Madencilik verileri uydurma örnektir; delik ölçüleri, patlayıcı yoğunlukları, yük, aralık ve basamak yüksekliği gerçek değer değildir. csv-table-read: 4 satır. blast-design-charge: diameter cap_mm, hole_length boy_m, stemming sikilama_m, density yogunluk_g_cm3, burden yuk_m, spacing aralik_m (sütun), bench_height sabit 10, decimals 3. D01 (ANFO, kuru): π×102²×0.80/4000 = π×10404×0.8/4000 = 6.537025993…→ 6.537; şarj boyu 11.5−3.0 = 8.5 m, delik şarjı 55.564720945…→ 55.565; kaya hacmi 3.5×4.0×10 = 140 m³, 55.564720945…/140 = 0.396890863…→ 0.397. D02 (emülsiyon, sulu delik, D01 ile aynı geometri): π×10404×1.25/4000 = 10.214103114…→ 10.214; ×8.5 = 86.819876477…→ 86.820; /140 = 0.620141974…→ 0.620. D03: π×115²×1.15/4000 = π×13225×1.15/4000 = 11.944924317…→ 11.945; şarj boyu 11.8−3.5 = 8.3 m, 99.142871835…→ 99.143; kaya hacmi 4.0×4.5×10 = 180 m³, 0.550793732…→ 0.551. D04 (kenar sırası, sınır: boy 8.0 m basamak yüksekliği 10 m'den kısa; sözleşme L ile H ilişkisini denetlemez, satır geçerli): π×89²×0.85/4000 = π×7921×0.85/4000 = 5.287968024…→ 5.288; şarj boyu 8.0−2.5 = 5.5, 29.083824134…→ 29.084; 3.0×3.5×10 = 105 m³, 0.276988801…→ 0.277. Bütün değerlerde yuvarlanan basamaktan sonraki kalan 0.3'ten küçük ya da 0.7'den büyük; tam yarıya yakın değer yok. D01–D02 aynı geometride yalnız yoğunluk farkıyla şarjın doğrusal büyüdüğünü gösterir. table-xlsx-write sayfa 'Delik şarjı', başlık + 4 satır; delik metin, diğer bütün sütunlar sayı hücresi (girdi metinleri olduğu gibi, ör. 3.0).",
+  "sayfa": "Delik şarjı",
+  "columns": [
+    "delik",
+    "cap_mm",
+    "boy_m",
+    "sikilama_m",
+    "yogunluk_g_cm3",
+    "yuk_m",
+    "aralik_m",
+    "linear_charge_kg_m",
+    "hole_charge_kg",
+    "specific_charge_kg_m3"
+  ],
+  "rows": [
+    [
+      "D01",
+      "102",
+      "11.5",
+      "3.0",
+      "0.80",
+      "3.5",
+      "4.0",
+      "6.537",
+      "55.565",
+      "0.397"
+    ],
+    [
+      "D02",
+      "102",
+      "11.5",
+      "3.0",
+      "1.25",
+      "3.5",
+      "4.0",
+      "10.214",
+      "86.820",
+      "0.620"
+    ],
+    [
+      "D03",
+      "115",
+      "11.8",
+      "3.5",
+      "1.15",
+      "4.0",
+      "4.5",
+      "11.945",
+      "99.143",
+      "0.551"
+    ],
+    [
+      "D04",
+      "89",
+      "8.0",
+      "2.5",
+      "0.85",
+      "3.0",
+      "3.5",
+      "5.288",
+      "29.084",
+      "0.277"
+    ]
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler, oranlar ve tablolar uydurma örnektir; mevzuattan, Teknik Karşılıklar Yönetmeliği'nden, TRAMER'den ya da yayımlanmış mortalite tablolarından alınmamıştır. Çıktı aktüer görüşü, rezerv yeterlilik raporu ya da hukuki görüş değildir. csv-table-read: vade 12 satır, yenileme 8 satır, hücreler metin. table-group-count keys [brans] (çıkış: brans ve sayı sütunu, diğer sütunlar düşer; ilk görülme sırası): vade_dolan Kasko 8 (P-61, 63, 64, 67, 69, 71, 73, 74), Konut 3 (P-62, 68, 72), Saglik 1 (P-66); yenilenen (yenileme listesi Konut ile başlar, sırası Konut, Kasko, Saglik): Konut 2 (P-62, 72), Kasko 5 (P-61, 64, 67, 71, 74), Saglik 1 (P-66). table-join left vade sayımı, right yenileme sayımı, keys [brans], iç birleşim: sütunlar brans, vade_dolan, yenilenen; satırlar SOL sırasıyla Kasko, Konut, Saglik (sağ tablonun sırası önemsiz). table-column-divide yenileme_orani = yenilenen / vade_dolan, 2 kesir, half_up: Kasko 5/8 = 0.625 → tam yarı, half_up → 0.63 (sınır durumu); Konut 2/3 = 0.666… → 0.67; Saglik 1/1 = 1 → 1.00 (oran tam 1, sınır durumu). table-xlsx-write: sayfa Yenileme, başlık ve 3 satır; vade_dolan, yenilenen, yenileme_orani sayı hücresi.",
+  "sayfa": "Yenileme",
+  "columns": [
+    "brans",
+    "vade_dolan",
+    "yenilenen",
+    "yenileme_orani"
+  ],
+  "rows": [
+    [
+      "Kasko",
+      "8",
+      "5",
+      "0.63"
+    ],
+    [
+      "Konut",
+      "3",
+      "2",
+      "0.67"
+    ],
+    [
+      "Saglik",
+      "1",
+      "1",
+      "1.00"
+    ]
+  ]
+}

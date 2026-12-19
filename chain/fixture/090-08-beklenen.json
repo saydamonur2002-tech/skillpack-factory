@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır (kullanıcı kodları ve özel aralıktan kaynak adresleri gerçek değildir); hiçbir çıktı olay müdahale raporu, güvenlik denetimi, sızma testi raporu, uyum belgesi ya da resmî zafiyet değerlendirmesi değildir. csv-table-read 12 satır, hücreler metin. timestamp-to-shift vardiyalar Sabah [06:00, 14:00), Akşam [14:00, 22:00), Gece [22:00, 06:00) (bitiş < başlangıç: gece yarısını aşar; üçü 1440 dakikayı boşluksuz kaplar); başlangıç dahil, bitiş hariç; Gece vardiyasında 00:00 ve sonrası vardiya günü olarak bir önceki takvim gününü alır; saniye karşılaştırmaya girer. Satır satır: 2026-12-08 22:00 → Gece, 2026-12-08 (başlangıç sınırı, dahil); 2026-12-08 23:41:10 → Gece, 2026-12-08; 2026-12-09 00:00 → Gece, 2026-12-08 (gece yarısı sınırı: 00:00 Gece vardiyasının içinde, gün bir önceki gün); 2026-12-09 03:12:44 → Gece, 2026-12-08; 2026-12-09 06:00 → Sabah, 2026-12-09 (Gece bitişi hariç, Sabah başlangıcı dahil); 2026-12-09 13:59:59 → Sabah (saniyeyle 14:00'dan önce); 2026-12-09 14:00:00 → Akşam; 2026-12-09 14:20 → Akşam; 2026-12-09 21:59:59 → Akşam; 2026-12-09 23:30 → Gece, 2026-12-09; 2026-12-09 22:00:00 → Gece, 2026-12-09; 2026-12-10 00:00:00 → Gece, 2026-12-09. table-group-count keys [kullanici, vardiya_gunu, vardiya] → deneme_sayisi, gruplar ilk görülme sırasıyla, öteki sütunlar (zaman, kaynak) düşer: KL-07/2026-12-08/Gece 4; KL-07/2026-12-09/Sabah 1; KL-12/2026-12-09/Sabah 1; KL-12/2026-12-09/Akşam 3; KL-21/2026-12-09/Gece 2 (KL-21'in ilk satırı KL-12'nin Gece satırından önce geldiği için önce); KL-12/2026-12-09/Gece 1. Gruplama takvim gününe göre yapılsaydı KL-07'nin Gece denemeleri 2026-12-08 (2) ve 2026-12-09 (2) diye bölünürdü; vardiya günüyle gece yarısını aşan dört deneme tek grupta toplanır. table-threshold-flag deneme_sayisi, yalnız upper 3 (eşik dahil, sayısal karşılaştırma): 4 > 3 → high; KL-12 Akşam 3 = eşik → ok (sınır durumu); ötekiler ok (lower yok, low yazılmaz). table-xlsx-write sayfa 'Oturum denemeleri', deneme_sayisi sayı hücresi, öteki sütunlar metin.",
+  "sayfa": "Oturum denemeleri",
+  "columns": [
+    "kullanici",
+    "vardiya_gunu",
+    "vardiya",
+    "deneme_sayisi",
+    "durum"
+  ],
+  "rows": [
+    [
+      "KL-07",
+      "2026-12-08",
+      "Gece",
+      "4",
+      "high"
+    ],
+    [
+      "KL-07",
+      "2026-12-09",
+      "Sabah",
+      "1",
+      "ok"
+    ],
+    [
+      "KL-12",
+      "2026-12-09",
+      "Sabah",
+      "1",
+      "ok"
+    ],
+    [
+      "KL-12",
+      "2026-12-09",
+      "Akşam",
+      "3",
+      "ok"
+    ],
+    [
+      "KL-21",
+      "2026-12-09",
+      "Gece",
+      "2",
+      "ok"
+    ],
+    [
+      "KL-12",
+      "2026-12-09",
+      "Gece",
+      "1",
+      "ok"
+    ]
+  ]
+}

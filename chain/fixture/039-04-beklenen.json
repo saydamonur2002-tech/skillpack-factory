@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (temsilci ve bölge eşleşmeleri, tutarlar gerçek değil). csv-table-read: 9 satır, bütün hücreler metin. table-group-sum keys [temsilci], sum [tutar]; sonuç sütunları temsilci, tutar (fatura ve bolge düşer); ilk görülme sırası T-3, T-1, T-5, T-2, T-4: T-3 4200 + 1300.25 = 5500.25; T-1 1850.50 + 3649.75 = 5500.25; T-5 3100 + 2400.00 = 5500.00 (2 basamakla yazılır); T-2 2750 − 250 = 2500 (iade satırı); T-4 980. table-sort-rows tutar desc decimal: T-3 ile T-1 sayısal olarak eşit (5500.25); sözleşme sıralamanın kararlı olduğunu (eşit satırlar desc'te de girdideki sırasını korur) açıkça yazar, girdi sırası group-sum'ın ilk görülme sırasıdır → T-3, T-1 (alfabetik değil). Ardından 5500.00 < 5500.25 → T-5 (eşitliğe yakın ama eşit değil), sonra 2500, 980. table-xlsx-write: sayfa 'Temsilci performansi', başlık + 5 satır; tutar sayı hücresi, temsilci metin.",
+  "sayfa": "Temsilci performansi",
+  "columns": [
+    "temsilci",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "T-3",
+      "5500.25"
+    ],
+    [
+      "T-1",
+      "5500.25"
+    ],
+    [
+      "T-5",
+      "5500.00"
+    ],
+    [
+      "T-2",
+      "2500"
+    ],
+    [
+      "T-4",
+      "980"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: inek kodları (IN-xxx kısa kod), süt ve yem miktarları gerçek değer değildir. csv-table-read (ayraç virgül): 8 satır, sütunlar inek, tarih, sut_kg, yem_kg; hücreler metin. table-group-sum keys [inek], sum_columns [sut_kg, yem_kg]; çıkış sütunları inek, sut_kg, yem_kg (tarih düşer); sıra ilk görülme IN-012, IN-027, IN-033, IN-041; kesir basamağı gruptaki en çok basamak. IN-012: süt 32.5 + 31.0 = 63.5, yem 21.0 + 20.6 = 41.6. IN-027: süt 28.4 + 27.65 = 56.05 (2 basamak), yem 19.5 + 19.0 = 38.5. IN-033: süt 16.4 + 12.5 = 28.9, yem 12.0 + 8.0 = 20.0. IN-041 (kuru inek, sınır durumu): süt 0 + 0.0 = 0.0 (1 basamak, en çok basamak 0.0'dan), yem 11.5 + 12.0 = 23.5. table-column-divide yem_donusum_orani = sut_kg / yem_kg, 2 basamak half_up: IN-012 63.5 / 41.6 = 1.52644… → 1.53; IN-027 56.05 / 38.5 = 1.45584… → 1.46; IN-033 28.9 / 20.0 = 1.445 kesin → tam yarı, half_up sıfırdan uzağa → 1.45 (half_even olsaydı 1.44); IN-041 0.0 / 23.5 = 0 → 0.00 (pay sıfır, payda sıfır değil; -0 yazılmaz). table-xlsx-write sayfa 'Yem donusum', başlık ve 4 satır; sut_kg, yem_kg, yem_donusum_orani sayı hücresi, inek metin.",
+  "sayfa": "Yem donusum",
+  "columns": [
+    "inek",
+    "sut_kg",
+    "yem_kg",
+    "yem_donusum_orani"
+  ],
+  "rows": [
+    [
+      "IN-012",
+      "63.5",
+      "41.6",
+      "1.53"
+    ],
+    [
+      "IN-027",
+      "56.05",
+      "38.5",
+      "1.46"
+    ],
+    [
+      "IN-033",
+      "28.9",
+      "20.0",
+      "1.45"
+    ],
+    [
+      "IN-041",
+      "0.0",
+      "23.5",
+      "0.00"
+    ]
+  ]
+}

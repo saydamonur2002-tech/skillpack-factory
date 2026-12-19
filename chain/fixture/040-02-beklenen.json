@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir: depo, ürün ve lot kodları, tarihler, miktarlar, maliyetler, talep ve z değerleri gerçek değer değildir; gerçek bir firmanın verisinden ya da resmî bir tablodan alınmamıştır. csv-table-read: 12 satır, hücreler metin. table-group-sum keys [urun], sum_columns [giris, cikis] (çıkış sütunları urun, giris, cikis; tarih ve hareket düşer; gruplar ilk görülme sırasıyla U-31, U-32, U-33, U-34; toplam kesin, kesir basamağı gruptaki en çok kesir basamağı): U-31 giris 120+0+0 = 120, cikis 0+45+35 = 80; U-32 giris 60+0+20+0 = 80, cikis 0+35+0+12.25 = 47.25; U-33 giris 100+50.5+0 = 150.5, cikis 0+0+30 = 30; U-34 giris 25+0 = 25, cikis 0+25 = 25. table-column-subtract kalan = giris − cikis (kesir basamağı iki işlenenin büyüğü): U-31 120 − 80 = 40; U-32 80 − 47.25 = 32.75; U-33 150.5 − 30 = 120.5; U-34 25 − 25 = 0 (-0 yazılmaz). table-threshold-flag kalan, yalnız lower 40 (dahil): U-31 40 = eşik → ok (sınır durumu); U-32 32.75 < 40 → low; U-33 120.5 → ok (upper yok, high yazılmaz); U-34 0 < 40 → low. table-xlsx-write: sayfa Stok, başlık ve 4 satır; giris, cikis, kalan sayı hücresi, urun ve durum metin.",
+  "sayfa": "Stok",
+  "columns": [
+    "urun",
+    "giris",
+    "cikis",
+    "kalan",
+    "durum"
+  ],
+  "rows": [
+    [
+      "U-31",
+      "120",
+      "80",
+      "40",
+      "ok"
+    ],
+    [
+      "U-32",
+      "80",
+      "47.25",
+      "32.75",
+      "low"
+    ],
+    [
+      "U-33",
+      "150.5",
+      "30",
+      "120.5",
+      "ok"
+    ],
+    [
+      "U-34",
+      "25",
+      "25",
+      "0",
+      "low"
+    ]
+  ]
+}

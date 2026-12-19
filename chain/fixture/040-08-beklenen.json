@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Stok verileri uydurma örnektir: depo, ürün, lot ve tedarikçi kodları, tarihler, miktarlar, maliyetler, talep ve z değerleri gerçek değer değildir; gerçek bir firmanın verisi ya da resmî bir tablo kullanılmadı. csv-table-read (ayraç virgül): 8 satır, bütün hücreler metin. date-add-days (date_column uretim_tarihi, days sütunu raf_omru_gun, output skt, proleptik Gregoryen): L-031 2026-11-20 + 45 = 2026-11-30'a 10 gün + Aralık 31 gün + 4 gün → 2027-01-04 (ay ve yıl geçişi); L-027 2026-09-18 + 90 = Eylül'de 12 + Ekim 31 + Kasım 30 + 17 → 2026-12-17; L-035 2026-12-01 + 30 → 2026-12-31; L-028 2026-10-02 + 80 = Ekim'de 29 + Kasım 30 + 21 → 2026-12-21; L-029 2026-10-12 + 64 = 19 + 30 + 15 → 2026-12-15; L-033 2026-11-05 + 56 = 25 + 31 → 2026-12-31; L-032 2026-12-30 + 60 = 1 + Ocak 31 + 28 → 2027-02-28 (2027 artık yıl değil, Şubat 28 gün; yıl geçişi); L-030 2026-10-25 + 60 = 6 + 30 + 24 → 2026-12-24. table-filter-rows skt gt 2026-12-17 (type date): L-027 skt 2026-12-17 eşit, gt sağlanmaz → DÜŞER (sınır durumu); L-029 2026-12-15 → düşer; kalan 6 satır girdi sırasıyla L-031, L-035, L-028, L-033, L-032, L-030. table-sort-rows anahtarlar skt asc (text: YYYY-MM-DD biçiminde kod noktası sırası tarih sırasıyla aynı), sonra lot asc (text): 2026-12-21 L-028, 2026-12-24 L-030, 2026-12-31 iki lot eşit → ikinci anahtar L-033 < L-035 (girdide L-035 önce geliyordu; sıra ikinci anahtarla değişir), 2027-01-04 L-031, 2027-02-28 L-032. Sütunlar lot, urun, uretim_tarihi, raf_omru_gun, miktar, skt. table-xlsx-write: sayfa 'FEFO', başlık ve 6 satır; raf_omru_gun ve miktar sayı hücresi, tarihler ve kodlar metin.",
+  "sayfa": "FEFO",
+  "columns": [
+    "lot",
+    "urun",
+    "uretim_tarihi",
+    "raf_omru_gun",
+    "miktar",
+    "skt"
+  ],
+  "rows": [
+    [
+      "L-028",
+      "U-31",
+      "2026-10-02",
+      "80",
+      "65",
+      "2026-12-21"
+    ],
+    [
+      "L-030",
+      "U-31",
+      "2026-10-25",
+      "60",
+      "55",
+      "2026-12-24"
+    ],
+    [
+      "L-033",
+      "U-40",
+      "2026-11-05",
+      "56",
+      "90",
+      "2026-12-31"
+    ],
+    [
+      "L-035",
+      "U-40",
+      "2026-12-01",
+      "30",
+      "200",
+      "2026-12-31"
+    ],
+    [
+      "L-031",
+      "U-12",
+      "2026-11-20",
+      "45",
+      "120",
+      "2027-01-04"
+    ],
+    [
+      "L-032",
+      "U-12",
+      "2026-12-30",
+      "60",
+      "80",
+      "2027-02-28"
+    ]
+  ]
+}

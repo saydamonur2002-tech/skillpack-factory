@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; araç, lastik kodları, km, litre, gün, tutar, oran ve katsayılar gerçek değer değildir. csv-table-read (ayraç virgül): kullanım 8 satır, müsait 4 satır, hücreler metin. table-group-sum keys [arac], sum_columns [kullanim_gun] (kesin, yuvarlamasız, kesir basamağı gruptaki en çok basamak; ay sütunu sonuca girmez): ilk görülme sırası A-1, A-2, A-3, A-4. A-1 = 18 + 20 + 0 = 38 (sıfır günlük ay da toplanır); A-2 = 25 + 26 = 51; A-3 = 9.5 + 3.5 = 13.0 (bir kesir basamağı korunur); A-4 = 7. table-join left topla, right müsait, keys [arac], iç birleşim: sütunlar arac, kullanim_gun, musait_gun; satırlar sol sırasıyla. Sınır durumu: A-4'ün müsait gün kaydı yok, DÜŞER (tabloda hiç görünmez); A-5 müsait tablosunda var ama kullanımı yok, o da düşer. table-column-divide kullanim_orani = kullanim_gun / musait_gun, 4 basamak half_up: A-1 38 / 60 = 0.63333… → 0.6333; A-2 51 / 51 = 1 → 1.0000 (tam kullanım); A-3 13.0 / 32 = 0.40625 kesin, tam yarı → half_up 0.4063 (sınır durumu; half_even 0.4062 verirdi). table-xlsx-write: sayfa Kullanim orani, başlık ve 3 satır; kullanim_gun, musait_gun, kullanim_orani sayı hücresi, arac metin.",
+  "sayfa": "Kullanim orani",
+  "columns": [
+    "arac",
+    "kullanim_gun",
+    "musait_gun",
+    "kullanim_orani"
+  ],
+  "rows": [
+    [
+      "A-1",
+      "38",
+      "60",
+      "0.6333"
+    ],
+    [
+      "A-2",
+      "51",
+      "51",
+      "1.0000"
+    ],
+    [
+      "A-3",
+      "13.0",
+      "32",
+      "0.4063"
+    ]
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; koltuk kodları, randevu dakikaları ve koltuk kapasitesi (5 gün × 480 dk = 2400, yarı zamanlı koltuk 1200) uydurma değerdir, TDB asgari ücret tarifesinden, SUT'tan ya da mevzuattan alınmamıştır. Çıktı tıbbi tanı, tedavi planı, klinik karar, fiyat teklifi ya da kredi teklifi değildir. csv-table-read 10 satır, hücreler metin. table-group-sum keys [koltuk, kapasite_dk], sum_columns [kullanilan_dk]: kapasite_dk bölen olarak kalsın diye anahtardır (tarih sütunu düşer); gruplar ilk görülme sırasıyla K-01, K-02, K-03. K-01: 420 + 380 + 400 + 303 + 300 = 1803 (kesir basamağı 0). K-02: 480 + 452.5 + 510 = 1442.5 (en çok 1 kesir basamağı → 1442.5). K-03: 600 + 600 = 1200. table-column-divide doluluk_orani = kullanilan_dk / kapasite_dk, 4 basamak half_up: K-01 1803/2400 = 601/800 = 0.75125 kesin, tam yarı → 0.7513 (half_even 0.7512 verirdi; sınır durumu). K-02 1442.5/2400 = 577/960 = 0.601041666… → 0.6010. K-03 1200/1200 = 1 → 1.0000 (tam dolu, sınır). table-xlsx-write sayfa 'Koltuk doluluk'; kapasite_dk, kullanilan_dk, doluluk_orani sayı hücresi, koltuk metin.",
+  "sayfa": "Koltuk doluluk",
+  "columns": [
+    "koltuk",
+    "kapasite_dk",
+    "kullanilan_dk",
+    "doluluk_orani"
+  ],
+  "rows": [
+    [
+      "K-01",
+      "2400",
+      "1803",
+      "0.7513"
+    ],
+    [
+      "K-02",
+      "2400",
+      "1442.5",
+      "0.6010"
+    ],
+    [
+      "K-03",
+      "1200",
+      "1200",
+      "1.0000"
+    ]
+  ]
+}

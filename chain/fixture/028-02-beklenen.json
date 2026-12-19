@@ -1,0 +1,55 @@
+{
+  "aciklama": "Elle hesaplandı. Kiralama verileri uydurma örnektir; kiralar, endeks ve tavan oranları, depozitolar, kesintiler, doluluk, kiracı kodları ve tarihler gerçek değer değildir, resmi TÜFE/ÜFE tablosundan ya da kanun metninden kopyalanmamıştır; kişi adı yerine kod kullanılır. csv-table-read (ayraç virgül): 6 satır, hücreler metin. table-column-subtract (minuend alinan_depozito, subtrahend sütun kesinti, result iade_tutari): sonuç kesin, iki işlenenin yazılı kesir basamağının büyüğü kadar basamakla yazılır. S-01: 30000 − 0 = 30000 (kesintisiz, 0 basamak). S-02: 25501.00 − 1250.5 = 24250.5 → 2 basamak → 24250.50. S-03: 19600 − 19600.00 = 0 → 2 basamak → 0.00 (depozitonun tamamı kesilmiş, sınır). S-04: 16800.60 − 2400.15 = 14400.45. S-05: 12000 − 13500.75 = −1500.75 → -1500.75 (kesinti depozitoyu aşıyor; eksi kiracıdan alacak, sınır). S-06: 37000 − 4725 = 32275. Girdi sütunları aynen kalır, sona iade_tutari eklenir. table-xlsx-write: sayfa Depozito, başlık ve 6 satır; alinan_depozito, kesinti, iade_tutari sayı hücresi; sozlesme, kiraci_kodu metin.",
+  "sayfa": "Depozito",
+  "columns": [
+    "sozlesme",
+    "kiraci_kodu",
+    "alinan_depozito",
+    "kesinti",
+    "iade_tutari"
+  ],
+  "rows": [
+    [
+      "S-01",
+      "KR-01",
+      "30000",
+      "0",
+      "30000"
+    ],
+    [
+      "S-02",
+      "KR-02",
+      "25501.00",
+      "1250.5",
+      "24250.50"
+    ],
+    [
+      "S-03",
+      "KR-03",
+      "19600",
+      "19600.00",
+      "0.00"
+    ],
+    [
+      "S-04",
+      "KR-04",
+      "16800.60",
+      "2400.15",
+      "14400.45"
+    ],
+    [
+      "S-05",
+      "KR-05",
+      "12000",
+      "13500.75",
+      "-1500.75"
+    ],
+    [
+      "S-06",
+      "KR-06",
+      "37000",
+      "4725",
+      "32275"
+    ]
+  ]
+}

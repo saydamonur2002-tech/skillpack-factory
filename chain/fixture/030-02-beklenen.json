@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (denetim ve denetçi kodları kişi adı yerine koddur; risk puanları ve tarihler gerçek değer değildir). csv-table-read (virgül): 10 satır, hücreler metin. table-filter-rows durum eq 'acik' (text, birebir): DN-01, DN-03, DN-05, DN-06, DN-08, DN-09 kalır (6 satır); DN-02 ve DN-10 'kapali', DN-04 'devam' düşer; DN-07 'Acik' büyük harfle başladığı için birebir eşit değildir ve DÜŞER (sınır durumu). table-sort-rows keys [risk_puani desc decimal, tarih asc text]: risk değerleri 12, 8, 12, 10, 12.0, 4.5; sayısal sıralamada '12.0' = '12' (üç satır eşit) ve 10 > 8 (metin sırasında '10' < '8' olurdu, sayısal sıra kullanıldı). 12'li üç satır ikinci anahtar tarihle: DN-08 2026-08-14, DN-01 2026-11-04, DN-05 2026-12-02. Ardından DN-06 (10), DN-03 (8), DN-09 (4.5). Hücreler değişmez ('12.0' aynen kalır). table-xlsx-write: sayfa 'Acik denetimler', başlık ve 6 satır; risk_puani sayı hücresi, diğerleri metin.",
+  "sayfa": "Acik denetimler",
+  "columns": [
+    "denetim_kodu",
+    "alan",
+    "denetci",
+    "tarih",
+    "risk_puani",
+    "durum"
+  ],
+  "rows": [
+    [
+      "DN-08",
+      "Laboratuvar",
+      "DC-B",
+      "2026-08-14",
+      "12.0",
+      "acik"
+    ],
+    [
+      "DN-01",
+      "Kazan dairesi",
+      "DC-A",
+      "2026-11-04",
+      "12",
+      "acik"
+    ],
+    [
+      "DN-05",
+      "Boya hattı",
+      "DC-B",
+      "2026-12-02",
+      "12",
+      "acik"
+    ],
+    [
+      "DN-06",
+      "Yükleme rampası",
+      "DC-C",
+      "2026-10-07",
+      "10",
+      "acik"
+    ],
+    [
+      "DN-03",
+      "Montaj hattı",
+      "DC-A",
+      "2026-11-18",
+      "8",
+      "acik"
+    ],
+    [
+      "DN-09",
+      "Elektrik pano odası",
+      "DC-C",
+      "2026-12-09",
+      "4.5",
+      "acik"
+    ]
+  ]
+}

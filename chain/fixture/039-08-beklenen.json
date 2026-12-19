@@ -1,0 +1,54 @@
+{
+  "aciklama": "Elle hesaplandı. Toptan ticaret verileri uydurma örnektir: müşteri, ürün, fatura, sevkiyat ve bölge kodları, tarihler, tutarlar ve faiz oranı gerçek değer değildir; gerçek bir firmanın verisi ya da resmî oran tablosu kullanılmadı. csv-table-read: satış 6 satır, maliyet 6 satır. table-join (left satış, right maliyet, keys [urun], iç birleşim): sütunlar urun, urun_adi, satis_tutari, maliyet_tutari; satırlar satış sırasıyla U-01, U-02, U-03, U-04, U-07. Sınır: U-05 maliyette yok, U-06 satışta yok, ikisi de düşer. table-column-subtract brut_kar = satis_tutari − maliyet_tutari, kesir basamağı iki işlenenin büyüğü: U-01 48000.00 − 36000.00 = 12000.00; U-02 15250.50 − 12200.40 = 3050.10; U-03 9600 − 10080.00 = −480.00 (zarar; basamak 0 ile 2'nin büyüğü 2); U-04 16000.00 − 14024.80 = 1975.20; U-07 7200.00 − 7200.00 = 0.00 (negatif sıfır yazılmaz). table-column-divide brut_kar_marji = brut_kar / satis_tutari, 4 basamak half_up: U-01 12000 / 48000 = 0.25 → 0.2500; U-02 3050.10 / 15250.50 = 0.2 → 0.2000; U-03 −480 / 9600 = −0.05 → −0.0500; U-04 1975.20 / 16000 = 0.12345 tam yarı → half_up 0.1235 (half_even olsaydı 0.1234; sınır durumu); U-07 0 / 7200 = 0 → 0.0000. table-xlsx-write: sayfa 'Brut kar marji'; satis_tutari, maliyet_tutari, brut_kar, brut_kar_marji sayı hücresi; urun ve urun_adi metin.",
+  "sayfa": "Brut kar marji",
+  "columns": [
+    "urun",
+    "urun_adi",
+    "satis_tutari",
+    "maliyet_tutari",
+    "brut_kar",
+    "brut_kar_marji"
+  ],
+  "rows": [
+    [
+      "U-01",
+      "Kağıt havlu 12 rulo",
+      "48000.00",
+      "36000.00",
+      "12000.00",
+      "0.2500"
+    ],
+    [
+      "U-02",
+      "Sıvı sabun 5 L",
+      "15250.50",
+      "12200.40",
+      "3050.10",
+      "0.2000"
+    ],
+    [
+      "U-03",
+      "Çöp torbası jumbo",
+      "9600",
+      "10080.00",
+      "-480.00",
+      "-0.0500"
+    ],
+    [
+      "U-04",
+      "Yüzey temizleyici 1 L",
+      "16000.00",
+      "14024.80",
+      "1975.20",
+      "0.1235"
+    ],
+    [
+      "U-07",
+      "Peçete 100 adet",
+      "7200.00",
+      "7200.00",
+      "0.00",
+      "0.0000"
+    ]
+  ]
+}

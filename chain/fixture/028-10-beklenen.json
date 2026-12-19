@@ -1,0 +1,51 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (gerçek kira, depozito, gider, mülk değeri, tarih değildir); kiracı ve bölüm adları yerine kod kullanıldı. csv-table-read (ayraç virgül): 9 satır, hücreler metin. date-to-period (date_column odeme_tarihi, period month, output_column ay): YYYY-MM etiketi sona eklenir: 2026-10-05 → 2026-10; 2026-10-31 → 2026-10; 2026-11-03, 2026-11-01, 2026-11-28, 2026-11-30 → 2026-11; 2026-12-01, 2026-12-31 → 2026-12; 2027-01-01 → 2027-01 (sınır durumları: ay sonu/ay başı 2026-11-30 ile 2026-12-01 ayrı ay; yıl sonu 2026-12-31 ile 2027-01-01 ayrı yıl). table-group-sum keys [kiraci, ay], sum_columns [tutar]; sütunlar kiraci, ay, tutar (odeme_tarihi düşer); sıra ilk görülme: K01/2026-10 15000; K02/2026-10 12500.50; K01/2026-11 7500 + 7500.00 = 15000.00 (kesir basamağı gruptaki en çok, 2); K02/2026-11 12500.50; K03/2026-11 9000; K03/2026-12 9000; K01/2026-12 15000; K01/2027-01 250.75. table-xlsx-write: sayfa Odeme gecmisi, başlık ve 8 satır; tutar sayı hücresi, kiraci ve ay metin.",
+  "sayfa": "Odeme gecmisi",
+  "columns": [
+    "kiraci",
+    "ay",
+    "tutar"
+  ],
+  "rows": [
+    [
+      "K01",
+      "2026-10",
+      "15000"
+    ],
+    [
+      "K02",
+      "2026-10",
+      "12500.50"
+    ],
+    [
+      "K01",
+      "2026-11",
+      "15000.00"
+    ],
+    [
+      "K02",
+      "2026-11",
+      "12500.50"
+    ],
+    [
+      "K03",
+      "2026-11",
+      "9000"
+    ],
+    [
+      "K03",
+      "2026-12",
+      "9000"
+    ],
+    [
+      "K01",
+      "2026-12",
+      "15000"
+    ],
+    [
+      "K01",
+      "2027-01",
+      "250.75"
+    ]
+  ]
+}

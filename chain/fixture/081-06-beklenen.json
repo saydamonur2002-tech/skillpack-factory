@@ -1,0 +1,48 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurmadır; çıktı resmî fatura, vergi belgesi, bordro ya da ticari karar değildir. csv-table-read (ayraç virgül): 11 satır, bütün hücreler metin. timestamp-to-shift (time_column zaman; dilimler [başlangıç, bitiş), başlangıç dahil bitiş hariç; GECE 23:00–07:00 gece yarısını aşar ve 00:00 sonrası damgalar bir önceki güne yazılır; iki yeni sütun dilim, dilim_gunu en sona eklenir): SP-21 08:12 → SABAH 2026-12-18; SP-22 10:59:59 → SABAH (saniye karşılaştırmaya girer, 11:00'dan önce; sınır altı); SP-23 tam 11:00 → OGLE (başlangıç dahil; sınır); SP-24 13:47 → OGLE; SP-26 19:30 → AKSAM; SP-27 22:59 → AKSAM; SP-28 tam 23:00 → GECE 2026-12-18 (sınır); SP-29 2026-12-19 00:40 → GECE, dilim günü 2026-12-18 (gece yarısını aşan dilim); SP-31 2026-12-19 06:59 → GECE 2026-12-18; SP-32 2026-12-19 tam 07:00 → SABAH 2026-12-19 (GECE bitişi hariç, SABAH başlangıcı dahil; sınır); SP-33 2026-12-19 16:20 → IKINDI 2026-12-19. table-group-sum (keys dilim_gunu, dilim; sum tutar, kalem; siparis ve zaman düşer; sıra ilk görülme; kesir basamağı gruptaki en çok basamak): (2026-12-18, SABAH) 145.00 + 88.40 = 233.40, kalem 2 + 1 = 3; (2026-12-18, OGLE) 312.75 + 96 = 408.75, kalem 4 + 1 = 5; (2026-12-18, AKSAM) 420.9 + 74.20 = 495.10 (iki basamak), kalem 3 + 1 = 4; (2026-12-18, GECE) 210.00 + 133.60 + 63.30 = 406.90, kalem 2 + 2 + 1 = 5; (2026-12-19, SABAH) 118.00, kalem 1; (2026-12-19, IKINDI) 67.80, kalem 1. 2026-12-18 IKINDI dilimine sipariş düşmediği için o grup oluşmaz (sıfır satır yazılmaz). Denetim: tutar toplamı 1729.95 = girdi toplamı. table-xlsx-write: sayfa Satis yogunlugu, başlık ve 6 satır; tutar ve kalem sayı hücresi, diğerleri metin.",
+  "sayfa": "Satis yogunlugu",
+  "columns": [
+    "dilim_gunu",
+    "dilim",
+    "tutar",
+    "kalem"
+  ],
+  "rows": [
+    [
+      "2026-12-18",
+      "SABAH",
+      "233.40",
+      "3"
+    ],
+    [
+      "2026-12-18",
+      "OGLE",
+      "408.75",
+      "5"
+    ],
+    [
+      "2026-12-18",
+      "AKSAM",
+      "495.10",
+      "4"
+    ],
+    [
+      "2026-12-18",
+      "GECE",
+      "406.90",
+      "5"
+    ],
+    [
+      "2026-12-19",
+      "SABAH",
+      "118.00",
+      "1"
+    ],
+    [
+      "2026-12-19",
+      "IKINDI",
+      "67.80",
+      "1"
+    ]
+  ]
+}

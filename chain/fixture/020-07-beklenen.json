@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Su verileri uydurma örnektir; limit, eşik ve ölçüm değerleri gerçek mevzuat ya da standart değeri değildir. csv-table-read: 10 satır. date-to-period month, ay sütunu sona eklenir: 2026-01-05, 2026-01-31 (ay sonu sınırı), 2026-01-15, 2026-01-20 → 2026-01; 2026-02-01 (ay başı sınırı), 2026-02-28 (2026 artık değil, şubatın son günü), 2026-02-14 → 2026-02; 2026-03-02, 2026-03-03, 2026-03-16 → 2026-03. table-group-sum keys [abone_tipi, ay], sum_columns [tuketim_m3]; sütunlar abone_tipi, ay, tuketim_m3 (sayac ve tarih düşer); gruplar ilk görülme sırasıyla: (konut, 2026-01) satır 1; (isyeri, 2026-01) satır 3; (konut, 2026-02) satır 4; (isyeri, 2026-02) satır 6; (konut, 2026-03) satır 7; (isyeri, 2026-03) satır 10. Toplamlar, kesir basamağı gruptaki en çok basamak: konut 2026-01: 12.5 + 9 = 21.5; isyeri 2026-01: 40.25 + 15.5 = 55.75 (8. satırdaki 2026-01-20 ocak grubuna geri döner); konut 2026-02: 11 + 8.75 = 19.75; isyeri 2026-02: 38 → 38; konut 2026-03: 0 + 13.40 = 13.40 (sıfır tüketim satırı, iki basamak korunur); isyeri 2026-03: 41.1. table-xlsx-write sayfa 'Tuketim'; tuketim_m3 sayı hücresi.",
+  "sayfa": "Tuketim",
+  "columns": [
+    "abone_tipi",
+    "ay",
+    "tuketim_m3"
+  ],
+  "rows": [
+    [
+      "konut",
+      "2026-01",
+      "21.5"
+    ],
+    [
+      "isyeri",
+      "2026-01",
+      "55.75"
+    ],
+    [
+      "konut",
+      "2026-02",
+      "19.75"
+    ],
+    [
+      "isyeri",
+      "2026-02",
+      "38"
+    ],
+    [
+      "konut",
+      "2026-03",
+      "13.40"
+    ],
+    [
+      "isyeri",
+      "2026-03",
+      "41.1"
+    ]
+  ]
+}

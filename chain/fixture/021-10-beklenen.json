@@ -1,0 +1,46 @@
+{
+  "aciklama": "Elle hesaplandı. Atık verileri (tonajlar, birim maliyetler, C/N ve nem değerleri, koordinatlar) uydurma örnektir, gerçek değer değildir. csv-table-read: 10 satır, hücreler metin. date-to-period period month, output_column ay (sona eklenir): 2026-01-05, 2026-01-19, 2026-01-31 → 2026-01 (ay sonu sınır durumu); 2026-02-01 → 2026-02 (ay başı sınırı); 2026-02-14 → 2026-02; 2026-03-02, 2026-03-30 → 2026-03; 2026-02-27 → 2026-02 (geç girilmiş kayıt); 2026-03-31 → 2026-03; 2026-01-28 → 2026-01 (geç girilmiş kayıt). table-group-sum keys [ay, atik_turu], sum [miktar_ton]; sütunlar ay, atik_turu, miktar_ton (tarih düşer); gruplar ilk görülme sırasıyla, kronolojik sıralama yok: (2026-01, ambalaj) 3.20 + 2.80 = 6 → 6.00; (2026-01, organik) 5.5; (2026-02, ambalaj) 3.05; (2026-02, organik) 4.75 + 0.25 (8. satır, var olan gruba girer) = 5 → 5.00; (2026-03, ambalaj) 2.5 + 3 = 5.5 (karışık ölçek, en çok 1 basamak); (2026-03, organik) 6.125; (2026-01, tehlikeli) 0.040 — son satırda ilk kez göründüğü için Ocak'a ait olsa da tablonun SONUNDA gelir (sınır durumu: ilk görülme sırası). table-xlsx-write: sayfa 'Atik trendi', başlık ve 7 satır; miktar_ton sayı hücresi, ay ve atik_turu metin.",
+  "sayfa": "Atik trendi",
+  "columns": [
+    "ay",
+    "atik_turu",
+    "miktar_ton"
+  ],
+  "rows": [
+    [
+      "2026-01",
+      "ambalaj",
+      "6.00"
+    ],
+    [
+      "2026-01",
+      "organik",
+      "5.5"
+    ],
+    [
+      "2026-02",
+      "ambalaj",
+      "3.05"
+    ],
+    [
+      "2026-02",
+      "organik",
+      "5.00"
+    ],
+    [
+      "2026-03",
+      "ambalaj",
+      "5.5"
+    ],
+    [
+      "2026-03",
+      "organik",
+      "6.125"
+    ],
+    [
+      "2026-01",
+      "tehlikeli",
+      "0.040"
+    ]
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; kodlar kişi, tesis ya da nokta adı yerine kullanılır. Çıktı resmî puantaj, bordro, olay tutanağı, kolluk bildirimi ya da hukuki görüş değildir. Haftalık sınır 45 yalnız örnek değeridir. csv-table-read (ayraç virgül): 8 satır; her satır bir görevlinin bir haftasının toplam saatidir (overtime-hours günün saatini görmez, haftalık toplam alır). overtime-hours (S = 45; normal = min(h, 45), fazla = max(0, h − 45); kesin, yuvarlama yok; en kısa yazım; girdi hücreleri aynen kalır): GV-12 W48 45.0 → 45, 0 (sınıra eşit, farklı yazım; saat hücresi 45.0 aynen kalır); GV-14 W48 60.75 → 45, 15.75; GV-12 W49 52 → 45, 7; GV-14 W49 44.75 → 44.75, 0 (sınırın hemen altı); GV-17 W49 45 → 45, 0 (tam eşit); GV-18 W49 45.25 → 45, 0.25 (sınırın hemen üstü); GV-21 W49 38.25 → 38.25, 0; GV-23 W49 0 → 0, 0 (çalışılmayan hafta). Denetim: her satırda normal + fazla = saat. Satır sayısı ve sırası değişmez. table-xlsx-write: sayfa Puantaj, başlık ve 8 satır; saat, normal_hours, overtime_hours sayı hücresi, personel ve hafta metin.",
+  "sayfa": "Puantaj",
+  "columns": [
+    "personel",
+    "hafta",
+    "saat",
+    "normal_hours",
+    "overtime_hours"
+  ],
+  "rows": [
+    [
+      "GV-12",
+      "2026-W48",
+      "45.0",
+      "45",
+      "0"
+    ],
+    [
+      "GV-14",
+      "2026-W48",
+      "60.75",
+      "45",
+      "15.75"
+    ],
+    [
+      "GV-12",
+      "2026-W49",
+      "52",
+      "45",
+      "7"
+    ],
+    [
+      "GV-14",
+      "2026-W49",
+      "44.75",
+      "44.75",
+      "0"
+    ],
+    [
+      "GV-17",
+      "2026-W49",
+      "45",
+      "45",
+      "0"
+    ],
+    [
+      "GV-18",
+      "2026-W49",
+      "45.25",
+      "45",
+      "0.25"
+    ],
+    [
+      "GV-21",
+      "2026-W49",
+      "38.25",
+      "38.25",
+      "0"
+    ],
+    [
+      "GV-23",
+      "2026-W49",
+      "0",
+      "0",
+      "0"
+    ]
+  ]
+}

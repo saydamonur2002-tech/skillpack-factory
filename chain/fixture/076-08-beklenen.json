@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; mahalle, müdürlük, bütçe kalemi, otopark kodları, tutarlar, ödenekler, kapasiteler, tarihler ve eşikler gerçek değildir, hiçbir kanun, tarife ya da meclis kararından alınmamıştır. Çıktı resmî bütçe raporu, tahakkuk, fatura ya da ruhsat kararı değildir. csv-table-read: 12 satır; B-303'ün aciklama alanı tırnaklı ve virgül içerir, tek alan olarak okunur. table-group-count keys [konu], output_column basvuru_sayisi; basvuru_no, kanal, aciklama düşer; ilk görülme sırası gürültü (B-301), çöp toplama (B-302): gürültü = B-301, B-304 = 2; çöp toplama = B-302, B-303, B-306, B-307, B-308, B-309, B-311, B-312, B-313, B-314 = 10; 2 + 10 = 12. Sayı ondalıksız tam sayı metni ('10' iki basamak). table-sort-rows basvuru_sayisi desc decimal: 10 > 2 → çöp toplama, gürültü. Ayrışma durumu: type text seçilseydi kod noktası sırasında '2' > '10' ('2' > '1') olur ve azalan sıra gürültü, çöp toplama kalırdı (girdi sırasıyla aynı, yanlış); bu yüzden tür decimal. table-xlsx-write: sayfa 'Şikâyet konusu', basvuru_sayisi sayı hücresi.",
+  "sayfa": "Şikâyet konusu",
+  "columns": [
+    "konu",
+    "basvuru_sayisi"
+  ],
+  "rows": [
+    [
+      "çöp toplama",
+      "10"
+    ],
+    [
+      "gürültü",
+      "2"
+    ]
+  ]
+}

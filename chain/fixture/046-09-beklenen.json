@@ -1,0 +1,31 @@
+{
+  "aciklama": "Elle hesaplandı. Bütün veriler uydurma örnektir: ürün, kasa ve para birimi kodları, gramlar, has gram fiyatları, döviz kurları, işçilik ve tutarlar gerçek değer değildir; gerçek piyasa fiyatı ya da kur değildir. csv-table-read: 8 satır, hücreler metin. table-column-multiply iscilik_tl = gram × iscilik_tl_gram, kesin çarpım, decimals 2 half_up: Y-101 3.45 × 125.10 = 431.595 → tam yarı → 431.60; B-201 12.00 × 80.00 = 960 → 960.00; Y-102 2.80 × 125.00 = 350 → 350.00; K-301 7.25 × 95.30 = 690.925 → tam yarı → 690.93 (sınır durumu; half_even 690.92 verirdi, planda half_up seçildi); B-202 10.50 × 80.00 = 840 → 840.00; KP-401 1.33 × 150.00 = 199.5 → 199.50; K-302 5.10 × 95.30 = 486.03 → 486.03; Y-103 4.12 × 130.33 = 536.9596 → 536.96. table-group-sum keys [urun_grubu], sum_columns [gram, iscilik_tl]: çıkış sütunları urun_grubu, gram, iscilik_tl (urun_kodu ve iscilik_tl_gram düşer); gruplar ilk görülme sırasıyla yuzuk, bilezik, kolye, kupe; toplam yuvarlanmış satır değerlerinden, kesin: yuzuk gram 3.45 + 2.80 + 4.12 = 10.37, işçilik 431.60 + 350.00 + 536.96 = 1318.56; bilezik gram 12.00 + 10.50 = 22.50, işçilik 960.00 + 840.00 = 1800.00; kolye gram 7.25 + 5.10 = 12.35, işçilik 690.93 + 486.03 = 1176.96; kupe (tek ürün) gram 1.33, işçilik 199.50. table-xlsx-write: sayfa Iscilik grup toplami, başlık ve 4 satır; gram ve iscilik_tl sayı hücresi, urun_grubu metin.",
+  "sayfa": "Iscilik grup toplami",
+  "columns": [
+    "urun_grubu",
+    "gram",
+    "iscilik_tl"
+  ],
+  "rows": [
+    [
+      "yuzuk",
+      "10.37",
+      "1318.56"
+    ],
+    [
+      "bilezik",
+      "22.50",
+      "1800.00"
+    ],
+    [
+      "kolye",
+      "12.35",
+      "1176.96"
+    ],
+    [
+      "kupe",
+      "1.33",
+      "199.50"
+    ]
+  ]
+}

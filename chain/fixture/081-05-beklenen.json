@@ -1,0 +1,41 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir (garson kodları, saatler ve 1500.00 toplam bahşiş gerçek değil); çıktı bordro, vergi belgesi ya da resmî belge değildir; bahşiş dağıtımının yasal ve bordro sonuçları kapsam dışıdır. csv-table-read: 6 satır, hücreler metin. table-allocate-by-weight (amount 1500.00, decimals 2, en büyük kalan): W = 8 + 6.5 + 6.5 + 4 + 3 + 0 = 28; U = 1500.00 × 100 = 150000 kuruş. Kotalar q = 150000 × saat / 28: GS-11 1200000/28 = 42857 1/7 (taban 42857, kalan 1/7); GS-12 975000/28 = 34821 3/7 (kalan 3/7); GS-13 aynı ağırlık 6.5, 34821 3/7 (kalan 3/7); GS-14 600000/28 = 21428 4/7 (kalan 4/7); GS-16 450000/28 = 16071 3/7 (kalan 3/7); GS-17 saat 0 → kota 0, kalan 0. Σ taban = 42857 + 34821 + 34821 + 21428 + 16071 + 0 = 149998; artan L = 2 kuruş. Kalan sırası azalan: GS-14 (4/7) ilk kuruşu alır; ardından GS-12, GS-13, GS-16 kalanları eşit (3/7): eşitlikte tablo sırasında önce gelen GS-12 ikinci kuruşu alır; GS-13 (eşit ağırlıklı ikinci garson, sınır durumu) ve GS-16 almaz. GS-17 sıfır ağırlıklı, ek birim almaz, payı 0.00. Paylar: GS-11 42857 → 428.57; GS-12 34822 → 348.22; GS-13 34821 → 348.21 (eşit saate karşın 1 kuruş fark, artık dağıtımından); GS-14 21429 → 214.29; GS-16 16071 → 160.71; GS-17 0.00. Denetim: 428.57 + 348.22 + 348.21 + 214.29 + 160.71 + 0.00 = 1500.00. Sütunlar garson, saat, bahsis_payi; satır sırası girdiyle aynı. table-xlsx-write: sayfa Bahsis, başlık ve 6 satır; saat ve bahsis_payi sayı hücresi, garson metin.",
+  "sayfa": "Bahsis",
+  "columns": [
+    "garson",
+    "saat",
+    "bahsis_payi"
+  ],
+  "rows": [
+    [
+      "GS-11",
+      "8",
+      "428.57"
+    ],
+    [
+      "GS-12",
+      "6.5",
+      "348.22"
+    ],
+    [
+      "GS-13",
+      "6.5",
+      "348.21"
+    ],
+    [
+      "GS-14",
+      "4",
+      "214.29"
+    ],
+    [
+      "GS-16",
+      "3",
+      "160.71"
+    ],
+    [
+      "GS-17",
+      "0",
+      "0.00"
+    ]
+  ]
+}

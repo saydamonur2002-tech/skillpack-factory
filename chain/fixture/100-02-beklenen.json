@@ -1,0 +1,36 @@
+{
+  "aciklama": "Elle hesaplandı; personel kodları ve saatler uydurmadır, çıktı resmî rapor ya da teşvik başvurusu değildir. csv-table-read (ayraç virgül): 10 satır, hücreler metin. table-group-sum (keys [personel], sum_columns [arge_saat, toplam_saat]; anahtar ve toplam dışı tarih sütunu düşer; toplam kesin, kesir basamağı gruptaki en çok kesir basamağı; gruplar ilk görülme sırası PR-1, PR-2, PR-3, PR-4): PR-1 arge 6.5 + 7 + 3.5 = 17.0, toplam 8 + 8 + 8 = 24; PR-2 arge 8 + 7.5 = 15.5, toplam 8 + 7.5 = 15.5; PR-3 arge 2 + 1.25 + 3.75 + 6 = 13.00, toplam 8.0 + 8 + 8 + 8 = 32.0; PR-4 arge 0, toplam 6. table-column-divide (arge_payi = arge_saat / toplam_saat, 4 basamak, half_up): PR-1 17.0 / 24 = 0.708333… → 0.7083; PR-2 15.5 / 15.5 = 1 → 1.0000 (oran 1, sınır durumu); PR-3 13.00 / 32.0 = 0.40625 → tam yarı → 0.4063; PR-4 0 / 6 = 0 → 0.0000 (Ar-Ge saati sıfır). Sıfır payda yok. table-xlsx-write: sayfa Arge zaman, başlık ve 4 satır; arge_saat, toplam_saat, arge_payi sayı hücresi, personel metin.",
+  "sayfa": "Arge zaman",
+  "columns": [
+    "personel",
+    "arge_saat",
+    "toplam_saat",
+    "arge_payi"
+  ],
+  "rows": [
+    [
+      "PR-1",
+      "17.0",
+      "24",
+      "0.7083"
+    ],
+    [
+      "PR-2",
+      "15.5",
+      "15.5",
+      "1.0000"
+    ],
+    [
+      "PR-3",
+      "13.00",
+      "32.0",
+      "0.4063"
+    ],
+    [
+      "PR-4",
+      "0",
+      "6",
+      "0.0000"
+    ]
+  ]
+}

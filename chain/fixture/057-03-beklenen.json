@@ -1,0 +1,76 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesirle denetlendi). Veriler uydurma örnektir: mevduat/hesap/müşteri/hareket kodları, tutarlar, faiz ve stopaj oranları ile tarihler gerçek değer değildir; oranlar BDDK, TCMB, TMSF kararlarından ya da vergi mevzuatından alınmamıştır. Çıktı yatırım, vergi ya da hukuki görüş değildir. csv-table-read: 6 satır. compound-interest: i = r / m, n = m × y; FV = P × (1 + i)^n + C × ((1 + i)^n − 1) / i (i = 0 ise P + C × n; n = 0 ise P); I = FV − P − C × n kesin FV'den; E = (1 + i)^m − 1; FV ve I 2, E 4 basamağa kesin değerden half_up. Sıklık m satırdaki siklik sütunundan, katkı yok. BF-01 (m 1): i = 0.40, n = 2; 1.4^2 = 1.96; FV = 19600 → 19600.00; I = 9600 → 9600.00; E = 0.40 → 0.4000. BF-02 (m 4): i = 0.10, n = 8; 1.1^8 = 2.14358881; FV = 21435.8881 → 21435.89; I = 11435.8881 → 11435.89; E = 1.1^4 − 1 = 0.4641 → 0.4641. BF-03 (m 12): i = 0.40/12 = 1/30, n = 24; (31/30)^24 = 2.19669893…; FV = 21966.98931335… → 21966.99; I = 11966.98931335… → 11966.99; E = (31/30)^12 − 1 = 0.48212648… → 0.4821. Aynı %40 nominal oran: yıllık 0.4000, üç aylık 0.4641, aylık 0.4821 efektif. BF-04 (sınır durumu, yıl 0): n = 0 → FV = P = 5000 → 5000.00; I = 0 → 0.00; E yıldan bağımsız: i = 0.02, 1.02^12 − 1 = 0.26824179… → 0.2682. BF-05 (m 4): i = 0.09, n = 12; 1.09^12 = 2.81266478…; FV = 56253.29563565… → 56253.30; I = 36253.29563565… → 36253.30; E = 1.09^4 − 1 = 0.41158161 → 0.4116. BF-06 (m 1, tam yarı): i = 0.18, n = 1; FV = 15000.75 × 1.18 = 17700.885 → 17700.89; I = 2700.135 → 2700.14; E = 0.18 → 0.1800. Girdi hücreleri olduğu gibi; üç yeni sütun sona eklenir. table-xlsx-write: sayfa Bilesik faiz; anapara, oran, yil, siklik, vade_sonu, toplam_faiz, efektif_oran sayı hücresi; hesap metin.",
+  "sayfa": "Bilesik faiz",
+  "columns": [
+    "hesap",
+    "anapara",
+    "oran",
+    "yil",
+    "siklik",
+    "vade_sonu",
+    "toplam_faiz",
+    "efektif_oran"
+  ],
+  "rows": [
+    [
+      "BF-01",
+      "10000",
+      "0.40",
+      "2",
+      "1",
+      "19600.00",
+      "9600.00",
+      "0.4000"
+    ],
+    [
+      "BF-02",
+      "10000",
+      "0.40",
+      "2",
+      "4",
+      "21435.89",
+      "11435.89",
+      "0.4641"
+    ],
+    [
+      "BF-03",
+      "10000",
+      "0.40",
+      "2",
+      "12",
+      "21966.99",
+      "11966.99",
+      "0.4821"
+    ],
+    [
+      "BF-04",
+      "5000",
+      "0.24",
+      "0",
+      "12",
+      "5000.00",
+      "0.00",
+      "0.2682"
+    ],
+    [
+      "BF-05",
+      "20000",
+      "0.36",
+      "3",
+      "4",
+      "56253.30",
+      "36253.30",
+      "0.4116"
+    ],
+    [
+      "BF-06",
+      "15000.75",
+      "0.18",
+      "1",
+      "1",
+      "17700.89",
+      "2700.14",
+      "0.1800"
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; tarihler, ekipman, denetçi ve müşteri kodları, katsayılar, sınır değerleri ve ücret kademeleri gerçek değer değildir, hiçbir standart ya da yönetmelik tablosundan alınmamıştır; kişi adı yerine kod kullanılır. csv-table-read: 9 satır, hücreler metin. date-diff-days gun = kapanis − acilis (takvim günü): UY-01 01-05→01-20 = 15; UY-02 01-12→02-11 = 19 + 11 = 30 (sınır); UY-03 02-02→05-04: Şubat 2026 28 gün → 02-02→03-02 28, →04-02 31, →05-02 30, +2 = 91; UY-04 aynı gün = 0 (sınır); UY-05 03-01→04-01 31, →04-30 29 = 60 (sınır); UY-06 2025-12-20→2026-01-20 31, →02-17 28 = 59 (yıl geçişi, sınırın hemen altı); UY-07 04-15→05-15 30, →06-15 31, →07-14 29 = 90 (sınır); UY-08 05-04→05-31 = 27; UY-09 06-01→07-01 30, →08-01 31, →08-15 14 = 75. table-bucketize breaks [30, 60, 90], alt sınır dahil üst hariç: 0, 15, 27 → 0-29; 30, 59 → 30-59; 60, 75 → 60-89; 90, 91 → 90+. table-group-count keys [aralik] ilk görülme sırası: 0-29 (UY-01), 30-59 (UY-02), 90+ (UY-03), 60-89 (UY-05); aralık etiket sırası değil. Sayılar: 0-29 = UY-01, UY-04, UY-08 → 3; 30-59 = UY-02, UY-06 → 2; 90+ = UY-03, UY-07 → 2; 60-89 = UY-05, UY-09 → 2; toplam 9. Diğer sütunlar (gun dahil) düşer. table-xlsx-write sayfa 'Kapanis suresi', adet sayı hücresi, aralik metin.",
+  "sayfa": "Kapanis suresi",
+  "columns": [
+    "aralik",
+    "adet"
+  ],
+  "rows": [
+    [
+      "0-29",
+      "3"
+    ],
+    [
+      "30-59",
+      "2"
+    ],
+    [
+      "90+",
+      "2"
+    ],
+    [
+      "60-89",
+      "2"
+    ]
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "aciklama": "Elle hesaplandı. Veriler uydurma örnektir; tonajlar, birim değerler, kapasiteler, C/N değerleri ve eşikler gerçek değer değildir. csv-table-read (ayraç virgül): sefer 12 satır, arac 4 satır, hücreler metin. table-group-sum keys [arac, sefer], sum_columns [yuk_kg], ilk görülme sırası; nokta sütunu düşer: (A1, S1) 1200 + 950.5 = 2150.5; (A2, S1) 3100 + 2900 = 6000; (A1, S2) 2400 + 1849.5 = 4249.5; (A3, S1) 800 + 700 = 1500; (A4, S1) 1500; (A2, S2) 1000; (A3, S2) 1300 + 1300 = 2600. table-join left = toplam, right = arac, keys [arac], iç birleşim: sütunlar arac, sefer, yuk_kg, kapasite_kg; satırlar sol sırasıyla. Sınır durumu: A4'ün kapasite kaydı yok → (A4, S1) DÜŞER (tabloda hiç görünmez); A5 sağda olup seferi olmadığından sonuca girmez. table-column-divide doluluk = yuk_kg / kapasite_kg, 4 basamak half_up: A1 S1 2150.5/4250 = 0.506 → 0.5060; A2 S1 6000/6000 = 1 → 1.0000; A1 S2 4249.5/4250 = 0.999882… → 0.9999; A3 S1 1500/2500 = 0.6 → 0.6000; A2 S2 1000/6000 = 0.1666… → 0.1667; A3 S2 2600/2500 = 1.04 → 1.0400. table-threshold-flag column doluluk, lower 0.6, upper 1.0 (dahil, sayısal karşılaştırma yazılı 4 basamaklı değerle): 0.5060 < 0.6 → low; 1.0000 = üst eşik → ok (sınır); 0.9999 → ok; 0.6000 = alt eşik → ok (sınır); 0.1667 → low; 1.0400 > 1.0 → high (aşırı yük). Not: eşik yuvarlanmış değere uygulanır; bu veride yuvarlama bir eşiği aşmaz. Eşik satıra bağlı değil (doluluk zaten kapasiteye bölünmüş oran), table-column-subtract gerekmedi. table-xlsx-write: sayfa 'Araç doluluğu', başlık ve 6 satır; yuk_kg, kapasite_kg, doluluk sayı hücresi, arac, sefer, durum metin.",
+  "sayfa": "Araç doluluğu",
+  "columns": [
+    "arac",
+    "sefer",
+    "yuk_kg",
+    "kapasite_kg",
+    "doluluk",
+    "durum"
+  ],
+  "rows": [
+    [
+      "A1",
+      "S1",
+      "2150.5",
+      "4250",
+      "0.5060",
+      "low"
+    ],
+    [
+      "A2",
+      "S1",
+      "6000",
+      "6000",
+      "1.0000",
+      "ok"
+    ],
+    [
+      "A1",
+      "S2",
+      "4249.5",
+      "4250",
+      "0.9999",
+      "ok"
+    ],
+    [
+      "A3",
+      "S1",
+      "1500",
+      "2500",
+      "0.6000",
+      "ok"
+    ],
+    [
+      "A2",
+      "S2",
+      "1000",
+      "6000",
+      "0.1667",
+      "low"
+    ],
+    [
+      "A3",
+      "S2",
+      "2600",
+      "2500",
+      "1.0400",
+      "high"
+    ]
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "aciklama": "Elle hesaplandı (sözleşmedeki işlem sırasıyla, prec 50 ROUND_HALF_EVEN bağlamında kendi küçük decimal hesabımla; π sözleşmedeki 50 basamaklı literal). Veriler uydurma örnektir: bölme ve örnek alan kodları, ağaç/tomruk numaraları, çaplar, boylar, açılar, mesafeler, katsayılar ve odun/kömür ağırlıkları gerçek değer değildir; hiçbir resmî tablodan değer alınmamıştır. csv-table-read: 9 satır, iki örnek alan: OA-12 400 m² = 0.04 ha (5 ağaç), OA-15 0.1 ha (4 ağaç); satırlar karışık sırada. basal-area decimals 4; adımlar a1 = d×d, a2 = PI×a1, g = a2/40000, B50 = g/A, sonra half_up: OA-12 A-01 d 22 (a1 484): B50 = 0.95033177771091245463494962344204962246964374331095 → 0.9503. OA-12 A-02 d 35.5 (a1 1260.25): B50 = 2.4744950885540855804828414523612459436309267097266 → 2.4745. OA-12 A-03 d 18 (a1 324): B50 = 0.63617251235193313078868528511409933404992680337345 → 0.6362. OA-15 A-01 d 28 (a1 784): B50 = 0.61575216010359947473867810312278256530264520227752 → 0.6158. OA-12 A-04 d 41 (a1 1681): B50 = 3.3006357816777765211598147045580277177096511002185 → 3.3006. OA-15 A-02 d 46.5 (a1 2162.25): B50 = 1.6982271788061326074664626638740262778388323834497 → 1.6982. OA-12 A-05 (sınır: en ince ağaç) d 8 (a1 64): B50 = 0.12566370614359172953850573533118011536788677597500 → 0.1257. OA-15 A-03 d 12 (a1 144): B50 = 0.11309733552923255658465516179806210383109809837750 → 0.1131. OA-15 A-04 d 33 (a1 1089): B50 = 0.85529859993982120917145466109784466022267936897988 → 0.8553. (Kaba denetim OA-12 A-01: g = π × 0.11² ≈ 0.0380 m²; 0.04 ha'da × 25 ≈ 0.950.) Aynı ağaç numaraları (A-01 … A-04) iki örnek alanda ayrı ağaçlardır; beceri anahtar denetlemez. table-group-sum keys [ornek_alan], sum_columns [basal_area_m2_ha], yuvarlanmış 4 basamaklı katkıların kesin toplamı, ilk görülme sırası OA-12, OA-15: OA-12 = 0.9503 + 2.4745 + 0.6362 + 3.3006 + 0.1257 = 7.4873 m²/ha; OA-15 = 0.6158 + 1.6982 + 0.1131 + 0.8553 = 3.2824 m²/ha. (Toplam yuvarlanmış katkılardandır; denetim için 50 basamaklı katkıların toplamı 7.48729886… ve 3.28237527… olup 4 basamağa yuvarlanınca da aynı değerleri verir.) table-xlsx-write: sayfa 'Göğüs yüzeyi', başlık ve 2 satır; basal_area_m2_ha sayı hücresi.",
+  "sayfa": "Göğüs yüzeyi",
+  "columns": [
+    "ornek_alan",
+    "basal_area_m2_ha"
+  ],
+  "rows": [
+    [
+      "OA-12",
+      "7.4873"
+    ],
+    [
+      "OA-15",
+      "3.2824"
+    ]
+  ]
+}

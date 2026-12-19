@@ -1,0 +1,30 @@
+{
+  "aciklama": "Elle hesaplandı (kesin kesir). csv-table-read (ayraç virgül): 20 satır, hücreler metin. historical-var: n = 20; sıralı getiriler -0.0362, -0.0275, -0.0231, -0.0156, -0.0118, -0.0118, -0.0083, -0.0047, -0.0009, 0.0015, 0.0021, 0.0031, 0.0042, 0.0042, 0.0042, 0.0064, 0.0076, 0.0093, 0.0110, 0.0128 (yinelenen getiriler: -0.0118 iki kez, 0.0042 üç kez; her biri ayrı gözlem). c = 0.95: n(1 − c) = 20 × (1 − 0.95) = 1 tam sayı (sınır durumu) → k = ⌈1⌉ = 1 (kayan noktada 20 × (1 − 0.95) 1'den biraz büyük çıkar ve k = 2 verirdi; o zaman VaR 0.0275, CVaR 0.0319 yazılırdı, yanlıştır). VaR getirisi = −r_(1) = 0.0362 → 0.0362; tutar 0.0362 × 1250000 = 45250 → 45250.0000. CVaR getirisi = −(r_(1))/1 = 0.0362 → 0.0362, tutar 45250.0000. c = 0.99: n(1 − c) = 20 × 0.01 = 0.2 → k = ⌈0.2⌉ = 1; VaR ve CVaR aynı: 0.0362, 45250.0000. Her iki düzeyde k = 1 olduğundan CVaR getirisi = VaR getirisi (0.0362 ≥ 0.0362, CVaR ≥ VaR eşitlikle sağlanır); tutarlar kesin getiriden hesaplandı. gozlem her satırda 20. Sütun sırası sabit: guven, var_getiri, var_tutar, cvar_getiri, cvar_tutar, gozlem; satır sırası istek sırası 0.95, 0.99; gun sütunu çıkışa aktarılmaz. table-xlsx-write: sayfa 'Tarihsel VaR', altı sütunun hepsi sayı hücresi.",
+  "sayfa": "Tarihsel VaR",
+  "columns": [
+    "guven",
+    "var_getiri",
+    "var_tutar",
+    "cvar_getiri",
+    "cvar_tutar",
+    "gozlem"
+  ],
+  "rows": [
+    [
+      "0.95",
+      "0.0362",
+      "45250.0000",
+      "0.0362",
+      "45250.0000",
+      "20"
+    ],
+    [
+      "0.99",
+      "0.0362",
+      "45250.0000",
+      "0.0362",
+      "45250.0000",
+      "20"
+    ]
+  ]
+}
