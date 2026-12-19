@@ -9,7 +9,7 @@ Kullanıcı "Kategori 4'e geç" dedi. Hat: sözleşme → KUDÜS ve BABİL ayrı
 | text-extract-dates | 33 | PASS ilk koşu | ayni |
 | text-extract-amounts | 33 | PASS ilk koşu | ayni |
 
-Çıktı ortak tablo (`email/url/text…`, `start` kod noktası konumu). Doğruluk bağımsız. Kapı GECTI, açık bulgu sayısı değişmedi.
+Çıktı ortak tablo (`email/url/text…`, `start` kod noktası konumu). Doğruluk bağımsız. Kapı GECTI. Orta düzey açık bulgu 62’den 150’ye çıktı: 88’i text-extract-emails ve text-extract-urls vektörlerindeki uydurma e-posta adresleri (D-SIR eposta deseni; becerinin işi bu, adresler test için yazıldı). Kullanıcının "istisnasız" kararıyla istisna eklenmedi; kapı orta bulguda durmuyor.
 
 ## Sözleşmenin harfiyle çıkan, usta bakışı isteyen sonuçlar (kullanıcı "sana bırakıyorum" dedi; sözleşmenin harfi korundu)
 
