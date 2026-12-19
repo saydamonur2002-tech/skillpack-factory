@@ -78,3 +78,20 @@ Tasarım kararları (belge karar vermediği için yürütücü verdi, usta onay�
 - Doğruluk düzeyi `sozlesme`. ZIP'ler büyük (725–970 KB), çünkü 1000 sayfalık sınır vektörlerinin beklenen PDF'leri vectors.json içinde.
 - Ajan yorumları (usta kararı): pdf-kirp MediaBox karşılaştırması pypdf float'ından (kod en kısa ondalık yazımıyla, oracle tam ikili değerle; vektörlerde yalnız tam gösterilebilen değerler var, ayrışma sınanmadı); pypdf FloatObject 8 anlamlı basamak yazar (CropBox 0.0001'e kadar sapabilir); pdf-dondur toplamı 360'a indirgemez (450 gibi); MediaBox'ı olmayan sayfayı pypdf hatasız yazar; strict=False ile kesik belge kurtarılabiliyor.
 - Kalan PDF işlevleri: 2 böl (çok çıktı), 7 sıkıştır (zlib sürümüne bağlı, bayt aynılığı riski), 8 onar, 21 sayfa numarası, 22 filigran, 25 form doldur, 33 PDF'den Markdown (yalnız metin).
+
+## PDF işlevleri, kalan altı (kaynak kıyası; kullanıcı "İstisnasız devam", 2026-12-19)
+
+| İşlev | Beceri | Vektör | Hakem (gerçek CLI + pytest) |
+|---|---|---|---|
+| 2 böl | pdf-bol | 30 | PASS ilk koşu |
+| 8 onar | pdf-onar | 30 | PASS ilk koşu |
+| 7 sıkıştır (yalnız yinelenen/başvurulmayan nesne silme) | pdf-sikistir | 28 | PASS ilk koşu |
+| 22 filigran | pdf-filigran | 29 | PASS ilk koşu |
+| 21 sayfa numarası | pdf-sayfa-numarasi | 30 | PASS ilk koşu |
+| 25 form doldur | pdf-form-doldur | 27 | PASS ilk koşu |
+
+- Kapı istisnası eklenmedi (kullanıcı kararı); pypdf kaynaklı açık bulgular büyüdü.
+- 33 PDF'den Markdown için ayrı paket yapılmadı: belgede "tarif (yalnız metin)", yani pdf-metin-cikar ile aynı iş.
+- pdf-sikistir: akış sıkıştırma (zlib) kapsam dışı bırakıldı, çünkü zlib sürümüne göre bayt değişebilir; çıktı girdiden büyük olabilir.
+- **Belirlenimlilik açığı, pdf-form-doldur:** pypdf'in görünüm üreticisi (generic/_appearance_stream.py) WinAnsi dışı metin için kodlamayı bir Python kümesinden seçiyor; seçim PYTHONHASHSEED'e bağlı. Örnek: "ş" ya da "Ayşe" değeri tohuma göre cp1250 ya da cp1254 ile yazılıyor, çıktı baytı değişiyor. "ğ", "ı" (yalnız cp1254'e sığar) ve ASCII değerler belirlenimli. Vektörlerde belirlenimsiz değer yok. Runner işçiyi PYTHONHASHSEED=0 ile koşturduğu için runner içinde sonuç sabit, ama standart §7.2.4 farklı tohumla aynılık istiyor. Usta kararı gerekiyor (değer karakter kümesini daraltmak, auto_regenerate ya da başka tarif, ya da paketi geri çekmek).
+- Ajan yorumları: filigranda damga kullanıcı uzayında (0,0)'a basılır (MediaBox kökü 0 olmayan sayfada sayfa köşesiyle çakışmaz) ve damganın CropBox'ına kırpılır; sayfa numarası katmanı create_blank_page kutusuna kırpılır, kökü 0 olmayan sayfada numara görünmeyebilir; pypdf içerik akışını yeniden yazar (sözleşmedeki baytlar çıktıda satır sonlarıyla); form doldurmada pypdf /NeedAppearances false yazar, başlık %PDF-1.3 olur; pdf-bol aralık dışındaki bozuk sayfayı denetlemez.
