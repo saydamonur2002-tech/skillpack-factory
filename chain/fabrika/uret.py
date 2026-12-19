@@ -183,6 +183,28 @@ def files(ad):
         "tool/main.py": "\n\n".join(parcalar).encode("utf-8"),
     }
     manifest = json.loads(base["sales-csv-read/manifest.json"])
+    ek = getattr(t, "EK_BAGIMLILIK", [])
+    if ek:
+        # Ek çalışma profili: işlevi sağlayan üçüncü taraf dağıtım (ör. pypdf). Bileşen kapsamı `skill`;
+        # tam lisans metni licenses/ altında, dağıtım sürüm ve SHA-256 ile künyede sabit (standart §3, §4.6).
+        for b in ek:
+            metin = (HERE / "lisanslar" / b["lisans_dosyasi"]).read_bytes()
+            yol = f"licenses/{b['lisans_dosyasi']}"
+            out[yol] = metin
+            manifest["runtime"]["dependencies"].append({
+                "component_id": b["ad"], "distribution": b["dagitim"], "name": b["ad"], "path": None,
+                "scope": "runtime", "sha256": b["sha256"], "version": b["surum"]})
+            manifest["license"]["components"].append({
+                "declared_expression": b["spdx"], "effective_spdx": [b["spdx"]], "id": b["ad"], "paths": [],
+                "scope": "skill", "texts": [yol]})
+        manifest["runtime"]["dependencies"].sort(key=lambda d: d["name"])
+        manifest["license"]["components"].sort(key=lambda c: c["id"])
+        out["NOTICE"] = ("Skillpack contributors · MIT\n" + "".join(
+            f"{b['ad']} {b['surum']} ({b['spdx']}), {b['hak_sahibi']}: çalışma zamanı bağımlılığı, pakete kopyalanmadı; "
+            f"lisans metni licenses/{b['lisans_dosyasi']}. Değiştirilmedi.\n" for b in ek)
+            + "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n"
+        ).encode("utf-8")
+        out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
     manifest.update({
         "name": t.AD, "version": t.SURUM, "input_partitions": sorted(t.BOLUMLER), "boundaries": sorted(t.SINIRLAR),
         "known_edge_cases": sorted(t.UCLAR), "truth_level": t.DOGRULUK, "source": None, "usta_onayi": "pending",

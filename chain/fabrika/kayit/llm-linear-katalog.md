@@ -51,3 +51,12 @@ Tasarım kararları (belge karar vermediği için yürütücü verdi, usta onay�
 - zip-yorumu-oku/yaz: yorumun içinde sona oturan sahte EOCD varsa "son kayıt" kuralı onu seçer.
 - uue-coz: uzunluğu aşan grup kuyruğu atılır (binascii reddeder).
 - kalite/kapi.py e-posta deseni uzun Base64 metinlerde yavaş (5–10 sn).
+
+## PDF işlevleri (pypdf 6.17.0 çalışma profili), 2026-12-19
+
+- Kullanıcı "İkisini de kur" dedi: pytest 8.4.2 (+ iniconfig, packaging, pluggy, pygments; künyedeki test kilidinden hash'li) ve pypdf 6.17.0 (wheel SHA-256 5bd82726…, chain/requirements-pdf.txt) /home/py312'ye kuruldu.
+- 25 becerinin hakemi pytest ile yeniden koşuldu: hepsi geçti.
+- Üreticiye ek çalışma profili eklendi: tanim.py içindeki isteğe bağlı `EK_BAGIMLILIK`, bağımlılığı künyenin runtime.dependencies alanına (scope runtime) ve license.components alanına (scope skill, tam lisans metni licenses/) yazar; NOTICE ve LICENSE buna göre değişir. EK_BAGIMLILIK olmayan paketlerin baytları değişmedi (uret --denetle ayni). URETICI_SURUMU 0.2.0'da bırakıldı (artırılsaydı 325 arşivin hepsi değişirdi); usta kararı.
+- pdf-metin-cikar (işlev 34): 35 vektör, gerçek CLI PASS, pytest 35 geçti, denetle ayni, kapı GECTI. DOGRULUK kismi (pypdf'in boşluk sezgileri basit durumların ötesinde elle türetilemiyor).
+- pdf-metin-cikar yorumları: boş kullanıcı parolalı RC4 belgeyi pypdf kendisi çözüyor ama is_encrypted doğru olduğu için sözleşmeye göre geçersiz; ` %PDF` ve `%pdf-` başlığını pypdf açıyor, sözleşme reddediyor; strict=False ile onarılabilen bozuk xref geçerli sayılıyor.
+- Kalan PDF işlevleri PDF yazıyor (birleştir, sayfa seç, döndür, sayfa no, filigran, kırp, form, sıkıştır, onar, böl). Çıktı baytları pypdf'in yazıcısına bağlı; elle bağımsız beklenti kurmak pypdf yazıcısını yeniden yazmak demek. Doğrulama yöntemi usta kararı bekliyor.
