@@ -1,0 +1,123 @@
+{
+  "plan_format": "skillchain-plan/0.1",
+  "name": "divkit-cevap",
+  "version": "0.2.0",
+  "description": "Arayüzün aktardığı parçalardan metin oluşturucu paragraf dizer, metin düzeltici yazımını düzeltir, paragraf DivKit kartına yerleşir (usta 20 Ara 14:43-14:45). Onay bekliyor.",
+  "inputs": {
+    "sablon": {
+      "description": "sohbet_balonu, kart ya da tablo.",
+      "schema": {
+        "enum": [
+          "sohbet_balonu",
+          "kart",
+          "tablo"
+        ]
+      }
+    },
+    "baslik": {
+      "description": "Kart ve tablo başlığı; balonda null.",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 200
+      }
+    },
+    "metin": {
+      "description": "Balon ve kart metni; tabloda null.",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 4000
+      }
+    },
+    "satirlar": {
+      "description": "Tablo satırları; balon ve kartta null.",
+      "schema": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "maxItems": 200,
+        "items": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "guven": {
+      "description": "K, Z, B ya da sayilmaz.",
+      "schema": {
+        "enum": [
+          "K",
+          "Z",
+          "B",
+          "sayilmaz"
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "olustur",
+      "skill": {
+        "name": "skillpack-dil-metin-olustur",
+        "version": "0.1.0",
+        "archive_sha256": "c7e022ed89e2c9c79f9cf9cc07bec789415596adab5efa977ece2c440bdfe953"
+      },
+      "bind": {
+        "baslik": "inputs.baslik",
+        "satirlar": "inputs.satirlar"
+      }
+    },
+    {
+      "id": "duzelt",
+      "skill": {
+        "name": "skillpack-dil-metin-duzelt",
+        "version": "0.1.0",
+        "archive_sha256": "02c02b901e09575beb2ce64c998728c5b1fc4a0b58326ee47d19472c2daad1d6"
+      },
+      "params": {
+        "dil": "tr"
+      },
+      "bind": {
+        "metin": "steps.olustur.result.paragraf"
+      }
+    },
+    {
+      "id": "yerlestir",
+      "skill": {
+        "name": "divkit-cevap",
+        "version": "0.1.1",
+        "archive_sha256": "6a1d3264f7bff3608cbefb1503e55e7cf2b7ef9017598a88a06b8d387d69f243"
+      },
+      "params": {
+        "sablonlar": "{\"guven_satiri\":{\"$text\":\"guven_etiketi\",\"font_size\":12,\"margins\":{\"top\":4},\"text_color\":\"#5F6368\",\"type\":\"text\"},\"kart\":{\"background\":[{\"color\":\"#FFFFFF\",\"type\":\"solid\"}],\"border\":{\"corner_radius\":12,\"stroke\":{\"color\":\"#DADCE0\",\"width\":1}},\"items\":[{\"$text\":\"baslik\",\"font_size\":17,\"font_weight\":\"bold\",\"type\":\"text\"},{\"$text\":\"metin\",\"font_size\":15,\"margins\":{\"top\":6},\"type\":\"text\"},{\"$guven_etiketi\":\"guven_etiketi\",\"type\":\"guven_satiri\"}],\"orientation\":\"vertical\",\"paddings\":{\"bottom\":12,\"left\":14,\"right\":14,\"top\":12},\"type\":\"container\"},\"sohbet_balonu\":{\"background\":[{\"color\":\"#EEF1F4\",\"type\":\"solid\"}],\"border\":{\"corner_radius\":14},\"items\":[{\"$text\":\"metin\",\"font_size\":16,\"type\":\"text\"},{\"$guven_etiketi\":\"guven_etiketi\",\"type\":\"guven_satiri\"}],\"orientation\":\"vertical\",\"paddings\":{\"bottom\":10,\"left\":12,\"right\":12,\"top\":10},\"type\":\"container\"},\"tablo\":{\"background\":[{\"color\":\"#FFFFFF\",\"type\":\"solid\"}],\"border\":{\"corner_radius\":12,\"stroke\":{\"color\":\"#DADCE0\",\"width\":1}},\"items\":[{\"$text\":\"baslik\",\"font_size\":17,\"font_weight\":\"bold\",\"type\":\"text\"},{\"$items\":\"satirlar\",\"margins\":{\"top\":6},\"orientation\":\"vertical\",\"type\":\"container\"},{\"$guven_etiketi\":\"guven_etiketi\",\"type\":\"guven_satiri\"}],\"orientation\":\"vertical\",\"paddings\":{\"bottom\":12,\"left\":14,\"right\":14,\"top\":12},\"type\":\"container\"},\"tablo_satiri\":{\"$text\":\"satir\",\"font_size\":14,\"paddings\":{\"bottom\":4,\"top\":4},\"type\":\"text\"}}",
+        "sablon": "kart",
+        "satirlar": null
+      },
+      "bind": {
+        "baslik": "inputs.baslik",
+        "metin": "steps.duzelt.result.metin",
+        "guven": "inputs.guven"
+      }
+    }
+  ],
+  "outputs": {
+    "divkit": {
+      "from": "steps.yerlestir.result",
+      "encoding": "json"
+    },
+    "paragraf": {
+      "from": "steps.olustur.result",
+      "encoding": "json"
+    },
+    "duzeltme": {
+      "from": "steps.duzelt.result",
+      "encoding": "json"
+    }
+  }
+}

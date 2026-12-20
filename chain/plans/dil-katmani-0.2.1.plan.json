@@ -1,0 +1,115 @@
+{
+  "plan_format": "skillchain-plan/0.1",
+  "name": "dil-katmani",
+  "version": "0.2.1",
+  "description": "Usta onaylı pnp-dil tasarımı (20 Ara). Dil iletiyi önce genel LLM katmanına iletir (text-normalize), sonra tek vektörün dört yuvası, her biri ustanın 19 Ara kuralıyla tek işlevli: Wittgenstein dil oyunu (skillpack-dil-oyun), Weisgerber anlam ve yön (skillpack-dil-anlam), Heidegger istenen nesne (skillpack-dil-nesne), Ponty öznel durum ve öneri (skillpack-dil-oznel). Yuvalar karar vermez; kararı dil arayüzü verir.",
+  "inputs": {
+    "dil": {
+      "description": "Dil kümesi: tr ya da en.",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "tr",
+          "en"
+        ]
+      }
+    },
+    "ileti": {
+      "description": "Kullanıcının suali (görev).",
+      "schema": {
+        "type": "string"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "genel",
+      "skill": {
+        "name": "text-normalize",
+        "version": "0.1.1",
+        "archive_sha256": "a9b92f826f967b87890df47817c9c15169f2a7471ca59307ce1a2e4bbb83e46e"
+      },
+      "params": {
+        "unicode": "NFC",
+        "line_endings": "keep",
+        "tabs_to_spaces": 0,
+        "collapse_spaces": false,
+        "trim_trailing": false,
+        "final_newline": "keep"
+      },
+      "bind": {
+        "text": "inputs.ileti"
+      }
+    },
+    {
+      "id": "wittgenstein",
+      "skill": {
+        "name": "skillpack-dil-oyun",
+        "version": "0.3.1",
+        "archive_sha256": "746a46075db4d124af5bbfd0099d6169c572587f2d796eac88e9cc09f699df90"
+      },
+      "bind": {
+        "dil": "inputs.dil",
+        "tumce": "steps.genel.result.text"
+      }
+    },
+    {
+      "id": "weisgerber",
+      "skill": {
+        "name": "skillpack-dil-anlam",
+        "version": "0.3.1",
+        "archive_sha256": "5b6518065c8e55d6ac06e0a835efb3352cc034f5ed73d541626d8bb06640864f"
+      },
+      "bind": {
+        "dil": "inputs.dil",
+        "metin": "steps.genel.result.text"
+      }
+    },
+    {
+      "id": "heidegger",
+      "skill": {
+        "name": "skillpack-dil-nesne",
+        "version": "0.3.1",
+        "archive_sha256": "545f0f501e667a82780e7bba4d90d510709355812fbfb810c4c75594ab3e59ad"
+      },
+      "bind": {
+        "dil": "inputs.dil",
+        "tumce": "steps.genel.result.text"
+      }
+    },
+    {
+      "id": "ponty",
+      "skill": {
+        "name": "skillpack-dil-oznel",
+        "version": "0.3.1",
+        "archive_sha256": "25f4ee82922d31f104cbb6d2b47ef6737ee0e8c1a2ff6dabc0c2874af3c7106a"
+      },
+      "bind": {
+        "dil": "inputs.dil",
+        "metin": "steps.genel.result.text"
+      }
+    }
+  ],
+  "outputs": {
+    "genel": {
+      "from": "steps.genel.result",
+      "encoding": "json"
+    },
+    "wittgenstein": {
+      "from": "steps.wittgenstein.result",
+      "encoding": "json"
+    },
+    "weisgerber": {
+      "from": "steps.weisgerber.result",
+      "encoding": "json"
+    },
+    "heidegger": {
+      "from": "steps.heidegger.result",
+      "encoding": "json"
+    },
+    "ponty": {
+      "from": "steps.ponty.result",
+      "encoding": "json"
+    }
+  }
+}
