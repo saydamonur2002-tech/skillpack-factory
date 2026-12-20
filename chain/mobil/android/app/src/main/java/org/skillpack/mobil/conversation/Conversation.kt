@@ -234,19 +234,14 @@ fun ConversationContent(
                                 annotatedContent = annotatedContent.takeIf { it.spanStyles.isNotEmpty() },
                             ),
                         )
-                        // Bağlantı denemesi: soru şimdilik divkit-cevap işine gündelik balon olarak gider,
-                        // cevap sunucudan DivKit belgesi olarak döner. Gerçek cevap işi ayrı karar.
+                        // Mesaj dil katmanına gider; zinciri dil katmanı seçer, cevap K/Z/B etiketli DivKit belgesi döner.
                         scope.launch {
                             val cevap = try {
                                 Message(
                                     author = "Skillpack",
                                     content = "",
                                     timestamp = timeNow,
-                                    divkit = SkillpackSunucu.divkitCevap(
-                                        sablon = "sohbet_balonu",
-                                        guven = "sayilmaz",
-                                        metin = annotatedContent.text,
-                                    ),
+                                    divkit = SkillpackSunucu.dilCevap(annotatedContent.text),
                                 )
                             } catch (e: Exception) {
                                 Message("Skillpack", "Sunucuya ulaşılamadı: ${e.message}", timeNow)

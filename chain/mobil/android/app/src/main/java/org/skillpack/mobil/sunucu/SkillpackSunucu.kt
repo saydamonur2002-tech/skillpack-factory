@@ -48,8 +48,20 @@ object SkillpackSunucu {
             .put("metin", metin ?: JSONObject.NULL)
             .put("satirlar", satirlar?.let { JSONArray(it) } ?: JSONObject.NULL)
             .put("guven", guven)
-        val istek = JSONObject().put("is", "divkit-cevap").put("girdiler", girdiler)
-        val kosuId = istek("POST", "/v1/kosular", istek.toString()).getString("kosu_id")
+        val govde = JSONObject().put("is", "divkit-cevap").put("girdiler", girdiler)
+        belgeyiBekle(istek("POST", "/v1/kosular", govde.toString()).getString("kosu_id"))
+    }
+
+    /**
+     * Mesajı dil katmanına verir (POST /v1/dil). Zinciri dil katmanı seçer; cevabı sunucu K/Z/B etiketiyle
+     * DivKit şablonuna yerleştirir.
+     */
+    suspend fun dilCevap(mesaj: String): String = withContext(Dispatchers.IO) {
+        val govde = JSONObject().put("mesaj", mesaj)
+        belgeyiBekle(istek("POST", "/v1/dil", govde.toString()).getString("kosu_id"))
+    }
+
+    private suspend fun belgeyiBekle(kosuId: String): String {
         var durum = "kuyrukta"
         for (i in 0 until 60) {
             durum = istek("GET", "/v1/kosular/$kosuId", null).getString("durum")
@@ -59,7 +71,7 @@ object SkillpackSunucu {
         check(durum == "tamamlandi") { "koşu durumu: $durum" }
         val cikti = istek("GET", "/v1/kosular/$kosuId/sonuc", null)
             .getJSONObject("ciktilar").getJSONObject("divkit")
-        String(Base64.decode(cikti.getString("icerik_base64"), Base64.DEFAULT), Charsets.UTF_8)
+        return String(Base64.decode(cikti.getString("icerik_base64"), Base64.DEFAULT), Charsets.UTF_8)
     }
 
     private fun istek(yontem: String, yol: String, govde: String?): JSONObject {

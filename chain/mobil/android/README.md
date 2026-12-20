@@ -8,6 +8,10 @@ Cevaplar DivKit ile çizilir (com.yandex.div:div, Apache 2.0, Copyright 2022 YAN
 şablonlardadır (`chain/mobil/sablonlar.json`: sohbet_balonu, kart, tablo); `divkit-cevap` paketi cevabı K/Z/B ya da
 "sayılmaz" etiketiyle şablona yerleştirir, uygulama gelen belgeyi `Div2View` ile çizer.
 
+Mesaj `POST /v1/dil` ile dil katmanına gider (sunucu `--dil-katmani <dil-skillpack> --dil-python <python3 klasörü>`
+ile açılırsa). Zinciri dil katmanı seçer (eşleştirici, zincir doğrulayıcı, kendi yürütücüsü `bag/bagla.sh`); cevap
+en çok Z, cevap yoksa B etiketiyle karta yerleşir.
+
 Sunucu (`python -m skillchain.sunucu calistir ...`) yalnız bilgisayarın geri döngü adresinde dinler. Emülatör bu
 adrese 10.0.2.2 üzerinden ulaşır; şifresiz HTTP yalnız bu adres için açık. Sunucu dışarı açılmaz.
 

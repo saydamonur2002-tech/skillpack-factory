@@ -43,6 +43,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from . import dil_kopru
 from .execute import run_plan
 from .runner import DEFAULT_CATALOG, Catalog, Environment, Runner, RunnerError
 from .sozlesme import Dogrulayici, json_coz
@@ -82,6 +83,10 @@ HATA_METNI = {
 HTTP_KODU = {"YETKISIZ": 401, "YASAK": 403, "BULUNAMADI": 404, "GECERSIZ_ISTEK": 400, "DESTEKLENMEYEN_TUR": 415,
              "UZUNLUK_GEREKLI": 411, "COK_BUYUK": 413, "GECERSIZ_GIRDI": 422, "BILINMEYEN_IS": 422,
              "KUYRUK_DOLU": 429, "YALITIM_YOK": 503, "HAZIR_DEGIL": 409, "SONUC_YOK": 409, "YONTEM_YOK": 405}
+DIL_ISTEK_SEMASI = {
+    "$schema": DRAFT, "type": "object", "additionalProperties": False, "required": ["mesaj"],
+    "properties": {"mesaj": {"type": "string", "minLength": 1, "maxLength": 2000}},
+}
 BITMIS = {"tamamlandi", "basarisiz", "iptal"}
 
 
@@ -204,6 +209,7 @@ class Sunucu:
         self.kuyruk = queue.Queue(maxsize=kuyruk)
         self.kisi_basi = kisi_basi
         self.yalitim = None
+        self.dil_katmani, self.dil_python = None, ""
         self.olc()
         self.iscilar = [threading.Thread(target=self._isci, daemon=True) for _ in range(isci_sayisi)]
         for t in self.iscilar:
@@ -347,7 +353,7 @@ class Isleyici(BaseHTTPRequestHandler):
             raise ApiHatasi("YASAK")
         return self._kimlik
 
-    def _govde(self):
+    def _govde(self, sema=ISTEK_SEMASI):
         if self.headers.get("Transfer-Encoding"):
             raise ApiHatasi("UZUNLUK_GEREKLI")
         uzunluk = self.headers.get("Content-Length")
@@ -365,7 +371,7 @@ class Isleyici(BaseHTTPRequestHandler):
             istek = json_coz(ham.decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             raise ApiHatasi("GECERSIZ_ISTEK")
-        if not Dogrulayici(ISTEK_SEMASI).is_valid(istek):
+        if not Dogrulayici(sema).is_valid(istek):
             raise ApiHatasi("GECERSIZ_ISTEK")
         return istek
 
@@ -391,6 +397,13 @@ class Isleyici(BaseHTTPRequestHandler):
             istek = self._govde()
             kosu = self.uyg.baslat(k["ad"], istek["is"], istek["girdiler"])
             return 202, kosu.ozet()
+        if parca == ["dil"] and yontem == "POST" and self.uyg.dil_katmani:
+            # Mesaj dil katmanına gider; zinciri o seçer. Cevabı divkit-cevap işi şablona yerleştirir.
+            k = self._kimlik_ve_kapsam("kosu:baslat")
+            istek = self._govde(DIL_ISTEK_SEMASI)
+            kayit = dil_kopru.oku(self.uyg.dil_katmani, istek["mesaj"], self.uyg.dil_python)
+            kosu = self.uyg.baslat(k["ad"], "divkit-cevap", dil_kopru.divkit_girdileri(kayit))
+            return 202, dict(kosu.ozet(), dil={k2: kayit[k2] for k2 in ("durum", "paket", "deger")})
         if len(parca) >= 2 and parca[0] == "kosular":
             if len(parca) == 2 and yontem == "GET":
                 k = self._kimlik_ve_kapsam("kosu:oku")
@@ -466,6 +479,8 @@ def main(argv=None):
     s.add_argument("--adres", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8765)
     s.add_argument("--worker-python", default=sys.executable)
+    s.add_argument("--dil-katmani", help="dil-skillpack klasörü; verilirse POST /v1/dil açılır")
+    s.add_argument("--dil-python", help="dil katmanının python3'ünü taşıyan klasör (PATH'in başına eklenir)")
     args = ap.parse_args(argv)
     if args.komut == "anahtar-ekle":
         print(anahtar_ekle(args.kimlikler, args.ad, args.kapsam))
@@ -473,6 +488,7 @@ def main(argv=None):
     katalog = Catalog(DEFAULT_CATALOG)
     uyg = Sunucu(Kimlikler(args.kimlikler), yapilandirma_yukle(args.isler, katalog), args.veri,
                  args.worker_python, katalog=katalog)
+    uyg.dil_katmani, uyg.dil_python = args.dil_katmani, args.dil_python or ""
     httpd = HttpSunucu((args.adres, args.port), uyg)
     print(json.dumps({"dinliyor": f"{args.adres}:{httpd.server_address[1]}", "yalitim": uyg.yalitim},
                      ensure_ascii=False), flush=True)
