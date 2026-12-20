@@ -452,13 +452,15 @@ def _make_readonly(root):
 
 
 class Runner:
-    def __init__(self, catalog, environment):
+    def __init__(self, catalog, environment, ag_izinli=None):
         try:
             _jcs()
         except ImportError:
             raise RunnerError("RUNNER_UNAVAILABLE")
         self.catalog = catalog
         self.environment = environment
+        # kafes-ag-paket dalı: {(ad, sürüm, arşiv_sha256): {"vekil": ..., "ca": ...}}. Boşsa her kafes ağsız.
+        self.ag_izinli = dict(ag_izinli or {})
         self.workers_started = 0
         self._checked = {}
         # Son çağrının teşhis bilgisi (F6). Girdi, sonuç veya yol içermez; yalnız neden etiketi,
@@ -549,8 +551,9 @@ class Runner:
         out_limit = int(limits["output_bytes"])
         adapter = package.adapter
         try:
+            ag = self.ag_izinli.get((package.name, package.version, package.archive_sha256))
             cage = kafes.yeni(limits, python_yolu=self.environment.python if adapter.python_view else None,
-                              paket_koku=package.root, usr=adapter.python_view)
+                              paket_koku=package.root, usr=adapter.python_view, ag=ag)
         except kafes.KafesHatasi:
             self.last_call = {"cause": "sandbox_unavailable"}
             return runner_error("RUNNER_UNAVAILABLE")

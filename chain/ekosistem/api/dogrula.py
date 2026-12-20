@@ -126,6 +126,29 @@ def main(argv):
                                                   "ortam": "kafessiz, ag vekil uzerinden, anahtar pakette yok",
                                                   "kosular": live}) + b"\n")
             print(json.dumps(live, ensure_ascii=False))
+        if "--kafesli-canli" in argv:
+            # kafes-ag-paket dalı: aynı canlı istekler üç yoldan; çıktılar olduğu gibi kaydedilir.
+            ag = {(NAME, VERSION, digest): {"vekil": os.environ["HTTPS_PROXY"],
+                                            "ca": os.environ["SSL_CERT_FILE"]}}
+            yan = []
+            with Runner(Catalog(ARCHIVE.parent), Environment(PY)) as kapali, \
+                    Runner(Catalog(ARCHIVE.parent), Environment(PY), ag_izinli=ag) as acik:
+                for v in vectors:
+                    if v["case"] not in ("typical", "boundary"):
+                        continue
+                    req = jcs({k: v["input"][k] for k in ("owner", "repo", "blob_sha")})
+                    d = direct(root, req, offline=False)
+                    k = kapali.call(NAME, VERSION, digest, req)
+                    a = acik.call(NAME, VERSION, digest, req)
+                    yan.append({"id": v["id"],
+                                "kafessiz": {"cikis": d[0], "stdout": d[1].decode("utf-8", "replace")},
+                                "kafes_agsiz": {"cikis": k[0], "stdout": k[1].decode("utf-8", "replace")},
+                                "kafes_agli": {"cikis": a[0], "stdout": a[1].decode("utf-8", "replace"),
+                                               "teshis": acik.last_call},
+                                "kafessiz_ile_agli_bayt_ayni": d == a})
+            (OUT / "kafesli-canli.json").write_bytes(jcs({"paket": f"{NAME}@{VERSION}", "arsiv_sha256": digest,
+                                                          "kosular": yan}) + b"\n")
+            print(json.dumps(yan, ensure_ascii=False, indent=1))
     return 0 if fails == 0 and schema_ok and cage_net_ok and variation_ok and not bad_files else 1
 
 

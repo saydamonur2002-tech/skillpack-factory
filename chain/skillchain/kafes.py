@@ -51,6 +51,10 @@ CGROUP_ADI = "skillkafes"
 CGROUP_DENETLEYICILER = ("pids", "memory")
 UNSHARE = ("unshare", "--mount", "--pid", "--ipc", "--uts", "--net", "--fork",
            "--kill-child", "--propagation", "private", "--")
+# Ağ açık kafes (kafes-ag-paket dalı): yalnız Runner'ın ag_izinli listesindeki paket için. Ağ ad alanı
+# ayrılmaz, socket çağrısı reddedilmez; dosya, süreç, bellek, yetki ve diğer ad alanları aynı kalır.
+UNSHARE_AGLI = tuple(a for a in UNSHARE if a != "--net")
+AG_CA = "/ag/ca.crt"
 IZINLI_KOK_GIRDILERI = {"beceri", "usr", "bin", "lib", "lib64", "sbin", "dev", "tmp", "ev"}
 
 # --- Linux sabitleri (x86_64) ---
@@ -92,10 +96,10 @@ def _bpf(code, k, jt=0, jf=0):
     return struct.pack("HBBI", code, jt, jf, k)
 
 
-def seccomp_programi():
+def seccomp_programi(ag=False):
     """Klasik BPF programı (bayt dizisi). Yalnız x86_64; başka mimaride süreci öldürür."""
     LD_W_ABS, JEQ_K, JSET_K, RET_K = 0x20, 0x15, 0x45, 0x06
-    yasak = sorted(YASAK_CAGRILAR.values())
+    yasak = sorted(n for ad, n in YASAK_CAGRILAR.items() if not (ag and ad == "socket"))
     talimat = [
         _bpf(LD_W_ABS, 4),                       # mimari
         _bpf(JEQ_K, AUDIT_ARCH_X86_64, 1, 0),
@@ -234,7 +238,7 @@ def ic_ana(arg):
     tarif = json.loads(arg)
     durum_fd = int(tarif["durum_fd"])
     os.set_inheritable(durum_fd, False)
-    program = seccomp_programi()
+    program = seccomp_programi(bool(tarif.get("ag")))
     try:
         cgroup_fd = _kur(tarif)
     except (KafesHatasi, OSError) as exc:
@@ -515,8 +519,9 @@ class Kafes:
 
     tur = "linux"
 
-    def __init__(self, limits, *, python_yolu=None, paket_koku=None, kafes_python=None, usr=True):
+    def __init__(self, limits, *, python_yolu=None, paket_koku=None, kafes_python=None, usr=True, ag=None):
         self.limits = limits
+        self.ag = ag  # None: ağ kapalı. Sözlük: {"vekil": "http://...", "ca": "/yol/ca.crt"}
         self.usr = usr
         self.paket_koku = paket_koku
         self.python_yolu = python_yolu
@@ -604,6 +609,9 @@ class Kafes:
             linkler = linkler + python_linkleri(self.python_yolu, onekler)
         if self.paket_koku:
             bagla.append([str(self.paket_koku), ICERDEKI_KOK])
+        if self.ag:
+            bagla.append([self.ag["ca"], AG_CA])
+            env = dict(env, HTTPS_PROXY=self.ag["vekil"], SSL_CERT_FILE=AG_CA)
         self.durum_r, self.durum_w = os.pipe()
         os.set_inheritable(self.durum_w, True)
         tarif = {
@@ -611,9 +619,9 @@ class Kafes:
             "cwd": ICERDEKI_KOK if self.paket_koku else EV,
             "tmpfs_mb": TMPFS_MB, "durum_fd": self.durum_w,
             "cgroup_procs": [str(p / "cgroup.procs") for p in self.cgroup],
-            "komut": list(komut), "env": dict(env, HOME=EV, TMPDIR="/tmp"),
+            "komut": list(komut), "env": dict(env, HOME=EV, TMPDIR="/tmp"), "ag": bool(self.ag),
         }
-        return [*UNSHARE, self.kafes_python, "-I", "-S", "-B", str(Path(__file__).resolve()),
+        return [*(UNSHARE_AGLI if self.ag else UNSHARE), self.kafes_python, "-I", "-S", "-B", str(Path(__file__).resolve()),
                 json.dumps(tarif)]
 
     def baslatildi(self, proc=None):
@@ -734,14 +742,16 @@ def platform_modulu():
     return None
 
 
-def yeni(limits, python_yolu=None, paket_koku=None, usr=True):
+def yeni(limits, python_yolu=None, paket_koku=None, usr=True, ag=None):
     """Bu işletim sisteminin kafesi. Linux: ad alanı + cgroup; macOS: Seatbelt; Windows: AppContainer."""
     modul = platform_modulu()
+    if ag and PLATFORM != "linux":
+        raise KafesHatasi("agli-kafes-yalniz-linux")
     if modul is not None:
         return modul.yeni(limits, python_yolu=python_yolu, paket_koku=paket_koku, usr=usr)
     if PLATFORM != "linux":
         raise KafesHatasi("desteklenmeyen-isletim-sistemi")
-    return Kafes(limits, python_yolu=python_yolu, paket_koku=paket_koku, usr=usr)
+    return Kafes(limits, python_yolu=python_yolu, paket_koku=paket_koku, usr=usr, ag=ag)
 
 
 def paket_hazirla(kok):
