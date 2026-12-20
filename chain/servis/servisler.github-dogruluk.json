@@ -1,0 +1,54 @@
+{
+  "format": "skillchain-servis/0.1",
+  "izinli_hostlar": [
+    "api.github.com"
+  ],
+  "servisler": {
+    "github": {
+      "taban": "https://api.github.com",
+      "yalniz_yerel": false,
+      "vekil": "ortam",
+      "kimlik": {
+        "kaynak": "env",
+        "ad": "GITHUB_TOKEN",
+        "onek": "Bearer"
+      },
+      "uclar": {
+        "satis-csv": {
+          "yontem": "GET",
+          "yol": "/repos/saydamonur2002-tech/skillpack-factory/contents/chain/fixture/sales.csv",
+          "kapsam": "contents:read",
+          "tur": "metin",
+          "kabul": "application/vnd.github.raw"
+        },
+        "erp-csv": {
+          "yontem": "GET",
+          "yol": "/repos/saydamonur2002-tech/skillpack-factory/contents/chain/demo/veri/erp-faturalar-2026q1.csv",
+          "kapsam": "contents:read",
+          "tur": "metin",
+          "kabul": "application/vnd.github.raw"
+        },
+        "virgullu-csv": {
+          "yontem": "GET",
+          "yol": "/repos/saydamonur2002-tech/skillpack-factory/contents/chain/demo/veri/erp-virgullu-ondalik.csv",
+          "kapsam": "contents:read",
+          "tur": "metin",
+          "kabul": "application/vnd.github.raw"
+        }
+      },
+      "zaman_asimi_ms": 8000,
+      "en_fazla_yanit_bayti": 60000,
+      "kota": {
+        "cagri": 60,
+        "pencere_s": 3600
+      },
+      "yeniden_deneme": {
+        "en_fazla_deneme": 3,
+        "bekleme_ms": 500,
+        "retry_after_tavani_ms": 10000
+      },
+      "ucretli": false,
+      "defter": "/var/lib/skillchain/github-demo-defteri.json"
+    }
+  }
+}

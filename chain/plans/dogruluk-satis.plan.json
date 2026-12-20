@@ -1,0 +1,95 @@
+{
+  "plan_format": "skillchain-plan/0.1",
+  "name": "dogruluk-satis",
+  "version": "0.1.0",
+  "description": "Görev 04 doğruluk denemesi: satis-aylik-xlsx planının kopyası; önüne github-blob-read veri alma adımı eklendi, content_text metin-gecir ile okuma adımına aynen geçer.",
+  "inputs": {
+    "blob_sha": {
+      "description": "GitHub blob SHA-1 (40 hane); paket içeriği bu özetle doğrular.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{40}$"
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "al",
+      "skill": {
+        "name": "github-blob-read",
+        "version": "0.2.0",
+        "archive_sha256": "20f8e885639c6ed8ceb1eaf336d0b9d41f6a1b3c1642e1621cea256eb79afe3c"
+      },
+      "params": {
+        "owner": "saydamonur2002-tech",
+        "repo": "skillpack-factory"
+      },
+      "bind": {
+        "blob_sha": "inputs.blob_sha"
+      }
+    },
+    {
+      "id": "gecir",
+      "skill": {
+        "name": "metin-gecir",
+        "version": "0.1.0",
+        "archive_sha256": "f4bd5dcc23e3b3b4738164a93075b639ae8d572f38baa8e121f65099f90477c0"
+      },
+      "bind": {
+        "metin": "steps.al.result.content_text"
+      }
+    },
+    {
+      "id": "oku",
+      "skill": {
+        "name": "sales-csv-read",
+        "version": "0.1.1",
+        "archive_sha256": "51db7266d444544c04264ab9b4dd6d9d08fbe6f1908c3f6d2bb5ece3f3f48a4b"
+      },
+      "params": {
+        "date_column": "tarih",
+        "amount_column": "tutar",
+        "delimiter": ","
+      },
+      "bind": {
+        "csv_text": "steps.gecir.result"
+      }
+    },
+    {
+      "id": "topla",
+      "skill": {
+        "name": "sales-monthly-total",
+        "version": "0.1.1",
+        "archive_sha256": "96f5e28550cc5d666dde51c85a2667062d0eabaf38b9151a40f3cef1f0a1b2e4"
+      },
+      "params": {
+        "currency": "TRY"
+      },
+      "bind": {
+        "sales_rows": "steps.oku.result.sales_rows"
+      }
+    },
+    {
+      "id": "yaz",
+      "skill": {
+        "name": "sales-xlsx-write",
+        "version": "0.1.2",
+        "archive_sha256": "5ca23cbbd6c6e0eb7bb710e24afeb7b040af54ebe894d472f5f423c5c6608d91"
+      },
+      "bind": {
+        "rows": "steps.topla.result.monthly_totals"
+      }
+    }
+  ],
+  "outputs": {
+    "aylik_toplamlar": {
+      "from": "steps.topla.result.monthly_totals",
+      "encoding": "json"
+    },
+    "calisma_kitabi": {
+      "from": "steps.yaz.result.xlsx_base64",
+      "encoding": "base64",
+      "file_name": "aylik-satis.xlsx"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "plan_format": "skillchain-plan/0.1",
+  "name": "dogruluk-say",
+  "version": "0.1.0",
+  "description": "Görev 04 doğruluk denemesi: bir koşunun kaydını ve cevabını beklenenle dogruluk-sayaci ile sayar.",
+  "inputs": {
+    "kosu_kaydi": {
+      "description": "Sayılacak koşunun run-log.json metni.",
+      "schema": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 60000
+      }
+    },
+    "cevap_metni": {
+      "description": "Koşunun aylik_toplamlar.json metni; koşu durduysa boş.",
+      "schema": {
+        "type": "string",
+        "maxLength": 60000
+      }
+    },
+    "beklenen_metni": {
+      "description": "Önceden yazılmış beklenen (expected_monthly_totals.json biçimi ya da durma beklentisi).",
+      "schema": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 60000
+      }
+    },
+    "veri_adimi": {
+      "description": "Verinin alındığı adımın kimliği (al); servisle alındıysa boş.",
+      "schema": {
+        "type": "string",
+        "maxLength": 64
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "say",
+      "skill": {
+        "name": "dogruluk-sayaci",
+        "version": "0.1.0",
+        "archive_sha256": "82e9c5a149b151ab4357eabe26b1ca13b56a4b081f06fdbb170473e8ae0c80f4"
+      },
+      "params": {
+        "kaynak_seviyesi": 1
+      },
+      "bind": {
+        "kosu_kaydi": "inputs.kosu_kaydi",
+        "cevap_metni": "inputs.cevap_metni",
+        "beklenen_metni": "inputs.beklenen_metni",
+        "veri_adimi": "inputs.veri_adimi"
+      }
+    }
+  ],
+  "outputs": {
+    "sayim": {
+      "from": "steps.say.result",
+      "encoding": "json"
+    }
+  }
+}

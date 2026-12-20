@@ -510,7 +510,15 @@ def main(argv=None):
     parser.add_argument("--servisler", default=None, help="F9: servis yapılandırması (skillchain-servis/0.1)")
     parser.add_argument("--servis-girdisi", action="append", default=[], metavar="AD=SERVIS/UÇ",
                         help="F9: başlangıç girdisini tanımlı bir servis ucundan getirir")
+    parser.add_argument("--ag-izinli", action="append", default=[], metavar="AD@SURUM@ARSIV_SHA256",
+                        help="kafes-ag-paket dalı: yalnız bu paketin kafesinde ağ açık (HTTPS_PROXY, SSL_CERT_FILE)")
     args = parser.parse_args(argv)
+    ag_izinli = {}
+    for oge in args.ag_izinli:
+        parca = oge.split("@")
+        if len(parca) != 3 or not all(parca) or not (os.environ.get("HTTPS_PROXY") and os.environ.get("SSL_CERT_FILE")):
+            parser.error("--ag-izinli AD@SURUM@ARSIV_SHA256 ister; HTTPS_PROXY ve SSL_CERT_FILE tanımlı olmalı")
+        ag_izinli[tuple(parca)] = {"vekil": os.environ["HTTPS_PROXY"], "ca": os.environ["SSL_CERT_FILE"]}
     if args.servis_girdisi and not args.servisler:
         parser.error("--servis-girdisi için --servisler gerekli")
 
@@ -522,7 +530,7 @@ def main(argv=None):
         return 2
     try:
         catalog = Catalog(args.catalog or DEFAULT_CATALOG, deneysel=args.deneysel_katalog)
-        runner = Runner(catalog, Environment(args.worker_python))
+        runner = Runner(catalog, Environment(args.worker_python), ag_izinli=ag_izinli)
     except RunnerError as exc:
         sys.stdout.buffer.write(runner_error(exc.code)[1])
         return 4
