@@ -1,7 +1,7 @@
 import json
 
 AD = "dogruluk-sayaci"
-SURUM = "0.1.0"
+SURUM = "0.2.0"
 GOMULU = []
 DOGRULUK = "bagimsiz"
 ACIKLAMA = ("Score one skillchain run against pre-written expected answers and classify each question as correct, "
@@ -12,9 +12,13 @@ GOVDE = (
     "güvenini kaynak seviyesinden verir ve sayar.\n\n"
     "Girdi: `kosu_kaydi`, `cevap_metni`, `beklenen_metni` (üçü de JSON metni; `cevap_metni` boş olabilir), "
     "`kaynak_seviyesi` (1–6 tam sayı), `veri_adimi` (verinin alındığı adımın kimliği; servisle alındıysa boş).\n\n"
-    "- `kosu_kaydi` JSON nesnesidir, `log_format` `skillchain-run/0.2`, `status` `completed`, `stopped`, `failed` "
-    "ya da `cancelled`. Başkası INVALID_INPUT.\n"
-    "- `beklenen_metni` iki biçimden biridir: `{\"monthly_totals\": [{\"month\": ..., \"total\": ...}, ...]}` (en az "
+    "- `kosu_kaydi` JSON nesnesidir, `log_format` `skillchain-run/0.2`, `status` `completed`, `stopped`, `failed`, "
+    "`cancelled`, `rejected` ya da `service_failed`. Başkası INVALID_INPUT.\n"
+    "- `beklenen_metni` üç biçimden biridir. Tablo: `{\"columns\": [...], \"rows\": [[...], ...]}` (fabrika "
+    "beklenen dosyası; `aciklama`, `sayfa`, `ek_kitaplar` alanları okunmaz; en az bir satır); her satır bir sorudur "
+    "(`satir-1`, `satir-2`, ...), `cevap_metni` de tablo olmalıdır. Sütunlar birebir aynı değilse her satır "
+    "`YANLIS`; satır JSON metni olarak birebir karşılaştırılır; cevapta fazla satır varsa her biri `YANLIS` "
+    "(`fazla-satir`). Ya da ilk iki biçimden biri: `{\"monthly_totals\": [{\"month\": ..., \"total\": ...}, ...]}` (en az "
     "bir satır, aylar benzersiz; her ay bir sorudur) ya da `{\"durum\": \"stopped\", \"durdugu_adim\": ...}` (tek "
     "soru, `durma`: zincirin durması beklenir). Başka alan, başka biçim INVALID_INPUT.\n"
     "- `cevap_metni` boşsa cevap yoktur. Doluysa `[{\"month\": ..., \"total\": ...}, ...]` dizisidir (başka alanlar, "
@@ -49,7 +53,7 @@ SONUC_SEMASI = {
     "required": ["kaynak_seviyesi", "kosu_durumu", "satirlar", "toplam"],
     "properties": {
         "kaynak_seviyesi": {"type": "integer", "minimum": 1, "maximum": 6},
-        "kosu_durumu": {"enum": ["completed", "stopped", "failed", "cancelled"]},
+        "kosu_durumu": {"enum": ["completed", "stopped", "failed", "cancelled", "rejected", "service_failed"]},
         "satirlar": {"type": "array", "items": {
             "type": "object", "additionalProperties": False,
             "required": ["soru", "beklenen", "cevap", "sinif", "guven", "neden", "veri_kaniti"],
@@ -63,9 +67,9 @@ SONUC_SEMASI = {
                                   for k in ["soru", "dogru", "K", "Z", "B", "YANLIS", "sayilmaz"]}},
     },
 }
-BOLUMLER = ["servis-verisi", "tamamlanan-kosu", "veri-gelmedi", "zincir-durdu"]
+BOLUMLER = ["servis-verisi", "tablo-ciktisi", "tamamlanan-kosu", "veri-gelmedi", "zincir-durdu"]
 SINIRLAR = ["seviye-sinirlari"]
-UCLAR = ["beklenenden-farkli", "cevapta-yok", "durmaliydi"]
+UCLAR = ["beklenenden-farkli", "cevapta-yok", "durmaliydi", "fazla-satir", "sutunlar-farkli"]
 KAPSAM = {
     "tamamlanan-kosu": "Veri alma adımı geçti, koşu tamamlandı, iki ay da beklenenle aynı: iki `dogru`, seviye 1'de iki `K`.",
     "servis-verisi": "`veri_adimi` boş, servis çağrısı TAMAM ve 200: kanıt `servis-http-200`.",
@@ -75,6 +79,9 @@ KAPSAM = {
     "beklenenden-farkli": "Bir ay beklenenden farklı: o satır `YANLIS`, güven `null`.",
     "cevapta-yok": "Koşu tamamlandı ama bir ay cevapta yok: `B`, `cevapta-yok`.",
     "durmaliydi": "Durma beklenirken koşu tamamlandı: `YANLIS`, `durmaliydi`.",
+    "tablo-ciktisi": "Fabrika beklenen tablosu: iki satır, biri aynı (`dogru`, `K`), biri farklı (`YANLIS`).",
+    "sutunlar-farkli": "Cevap tablosunun sütun adları farklı: her satır `YANLIS`.",
+    "fazla-satir": "Cevapta beklenenden bir satır fazla: o satır `YANLIS`, `fazla-satir`.",
 }
 ORNEK_GECERLI = "tamamlanan-kosu"
 ORNEK_GECERSIZ = "baska-bicim"
@@ -95,6 +102,9 @@ veri_adimi boş; service.cagrilar: kod TAMAM, http 200 → geldi, kanıt servis-
 
 ## veri-gelmedi
 al adımı exit 3, koşu stopped (stopped_at al) → iki soru B, veri-yok, kanıt null. Toplam B 2.
+
+## servis-hatasi
+Koşu service_failed, servis çağrısının kodu IZIN_DISI_ADRES (TAMAM değil) → veri gelmedi: B, veri-yok, kanıt null.
 
 ## zincir-durdu
 Beklenen durum stopped, durdugu_adim oku; al exit 0, koşu stopped at oku → durma: B,
@@ -118,6 +128,16 @@ Seviye 6 → sayilmaz; K ve Z 0, sayilmaz 1.
 ## cevapta-yok
 Cevapta yalnız 2026-01 var; 2026-02 → B, cevapta-yok.
 
+## tablo-ciktisi
+Beklenen satırlar ["A","1"] ve ["B","2"]; cevap ["A","1"] ve ["B","3"]. satir-1 dogru K; satir-2 YANLIS.
+Beklenen ve cevap alanları satırın JSON metni: ["A", "1"] biçiminde.
+
+## sutunlar-farkli
+Beklenen sütunlar [k, v], cevap [k, w]: satir-1 cevap "sutunlar-farkli" → YANLIS.
+
+## fazla-satir
+Beklenen bir satır ["A","1"], cevap ["A","1"] ve ["B","2"]: satir-1 dogru K; satir-2 YANLIS fazla-satir.
+
 ## durmaliydi
 Beklenen durma, koşu completed → YANLIS, durmaliydi.
 """
@@ -128,6 +148,8 @@ ADIM = lambda kod: [{"id": "al", "attempts": [{"attempt": 1, "exit_code": kod}]}
 TAMAM = d({"log_format": F, "status": "completed", "steps": ADIM(0)})
 VERISIZ = d({"log_format": F, "status": "stopped", "stopped_at": "al", "steps": ADIM(3)})
 DURDU = d({"log_format": F, "status": "stopped", "stopped_at": "oku", "steps": ADIM(0)})
+SERVIS_HATA = d({"log_format": F, "status": "service_failed", "steps": [],
+                 "service": {"cagrilar": [{"servis": "github", "kod": "IZIN_DISI_ADRES", "gonderildi": False}]}})
 SERVIS = d({"log_format": F, "status": "completed", "steps": [],
             "service": {"cagrilar": [{"servis": "github", "kod": "TAMAM", "http": 200}]}})
 IKI = d({"monthly_totals": [{"month": "2026-01", "total": "2000.60"}, {"month": "2026-02", "total": "1799.50"}]})
@@ -152,7 +174,25 @@ SEVIYE = lambda sev, guven, top: {  # noqa: E731
     "id": f"seviye-{sev}", "case": "boundary", "covers": ["seviye-sinirlari"], "oracle": f"seviye-{sev}",
     "input": G(TAMAM, C_BIR, BIR, sev),
     "expected": R(sev, "completed", [{**OCAK, "guven": guven}], top)}
+TB = lambda sut, sat, ek=None: d({**({"aciklama": "elle"} if ek else {}), "columns": sut, "rows": sat})  # noqa: E731
+J = lambda satir: json.dumps(satir, ensure_ascii=False)  # noqa: E731
+TS = lambda soru, bek, cevap, sinif, guven, neden: S(soru, bek, cevap, sinif, guven, neden, "blob-ozeti")  # noqa: E731
 VEKTORLER = [
+    {"id": "tablo-ciktisi", "case": "typical", "covers": ["tablo-ciktisi"], "oracle": "tablo-ciktisi",
+     "input": G(TAMAM, TB(["k", "v"], [["A", "1"], ["B", "3"]]), TB(["k", "v"], [["A", "1"], ["B", "2"]], True)),
+     "expected": R(1, "completed", [TS("satir-1", J(["A", "1"]), J(["A", "1"]), "dogru", "K", "beklenenle-ayni"),
+                                    TS("satir-2", J(["B", "2"]), J(["B", "3"]), "YANLIS", None, "beklenenden-farkli")],
+                   TOP(2, 1, K=1, YANLIS=1))},
+    {"id": "sutunlar-farkli", "case": "edge", "covers": ["sutunlar-farkli"], "oracle": "sutunlar-farkli",
+     "input": G(TAMAM, TB(["k", "w"], [["A", "1"]]), TB(["k", "v"], [["A", "1"]])),
+     "expected": R(1, "completed", [TS("satir-1", J(["A", "1"]), "sutunlar-farkli", "YANLIS", None, "beklenenden-farkli")],
+                   TOP(1, YANLIS=1))},
+    {"id": "fazla-satir", "case": "edge", "covers": ["fazla-satir"], "oracle": "fazla-satir",
+     "input": G(TAMAM, TB(["k", "v"], [["A", "1"], ["B", "2"]]), TB(["k", "v"], [["A", "1"]])),
+     "expected": R(1, "completed", [TS("satir-1", J(["A", "1"]), J(["A", "1"]), "dogru", "K", "beklenenle-ayni"),
+                                    TS("satir-2", None, J(["B", "2"]), "YANLIS", None, "fazla-satir")],
+                   TOP(2, 1, K=1, YANLIS=1))},
+    {"id": "tablo-bos", "case": "invalid", "oracle": "sozlesme", "input": G(TAMAM, "", TB(["k"], []))},
     {"id": "tamamlanan-kosu", "case": "typical", "covers": ["tamamlanan-kosu"], "oracle": "tamamlanan-kosu",
      "input": G(TAMAM, C_IKI, IKI), "expected": R(1, "completed", [OCAK, SUBAT], TOP(2, 2, K=2))},
     {"id": "servis-verisi", "case": "typical", "covers": ["servis-verisi"], "oracle": "servis-verisi",
@@ -162,6 +202,9 @@ VEKTORLER = [
      "input": G(VERISIZ, "", IKI),
      "expected": R(1, "stopped", [S("2026-01", "2000.60", None, "B", None, "veri-yok", None),
                                   S("2026-02", "1799.50", None, "B", None, "veri-yok", None)], TOP(2, B=2))},
+    {"id": "servis-hatasi", "case": "typical", "covers": ["veri-gelmedi"], "oracle": "servis-hatasi",
+     "input": G(SERVIS_HATA, "", BIR, 1, ""),
+     "expected": R(1, "service_failed", [S("2026-01", "2000.60", None, "B", None, "veri-yok", None)], TOP(1, B=1))},
     {"id": "zincir-durdu", "case": "typical", "covers": ["zincir-durdu"], "oracle": "zincir-durdu",
      "input": G(DURDU, "", DUR),
      "expected": R(1, "stopped", [S("durma", None, None, "B", None, "zincir-durdu:oku:beklenen", "blob-ozeti")],

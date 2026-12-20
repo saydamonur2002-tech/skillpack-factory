@@ -33,7 +33,7 @@ def perform(request):
     if not isinstance(kosu, dict) or kosu.get("log_format") != "skillchain-run/0.2":
         raise ValueError("kosu kaydi bicimi")
     durum = kosu.get("status")
-    if durum not in ("completed", "stopped", "failed", "cancelled"):
+    if durum not in ("completed", "stopped", "failed", "cancelled", "rejected", "service_failed"):
         raise ValueError("kosu durumu")
     beklenen = _coz(request["beklenen_metni"], "beklenen_metni")
     if not isinstance(beklenen, dict):
@@ -47,12 +47,30 @@ def perform(request):
         if not sorular or len({s for s, _ in sorular}) != len(sorular):
             raise ValueError("beklenen sorulari")
         durmali = False
+    elif "columns" in beklenen and "rows" in beklenen:
+        if not set(beklenen) <= {"columns", "rows", "aciklama", "sayfa", "ek_kitaplar"}:
+            raise ValueError("beklenen tablo alanlari")
+        if not (isinstance(beklenen["columns"], list) and isinstance(beklenen["rows"], list) and beklenen["rows"]):
+            raise ValueError("beklenen tablo")
+        sorular = [("satir-%d" % (i + 1), _json.dumps(r, ensure_ascii=False)) for i, r in enumerate(beklenen["rows"])]
+        durmali = "tablo"
     elif beklenen.get("durum") == "stopped" and isinstance(beklenen.get("durdugu_adim"), str) and len(beklenen) == 2:
         sorular, durmali = [("durma", None)], True
     else:
         raise ValueError("beklenen bicimi")
     cevaplar = {}
-    if request["cevap_metni"] != "":
+    tablo = durmali == "tablo"
+    if tablo:
+        durmali = False
+    if request["cevap_metni"] != "" and tablo:
+        t = _coz(request["cevap_metni"], "cevap_metni")
+        if not (isinstance(t, dict) and isinstance(t.get("columns"), list) and isinstance(t.get("rows"), list)):
+            raise ValueError("cevap tablosu")
+        ayni_sutun = t["columns"] == beklenen["columns"]
+        for i, r in enumerate(t["rows"]):
+            cevaplar["satir-%d" % (i + 1)] = _json.dumps(r, ensure_ascii=False) if ayni_sutun else "sutunlar-farkli"
+        fazla = max(0, len(t["rows"]) - len(sorular))
+    elif request["cevap_metni"] != "":
         liste = _coz(request["cevap_metni"], "cevap_metni")
         if not isinstance(liste, list):
             raise ValueError("cevap")
@@ -95,4 +113,11 @@ def perform(request):
             toplam[guven] += 1
         satirlar.append({"soru": soru, "beklenen": bek, "cevap": cevap, "sinif": sinif, "guven": guven,
                          "neden": neden, "veri_kaniti": kanit})
+    if tablo and geldi and durum == "completed" and request["cevap_metni"] != "":
+        for j in range(fazla):
+            soru = "satir-%d" % (len(sorular) + j + 1)
+            toplam["soru"] += 1
+            toplam["YANLIS"] += 1
+            satirlar.append({"soru": soru, "beklenen": None, "cevap": cevaplar[soru], "sinif": "YANLIS", "guven": None,
+                             "neden": "fazla-satir", "veri_kaniti": kanit})
     return {"kaynak_seviyesi": seviye, "kosu_durumu": durum, "satirlar": satirlar, "toplam": toplam}
