@@ -38,7 +38,7 @@ import org.json.JSONObject
  * yolla değiştirilir (bag/leibniz-kimlik.sh, bag/sohbet-plani.json).
  */
 object Zincir {
-    private const val SURUM = "2"
+    private const val SURUM = "3"
     private val kilit = Mutex()
 
     private fun kok(c: Context) = File(c.filesDir, "zincir")

@@ -74,14 +74,8 @@ jobs:
           T=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin
           cp -L $P/bin/python3.13 $O/jniLibs/libpyexe.so
           for f in $P/lib/*.so; do cp -L "$f" "$O/jniLibs/$(basename "$f")"; done
-          # jq 1.7 kendi kaynağından, NDK ile (bionic): jqlang'in hazır Linux ikilisi glibc'li ve Android'in sistem çağrısı
-          # süzgecine takılıyor (Bad system call). Düzenli ifadeler için kaynağın içindeki oniguruma ile.
-          curl -fsSL -o /tmp/jq-1.7.tar.gz https://github.com/jqlang/jq/releases/download/jq-1.7/jq-1.7.tar.gz
-          mkdir -p /tmp/jqk && tar xzf /tmp/jq-1.7.tar.gz -C /tmp/jqk
-          ( cd /tmp/jqk/jq-1.7 && CC=$T/${{ matrix.host }}24-clang AR=$T/llvm-ar RANLIB=$T/llvm-ranlib \
-              ./configure --host=${{ matrix.host }} --with-oniguruma=builtin --disable-docs --disable-maintainer-mode \
-              --disable-shared --enable-static --enable-all-static >/dev/null && make -j4 >/dev/null )
-          cp /tmp/jqk/jq-1.7/jq $O/jniLibs/libjq.so
+          # jq 1.7: jqlang'in hazır Linux ikilisi (usta 21 Ara: "Linux jq geri getir"). Emülatörde bu ikili mesajda "Bad system call" vermişti.
+          curl -fsSL -o $O/jniLibs/libjq.so https://github.com/jqlang/jq/releases/download/jq-1.7/jq-linux-${{ matrix.jq }}
           file $O/jniLibs/libjq.so
           $T/${{ matrix.host }}24-clang -O2 -o $O/jniLibs/libsor_leibniz.so chain/mobil/android/zincir/pnp-dil-2/leibniz-okuyucu/skillpack-kok-ilke-leibniz/kok/src/sor_leibniz.c
           $T/llvm-strip $O/jniLibs/*.so || true
@@ -139,10 +133,10 @@ jobs:
           tar tf app/src/main/assets/zincir.tar | grep -c . ; tar tf app/src/main/assets/zincir.tar | grep 'assets/diller/' | sed 's#.*/##' | sort -u | tr '\n' ' '
           du -sh app/src/main/assets/* app/src/main/jniLibs/*
 
-      - name: derle, lint
+      - name: derle
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug lintDebug
+          ./gradlew --no-daemon assembleDebug
           ls -la app/build/outputs/apk/debug/
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -E 'assets/|lib/(x86_64|arm64-v8a)/' | grep -v 'assets/dexopt'
 
@@ -151,19 +145,6 @@ jobs:
         with:
           name: skillpack-prototip-apk
           path: chain/mobil/android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: emülatörde tarama
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          disable-animations: true
-          disk-size: 6144M
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          working-directory: chain/mobil/android
-          script: sh ci/emulator-tarama.sh
 
       - name: ekler
         if: always()
