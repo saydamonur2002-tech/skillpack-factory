@@ -72,11 +72,17 @@ jobs:
             sleep 5; adb exec-out screencap -p > tarama/1-acilis.png
             adb shell input tap 540 2200; sleep 1; adb shell input text "zephyr%sne%sdemek"; adb shell input keyevent 66; sleep 12
             adb exec-out screencap -p > tarama/2-mesaj.png
+            adb shell uiautomator dump /sdcard/ekran.xml >/dev/null; adb pull /sdcard/ekran.xml tarama/2-mesaj.xml >/dev/null
+            echo "== mesajdan sonra ekrandaki metinler"; grep -o 'text="[^"]*"' tarama/2-mesaj.xml | grep -v 'text=""' || true
             adb shell monkey -p org.skillpack.mobil -s 42 --throttle 100 --pct-syskeys 0 -v 500 > tarama/monkey.txt 2>&1 || true
             sleep 2; adb exec-out screencap -p > tarama/3-monkey-sonrasi.png
             adb logcat -d > tarama/logcat.txt
             grep -nE "FATAL EXCEPTION|ANR in org.skillpack" tarama/logcat.txt > tarama/hatalar.txt || true
-            echo "hata satırı: $(wc -l < tarama/hatalar.txt)"; cat tarama/hatalar.txt; tail -5 tarama/monkey.txt
+            adb logcat -b crash -d > tarama/crash.txt || true
+            echo "hata satırı: $(wc -l < tarama/hatalar.txt)"; cat tarama/hatalar.txt
+            echo "== monkey (son 40)"; tail -40 tarama/monkey.txt
+            echo "== crash tamponu"; head -120 tarama/crash.txt
+            echo "== uygulama satırları (AndroidRuntime, org.skillpack)"; grep -nE "AndroidRuntime|org\.skillpack|Process: org" tarama/logcat.txt | head -80 || true
 
       - name: ekler
         if: always()
