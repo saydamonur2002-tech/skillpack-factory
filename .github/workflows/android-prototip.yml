@@ -74,7 +74,14 @@ jobs:
           T=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin
           cp -L $P/bin/python3.13 $O/jniLibs/libpyexe.so
           for f in $P/lib/*.so; do cp -L "$f" "$O/jniLibs/$(basename "$f")"; done
-          curl -fsSL -o $O/jniLibs/libjq.so https://github.com/jqlang/jq/releases/download/jq-1.7/jq-linux-${{ matrix.jq }}
+          # jq 1.7 kendi kaynağından, NDK ile (bionic): jqlang'in hazır Linux ikilisi glibc'li ve Android'in sistem çağrısı
+          # süzgecine takılıyor (Bad system call). Düzenli ifadeler için kaynağın içindeki oniguruma ile.
+          curl -fsSL -o /tmp/jq-1.7.tar.gz https://github.com/jqlang/jq/releases/download/jq-1.7/jq-1.7.tar.gz
+          mkdir -p /tmp/jqk && tar xzf /tmp/jq-1.7.tar.gz -C /tmp/jqk
+          ( cd /tmp/jqk/jq-1.7 && CC=$T/${{ matrix.host }}24-clang AR=$T/llvm-ar RANLIB=$T/llvm-ranlib \
+              ./configure --host=${{ matrix.host }} --with-oniguruma=builtin --disable-docs --disable-maintainer-mode \
+              --disable-shared --enable-static --enable-all-static >/dev/null && make -j4 >/dev/null )
+          cp /tmp/jqk/jq-1.7/jq $O/jniLibs/libjq.so
           file $O/jniLibs/libjq.so
           $T/${{ matrix.host }}24-clang -O2 -o $O/jniLibs/libsor_leibniz.so chain/mobil/android/zincir/pnp-dil-2/leibniz-okuyucu/skillpack-kok-ilke-leibniz/kok/src/sor_leibniz.c
           $T/llvm-strip $O/jniLibs/*.so || true
