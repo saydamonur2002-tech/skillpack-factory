@@ -1,0 +1,76 @@
+# Prototip Android uygulaması (chain/mobil/android): derleme, birim testleri, lint ve emülatörde hata taraması.
+# Yalnız android-prototip dalına itişte çalışır; main'de tetiklenmez. Emülatör x86_64, KVM ile (GitHub'ın Linux
+# makinesi). Tarama: APK kurulur, açılır, bir mesaj yazılır, sabit tohumlu monkey (500 olay) koşar; logcat'te
+# FATAL EXCEPTION ya da ANR aranır. Çıktılar (APK, raporlar, logcat, ekran görüntüleri) "android-prototip" ekinde.
+name: android-prototip
+
+on:
+  push:
+    branches: [android-prototip]
+    paths:
+      - ".github/workflows/android-prototip.yml"
+      - "chain/mobil/android/**"
+
+permissions:
+  contents: read
+
+jobs:
+  tarama:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: chain/mobil/android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: KVM
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: derle, birim testleri, lint
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+
+      - name: emülatörde tarama
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          working-directory: chain/mobil/android
+          script: |
+            mkdir -p tarama
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb logcat -c
+            adb shell am start -W -n org.skillpack.mobil/.NavActivity
+            sleep 5; adb exec-out screencap -p > tarama/1-acilis.png
+            adb shell input tap 540 2200; sleep 1; adb shell input text "zephyr%sne%sdemek"; adb shell input keyevent 66; sleep 12
+            adb exec-out screencap -p > tarama/2-mesaj.png
+            adb shell monkey -p org.skillpack.mobil -s 42 --throttle 100 --pct-syskeys 0 -v 500 > tarama/monkey.txt 2>&1 || true
+            sleep 2; adb exec-out screencap -p > tarama/3-monkey-sonrasi.png
+            adb logcat -d > tarama/logcat.txt
+            grep -nE "FATAL EXCEPTION|ANR in org.skillpack" tarama/logcat.txt > tarama/hatalar.txt || true
+            echo "hata satırı: $(wc -l < tarama/hatalar.txt)"; cat tarama/hatalar.txt; tail -5 tarama/monkey.txt
+
+      - name: ekler
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-prototip
+          path: |
+            chain/mobil/android/app/build/outputs/apk/debug/app-debug.apk
+            chain/mobil/android/app/build/reports/
+            chain/mobil/android/app/build/test-results/
+            chain/mobil/android/tarama/
