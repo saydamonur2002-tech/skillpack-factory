@@ -98,10 +98,12 @@ object Zincir {
         val k = kok(c)
         val p = ProcessBuilder("/system/bin/sh", File(k, "kos.sh").path, "--sohbet", File(k, "oturum/s.json").path, persona, mesaj)
             .directory(File(k, "oturum"))
-            .redirectError(File(k, "son-hata.txt"))
             .start()
+        // Hata akışı ayrı iş parçacığında dosyaya (ProcessBuilder.redirectError API 26 ister, en düşük 24).
+        val hata = Thread { File(k, "son-hata.txt").outputStream().use { o -> p.errorStream.copyTo(o) } }.apply { start() }
         val cikti = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
         val kod = p.waitFor()
+        hata.join()
         if (kod != 0 || cikti.isBlank()) {
             "Zincir çıkış $kod: " + File(k, "son-hata.txt").readTextOrNull().orEmpty().takeLast(1500)
         } else {
