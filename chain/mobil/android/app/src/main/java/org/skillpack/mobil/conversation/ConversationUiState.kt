@@ -46,7 +46,8 @@ data class Message(
     val image: Int? = null,
     val authorImage: Int = if (author == "me") R.drawable.ic_baseline_person_24 else R.drawable.ic_baseline_person_24,
     val videoUri: String? = null,
-    val id: String = "$author-$timestamp-$content",
+    // Aynı saatte aynı metinli iki mesaj olabilir (ör. iki hata satırı); anahtar tekil olsun.
+    val id: String = "$author-$timestamp-$content-${java.util.UUID.randomUUID()}",
     val isLiked: Boolean = false,
     val annotatedContent: AnnotatedString? = null,
     // Sunucudan gelen DivKit belgesi (templates + card); varsa balon yerine bu çizilir.

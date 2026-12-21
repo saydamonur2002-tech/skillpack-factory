@@ -128,7 +128,8 @@ jobs:
             cp /tmp/ortam/ortam-$abi/jniLibs/* app/src/main/jniLibs/$abi/
             cp /tmp/ortam/ortam-$abi/assets/python.tar.gz app/src/main/assets/ortam/$abi/
           done
-          tar czf app/src/main/assets/zincir.tar.gz -C zincir pnp-dil-2
+          tar czf app/src/main/assets/zincir.tar.gz --exclude-from=ci/yalniz-tr-en.txt -C zincir pnp-dil-2
+          tar tzf app/src/main/assets/zincir.tar.gz | grep -c . ; tar tzf app/src/main/assets/zincir.tar.gz | grep 'assets/diller/' | sed 's#.*/##' | sort -u | tr '\n' ' '
           du -sh app/src/main/assets/* app/src/main/jniLibs/*
 
       - name: derle, lint
@@ -136,6 +137,7 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug lintDebug
           ls -la app/build/outputs/apk/debug/
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -E 'assets/|lib/(x86_64|arm64-v8a)/' | grep -v 'assets/dexopt'
 
       - name: telefon için APK eki
         uses: actions/upload-artifact@v4

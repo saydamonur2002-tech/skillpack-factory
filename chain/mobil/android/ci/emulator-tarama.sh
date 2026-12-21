@@ -15,7 +15,8 @@ adb logcat -c
 adb shell am start -W -n $P/.NavActivity
 sleep 5; adb exec-out screencap -p > tarama/1-acilis.png
 s=$(date +%s)
-for i in $(seq 1 120); do rc cat files/zincir/.hazir >/dev/null 2>&1 && break; sleep 5; done
+for i in $(seq 1 120); do [ "$(rc cat files/zincir/.hazir 2>/dev/null)" = 2 ] && break; rc cat files/zincir-hazirlik-hata.txt 2>/dev/null | grep -q . && break; sleep 5; done
+echo "-- hazırlık hatası:"; rc cat files/zincir-hazirlik-hata.txt 2>/dev/null | head -20
 echo "zincir açıldı: $(rc cat files/zincir/.hazir 2>&1) ($(( $(date +%s) - s )) sn)"
 rc du -sh files/zincir 2>&1 | tail -1
 

@@ -52,6 +52,17 @@ object Zincir {
     suspend fun hazirla(c: Context) = withContext(Dispatchers.IO) {
         kilit.withLock {
             if (hazirMi(c)) return@withLock
+            try {
+                ac(c)
+            } catch (e: Throwable) {
+                File(c.filesDir, "zincir-hazirlik-hata.txt").writeText(e.stackTraceToString())
+                throw e
+            }
+        }
+    }
+
+    private fun ac(c: Context) {
+        run {
             val k = kok(c)
             k.deleteRecursively()
             k.mkdirs()
