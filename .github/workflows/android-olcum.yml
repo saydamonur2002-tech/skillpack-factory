@@ -1,0 +1,43 @@
+# 159 ölçümü (21 Ara, usta "Geriye doğru git"): 0.2.1 APK'nın kendisi (koşu 50885332876 eki) emülatörde; yeniden derlenmez.
+name: android-olcum
+on:
+  push:
+    branches: [android-prototip]
+    paths: [.github/workflows/android-olcum.yml, chain/mobil/android/ci/olcum-*.sh]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  olcum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: chain/mobil/android/ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: skillpack-prototip-apk
+          run-id: 50885332876
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: chain/mobil/android/skillpack-prototip-apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: disk aç
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: emülatörde ölçüm
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          disk-size: 6144M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          working-directory: chain/mobil/android
+          script: sh ci/olcum-geri.sh
