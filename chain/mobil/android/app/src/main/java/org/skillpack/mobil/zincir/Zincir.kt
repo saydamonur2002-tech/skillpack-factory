@@ -22,7 +22,6 @@ import android.system.Os
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.InputStream
-import java.util.zip.GZIPInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -31,9 +30,9 @@ import org.json.JSONObject
 
 /**
  * Telefonda tam zincir: pnp-dil-2 (dil-skillpack: paketler, eşleştirici, zincir doğrulayıcı, bagla.sh, sohbet planı;
- * Leibniz kümeleri ve okuyucusu) APK'nın assets/zincir.tar.gz dosyasında, paketlere dokunulmadan. İlk açılışta
+ * Leibniz kümeleri ve okuyucusu) APK'nın assets/zincir.tar dosyasında, paketlere dokunulmadan. İlk açılışta
  * uygulamanın klasörüne açılır; her mesaj, sunucudaki gibi `sh bagla.sh --sohbet <oturum> - <mesaj>` ile koşar.
- * Uygulamanın eklediği yalnız çalışma ortamıdır (assets/ortam/<abi>/python.tar.gz ve jniLibs): Python 3.13.18,
+ * Uygulamanın eklediği yalnız çalışma ortamıdır (assets/ortam/<abi>/python.tar ve jniLibs): Python 3.13.18,
  * jq 1.7 ve Leibniz okuyucusu sor_leibniz, Android için derlenmiş. sh ve küçük araçlar (sed, sha256sum, …)
  * telefonun kendi /system/bin araçlarıdır. Zincirde yalnız iki dosyadaki /home/user/pnp-dil-2 yolu telefondaki
  * yolla değiştirilir (bag/leibniz-kimlik.sh, bag/sohbet-plani.json).
@@ -66,8 +65,8 @@ object Zincir {
             val k = kok(c)
             k.deleteRecursively()
             k.mkdirs()
-            c.assets.open("zincir.tar.gz").use { tarAc(it, k) }
-            c.assets.open("ortam/${abi()}/python.tar.gz").use { tarAc(it, File(k, "python")) }
+            c.assets.open("zincir.tar").use { tarAc(it, k) }
+            c.assets.open("ortam/${abi()}/python.tar").use { tarAc(it, File(k, "python")) }
             val eski = "/home/user/pnp-dil-2"
             val yeni = pnp(c).absolutePath
             for (ad in listOf("dil-skillpack/bag/leibniz-kimlik.sh", "dil-skillpack/bag/sohbet-plani.json")) {
@@ -142,10 +141,10 @@ object Zincir {
 
     private fun File.readTextOrNull() = if (exists()) readText(Charsets.UTF_8) else null
 
-    /** tar.gz açar: düz dosya, klasör, sembolik bağ; GNU uzun ad (L) ve ustar önek alanı. */
+    /** tar açar (APK içindeki sıkıştırmayı derleme aracı yapar): düz dosya, klasör, sembolik bağ; GNU uzun ad (L) ve ustar önek alanı. */
     private fun tarAc(giris: InputStream, hedef: File) {
         hedef.mkdirs()
-        val s = BufferedInputStream(GZIPInputStream(BufferedInputStream(giris, 1 shl 16), 1 shl 16), 1 shl 16)
+        val s = BufferedInputStream(giris, 1 shl 16)
         val baslik = ByteArray(512)
         var uzunAd: String? = null
         while (true) {

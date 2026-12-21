@@ -126,10 +126,10 @@ jobs:
           for abi in x86_64 arm64-v8a; do
             mkdir -p app/src/main/jniLibs/$abi app/src/main/assets/ortam/$abi
             cp /tmp/ortam/ortam-$abi/jniLibs/* app/src/main/jniLibs/$abi/
-            cp /tmp/ortam/ortam-$abi/assets/python.tar.gz app/src/main/assets/ortam/$abi/
+            gunzip -c /tmp/ortam/ortam-$abi/assets/python.tar.gz > app/src/main/assets/ortam/$abi/python.tar
           done
-          tar czf app/src/main/assets/zincir.tar.gz --exclude-from=ci/yalniz-tr-en.txt -C zincir pnp-dil-2
-          tar tzf app/src/main/assets/zincir.tar.gz | grep -c . ; tar tzf app/src/main/assets/zincir.tar.gz | grep 'assets/diller/' | sed 's#.*/##' | sort -u | tr '\n' ' '
+          tar cf app/src/main/assets/zincir.tar --exclude-from=ci/yalniz-tr-en.txt -C zincir pnp-dil-2
+          tar tf app/src/main/assets/zincir.tar | grep -c . ; tar tf app/src/main/assets/zincir.tar | grep 'assets/diller/' | sed 's#.*/##' | sort -u | tr '\n' ' '
           du -sh app/src/main/assets/* app/src/main/jniLibs/*
 
       - name: derle, lint

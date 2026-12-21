@@ -90,9 +90,8 @@ android {
     }
 
     // Çalışma ortamı (python, jq, sor_leibniz) jniLibs'te: telefonda yalnız uygulamanın kitaplık klasöründeki dosyalar
-    // çalıştırılabilir, bu yüzden kurulumda açılsınlar. Zincir ve Python kitaplığı tar.gz olarak yeniden sıkıştırılmasın.
+    // çalıştırılabilir, bu yüzden kurulumda açılsınlar. Zincir ve Python kitaplığı assets'te düz tar; APK onları sıkıştırır.
     packaging.jniLibs.useLegacyPackaging = true
-    androidResources.noCompress += "gz"
 
     packaging.resources {
         // Multiple dependency bring these files in. Exclude them to enable
