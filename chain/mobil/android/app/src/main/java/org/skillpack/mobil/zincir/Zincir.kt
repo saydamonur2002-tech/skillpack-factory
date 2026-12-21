@@ -77,7 +77,6 @@ object Zincir {
             val bin = File(k, "bin").apply { mkdirs() }
             Os.symlink("$lib/libpyexe.so", File(bin, "python3").path)
             Os.symlink("$lib/libpyexe.so", File(bin, "python3.13").path)
-            Os.symlink("$lib/libjq.so", File(bin, "jq").path)
             val okuyucu = File(k, "leibniz-cikti").apply { mkdirs() }
             Os.symlink("$lib/libsor_leibniz.so", File(okuyucu, "sor_leibniz").path)
             File(k, "tmp").mkdirs()
