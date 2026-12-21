@@ -58,7 +58,11 @@ jobs:
       - name: Python 3.13.18 Android derlemesi
         if: steps.cache.outputs.cache-hit != 'true'
         working-directory: cpython
-        run: python3 Android/android.py build ${{ matrix.host }}
+        run: |
+          python3 Android/android.py configure-build
+          python3 Android/android.py make-build
+          python3 Android/android.py configure-host ${{ matrix.host }}
+          python3 Android/android.py make-host ${{ matrix.host }}
 
       - name: ortamı topla
         run: |
