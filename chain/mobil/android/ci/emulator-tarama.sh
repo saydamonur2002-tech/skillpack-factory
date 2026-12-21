@@ -13,7 +13,9 @@ sleep 5; adb exec-out screencap -p > tarama/1-acilis.png
 
 ekran; g=$(orta 'text="Send a message"'); echo "giriş alanı: $g"; adb shell input tap $g; sleep 1
 adb shell input text "zephyr%sne%sdemek"; sleep 1
-ekran; d=$(orta 'content-desc="Send"'); [ -n "$d" ] || d=$(orta 'text="Send"'); echo "gönder: $d"; adb shell input tap $d
+ekran; d=$(orta 'content-desc="Send"'); [ -n "$d" ] || d=$(orta 'text="Send"')
+echo "ekrandaki düğme adları:"; grep -o 'content-desc="[^"]*"' tarama/ekran.xml | grep -v 'content-desc=""' | sort -u
+if [ -n "$d" ]; then echo "gönder: $d"; adb shell input tap $d; else echo "gönder düğmesi yok, klavyenin Gönder tuşu"; adb shell input keyevent 66; fi
 sleep 20
 adb exec-out screencap -p > tarama/2-mesaj.png
 ekran; cp tarama/ekran.xml tarama/2-mesaj.xml
