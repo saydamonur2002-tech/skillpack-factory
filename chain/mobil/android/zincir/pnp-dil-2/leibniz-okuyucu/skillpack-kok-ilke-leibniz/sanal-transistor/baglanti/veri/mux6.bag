@@ -1,0 +1,15 @@
+# mux6 (PMLB multiplexer-6), yalniz NAND. Girisler: 0=A 1=B (adres, A buyuk bit), 2..5 = d0..d3.
+# cikis = d[2A+B]. mux2(s,x,y) = NAND(NAND(x,ns), NAND(y,s)) -> s=1 ise y.
+giris 6
+t NAND 1 1    # 6  nB
+t NAND 0 0    # 7  nA
+t NAND 2 6    # 8
+t NAND 3 1    # 9
+t NAND 8 9    # 10 m01 = B ? d1 : d0
+t NAND 4 6    # 11
+t NAND 5 1    # 12
+t NAND 11 12  # 13 m23 = B ? d3 : d2
+t NAND 10 7   # 14
+t NAND 13 0   # 15
+t NAND 14 15  # 16 cikis = A ? m23 : m01
+cikis 16

@@ -1,0 +1,153 @@
+[
+ {
+  "case": "typical",
+  "covers": [
+   "tek-es"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "es_anlamlilar": [
+     "ufak"
+    ],
+    "etiket": "kucuk",
+    "leibniz": 2035
+   }
+  },
+  "expected_exit": 0,
+  "id": "kucuk-tr",
+  "input": {
+   "dil": "tr",
+   "sozcuk": "Küçük"
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "coklu-dil"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "es_anlamlilar": [
+     "home"
+    ],
+    "etiket": "ev",
+    "leibniz": 166
+   }
+  },
+  "expected_exit": 0,
+  "id": "house-en",
+  "input": {
+   "dil": "en",
+   "sozcuk": "HOUSE"
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "buyuk-i"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "es_anlamlilar": [
+     "büyük"
+    ],
+    "etiket": "buyuk",
+    "leibniz": 1295
+   }
+  },
+  "expected_exit": 0,
+  "id": "iri-tr",
+  "input": {
+   "dil": "tr",
+   "sozcuk": "İRİ"
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "es-yok"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "es_anlamlilar": [],
+    "etiket": "kedi",
+    "leibniz": 25346
+   }
+  },
+  "expected_exit": 0,
+  "id": "chat-fr",
+  "input": {
+   "dil": "fr",
+   "sozcuk": "chat"
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "tek-es"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "es_anlamlilar": [
+     "sevinçli"
+    ],
+    "etiket": "mutlu",
+    "leibniz": 26845
+   }
+  },
+  "expected_exit": 0,
+  "id": "mutlu-tr",
+  "input": {
+   "dil": "tr",
+   "sozcuk": "mutlu"
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "bilmiyorum"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "bilmiyorum",
+    "neden": "sozlukte-yok"
+   }
+  },
+  "expected_exit": 0,
+  "id": "tisch-de",
+  "input": {
+   "dil": "de",
+   "sozcuk": "Tisch"
+  }
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "expected": {
+   "ok": false,
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   }
+  },
+  "expected_exit": 2,
+  "id": "dil-xx",
+  "input": {
+   "dil": "xx",
+   "sozcuk": "ev"
+  }
+ }
+]

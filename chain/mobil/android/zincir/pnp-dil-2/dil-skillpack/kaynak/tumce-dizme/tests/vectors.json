@@ -1,0 +1,259 @@
+[
+ {
+  "case": "typical",
+  "covers": [
+   "tr-tam"
+  ],
+  "id": "tr-tamlama",
+  "input": {
+   "dil": "tr",
+   "ogeler": [
+    {
+     "rol": "tamlayan",
+     "sozcuk": "çalışmanın"
+    },
+    {
+     "rol": "nesne",
+     "sozcuk": "mekaniğini"
+    },
+    {
+     "rol": "yuklem",
+     "sozcuk": "anlatıyorum"
+    }
+   ]
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "sira": [
+     "tamlayan",
+     "nesne",
+     "yuklem"
+    ],
+    "tumce": "Çalışmanın mekaniğini anlatıyorum."
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "coklu-yuklem"
+  ],
+  "id": "tr-iki-yuklem",
+  "input": {
+   "dil": "tr",
+   "ogeler": [
+    {
+     "rol": "yuklem",
+     "sozcuk": "anlatıyorum"
+    },
+    {
+     "rol": "nesne",
+     "sozcuk": "mekaniği"
+    },
+    {
+     "rol": "yuklem",
+     "sozcuk": "yazıyorum"
+    },
+    {
+     "rol": "ozne",
+     "sozcuk": "ben"
+    }
+   ]
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "sira": [
+     "ozne",
+     "nesne",
+     "yuklem"
+    ],
+    "tumce": "Ben mekaniği anlatıyorum ve yazıyorum."
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "en-tam"
+  ],
+  "id": "en-svo",
+  "input": {
+   "dil": "en",
+   "ogeler": [
+    {
+     "rol": "nesne",
+     "sozcuk": "the file"
+    },
+    {
+     "rol": "ozne",
+     "sozcuk": "I"
+    },
+    {
+     "rol": "yuklem",
+     "sozcuk": "delete"
+    }
+   ]
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "sira": [
+     "ozne",
+     "yuklem",
+     "nesne"
+    ],
+    "tumce": "I delete the file."
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "yuklem-yok"
+  ],
+  "id": "yuklem-yok",
+  "input": {
+   "dil": "tr",
+   "ogeler": [
+    {
+     "rol": "nesne",
+     "sozcuk": "mekaniğini"
+    }
+   ]
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "aciklama-gerekli",
+    "neden": "yuklem-yok",
+    "soru": "Ne yapılsın? Tümcenin yüklemi yok."
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "tamlanan-yok"
+  ],
+  "id": "tamlanan-yok",
+  "input": {
+   "dil": "tr",
+   "ogeler": [
+    {
+     "rol": "tamlayan",
+     "sozcuk": "çalışmanın"
+    },
+    {
+     "rol": "yuklem",
+     "sozcuk": "anlat"
+    }
+   ]
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "aciklama-gerekli",
+    "neden": "tamlanan-yok",
+    "soru": "Tamlayan neyi niteliyor? Tümcede nesne yok."
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "id": "gecersiz-rol",
+  "input": {
+   "dil": "tr",
+   "ogeler": [
+    {
+     "rol": "fiil",
+     "sozcuk": "yaz"
+    }
+   ]
+  },
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "isaretli"
+  ],
+  "id": "isaretli",
+  "input": {
+   "dil": "tr",
+   "ogeler": [
+    {
+     "rol": "isaret",
+     "sozcuk": "tamam"
+    },
+    {
+     "rol": "nesne",
+     "sozcuk": "dosyayı"
+    },
+    {
+     "rol": "yuklem",
+     "sozcuk": "siliyorum"
+    }
+   ]
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "sira": [
+     "isaret",
+     "nesne",
+     "yuklem"
+    ],
+    "tumce": "Tamam, dosyayı siliyorum."
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "yalniz-selam"
+  ],
+  "id": "yalniz-selam",
+  "input": {
+   "dil": "tr",
+   "ogeler": [
+    {
+     "rol": "selam",
+     "sozcuk": "merhaba"
+    }
+   ]
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "sira": [
+     "selam"
+    ],
+    "tumce": "Merhaba."
+   }
+  },
+  "expected_exit": 0
+ }
+]

@@ -1,0 +1,287 @@
+/* sor_leibniz <sozluk.txt> <ilke.txt> [donut 0|1]: stdin'den satir satir sual okur (her dilde). LEIBNIZ okuyucu.
+   Sozluk hafizadadir (hafiza/leibniz/sozluk.txt); program ona yazmaz, yalnizca usta ekler.
+   Her ozellik bir asal sayidir. Sualdeki her bilinen ifade kendi ozelliklerini getirir;
+   sualin sayisi L = bulunan ozelliklerin carpimidir. Bir is, kendi etiketi L'yi tam bolerse (etiket | L) tutar.
+   Cevabi kok cekirdegi (kok_beceri.h, muhurlu, degismeden) uretir, dogrular, kapidan gecirir.
+   Derece gizlenmez:  K = sozluk onayli ve sualdeki her sozcuk biliniyor
+                      Z = taklit: sozluk onay bekliyor ya da sualde bilinmeyen sozcuk var (nedeni yazilir)
+                      B = bilmiyorum (engel, is yok, birden cok is, sayi eksik/fazla, kapsam disi, antinomi)
+   Model, ogrenme, olasilik yok; yalnizca bayt karsilastirma ve tam sayi carpma/bolme. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <inttypes.h>
+#include "sual.h"          /* yalnizca duzle(): kucuk harfe indirme. sual.h degismez. */
+
+#define AZAMI 4096
+typedef struct { char dil[8]; char ifade[160]; size_t n; uint64_t oz; int engel; } Giris;
+static Giris G[AZAMI]; static int GN;
+static char OZ_AD[64][24]; static uint64_t OZ_ASAL[64]; static int OZN;
+static uint64_t IS_ETIKET[3]; static const char *IS_AD[3] = {"bolme", "ebob", "carpan"};
+static char BITISIK[32][8]; static int BN;
+static int ONAYLI = 0;
+
+static uint64_t ozellik(const char *ad) {
+    for (int i = 0; i < OZN; i++) if (!strcmp(OZ_AD[i], ad)) return OZ_ASAL[i];
+    return 0;
+}
+static int bitisik_mi(const char *dil) {
+    for (int i = 0; i < BN; i++) if (!strcmp(BITISIK[i], dil)) return 1;
+    return 0;
+}
+
+/* UTF-8 kod noktasi */
+static uint32_t kn(const unsigned char *p, int *u) {
+    if (p[0] < 0x80) { *u = 1; return p[0]; }
+    if ((p[0] & 0xE0) == 0xC0 && p[1]) { *u = 2; return ((p[0] & 0x1F) << 6) | (p[1] & 0x3F); }
+    if ((p[0] & 0xF0) == 0xE0 && p[1] && p[2]) { *u = 3; return ((p[0] & 0x0F) << 12) | ((p[1] & 0x3F) << 6) | (p[2] & 0x3F); }
+    if ((p[0] & 0xF8) == 0xF0 && p[1] && p[2] && p[3]) { *u = 4; return ((p[0] & 0x07) << 18) | ((p[1] & 0x3F) << 12) | ((p[2] & 0x3F) << 6) | (p[3] & 0x3F); }
+    *u = 1; return p[0];
+}
+/* rakam: ASCII, Arap-Hint, Fars, Devanagari, Bengal, Tay */
+static int rakam(uint32_t c) {
+    static const uint32_t bas[] = {'0', 0x660, 0x6F0, 0x966, 0x9E6, 0xE50};
+    for (int i = 0; i < 6; i++) if (c >= bas[i] && c <= bas[i] + 9) return (int)(c - bas[i]);
+    return -1;
+}
+static int imi(uint32_t c) {   /* bosluk ve noktalama */
+    if (c < 0x80) return !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) && rakam(c) < 0;
+    return c == 0xA0 || c == 0x60C || c == 0x61B || c == 0x61F || c == 0x964 || c == 0x965 || c == 0x2019
+        || (c >= 0x2000 && c <= 0x206F) || (c >= 0x3000 && c <= 0x303F) || (c >= 0xFF01 && c <= 0xFF0F)
+        || (c >= 0xFF1A && c <= 0xFF20) || c == 0x37E || c == 0x387;
+}
+static int harf(uint32_t c) { return !imi(c) && rakam(c) < 0; }
+static uint32_t onceki(const unsigned char *m, size_t i) {
+    if (i == 0) return ' ';
+    size_t j = i - 1; while (j > 0 && (m[j] & 0xC0) == 0x80) j--;
+    int u; return kn(m + j, &u);
+}
+
+static void sozluk_yukle(const char *yol) {
+    FILE *f = fopen(yol, "r"); if (!f) { fprintf(stderr, "sozluk acilamadi: %s\n", yol); exit(2); }
+    char s[512], a[64], b[160]; int ilk = 1;
+    while (fgets(s, sizeof s, f)) {
+        s[strcspn(s, "\r\n")] = 0;
+        if (!s[0] || s[0] == '#') continue;
+        if (ilk) { ONAYLI = !strcmp(s, "onaylandi"); ilk = 0; continue; }
+        uint64_t p; int n = 0;
+        if (sscanf(s, "ozellik %23s %" SCNu64, a, &p) == 2 && OZN < 64) { strcpy(OZ_AD[OZN], a); OZ_ASAL[OZN++] = p; }
+        else if (!strncmp(s, "is ", 3) && sscanf(s + 3, "%15s %n", a, &n) == 1) {
+            for (int k = 0; k < 3; k++) if (!strcmp(a, IS_AD[k])) {
+                uint64_t e = 1; char *t = strtok(s + 3 + n, " ");
+                for (; t; t = strtok(0, " ")) { uint64_t q = ozellik(t); if (q) e *= q; }
+                IS_ETIKET[k] = e;
+            }
+        }
+        else if (sscanf(s, "bitisik %7s", a) == 1 && BN < 32) strcpy(BITISIK[BN++], a);
+        else if ((!strncmp(s, "soz ", 4) || !strncmp(s, "engel ", 6)) && GN < AZAMI) {
+            int eng = s[0] == 'e'; char *r = s + (eng ? 6 : 4); Giris g = {0}; g.engel = eng;
+            if (eng) { if (sscanf(r, "%7s %n", g.dil, &n) != 1) continue; }
+            else {
+                if (sscanf(r, "%7s %63s %n", g.dil, a, &n) != 2) continue;
+                g.oz = 1; char *t = strtok(a, ",");
+                for (; t; t = strtok(0, ",")) { uint64_t q = ozellik(t); if (q && g.oz % q) g.oz *= q; }
+            }
+            if (strlen(r + n) >= sizeof b) continue;
+            strcpy(b, r + n); g.n = duzle(b, g.ifade, sizeof g.ifade);
+            if (g.n) G[GN++] = g;
+        }
+    }
+    fclose(f);
+}
+static int uzun_once(const void *x, const void *y) {
+    const Giris *a = x, *b = y;
+    return a->n != b->n ? (b->n > a->n ? 1 : -1) : strcmp(a->ifade, b->ifade);
+}
+
+/* ---------- ILKE: koordinattaki yanlislar (Onur 16 Ara: "Ilke hafizasi koordinattaki yanlislari kaydeder";
+   "0.00011 dogru 0.0001 ise yanlis"; "Dogru>yanlissa sil. Yanlis>dogru kalsin"; "dogru soru yazilmaz").
+   Dosya satiri: "agirlik <koordinat> <dogru> <yanlis>" (birim 0,00001) ve "ilke <koordinat>". Koordinat = "L=<L>,is=<is>". */
+#define DOGRU_PUAN 11
+#define YANLIS_PUAN 10
+typedef struct { char k[64]; long d, y; } Agirlik;
+static Agirlik AG[AZAMI]; static int AGN; static char ILKE[AZAMI][64]; static int IN;
+static void ilke_yukle(const char *yol) {
+    FILE *f = fopen(yol, "r"); if (!f) return;            /* dosya yoksa ilke bostur */
+    char s[256], k[64]; long d, y;
+    while (fgets(s, sizeof s, f)) {
+        if (sscanf(s, "agirlik %63s %ld %ld", k, &d, &y) == 3 && AGN < AZAMI) { strcpy(AG[AGN].k, k); AG[AGN].d = d; AG[AGN++].y = y; }
+        else if (sscanf(s, "ilke %63s", k) == 1 && IN < AZAMI) strcpy(ILKE[IN++], k);
+    }
+    fclose(f);
+}
+static int ilkede(const char *k) { for (int i = 0; i < IN; i++) if (!strcmp(ILKE[i], k)) return 1; return 0; }
+static void ilke_yaz(const char *yol) {
+    char gec[1024]; snprintf(gec, sizeof gec, "%s.yeni", yol);
+    FILE *f = fopen(gec, "w"); if (!f) { fprintf(stderr, "ilke yazilamadi: %s\n", yol); exit(2); }
+    fprintf(f, "# ilke: koordinattaki yanlislar. Yalnizca donut yazar (0: yanlis +10, 1: dogru +11; dogru>yanlis ise ilkeden silinir).\n");
+    for (int i = 0; i < AGN; i++) fprintf(f, "agirlik %s %ld %ld\n", AG[i].k, AG[i].d, AG[i].y);
+    /* Parca 2 (kavram: "yeni kavram tanimlayan cikarim"): iki ya da daha cok yanlista ortak olan "L=..,is=.." on eki
+       yeni kavram olur ve o yanlislar kavramla yazilir. Yalniz yeniden adlandirma; okumanin kestigi yeri degistirmez.
+       SECIM (benim): kavram = ortak on ek, en az 2 yanlis. */
+    int kv = 0;
+    for (int i = 0; i < IN; i++) {
+        char on[64]; strcpy(on, ILKE[i]); char *q = strstr(on, ",sira="); if (!q) continue; *q = 0;
+        int adet = 0, ilk = -1; for (int j = 0; j < IN; j++) if (!strncmp(ILKE[j], on, strlen(on)) && ILKE[j][strlen(on)] == ',') { adet++; if (ilk < 0) ilk = j; }
+        if (adet >= 2 && ilk == i) fprintf(f, "kavram k%d %s\n", ++kv, on);
+    }
+    for (int i = 0; i < IN; i++) fprintf(f, "ilke %s\n", ILKE[i]);
+    fclose(f); rename(gec, yol);
+}
+
+/* ---------- OKU: bir suali okur, sonucu tek satir olarak yazar; koordinati verir ---------- */
+static int oku(const char *ham, char *satir, size_t sn_, char *koord) {
+    char m[4096]; unsigned char ort[4096]; koord[0] = 0;
+    size_t n = duzle(ham, m, sizeof m); const unsigned char *u8 = (const unsigned char *)m;
+    memset(ort, 0, n + 1);
+    uint64_t sayi[8]; int sn = 0, fazla = 0;
+    for (size_t i = 0; i < n; ) {                     /* sayilar; sayidan sonraki kesme ve eki sozcuk sayilmaz */
+        int u; uint32_t c = kn(u8 + i, &u);
+        if (rakam(c) < 0) { i += u; continue; }
+        uint64_t v = 0; int tas = 0;
+        while (i < n) {
+            c = kn(u8 + i, &u); int d = rakam(c); if (d < 0) break;
+            if (v > (UINT64_MAX - d) / 10) tas = 1;
+            v = v * 10 + d; memset(ort + i, 1, u); i += u;
+        }
+        if (sn < 8 && !tas) sayi[sn++] = v; else fazla = 1;
+        if (i < n && m[i] == '\'') while (i < n) { c = kn(u8 + i, &u); if (c != '\'' && !harf(c)) break; memset(ort + i, 1, u); i += u; }
+    }
+    uint64_t L = 1; int engel = 0;
+    for (int g = 0; g < GN; g++) {                    /* uzun ifade once: ortulen bayt ikinci kez sayilmaz */
+        const char *p = m;
+        while ((p = strstr(p, G[g].ifade))) {
+            size_t i = (size_t)(p - m), j = i + G[g].n; int bos = 1, u;
+            for (size_t k = i; k < j; k++) if (ort[k]) bos = 0;
+            int sinir = bitisik_mi(G[g].dil) || (!harf(onceki(u8, i)) && (j >= n || !harf(kn(u8 + j, &u))));
+            if (bos && sinir) {
+                memset(ort + i, 1, G[g].n);
+                if (G[g].engel) engel = 1;
+                else for (int k = 0; k < OZN; k++) if (G[g].oz % OZ_ASAL[k] == 0 && L % OZ_ASAL[k]) L *= OZ_ASAL[k];
+            }
+            p++;
+        }
+    }
+    int bilinmeyen = 0;
+    for (size_t i = 0; i < n; ) {
+        int u; uint32_t c = kn(u8 + i, &u);
+        if (!ort[i] && harf(c)) { bilinmeyen++; while (i < n) { c = kn(u8 + i, &u); if (ort[i] || !harf(c)) break; i += u; } }
+        else i += u;
+    }
+    if (engel) { snprintf(satir, sn_, "B engel | L=%" PRIu64, L); return 0; }
+    /* ---- ARAMA: zincir dogrulayici 6.2.2-b (19 Ara) kurallari. Her kuralin yaninda Onur'un sozu ve SECIM (benim) notu. ----
+       Degiskenler: is (etiketi L'yi bolen isler) ve sira (bolmede hangi sayi bolunen). Aday = (is, sira). */
+    int isler[3], in_ = 0;
+    for (int k = 0; k < 3; k++) if (IS_ETIKET[k] > 1 && L % IS_ETIKET[k] == 0) isler[in_++] = k;   /* etiket | L (esestirici) */
+    if (in_ == 0) { snprintf(satir, sn_, "B sual-taninmadi | L=%" PRIu64, L); return 0; }
+    /* Birim yayilim ("Hesaplanan degisken birime zorunlu kilinabilir mi?"): tek is tutuyorsa is zorunludur.
+       SECIM (benim): sayi adedi de bir tumce: isin istedigi sayi adedi tutmayan is elenir; kalan tek ise zorunlu. */
+    int kalan[3], kn_ = 0;
+    for (int a = 0; a < in_; a++) if (sn == (isler[a] == IS_CARPAN ? 1 : 2) && !fazla) kalan[kn_++] = isler[a];
+    if (kn_ == 0) { snprintf(satir, sn_, "B sayi-eksik-ya-da-fazla | L=%" PRIu64 " sayi=%d", L, sn); return 0; }
+    /* SP ("Sp sabitini sabit yapmayalim. o da degissin"): sezilen deger yalniz siralar, kilitlemez.
+       SECIM (benim): isin SP'si = etiketindeki asal sayisi (sualin ne kadarini acikladigi); siranin SP'si = sualdeki sira once. */
+    typedef struct { int is, sira; } Aday;
+    Aday ad[8]; int an = 0;
+    for (int a = 0; a < kn_; a++) for (int r = 0; r < (kalan[a] == IS_CARPAN ? 1 : 2); r++) { ad[an].is = kalan[a]; ad[an].sira = r; an++; }
+    for (int a = 0; a < an; a++) for (int b = a + 1; b < an; b++) {
+        int sa = 0, sb = 0; for (int k = 0; k < OZN; k++) { sa += IS_ETIKET[ad[a].is] % OZ_ASAL[k] == 0; sb += IS_ETIKET[ad[b].is] % OZ_ASAL[k] == 0; }
+        if (sb > sa || (sb == sa && ad[b].sira < ad[a].sira)) { Aday t = ad[a]; ad[a] = ad[b]; ad[b] = t; }
+    }
+    /* 4 vektor ("4 vektor ayni anda, ilk ulasan kabul"). SECIM (benim): v0 SP sirasi, v1 is sirasi ters, v2 sira ters, v3 ikisi ters.
+       Tek islemcide sirayla adim adim yurur; "ilk ulasan" = en az adimda kabul edilen, esitse kucuk vektor. Gercekte ayni anda degil.
+       Kume kendisi bakar ("Kumenin kendisi?"): aday, kok cekirdegi uretip dogrulayip kapidan gecirirse ve ilkede yanlis degilse kabul.
+       Yon hafizasi ("Baslangic-son. fazlasi yok"): kazanan vektorun ilk ve son adayi yazilir; ilkeye takilan vektor o yondan kacar
+       (SECIM: takilan vektor bir sonraki adaya gecer). 26 adim: toplam adim 26'yi gecerse bilmiyorum. */
+    int en_iyi = -1, en_adim = 1 << 30, kaz_son = -1, adim_top = 0, takilan = 0; Sonuc kaz = {0};
+    for (int v = 0; v < 4; v++) {
+        for (int t = 0; t < an; t++) {
+            int x = t;
+            if (v == 1 || v == 3) { /* is sirasi ters: ayni isin adaylari blok olarak tersine */ x = an - 1 - t; }
+            Aday c = ad[x];
+            if (v >= 2 && c.is != IS_CARPAN) c.sira = 1 - c.sira;
+            if (++adim_top > 26) break;
+            char k2[64]; snprintf(k2, 64, "L=%" PRIu64 ",is=%s,sira=%d", L, IS_AD[c.is], c.sira);
+            char k1[64]; snprintf(k1, 64, "L=%" PRIu64 ",is=%s", L, IS_AD[c.is]);
+            if (ilkede(k2) || ilkede(k1)) { takilan++; continue; }            /* "Kural=>tekrar yok"; takilan yondan kac */
+            uint64_t a1 = sayi[0], b1 = sn == 2 ? sayi[1] : 0;
+            if (c.sira == 1 && c.is != IS_CARPAN) { uint64_t z = a1; a1 = b1; b1 = z; }
+            Sonuc s = kok_beceri(c.is, a1, b1, 0);                            /* uret -> dogrula -> kapi */
+            if (s.durum != TURETILDI) continue;
+            if (t + 1 < en_adim) { en_adim = t + 1; en_iyi = v; kaz_son = x; kaz = s; ad[7] = c; strcpy(koord, k2); }
+            break;
+        }
+    }
+    if (adim_top > 26 && en_iyi < 0) { snprintf(satir, sn_, "B bilmiyorum-26-adim | L=%" PRIu64, L); return 0; }
+    if (en_iyi < 0) { snprintf(satir, sn_, "B %s | L=%" PRIu64 " aday=%d ilkede=%d", takilan ? "ilke-yanlis" : "kapsam-disi", L, an, takilan); return 0; }
+    Aday c = ad[7];
+    int kesin = ONAYLI && !bilinmeyen && kn_ == 1 && an == 1; size_t w = 0;  /* SECIM: birden cok aday varsa kesin degil */
+    w += snprintf(satir + w, sn_ - w, "%c %s", kesin ? 'K' : 'Z', IS_AD[c.is]);
+    if (c.is == IS_BOLME) w += snprintf(satir + w, sn_ - w, " %" PRIu64 " %" PRIu64, kaz.c[0], kaz.c[1]);
+    else if (c.is == IS_EBOB) w += snprintf(satir + w, sn_ - w, " %" PRIu64, kaz.c[0]);
+    else for (uint32_t k = 0; k < kaz.adet; k++) w += snprintf(satir + w, sn_ - w, " %u", kaz.carpan[k]);
+    w += snprintf(satir + w, sn_ - w, " | %s aday=%d yon=v%d(%d->%d) adim=%d", koord, an, en_iyi, 0, kaz_son, en_adim);
+    if (takilan) w += snprintf(satir + w, sn_ - w, " ilkede=%d", takilan);
+    if (!ONAYLI) w += snprintf(satir + w, sn_ - w, " onay-bekliyor");
+    if (bilinmeyen) snprintf(satir + w, sn_ - w, " bilinmeyen=%d", bilinmeyen);
+    return 1;
+}
+
+/* kullanim:  sor_leibniz <sozluk.txt> <ilke.txt>                 < sualler   (okur)
+              sor_leibniz <sozluk.txt> <ilke.txt> donut <0|1>      < sual      (0/1 donut ilkeye yazar)
+              sor_leibniz <sozluk.txt> x                                       (sozluk ozeti) */
+int main(int argc, char **argv) {
+    if (argc < 3) { fprintf(stderr, "kullanim: sor_leibniz <sozluk.txt> <ilke.txt> [donut 0|1] | <sozluk.txt> x\n"); return 1; }
+    sozluk_yukle(argv[1]);
+    qsort(G, GN, sizeof G[0], uzun_once);
+    if (!strcmp(argv[2], "x")) {                      /* sozluk ozeti: dil sayisi, ifade sayisi, cakismalar */
+        char diller[128][8]; int dn = 0, cak = 0, eng = 0;
+        for (int i = 0; i < GN; i++) {
+            int v = 0; for (int k = 0; k < dn; k++) if (!strcmp(diller[k], G[i].dil)) v = 1;
+            if (!v && dn < 128) strcpy(diller[dn++], G[i].dil);
+            eng += G[i].engel;
+            for (int j = i + 1; j < GN && G[j].n == G[i].n; j++)
+                if (!strcmp(G[i].ifade, G[j].ifade) && (G[i].oz != G[j].oz || G[i].engel != G[j].engel)) {
+                    printf("cakisma: \"%s\" %s/%s\n", G[i].ifade, G[i].dil, G[j].dil); cak++;
+                }
+        }
+        printf("sozluk %s, ozellik %d, dil %d, ifade %d (engel %d), cakisma %d, is etiketi bolme=%" PRIu64 " ebob=%" PRIu64 " carpan=%" PRIu64 "\n",
+               ONAYLI ? "onaylandi" : "onay-bekliyor", OZN, dn, GN, eng, cak, IS_ETIKET[0], IS_ETIKET[1], IS_ETIKET[2]);
+        return 0;
+    }
+    ilke_yukle(argv[2]);
+    int donut = argc >= 5 && !strcmp(argv[3], "donut") ? (argv[4][0] == '1' ? 1 : argv[4][0] == '0' ? 0 : -1) : -2;
+    if (donut == -1) { fprintf(stderr, "donut 0 ya da 1 olmali\n"); return 1; }
+    char ham[4096], satir[512], koord[64];
+    while (fgets(ham, sizeof ham, stdin)) {
+        oku(ham, satir, sizeof satir, koord);
+        if (donut == -2) { printf("%s\n", satir); continue; }
+        if (!koord[0]) { printf("donut yok (koordinat yok): %s\n", satir); continue; }
+        int a = -1; for (int i = 0; i < AGN; i++) if (!strcmp(AG[i].k, koord)) a = i;
+        if (donut == 1) {
+            if (a < 0) { printf("dogru, kayit yok: %s\n", koord); continue; }           /* dogru soru yazilmaz */
+            AG[a].d += DOGRU_PUAN;
+        } else {
+            if (a < 0 && AGN < AZAMI) { a = AGN++; strcpy(AG[a].k, koord); AG[a].d = 0; AG[a].y = 0; }
+            AG[a].y += YANLIS_PUAN;
+            if (!ilkede(koord) && IN < AZAMI) strcpy(ILKE[IN++], koord);
+        }
+        /* Parca 1 (kisa yasak: "sebebi kisaltan cikarim"): ayni L ve isin iki sirasi da yanlissa, iki yanlis
+           sirayi atan tek kisa yanlisla degisir (x=0 ve x=1 -> x atilir). SECIM (benim): yalniz sira degiskeni kisaltilir. */
+        if (donut == 0) {
+            char kisa[64]; strcpy(kisa, koord); char *q = strstr(kisa, ",sira="); 
+            if (q) { char obur[64]; *q = 0; snprintf(obur, 64, "%s,sira=%c", kisa, koord[strlen(koord) - 1] == '0' ? '1' : '0');
+                if (ilkede(obur)) {
+                    for (int i = IN - 1; i >= 0; i--) if (!strcmp(ILKE[i], obur) || !strcmp(ILKE[i], koord)) { memmove(ILKE[i], ILKE[i + 1], (size_t)(IN - i - 1) * 64); IN--; }
+                    if (!ilkede(kisa) && IN < AZAMI) strcpy(ILKE[IN++], kisa);
+                    printf("parca 1: %s ve %s -> kisa yanlis %s\n", koord, obur, kisa);
+                } }
+        }
+        if (AG[a].d > AG[a].y) {                                                      /* dogru > yanlis: ilkeden sil */
+            for (int i = 0; i < IN; i++) if (!strcmp(ILKE[i], koord)) { memmove(ILKE[i], ILKE[i + 1], (size_t)(IN - i - 1) * 64); IN--; break; }
+        }
+        printf("%s: %s dogru=%ld yanlis=%ld %s\n", donut ? "dogru" : "yanlis", koord, AG[a].d, AG[a].y, ilkede(koord) ? "ilkede" : "ilkede degil");
+        ilke_yaz(argv[2]);
+    }
+    return 0;
+}

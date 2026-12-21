@@ -1,0 +1,21 @@
+Kok'un dogrulanmis algoritmalari: yerleri. Kod burada yeniden yazilmadi; algoritmalar kok/src icinde, muhurlu halleriyle durur.
+Her biri: uret -> bagimsiz dogrula -> kapi (yalnizca dogrulanan sonuc gecer). Satir numaralari 2026-12-12 halidir.
+
+kok/src/kok_beceri.h (muhurlu)
+  bolme (64 bit, kaydir-cikar)        uret: bolme_uret  satir 26   dogrula: bolme_dogrula  satir 36 (q*d+r=x, r<d)
+  ebob (32 bit, genisletilmis Oklid)  uret: ebob_uret   satir 41   dogrula: ebob_dogrula   satir 54 (Bezout esitligi)
+  asal carpanlar (32 bit, deneme bolmesi) uret: carpan_uret satir 60  dogrula: carpan_dogrula satir 91 (carpim, asallik, sira)
+  asallik (Miller-Rabin 2,7,61)       asal_mi  satir 74
+  kapi                                 kok_beceri  satir 103 (Turkce okuyucu sor.c satir 67'de cagirir)
+
+kok/src/dil_en.h (muhurlu), Ingilizce okuyucunun isleri: uygula, satir 79
+  quot, rem      satir 83
+  double         satir 97
+  add            satir 98   dogrula: sonuc - b = a
+  sub            satir 100  dogrula: sonuc + b = a
+  mul            satir 102  uret: kaydir-topla, dogrula: islemcinin carpmasi
+  div            satir 107  bolme_uret + bolme_dogrula
+  half           satir 110  dogrula: sonuc + sonuc = a
+  gcd, lcm       satir 112  ebob_uret + ebob_dogrula; lcm: iki kat ve katsayilar aralarinda asal
+  factors, largest_pf, smallest_pf  satir 121  carpan_uret + carpan_dogrula
+  is_prime       satir 127  uret: deneme bolmesi, dogrula: Miller-Rabin

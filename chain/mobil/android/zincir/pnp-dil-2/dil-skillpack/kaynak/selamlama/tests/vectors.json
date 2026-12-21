@@ -1,0 +1,138 @@
+[
+ {
+  "case": "typical",
+  "covers": [
+   "selam"
+  ],
+  "id": "merhaba",
+  "input": {
+   "dil": "tr",
+   "tumce": "Merhaba!"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "ifade": "merhaba",
+    "selam": true
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "selam"
+  ],
+  "id": "naber-olly",
+  "input": {
+   "dil": "tr",
+   "tumce": "naber olly"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "ifade": "naber",
+    "selam": true
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "selam-degil"
+  ],
+  "id": "buyruk",
+  "input": {
+   "dil": "tr",
+   "tumce": "dosyayı sil"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "ifade": null,
+    "selam": false
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "selam-degil"
+  ],
+  "id": "iyi-gunler",
+  "input": {
+   "dil": "tr",
+   "tumce": "iyi günler"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "ifade": null,
+    "selam": false
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "bos"
+  ],
+  "id": "bos",
+  "input": {
+   "dil": "tr",
+   "tumce": "?!"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "bilmiyorum",
+    "neden": "bos"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "dil-kapsam-disi"
+  ],
+  "id": "en",
+  "input": {
+   "dil": "en",
+   "tumce": "hello"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "bilmiyorum",
+    "neden": "dil-kapsam-disi"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "id": "gecersiz",
+  "input": {
+   "dil": "tr"
+  },
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2
+ }
+]

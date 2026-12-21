@@ -1,0 +1,7 @@
+[
+{"case":"typical","covers":["satir-ve-baslik"],"id":"iki-satir","input":{"baslik":"Karar: bilmiyorum","satirlar":["Metin: dosyaya yaz","Heidegger (istenen nesne): bilmiyorum"]},"expected":{"ok":true,"result":{"bolumler":{"gelisme":["Heidegger (istenen nesne): bilmiyorum."],"giris":"Metin: dosyaya yaz.","sonuc":"Karar: bilmiyorum."},"durum":"kesin","paragraf":"Metin: dosyaya yaz. Heidegger (istenen nesne): bilmiyorum. Karar: bilmiyorum."}},"expected_exit":0},
+{"case":"edge","covers":["yalniz-baslik"],"id":"satir-yok","input":{"baslik":"Karar: silmek","satirlar":null},"expected":{"ok":true,"result":{"bolumler":{"gelisme":[],"giris":"","sonuc":"Karar: silmek."},"durum":"kesin","paragraf":"Karar: silmek."}},"expected_exit":0},
+{"case":"edge","covers":["noktali-satir"],"id":"noktali","input":{"baslik":null,"satirlar":["Soru mu?","  "]},"expected":{"ok":true,"result":{"bolumler":{"gelisme":[],"giris":"Soru mu?","sonuc":""},"durum":"kesin","paragraf":"Soru mu?"}},"expected_exit":0},
+{"case":"edge","covers":["bos"],"id":"bos","input":{"baslik":null,"satirlar":[]},"expected":{"ok":true,"result":{"durum":"bilmiyorum","neden":"aktarilan-parca-yok","paragraf":""}},"expected_exit":0},
+{"case":"invalid","covers":["gecersiz"],"id":"fazla-alan","input":{"baslik":null,"satirlar":null,"dil":"tr"},"expected":{"ok":false,"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."}},"expected_exit":2}
+]

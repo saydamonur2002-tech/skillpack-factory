@@ -1,0 +1,363 @@
+[
+ {
+  "case": "typical",
+  "covers": [
+   "emir-ilgili"
+  ],
+  "id": "emir-ilgili",
+  "input": {
+   "dil": "tr",
+   "oyun": [
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "calisma",
+     "sozcuk": "çalışma"
+    },
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "mekanik",
+     "sozcuk": "mekaniğini"
+    },
+    {
+     "islev": "buyrulan-is",
+     "kavram": "anlatmak",
+     "sozcuk": "anlat"
+    }
+   ],
+   "tur": "emir",
+   "nesne": {
+    "kavram": "mekanik",
+    "kaynak": "belirtme-eki",
+    "sozcuk": "mekaniğini"
+   },
+   "kokler": {
+    "çalışma": "çalışma",
+    "mekaniğini": "mekanik",
+    "anlat": "anlat"
+   }
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "agac": {
+     "eylemler": [
+      {
+       "kavram": "anlatmak"
+      }
+     ],
+     "ilgi": [
+      {
+       "kavram": "calisma",
+       "kok": "çalışma"
+      }
+     ],
+     "kip": {
+      "kisi": "1t",
+      "zaman": "simdiki"
+     },
+     "nesne": {
+      "kavram": "mekanik",
+      "kok": "mekanik"
+     }
+    },
+    "durum": "kesin"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "emir-yalin"
+  ],
+  "id": "emir-yalin-zamirli",
+  "input": {
+   "dil": "tr",
+   "oyun": [
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "o",
+     "sozcuk": "onu"
+    },
+    {
+     "islev": "buyrulan-is",
+     "kavram": "yazmak",
+     "sozcuk": "yaz"
+    }
+   ],
+   "tur": "emir",
+   "nesne": {
+    "kavram": "mekanik",
+    "kaynak": "belirtme-eki",
+    "sozcuk": "mekaniğini"
+   },
+   "kokler": {
+    "onu": "o",
+    "yaz": "yaz",
+    "mekaniğini": "mekanik"
+   }
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "agac": {
+     "eylemler": [
+      {
+       "kavram": "yazmak"
+      }
+     ],
+     "ilgi": [],
+     "kip": {
+      "kisi": "1t",
+      "zaman": "simdiki"
+     },
+     "nesne": {
+      "kavram": "mekanik",
+      "kok": "mekanik"
+     }
+    },
+    "durum": "kesin"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "soru-bildirme"
+  ],
+  "id": "soru",
+  "input": {
+   "dil": "tr",
+   "oyun": [
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "calisma",
+     "sozcuk": "çalışma"
+    },
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "mekanik",
+     "sozcuk": "mekaniğini"
+    },
+    {
+     "islev": "buyrulan-is",
+     "kavram": "anlatmak",
+     "sozcuk": "anlat"
+    }
+   ],
+   "tur": "soru",
+   "nesne": {
+    "kavram": "mekanik",
+    "kaynak": "belirtme-eki",
+    "sozcuk": "mekaniğini"
+   },
+   "kokler": {
+    "çalışma": "çalışma",
+    "mekaniğini": "mekanik",
+    "anlat": "anlat"
+   }
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "agac": {
+     "eylemler": [
+      {
+       "kavram": "anlatmak"
+      }
+     ],
+     "ilgi": [
+      {
+       "kavram": "calisma",
+       "kok": "çalışma"
+      }
+     ],
+     "kip": null,
+     "nesne": {
+      "kavram": "mekanik",
+      "kok": "mekanik"
+     }
+    },
+    "durum": "kesin"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "nesne-yok"
+  ],
+  "id": "nesne-yok",
+  "input": {
+   "dil": "tr",
+   "oyun": [
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "calisma",
+     "sozcuk": "çalışma"
+    },
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "mekanik",
+     "sozcuk": "mekaniğini"
+    },
+    {
+     "islev": "buyrulan-is",
+     "kavram": "anlatmak",
+     "sozcuk": "anlat"
+    }
+   ],
+   "tur": "emir",
+   "nesne": null,
+   "kokler": {
+    "çalışma": "çalışma",
+    "mekaniğini": "mekanik",
+    "anlat": "anlat"
+   }
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "aciklama-gerekli",
+    "neden": "nesne-yok",
+    "soru": "Neyi kastediyorsun?"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "eylem-yok"
+  ],
+  "id": "eylem-yok",
+  "input": {
+   "dil": "tr",
+   "oyun": [
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "calisma",
+     "sozcuk": "çalışma"
+    },
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "mekanik",
+     "sozcuk": "mekaniğini"
+    }
+   ],
+   "tur": "emir",
+   "nesne": {
+    "kavram": "mekanik",
+    "kaynak": "belirtme-eki",
+    "sozcuk": "mekaniğini"
+   },
+   "kokler": {
+    "çalışma": "çalışma",
+    "mekaniğini": "mekanik",
+    "anlat": "anlat"
+   }
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "aciklama-gerekli",
+    "neden": "eylem-yok",
+    "soru": "Ne yapılsın?"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "kok-yok"
+  ],
+  "id": "kok-yok",
+  "input": {
+   "dil": "tr",
+   "oyun": [
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "calisma",
+     "sozcuk": "çalışma"
+    },
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "mekanik",
+     "sozcuk": "mekaniğini"
+    },
+    {
+     "islev": "buyrulan-is",
+     "kavram": "anlatmak",
+     "sozcuk": "anlat"
+    }
+   ],
+   "tur": "emir",
+   "nesne": {
+    "kavram": "mekanik",
+    "kaynak": "belirtme-eki",
+    "sozcuk": "mekaniğini"
+   },
+   "kokler": {
+    "anlat": "anlat"
+   }
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "bilmiyorum",
+    "neden": "kok-yok",
+    "sozcuk": "çalışma"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "id": "gecersiz",
+  "input": {
+   "dil": "tr",
+   "oyun": [
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "calisma",
+     "sozcuk": "çalışma"
+    },
+    {
+     "islev": "buyrugun-konusu",
+     "kavram": "mekanik",
+     "sozcuk": "mekaniğini"
+    },
+    {
+     "islev": "buyrulan-is",
+     "kavram": "anlatmak",
+     "sozcuk": "anlat"
+    }
+   ],
+   "tur": "istek",
+   "nesne": {
+    "kavram": "mekanik",
+    "kaynak": "belirtme-eki",
+    "sozcuk": "mekaniğini"
+   },
+   "kokler": {
+    "çalışma": "çalışma",
+    "mekaniğini": "mekanik",
+    "anlat": "anlat"
+   }
+  },
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2
+ }
+]

@@ -1,0 +1,152 @@
+[
+ {
+  "id": "dosyayi-sil",
+  "case": "typical",
+  "covers": [
+   "emir"
+  ],
+  "input": {
+   "dil": "tr",
+   "tumce": "Dosyayı sil."
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "tur": "emir",
+    "isaret": "emir-govde",
+    "oyun": [
+     {
+      "sozcuk": "dosyayı",
+      "kavram": "dosya",
+      "islev": "buyrugun-konusu"
+     },
+     {
+      "sozcuk": "sil",
+      "kavram": "silmek",
+      "islev": "buyrulan-is"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "oracle": {
+   "kind": "independent",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": "01cd0a668bbee7b08c53034106e8cdd7bef4c9e56331178ea8b4c8f66ba383ba"
+  }
+ },
+ {
+  "id": "kitabi-okudun-mu",
+  "case": "typical",
+  "covers": [
+   "soru"
+  ],
+  "input": {
+   "dil": "tr",
+   "tumce": "Kitabı okudun mu?"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "tur": "soru",
+    "isaret": "soru-isareti",
+    "oyun": [
+     {
+      "sozcuk": "kitabı",
+      "kavram": "kitap",
+      "islev": "sorulan-konu"
+     },
+     {
+      "sozcuk": "okudun",
+      "kavram": "okumak",
+      "islev": "sorulan-is"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "oracle": {
+   "kind": "independent",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": "01cd0a668bbee7b08c53034106e8cdd7bef4c9e56331178ea8b4c8f66ba383ba"
+  }
+ },
+ {
+  "id": "bilinmeyen",
+  "case": "edge",
+  "covers": [
+   "bilinmeyen-sozcuk"
+  ],
+  "input": {
+   "dil": "tr",
+   "tumce": "merhaba nasılsın"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "tur": "bildirme",
+    "isaret": "varsayilan",
+    "oyun": [],
+    "bilinmeyen": [
+     "merhaba",
+     "nasılsın"
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "oracle": {
+   "kind": "independent",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": "01cd0a668bbee7b08c53034106e8cdd7bef4c9e56331178ea8b4c8f66ba383ba"
+  }
+ },
+ {
+  "id": "bos",
+  "case": "boundary",
+  "covers": [
+   "cagri"
+  ],
+  "input": {
+   "dil": "tr",
+   "tumce": ""
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "bilmiyorum",
+    "neden": "sozcuk-yok"
+   }
+  },
+  "expected_exit": 0,
+  "oracle": {
+   "kind": "independent",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": "01cd0a668bbee7b08c53034106e8cdd7bef4c9e56331178ea8b4c8f66ba383ba"
+  }
+ },
+ {
+  "id": "dil-fr",
+  "case": "invalid",
+  "covers": [],
+  "input": {
+   "dil": "fr",
+   "tumce": "Viens ici."
+  },
+  "expected": {
+   "ok": false,
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   }
+  },
+  "expected_exit": 2,
+  "oracle": {
+   "kind": "contract",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": null
+  }
+ }
+]

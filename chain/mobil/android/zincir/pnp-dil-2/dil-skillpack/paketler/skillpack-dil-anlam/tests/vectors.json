@@ -1,0 +1,194 @@
+[
+ {
+  "id": "dosyayi-sil",
+  "case": "typical",
+  "covers": [
+   "kavram-ve-alan"
+  ],
+  "input": {
+   "dil": "tr",
+   "metin": "dosyayı sil"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "anlam": [
+     {
+      "sozcuk": "dosyayı",
+      "kavram": "dosya",
+      "ozellik": [
+       "dosya"
+      ],
+      "alanlar": [
+       "music"
+      ]
+     },
+     {
+      "sozcuk": "sil",
+      "kavram": "silmek",
+      "ozellik": [
+       "silme"
+      ],
+      "alanlar": [
+       "alarm",
+       "calendar",
+       "email",
+       "lists",
+       "play"
+      ]
+     }
+    ],
+    "yon": {
+     "alanlar": [
+      "alarm",
+      "calendar",
+      "email",
+      "lists",
+      "music",
+      "play"
+     ],
+     "sozcuk_sayisi": 1
+    }
+   }
+  },
+  "expected_exit": 0,
+  "oracle": {
+   "kind": "independent",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": "af710534d3b6cb9c28782910b763047b1b3197a3433a71a061b5127805b94634"
+  }
+ },
+ {
+  "id": "merhaba-nasilsin",
+  "case": "typical",
+  "covers": [
+   "yalniz-alan"
+  ],
+  "input": {
+   "dil": "tr",
+   "metin": "merhaba nasılsın"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "anlam": [
+     {
+      "sozcuk": "merhaba",
+      "kavram": null,
+      "ozellik": [],
+      "alanlar": [
+       "calendar",
+       "datetime",
+       "email",
+       "general",
+       "iot",
+       "lists",
+       "music",
+       "play",
+       "social",
+       "weather"
+      ]
+     },
+     {
+      "sozcuk": "nasılsın",
+      "kavram": null,
+      "ozellik": [],
+      "alanlar": [
+       "email",
+       "general"
+      ]
+     }
+    ],
+    "yon": {
+     "alanlar": [
+      "email",
+      "general"
+     ],
+     "sozcuk_sayisi": 2
+    }
+   }
+  },
+  "expected_exit": 0,
+  "oracle": {
+   "kind": "independent",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": "af710534d3b6cb9c28782910b763047b1b3197a3433a71a061b5127805b94634"
+  }
+ },
+ {
+  "id": "anlam-yok",
+  "case": "edge",
+  "covers": [
+   "anlam-yok"
+  ],
+  "input": {
+   "dil": "tr",
+   "metin": "zxqw"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "bilmiyorum",
+    "neden": "anlam-yok",
+    "bilinmeyen": [
+     "zxqw"
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "oracle": {
+   "kind": "independent",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": "af710534d3b6cb9c28782910b763047b1b3197a3433a71a061b5127805b94634"
+  }
+ },
+ {
+  "id": "bos",
+  "case": "boundary",
+  "covers": [
+   "cagri"
+  ],
+  "input": {
+   "dil": "tr",
+   "metin": ""
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "bilmiyorum",
+    "neden": "anlam-yok",
+    "bilinmeyen": []
+   }
+  },
+  "expected_exit": 0,
+  "oracle": {
+   "kind": "independent",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": "af710534d3b6cb9c28782910b763047b1b3197a3433a71a061b5127805b94634"
+  }
+ },
+ {
+  "id": "dil-fr",
+  "case": "invalid",
+  "covers": [],
+  "input": {
+   "dil": "fr",
+   "metin": "bonjour"
+  },
+  "expected": {
+   "ok": false,
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   }
+  },
+  "expected_exit": 2,
+  "oracle": {
+   "kind": "contract",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": null
+  }
+ }
+]

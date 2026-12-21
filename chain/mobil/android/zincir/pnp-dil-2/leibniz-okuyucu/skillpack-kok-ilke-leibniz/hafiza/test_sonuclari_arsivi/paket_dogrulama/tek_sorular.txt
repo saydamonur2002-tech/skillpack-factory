@@ -1,0 +1,56 @@
+$ sh calistir.sh tr  (girdi satirlari, sirayla)
+  < 84'ü 12'ye böl
+  < 48 ile 36'nın ebobu nedir
+  < 4294967297 sayısını asal çarpanlarına ayır
+  < 84'ü 12 kişiye böl
+  < bugün hava nasıl
+K kural bolme 7 0
+Z ebob 12
+K kayit carpan 641 6700417
+Z bolme 7 0
+B sual-taninmadi
+$ sh calistir.sh en  (girdi satirlari, sirayla)
+  < What is half of the product of 496 and 84?
+  < is 97 prime
+  < is 91 prime
+  < 2 plus 3 times 4
+K half(mul(496,84)) = 20832
+K is_prime(97) = yes
+K is_prime(91) = no
+B not-understood
+$ ilke mux6 000000 1
+000000 0 kayittan
+$ ilke mux6 110001 1
+110001 1 kayittan
+$ ilke mux6 011010 1
+011010 0 kayittan
+# mux6_deneme: donutten once
+$ ilke mux6_deneme 110001 1
+110001 0 kayittan
+$ ilke mux6_deneme 100000 1
+100000 1 kayittan
+$ ilke mux6_deneme 110000 1
+110000 0 kayittan
+$ ilke mux6_deneme 101000 1
+101000 0 tek bolmeyle
+$ ilke mux6_deneme 111000 1
+111000 0 tek bolmeyle
+$ donut mux6_deneme 110001 0 0
+kayda gecti: mux6_deneme <- 110001 1
+# mux6_deneme: donutten sonra
+$ ilke mux6_deneme 110001 1
+110001 1 kayittan
+$ ilke mux6_deneme 100000 1
+100000 0 tek bolmeyle
+$ ilke mux6_deneme 110000 1
+110000 0 tek bolmeyle
+$ ilke mux6_deneme 101000 1
+101000 0 tek bolmeyle
+$ ilke mux6_deneme 111000 1
+111000 0 tek bolmeyle
+# mux6 dosyasindaki dogru cikti:
+110001 1
+100000 0
+110000 0
+101000 0
+111000 0

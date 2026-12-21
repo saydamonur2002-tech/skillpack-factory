@@ -1,0 +1,128 @@
+[
+ {
+  "id": "yorgunum",
+  "case": "typical",
+  "covers": [
+   "olumsuz-oznel"
+  ],
+  "input": {
+   "dil": "tr",
+   "metin": "Bugün çok yorgunum."
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "ifade": "yorgunum",
+    "yon": "olumsuz",
+    "nedensellik_disi": true,
+    "oneri": "Dinlenmeye zaman ayırmak ve güvendiğin biriyle konuşmak iyi gelebilir. Bu durum sürerse bir sağlık uzmanına danışmak yararlı olur.",
+    "oneri_turu": "saglik-onerisi"
+   }
+  },
+  "expected_exit": 0,
+  "oracle": {
+   "kind": "independent",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": "7eb9f423002fa39d0e31eb5b6ddf4c3162617730dfd35241c117a82b01e62573"
+  }
+ },
+ {
+  "id": "mutluyum",
+  "case": "typical",
+  "covers": [
+   "olumlu-oznel"
+  ],
+  "input": {
+   "dil": "tr",
+   "metin": "mutluyum"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "ifade": "mutluyum",
+    "yon": "olumlu",
+    "nedensellik_disi": true,
+    "oneri": "Bu iyi duyguyu bir kez de şüpheyle sına: neye dayandığını ve kalıcı olup olmadığını kendine sorabilirsin.",
+    "oneri_turu": "suphe"
+   }
+  },
+  "expected_exit": 0,
+  "oracle": {
+   "kind": "independent",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": "7eb9f423002fa39d0e31eb5b6ddf4c3162617730dfd35241c117a82b01e62573"
+  }
+ },
+ {
+  "id": "oznel-yok",
+  "case": "edge",
+  "covers": [
+   "oznel-ifade-yok"
+  ],
+  "input": {
+   "dil": "tr",
+   "metin": "dosyayı sil"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "bilmiyorum",
+    "neden": "oznel-ifade-yok"
+   }
+  },
+  "expected_exit": 0,
+  "oracle": {
+   "kind": "independent",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": "7eb9f423002fa39d0e31eb5b6ddf4c3162617730dfd35241c117a82b01e62573"
+  }
+ },
+ {
+  "id": "bos",
+  "case": "boundary",
+  "covers": [
+   "cagri"
+  ],
+  "input": {
+   "dil": "tr",
+   "metin": ""
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "bilmiyorum",
+    "neden": "oznel-ifade-yok"
+   }
+  },
+  "expected_exit": 0,
+  "oracle": {
+   "kind": "independent",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": "7eb9f423002fa39d0e31eb5b6ddf4c3162617730dfd35241c117a82b01e62573"
+  }
+ },
+ {
+  "id": "dil-fr",
+  "case": "invalid",
+  "covers": [],
+  "input": {
+   "dil": "fr",
+   "metin": "x"
+  },
+  "expected": {
+   "ok": false,
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   }
+  },
+  "expected_exit": 2,
+  "oracle": {
+   "kind": "contract",
+   "reference": "tests/oracle/elle-hesap.md",
+   "sha256": null
+  }
+ }
+]

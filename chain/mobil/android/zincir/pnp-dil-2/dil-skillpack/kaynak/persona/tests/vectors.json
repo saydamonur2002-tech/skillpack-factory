@@ -1,0 +1,134 @@
+[
+ {
+  "case": "typical",
+  "covers": [
+   "emir"
+  ],
+  "id": "bilge-emir",
+  "input": {
+   "dil": "tr",
+   "arketip": "bilge",
+   "yuva": "emir"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "arketip": "bilge",
+    "durum": "kesin",
+    "hitap": "siz",
+    "isaret": "peki",
+    "istek": "gerçeği anlamak"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "selam"
+  ],
+  "id": "asi-selam",
+  "input": {
+   "dil": "tr",
+   "arketip": "asi",
+   "yuva": "selam"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "arketip": "asi",
+    "durum": "kesin",
+    "hitap": "sen",
+    "isaret": "naber",
+    "istek": "kuralı yıkmak"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "soru"
+  ],
+  "id": "kahraman-soru",
+  "input": {
+   "dil": "tr",
+   "arketip": "kahraman",
+   "yuva": "soru"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "arketip": "kahraman",
+    "durum": "kesin",
+    "hitap": "sen",
+    "isaret": "tabii",
+    "istek": "cesaretle ustalık göstermek"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "bildirme"
+  ],
+  "id": "bakici-bildirme",
+  "input": {
+   "dil": "tr",
+   "arketip": "bakici",
+   "yuva": "bildirme"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "arketip": "bakici",
+    "durum": "kesin",
+    "hitap": "siz",
+    "isaret": "peki",
+    "istek": "başkasını korumak"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "dil-kapsam-disi"
+  ],
+  "id": "en",
+  "input": {
+   "dil": "en",
+   "arketip": "bilge",
+   "yuva": "emir"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "bilmiyorum",
+    "neden": "dil-kapsam-disi"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "id": "gecersiz",
+  "input": {
+   "dil": "tr",
+   "arketip": "jung",
+   "yuva": "emir"
+  },
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2
+ }
+]
