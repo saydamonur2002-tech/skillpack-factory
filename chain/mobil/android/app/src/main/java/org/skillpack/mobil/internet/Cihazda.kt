@@ -30,9 +30,9 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * Sunucuya ulaşılamadığında (telefonda) mesaj cihazda karşılanır: mesajın ilk sözcüğü paketin 6 katmanlı kaynak
+ * Sunucuya ulaşılamadığında (telefonda) mesaj cihazda karşılanır: hafızada olmayan ilk sözcük paketin 6 katmanlı kaynak
  * listesiyle internetten eşlenir. 1-5. katmanda bulunmazsa 6. katman genel internettir: sözcük, Google aramasıyla
- * genel internette açılacak bir bağlantı olarak verilir (gündelik). Sözcük seçimi (ilk sözcük) prototipin kararıdır.
+ * genel internette açılacak bir bağlantı olarak verilir (gündelik).
  */
 object Cihazda {
     private const val SURE_MS = 8000
@@ -44,7 +44,7 @@ object Cihazda {
                 b.instanceFollowRedirects = false
                 b.connectTimeout = SURE_MS
                 b.readTimeout = SURE_MS
-                b.setRequestProperty("User-Agent", "skillpack-dil-internet-esle/0.1.0")
+                b.setRequestProperty("User-Agent", "skillpack-dil-internet-esle/0.2.0")
                 val kod = b.responseCode
                 if (kod != 200) return@Getirici kod to ByteArray(0)
                 val cikis = ByteArrayOutputStream()
@@ -65,27 +65,43 @@ object Cihazda {
         }
     }
 
-    /** Mesajın ilk sözcüğü: küçük harf, baştaki ve sondaki harf/rakam dışı işaretler atılır, en çok 64 kod noktası. */
-    fun sozcuk(mesaj: String): String? = mesaj.split(Regex("\\s+"))
-        .map { it.lowercase(Locale.ROOT).trim { c -> !c.isLetterOrDigit() } }
-        .firstOrNull { it.isNotEmpty() && it.none { c -> c in " /?#&" } }
-        ?.let { s -> if (s.codePointCount(0, s.length) > 64) s.substring(0, s.offsetByCodePoints(0, 64)) else s }
+    /** Mesajın sözcükleri: boşlukla bölünür, Türkçe küçük harf, baştaki ve sondaki harf/rakam dışı işaretler atılır. */
+    fun sozcukler(mesaj: String): List<String> = mesaj.split(Regex("\\s+"))
+        .map { it.lowercase(Locale.forLanguageTag("tr")).trim { c -> !c.isLetterOrDigit() } }
+        .filter { it.isNotEmpty() && it.none { c -> c in " /?#&" } }
+        .map { s -> if (s.codePointCount(0, s.length) > 64) s.substring(0, s.offsetByCodePoints(0, 64)) else s }
 
+    /**
+     * Sunucudaki lk ve ie adımlarının sırası: sözcükler önce cihazdaki Leibniz hafızasında aranır; hafızada olmayan ilk
+     * sözcük internetten eşlenir. Hepsi hafızadaysa internete çıkılmaz.
+     */
     suspend fun cevap(context: Context, mesaj: String): String = withContext(Dispatchers.IO) {
-        val s = sozcuk(mesaj) ?: return@withContext "Bilmiyorum: mesajda sözcük yok."
+        val sozler = sozcukler(mesaj)
+        if (sozler.isEmpty()) return@withContext "Bilmiyorum: mesajda sözcük yok."
+        val hafiza = Hafiza.yukle(context)
+        val bilinen = sozler.filter { it in hafiza }
+        val ilkYok = sozler.firstOrNull { it !in hafiza }
+        val satirlar = bilinen.distinct().map { w ->
+            val k = hafiza.getValue(w).distinctBy { it.dil to it.kume }
+            "$w: hafızada var (" + k.joinToString("; ") { "Leibniz ${it.dil}, küme ${it.kume}, koordinat ${it.koordinat ?: "yok"}" } + ")"
+        }
+        if (ilkYok == null) return@withContext satirlar.joinToString("\n")
         val liste = context.assets.open("internet-esle/kaynak-katmanlari.txt").use {
             InternetEsle.kaynaklariOku(it.readBytes().toString(Charsets.UTF_8))
         }
-        metin(InternetEsle.ara(s, null, liste, getirici))
+        (satirlar + "$ilkYok: hafızada yok, internetten eşlendi." + metin(InternetEsle.ara(ilkYok, null, liste, getirici), liste))
+            .joinToString("\n")
     }
 
-    fun metin(sonuc: JsonObject): String {
+    /** liste: aramaya verilen satırlar (dil süzülmeden); denenen dizisi bu sırayla gider, satırın dili oradan okunur. */
+    fun metin(sonuc: JsonObject, liste: List<InternetEsle.Satir>): String {
         val s = sonuc.getValue("sozcuk").jsonPrimitive.content
         val durum = sonuc.getValue("durum").jsonPrimitive.content
-        val denenen = sonuc.getValue("denenen").jsonArray.joinToString("\n") {
-            val o = it.jsonObject
-            "  katman ${o.getValue("katman").jsonPrimitive.content}: ${o.getValue("sonuc").jsonPrimitive.content}"
-        }
+        val denenen = sonuc.getValue("denenen").jsonArray.mapIndexed { i, e ->
+            val o = e.jsonObject
+            val dil = liste.getOrNull(i)?.dil ?: "?"
+            "  katman ${o.getValue("katman").jsonPrimitive.content} ($dil): ${o.getValue("sonuc").jsonPrimitive.content}"
+        }.joinToString("\n")
         if (durum != "bilmiyorum") {
             val katman = sonuc.getValue("katman").jsonPrimitive.content
             val adres = sonuc.getValue("kaynak").jsonObject.getValue("adres").jsonPrimitive.content

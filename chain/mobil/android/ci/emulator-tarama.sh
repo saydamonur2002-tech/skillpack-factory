@@ -11,15 +11,17 @@ adb logcat -c
 adb shell am start -W -n org.skillpack.mobil/.NavActivity
 sleep 5; adb exec-out screencap -p > tarama/1-acilis.png
 
-ekran; g=$(orta 'text="Send a message"'); echo "giriş alanı: $g"; adb shell input tap $g; sleep 1
-adb shell input text "zephyr%sne%sdemek"; sleep 1
-ekran; d=$(orta 'content-desc="Send"'); [ -n "$d" ] || d=$(orta 'text="Send"')
-echo "ekrandaki düğme adları:"; grep -o 'content-desc="[^"]*"' tarama/ekran.xml | grep -v 'content-desc=""' | sort -u
-if [ -n "$d" ]; then echo "gönder: $d"; adb shell input tap $d; else echo "gönder düğmesi yok, klavyenin Gönder tuşu"; adb shell input keyevent 66; fi
-sleep 20
+gonder() {
+  ekran; g=$(orta 'text="Send a message"'); [ -n "$g" ] || g=$(orta 'content-desc="Text input"'); adb shell input tap $g; sleep 1
+  adb shell input text "$1"; sleep 1
+  ekran; d=$(orta 'content-desc="Send"'); if [ -n "$d" ]; then adb shell input tap $d; else adb shell input keyevent 66; fi
+  sleep 25
+}
+gonder "merhaba"
+gonder "zephyr%sne%sdemek"
 adb exec-out screencap -p > tarama/2-mesaj.png
 ekran; cp tarama/ekran.xml tarama/2-mesaj.xml
-echo "== mesajdan sonra ekrandaki metinler"; grep -o 'text="[^"]*"' tarama/2-mesaj.xml | grep -v 'text=""'
+echo "== mesajlardan sonra ekrandaki metinler"; grep -o 'text="[^"]*"' tarama/2-mesaj.xml | grep -v 'text=""'
 
 adb shell monkey -p org.skillpack.mobil -s 42 --throttle 100 --pct-syskeys 0 -v 500 > tarama/monkey.txt 2>&1 || true
 sleep 2; adb exec-out screencap -p > tarama/3-monkey-sonrasi.png

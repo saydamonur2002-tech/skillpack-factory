@@ -27,13 +27,13 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 /**
- * Cihazda koşan internet eşleme: skillpack-dil-internet-esle 0.1.0'ın (tool/main.py, islev_cagri) işlevi, aynı
+ * Cihazda koşan internet eşleme: skillpack-dil-internet-esle 0.2.0'ın (tool/main.py, islev_cagri) işlevi, aynı
  * girdi ve aynı çıktı biçimiyle. Kaynak listesi paketin kendi assets/kaynak-katmanlari.txt dosyasıdır; uygulama onu
  * değiştirmeden assets klasöründe taşır. Satırlar önce katmana, aynı katmanda dosyadaki sıraya göre denenir; bulunan
  * ilk kayıt kullanılır. Okuyucusu "-" olan satır ağa çıkmadan "okuyucu-yok" olarak geçilir.
  */
 object InternetEsle {
-    const val AZAMI_GOVDE = 200_000
+    const val AZAMI_GOVDE = 8_388_608 // paket 0.2.0
     const val SATIR_SINIRI = 2048
     const val HAM_SINIRI = 60_000
     private val GUVEN = setOf("kesin", "zanni", "gundelik")

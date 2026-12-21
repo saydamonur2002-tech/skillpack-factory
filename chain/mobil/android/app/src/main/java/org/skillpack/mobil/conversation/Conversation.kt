@@ -125,7 +125,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.skillpack.mobil.FunctionalityNotAvailablePopup
 import org.skillpack.mobil.R
 import org.skillpack.mobil.blur.backdropBlur
 import org.skillpack.mobil.components.SkillpackAppBar
@@ -157,7 +156,8 @@ fun ConversationContent(
     onMessageLikeToggled: (messageId: String) -> Unit = { },
 ) {
     val authorMe = stringResource(R.string.author_me)
-    val timeNow = stringResource(id = R.string.now)
+    // Mesajın saati gönderildiği anki saat (telefonun saat ve dil ayarıyla).
+    val timeNow = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date())
 
     val scrollState = rememberLazyListState()
     val topBarState = rememberTopAppBarState()
@@ -357,10 +357,6 @@ fun ChannelNameBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     onNavIconPressed: () -> Unit = { },
 ) {
-    var functionalityNotAvailablePopupShown by remember { mutableStateOf(false) }
-    if (functionalityNotAvailablePopupShown) {
-        FunctionalityNotAvailablePopup { functionalityNotAvailablePopupShown = false }
-    }
     SkillpackAppBar(
         modifier = modifier
             .backdropBlur(
@@ -378,81 +374,16 @@ fun ChannelNameBar(
         navigationIcon = {},
         title = {
             val navDrawerDescription = stringResource(R.string.navigation_drawer_open)
-            Surface(
-                onClick = onNavIconPressed,
-                modifier = Modifier.semantics {
-                    contentDescription = navDrawerDescription
-                },
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
-                    Text(
-                        text = channelName.removePrefix("#"),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy((-4).dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_baseline_person_24),
-                            contentDescription = "Ben",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clip(CircleShape)
-                                .border(1.dp, MaterialTheme.colorScheme.surface, CircleShape),
-                        )
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_baseline_person_24),
-                            contentDescription = "Skillpack",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .clip(CircleShape)
-                                .border(1.dp, MaterialTheme.colorScheme.surface, CircleShape),
-                        )
-                    }
-                }
-            }
-        },
-        actions = {
-            FilledIconButton(
-                onClick = { functionalityNotAvailablePopupShown = true },
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                modifier = Modifier.size(40.dp),
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_search),
-                    contentDescription = stringResource(id = R.string.search),
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            FilledIconButton(
-                onClick = { functionalityNotAvailablePopupShown = true },
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                modifier = Modifier.size(40.dp),
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_info),
-                    contentDescription = stringResource(id = R.string.info),
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = channelName.removePrefix("#").replaceFirstChar { it.uppercase() },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .clickable(onClick = onNavIconPressed)
+                    .semantics { contentDescription = navDrawerDescription }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
         },
     )
 }
@@ -488,14 +419,10 @@ fun Messages(
                 val isFirstMessageByAuthor = prevAuthor != content.author
                 val isLastMessageByAuthor = nextAuthor != content.author
 
-                // Hardcode day dividers for simplicity
+                // Sohbetin başında bugünün tarihi (telefonun dil ayarıyla).
                 if (index == messages.size - 1) {
-                    item(key = "header_20_aug", contentType = "header") {
-                        DayHeader("20 Aug")
-                    }
-                } else if (index == 2) {
-                    item(key = "header_today", contentType = "header") {
-                        DayHeader("Today")
+                    item(key = "header_bugun", contentType = "header") {
+                        DayHeader(java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date()))
                     }
                 }
 
@@ -552,80 +479,23 @@ fun Message(
     onVideoClick: (videoUri: String, messageText: String) -> Unit = { _, _ -> },
     onLikeToggled: (messageId: String) -> Unit = {},
 ) {
-    val borderColor = if (isUserMe) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.tertiary
+    // Sade sohbet düzeni: avatar ve ad yok; kullanıcının mesajı sağda balon, cevap solda balonsuz, tam genişlik.
+    val spaceBetweenAuthorsModifier = if (isLastMessageByAuthor) Modifier.padding(top = 12.dp) else Modifier
+    Row(modifier = spaceBetweenAuthorsModifier.fillMaxWidth()) {
+        if (isUserMe) Spacer(modifier = Modifier.width(48.dp))
+        AuthorAndTextMessage(
+            msg = msg,
+            isUserMe = isUserMe,
+            isFirstMessageByAuthor = isFirstMessageByAuthor,
+            isLastMessageByAuthor = isLastMessageByAuthor,
+            authorClicked = onAuthorClick,
+            onVideoClick = onVideoClick,
+            onLikeToggled = onLikeToggled,
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .weight(1f),
+        )
     }
-
-    val spaceBetweenAuthorsModifier = if (isLastMessageByAuthor) Modifier.padding(top = 8.dp) else Modifier
-    Column(modifier = spaceBetweenAuthorsModifier.fillMaxWidth()) {
-        if (!isUserMe && isLastMessageByAuthor) {
-            AuthorNameTimestamp(
-                msg = msg,
-                onAuthorClick = onAuthorClick,
-                modifier = Modifier.padding(start = 16.dp, bottom = 6.dp),
-            )
-        }
-        Row(modifier = Modifier.fillMaxWidth()) {
-            if (!isUserMe) {
-                if (isLastMessageByAuthor) {
-                    AuthorAvatar(
-                        authorImage = msg.authorImage,
-                        authorName = msg.author,
-                        borderColor = borderColor,
-                        onAuthorClick = onAuthorClick,
-                    )
-                } else {
-                    Spacer(modifier = Modifier.width(74.dp))
-                }
-            }
-            AuthorAndTextMessage(
-                msg = msg,
-                isUserMe = isUserMe,
-                isFirstMessageByAuthor = isFirstMessageByAuthor,
-                isLastMessageByAuthor = isLastMessageByAuthor,
-                authorClicked = onAuthorClick,
-                onVideoClick = onVideoClick,
-                onLikeToggled = onLikeToggled,
-                modifier = Modifier
-                    .padding(
-                        start = if (isUserMe) 16.dp else 0.dp,
-                        end = if (isUserMe) 0.dp else 16.dp,
-                    )
-                    .weight(1f),
-            )
-            if (isUserMe) {
-                if (isLastMessageByAuthor) {
-                    AuthorAvatar(
-                        authorImage = msg.authorImage,
-                        authorName = msg.author,
-                        borderColor = borderColor,
-                        onAuthorClick = onAuthorClick,
-                    )
-                } else {
-                    Spacer(modifier = Modifier.width(74.dp))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RowScope.AuthorAvatar(authorImage: Int, authorName: String, borderColor: Color, onAuthorClick: (String) -> Unit) {
-    Image(
-        modifier = Modifier
-            .clickable(onClick = { onAuthorClick(authorName) })
-            .padding(horizontal = 16.dp)
-            .size(42.dp)
-            .border(2.dp, borderColor, CircleShape)
-            .border(3.dp, MaterialTheme.colorScheme.surface, CircleShape)
-            .clip(CircleShape)
-            .align(Alignment.Top),
-        painter = painterResource(id = authorImage),
-        contentScale = ContentScale.Crop,
-        contentDescription = null,
-    )
 }
 
 @Composable
@@ -660,38 +530,8 @@ fun AuthorAndTextMessage(
     }
 }
 
-@Composable
-private fun AuthorNameTimestamp(msg: Message, modifier: Modifier = Modifier, onAuthorClick: (String) -> Unit = {}) {
-    // Author name + timestamp pill badge
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
-            .clickable { onAuthorClick(msg.author) }
-            .semantics(mergeDescendants = true) {},
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = msg.author,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = msg.timestamp,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-        }
-    }
-}
-
-private val ChatBubbleShapeOthers = RoundedCornerShape(4.dp, 20.dp, 20.dp, 20.dp)
-private val ChatBubbleShapeMe = RoundedCornerShape(20.dp, 4.dp, 20.dp, 20.dp)
+private val ChatBubbleShapeOthers = RoundedCornerShape(0.dp)
+private val ChatBubbleShapeMe = RoundedCornerShape(20.dp)
 
 @Composable
 fun DayHeader(dayString: String) {
@@ -737,9 +577,9 @@ fun ChatItemBubble(
     val heartMeshPainter = if (isLiked) rememberHeartReactionMeshGradientPainter() else null
 
     val backgroundBubbleColor = if (isUserMe) {
-        MaterialTheme.colorScheme.inversePrimary
+        MaterialTheme.colorScheme.surfaceContainerHighest
     } else {
-        MaterialTheme.colorScheme.primaryContainer
+        Color.Transparent
     }
     val bubbleShape = if (isUserMe) ChatBubbleShapeMe else ChatBubbleShapeOthers
     val bubbleBorder = if (isLiked) {
