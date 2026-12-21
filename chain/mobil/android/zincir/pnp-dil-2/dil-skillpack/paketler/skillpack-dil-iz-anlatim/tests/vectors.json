@@ -1,0 +1,151 @@
+[
+ {
+  "case": "typical",
+  "covers": [
+   "tam"
+  ],
+  "id": "tam",
+  "input": {
+   "adimlar": [
+    {
+     "sira": 1,
+     "paket": "skillpack-dil-selamlama",
+     "tanim": "tümcenin selamlaşma olup olmadığını bulur."
+    },
+    {
+     "sira": 4,
+     "paket": "skillpack-dil-tumce-dizme",
+     "tanim": "verilen öğeleri dilin öğe sırasına dizmek.",
+     "kaynaklar": [
+      2,
+      3
+     ]
+    }
+   ],
+   "yuklem": "çalıştı"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "onermeler": [
+     {
+      "kaynaklar": [],
+      "paket": "skillpack-dil-selamlama",
+      "sira": 1,
+      "siralar": [
+       1
+      ],
+      "tumce": "1. adımda skillpack-dil-selamlama çalıştı: «tümcenin selamlaşma olup olmadığını bulur.»"
+     },
+     {
+      "kaynaklar": [
+       2,
+       3
+      ],
+      "paket": "skillpack-dil-tumce-dizme",
+      "sira": 4,
+      "siralar": [
+       4
+      ],
+      "tumce": "4. adımda skillpack-dil-tumce-dizme çalıştı (4. adımda 2. ve 3. adımların çıktısı girdi oldu): «verilen öğeleri dilin öğe sırasına dizmek.»"
+     }
+    ],
+    "tanimsiz": []
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "tanimsiz-adim"
+  ],
+  "id": "tanimsiz",
+  "input": {
+   "adimlar": [
+    {
+     "sira": 1,
+     "paket": "a",
+     "tanim": null
+    },
+    {
+     "sira": 2,
+     "paket": "b",
+     "tanim": "x."
+    },
+    {
+     "sira": 3,
+     "paket": "b",
+     "tanim": "x."
+    }
+   ],
+   "yuklem": "çalıştı"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "onermeler": [
+     {
+      "kaynaklar": [],
+      "paket": "b",
+      "sira": 2,
+      "siralar": [
+       2,
+       3
+      ],
+      "tumce": "2. ve 3. adımlarda b çalıştı: «x.»"
+     }
+    ],
+    "tanimsiz": [
+     "a"
+    ]
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "adim-yok"
+  ],
+  "id": "bos",
+  "input": {
+   "adimlar": [],
+   "yuklem": "çalıştı"
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "bilmiyorum",
+    "neden": "adim-yok",
+    "tanimsiz": []
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "id": "gecersiz",
+  "input": {
+   "adimlar": [
+    {
+     "paket": "a"
+    }
+   ],
+   "yuklem": "x"
+  },
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2
+ }
+]

@@ -1,0 +1,97 @@
+[
+ {
+  "case": "typical",
+  "covers": [
+   "oznel-olumsuz"
+  ],
+  "id": "olumsuz",
+  "input": {
+   "oznel": {
+    "durum": "kesin",
+    "ifade": "yoruldum",
+    "nedensellik_disi": true,
+    "oneri": "Dinlenmeye zaman ayırmak ve güvendiğin biriyle konuşmak iyi gelebilir. Bu durum sürerse bir sağlık uzmanına danışmak yararlı olur.",
+    "oneri_turu": "saglik-onerisi",
+    "yon": "olumsuz"
+   }
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "karsilik": "oznel-oneri",
+    "persona_yuvasi": null,
+    "tumce": "Dinlenmeye zaman ayırmak ve güvendiğin biriyle konuşmak iyi gelebilir. Bu durum sürerse bir sağlık uzmanına danışmak yararlı olur.",
+    "yon": "olumsuz"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "oznel-degil"
+  ],
+  "id": "oznel-degil",
+  "input": {
+   "oznel": {
+    "durum": "bilmiyorum"
+   }
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "karsilik": "onay-isareti",
+    "persona_yuvasi": "bildirme",
+    "tumce": null
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "oznel-olumlu"
+  ],
+  "id": "olumlu",
+  "input": {
+   "oznel": {
+    "durum": "kesin",
+    "ifade": "mutluyum",
+    "nedensellik_disi": true,
+    "oneri": "x",
+    "yon": "olumlu"
+   }
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "durum": "kesin",
+    "karsilik": "oznel-oneri",
+    "persona_yuvasi": null,
+    "tumce": "x",
+    "yon": "olumlu"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "id": "gecersiz",
+  "input": {
+   "oznel": "x"
+  },
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2
+ }
+]

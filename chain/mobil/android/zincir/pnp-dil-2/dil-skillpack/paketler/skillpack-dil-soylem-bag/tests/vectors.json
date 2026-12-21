@@ -1,0 +1,157 @@
+[
+ {
+  "case": "typical",
+  "covers": [
+   "zamansal",
+   "ilk-adim"
+  ],
+  "id": "zamansal",
+  "input": {
+   "adimlar": [
+    {
+     "sira": 1,
+     "kaynaklar": []
+    },
+    {
+     "sira": 2,
+     "kaynaklar": []
+    }
+   ]
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "baglar": [
+     {
+      "bag": null,
+      "iliski": "zamansal",
+      "kaynaklar": [],
+      "sira": 1
+     },
+     {
+      "bag": "Ardından",
+      "iliski": "zamansal",
+      "kaynaklar": [],
+      "sira": 2
+     }
+    ],
+    "durum": "kesin"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "veri"
+  ],
+  "id": "veri",
+  "input": {
+   "adimlar": [
+    {
+     "sira": 1
+    },
+    {
+     "sira": 2,
+     "kaynaklar": [
+      1
+     ]
+    }
+   ]
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "baglar": [
+     {
+      "bag": null,
+      "iliski": "zamansal",
+      "kaynaklar": [],
+      "sira": 1
+     },
+     {
+      "bag": "Ardından",
+      "iliski": "veri",
+      "kaynaklar": [
+       1
+      ],
+      "sira": 2
+     }
+    ],
+    "durum": "kesin"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "nedensel"
+  ],
+  "id": "nedensel",
+  "input": {
+   "adimlar": [
+    {
+     "sira": 1
+    },
+    {
+     "sira": 2,
+     "kanit": "nedensel"
+    },
+    {
+     "sira": 3,
+     "kanit": "cikarim"
+    }
+   ]
+  },
+  "expected": {
+   "ok": true,
+   "result": {
+    "baglar": [
+     {
+      "bag": null,
+      "iliski": "zamansal",
+      "kaynaklar": [],
+      "sira": 1
+     },
+     {
+      "bag": "Bu yüzden",
+      "iliski": "nedensel",
+      "kaynaklar": [],
+      "sira": 2
+     },
+     {
+      "bag": "Dolayısıyla",
+      "iliski": "cikarim",
+      "kaynaklar": [],
+      "sira": 3
+     }
+    ],
+    "durum": "kesin"
+   }
+  },
+  "expected_exit": 0
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "id": "gecersiz",
+  "input": {
+   "adimlar": [
+    {
+     "kaynaklar": []
+    }
+   ]
+  },
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2
+ }
+]

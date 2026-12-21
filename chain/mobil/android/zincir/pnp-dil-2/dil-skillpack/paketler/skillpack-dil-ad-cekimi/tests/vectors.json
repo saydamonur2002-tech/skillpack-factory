@@ -1,0 +1,14 @@
+[
+ {"case":"typical","covers":["uyum-cogul-hal"],"expected":{"ok":true,"result":{"durum":"kesin","sozcuk":"evlerde","ekler":[{"ad":"cogul","ek":"ler"},{"ad":"bulunma","ek":"de"}]}},"expected_exit":0,"id":"evlerde","input":{"dil":"tr","kok":"ev","ekler":["cogul","bulunma"]}},
+ {"case":"edge","covers":["yumusama"],"expected":{"ok":true,"result":{"durum":"kesin","sozcuk":"kitabı","ekler":[{"ad":"belirtme","ek":"ı"}]}},"expected_exit":0,"id":"kitabi","input":{"dil":"tr","kok":"kitap","ekler":["belirtme"]}},
+ {"case":"edge","covers":["yumusama"],"expected":{"ok":true,"result":{"durum":"kesin","sozcuk":"ağacı","ekler":[{"ad":"iyelik_3t","ek":"ı"}]}},"expected_exit":0,"id":"agaci","input":{"dil":"tr","kok":"ağaç","ekler":["iyelik_3t"]}},
+ {"case":"edge","covers":["benzesme"],"expected":{"ok":true,"result":{"durum":"kesin","sozcuk":"kitaplardan","ekler":[{"ad":"cogul","ek":"lar"},{"ad":"ayrilma","ek":"dan"}]}},"expected_exit":0,"id":"kitaplardan","input":{"dil":"tr","kok":"kitap","ekler":["cogul","ayrilma"]}},
+ {"case":"edge","covers":["benzesme"],"expected":{"ok":true,"result":{"durum":"kesin","sozcuk":"kitapta","ekler":[{"ad":"bulunma","ek":"ta"}]}},"expected_exit":0,"id":"kitapta","input":{"dil":"tr","kok":"kitap","ekler":["bulunma"]}},
+ {"case":"edge","covers":["s-n-kaynastirma"],"expected":{"ok":true,"result":{"durum":"kesin","sozcuk":"kedisinde","ekler":[{"ad":"iyelik_3t","ek":"si"},{"ad":"bulunma","ek":"nde"}]}},"expected_exit":0,"id":"kedisinde","input":{"dil":"tr","kok":"kedi","ekler":["iyelik_3t","bulunma"]}},
+ {"case":"edge","covers":["s-n-kaynastirma"],"expected":{"ok":true,"result":{"durum":"kesin","sozcuk":"kedinin","ekler":[{"ad":"tamlayan","ek":"nin"}]}},"expected_exit":0,"id":"kedinin","input":{"dil":"tr","kok":"kedi","ekler":["tamlayan"]}},
+ {"case":"edge","covers":["en-cogul"],"expected":{"ok":true,"result":{"durum":"kesin","sozcuk":"boxes","ekler":[{"ad":"cogul","ek":"es"}]}},"expected_exit":0,"id":"boxes","input":{"dil":"en","kok":"box","ekler":["cogul"]}},
+ {"case":"edge","covers":["en-cogul"],"expected":{"ok":true,"result":{"durum":"kesin","sozcuk":"cities","ekler":[{"ad":"cogul","ek":"ies"}]}},"expected_exit":0,"id":"cities","input":{"dil":"en","kok":"city","ekler":["cogul"]}},
+ {"case":"edge","covers":["bilmiyorum"],"expected":{"ok":true,"result":{"durum":"bilmiyorum","neden":"unlu-yok"}},"expected_exit":0,"id":"unlusuz","input":{"dil":"tr","kok":"krş","ekler":["cogul"]}},
+ {"case":"invalid","covers":["gecersiz"],"expected":{"ok":false,"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."}},"expected_exit":2,"id":"en-hal","input":{"dil":"en","kok":"book","ekler":["belirtme"]}},
+ {"case":"invalid","covers":["gecersiz"],"expected":{"ok":false,"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."}},"expected_exit":2,"id":"sira-bozuk","input":{"dil":"tr","kok":"ev","ekler":["bulunma","cogul"]}}
+]

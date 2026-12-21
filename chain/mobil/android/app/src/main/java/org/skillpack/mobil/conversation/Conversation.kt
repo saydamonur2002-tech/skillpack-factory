@@ -19,7 +19,7 @@
 package org.skillpack.mobil.conversation
 
 import org.skillpack.mobil.divkit.DivKitCevap
-import org.skillpack.mobil.internet.Cihazda
+import org.skillpack.mobil.zincir.Zincir
 import org.skillpack.mobil.sunucu.SkillpackSunucu
 import android.content.ClipDescription
 import androidx.compose.animation.AnimatedVisibility
@@ -164,6 +164,10 @@ fun ConversationContent(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topBarState)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    // Tam zincir ilk açılışta telefona açılır (bir kez, arka planda).
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        runCatching { Zincir.hazirla(context) }
+    }
 
     var background by remember {
         mutableStateOf(Color.Transparent)
@@ -238,7 +242,7 @@ fun ConversationContent(
                             ),
                         )
                         // Mesaj dil katmanına gider; zinciri dil katmanı seçer, cevap K/Z/B etiketli DivKit belgesi döner.
-                        // Sunucuya ulaşılamazsa (telefonda) mesaj cihazda internetten eşlenir; 6. katman genel internettir.
+                        // Sunucuya ulaşılamazsa (telefonda) mesaj telefondaki tam zincirde koşar (bagla.sh --sohbet).
                         scope.launch {
                             val cevap = try {
                                 Message(
@@ -249,9 +253,9 @@ fun ConversationContent(
                                 )
                             } catch (e: Exception) {
                                 val metin = try {
-                                    Cihazda.cevap(context, annotatedContent.text)
+                                    Zincir.metin(Zincir.tur(context, annotatedContent.text))
                                 } catch (e2: Exception) {
-                                    "Cevap kurulamadı: ${e2.message}"
+                                    "Zincir koşamadı: ${e2.message}"
                                 }
                                 Message("Skillpack", metin, timeNow)
                             }

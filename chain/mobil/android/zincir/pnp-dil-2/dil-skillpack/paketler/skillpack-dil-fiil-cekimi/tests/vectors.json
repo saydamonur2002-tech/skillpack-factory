@@ -1,0 +1,16 @@
+[
+ {"case":"typical","covers":["tr-simdiki-yumusama"],"expected":{"ok":true,"result":{"durum":"kesin","cekim":"gidiyorum"}},"expected_exit":0,"id":"gidiyorum","input":{"dil":"tr","fiil":"gitmek","zaman":"simdiki","kisi":"1t","olumsuz":false}},
+ {"case":"edge","covers":["tr-gelecek-yumusama"],"expected":{"ok":true,"result":{"durum":"kesin","cekim":"geleceğim"}},"expected_exit":0,"id":"gelecegim","input":{"dil":"tr","fiil":"gelmek","zaman":"gelecek","kisi":"1t","olumsuz":false}},
+ {"case":"edge","covers":["tr-genis-olumsuz"],"expected":{"ok":true,"result":{"durum":"kesin","cekim":"gelmez"}},"expected_exit":0,"id":"gelmez","input":{"dil":"tr","fiil":"gelmek","zaman":"genis","kisi":"3t","olumsuz":true}},
+ {"case":"edge","covers":["tr-genis-olumsuz"],"expected":{"ok":true,"result":{"durum":"kesin","cekim":"gelmeyiz"}},"expected_exit":0,"id":"gelmeyiz","input":{"dil":"tr","fiil":"gelmek","zaman":"genis","kisi":"1c","olumsuz":true}},
+ {"case":"edge","covers":["tr-genis-ar"],"expected":{"ok":true,"result":{"durum":"kesin","cekim":"giderim"}},"expected_exit":0,"id":"giderim","input":{"dil":"tr","fiil":"gitmek","zaman":"genis","kisi":"1t","olumsuz":false}},
+ {"case":"edge","covers":["tr-daralma"],"expected":{"ok":true,"result":{"durum":"kesin","cekim":"anlıyorlar"}},"expected_exit":0,"id":"anliyorlar","input":{"dil":"tr","fiil":"anlamak","zaman":"simdiki","kisi":"3c","olumsuz":false}},
+ {"case":"edge","covers":["tr-gecmis-olumsuz"],"expected":{"ok":true,"result":{"durum":"kesin","cekim":"okumadınız"}},"expected_exit":0,"id":"okumadiniz","input":{"dil":"tr","fiil":"okumak","zaman":"gecmis","kisi":"2c","olumsuz":true}},
+ {"case":"edge","covers":["en-hafiza"],"expected":{"ok":true,"result":{"durum":"kesin","cekim":"he goes"}},"expected_exit":0,"id":"he-goes","input":{"dil":"en","fiil":"go","zaman":"genis","kisi":"3t","olumsuz":false}},
+ {"case":"edge","covers":["en-hafiza"],"expected":{"ok":true,"result":{"durum":"kesin","cekim":"they wrote"}},"expected_exit":0,"id":"they-wrote","input":{"dil":"en","fiil":"write","zaman":"gecmis","kisi":"3c","olumsuz":false}},
+ {"case":"edge","covers":["en-olumsuz"],"expected":{"ok":true,"result":{"durum":"kesin","cekim":"I did not go"}},"expected_exit":0,"id":"did-not-go","input":{"dil":"en","fiil":"go","zaman":"gecmis","kisi":"1t","olumsuz":true}},
+ {"case":"edge","covers":["en-duzenli"],"expected":{"ok":true,"result":{"durum":"kesin","cekim":"I am talking"}},"expected_exit":0,"id":"am-talking","input":{"dil":"en","fiil":"talk","zaman":"simdiki","kisi":"1t","olumsuz":false}},
+ {"case":"edge","covers":["en-olumsuz"],"expected":{"ok":true,"result":{"durum":"kesin","cekim":"he does not read"}},"expected_exit":0,"id":"does-not-read","input":{"dil":"en","fiil":"read","zaman":"genis","kisi":"3t","olumsuz":true}},
+ {"case":"edge","covers":["bilmiyorum"],"expected":{"ok":true,"result":{"durum":"bilmiyorum","neden":"fiil-hafizada-yok"}},"expected_exit":0,"id":"work","input":{"dil":"en","fiil":"work","zaman":"genis","kisi":"1t","olumsuz":false}},
+ {"case":"invalid","covers":["gecersiz"],"expected":{"ok":false,"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."}},"expected_exit":2,"id":"mastarsiz","input":{"dil":"tr","fiil":"gel","zaman":"genis","kisi":"1t","olumsuz":false}}
+]

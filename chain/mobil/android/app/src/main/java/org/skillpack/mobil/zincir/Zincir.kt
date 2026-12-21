@@ -1,0 +1,209 @@
+/*
+ * Copyright 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.skillpack.mobil.zincir
+
+import android.content.Context
+import android.os.Build
+import android.system.Os
+import java.io.BufferedInputStream
+import java.io.File
+import java.io.InputStream
+import java.util.zip.GZIPInputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+/**
+ * Telefonda tam zincir: pnp-dil-2 (dil-skillpack: paketler, eşleştirici, zincir doğrulayıcı, bagla.sh, sohbet planı;
+ * Leibniz kümeleri ve okuyucusu) APK'nın assets/zincir.tar.gz dosyasında, paketlere dokunulmadan. İlk açılışta
+ * uygulamanın klasörüne açılır; her mesaj, sunucudaki gibi `sh bagla.sh --sohbet <oturum> - <mesaj>` ile koşar.
+ * Uygulamanın eklediği yalnız çalışma ortamıdır (assets/ortam/<abi>/python.tar.gz ve jniLibs): Python 3.13.18,
+ * jq 1.7 ve Leibniz okuyucusu sor_leibniz, Android için derlenmiş. sh ve küçük araçlar (sed, sha256sum, …)
+ * telefonun kendi /system/bin araçlarıdır. Zincirde yalnız iki dosyadaki /home/user/pnp-dil-2 yolu telefondaki
+ * yolla değiştirilir (bag/leibniz-kimlik.sh, bag/sohbet-plani.json).
+ */
+object Zincir {
+    private const val SURUM = "2"
+    private val kilit = Mutex()
+
+    private fun kok(c: Context) = File(c.filesDir, "zincir")
+    private fun pnp(c: Context) = File(kok(c), "pnp-dil-2")
+
+    private fun abi(): String = Build.SUPPORTED_ABIS.first { it == "arm64-v8a" || it == "x86_64" }
+
+    fun hazirMi(c: Context) = File(kok(c), ".hazir").readTextOrNull() == SURUM
+
+    suspend fun hazirla(c: Context) = withContext(Dispatchers.IO) {
+        kilit.withLock {
+            if (hazirMi(c)) return@withLock
+            val k = kok(c)
+            k.deleteRecursively()
+            k.mkdirs()
+            c.assets.open("zincir.tar.gz").use { tarAc(it, k) }
+            c.assets.open("ortam/${abi()}/python.tar.gz").use { tarAc(it, File(k, "python")) }
+            val eski = "/home/user/pnp-dil-2"
+            val yeni = pnp(c).absolutePath
+            for (ad in listOf("dil-skillpack/bag/leibniz-kimlik.sh", "dil-skillpack/bag/sohbet-plani.json")) {
+                val f = File(pnp(c), ad)
+                f.writeText(f.readText(Charsets.UTF_8).replace(eski, yeni), Charsets.UTF_8)
+            }
+            val lib = c.applicationInfo.nativeLibraryDir
+            val bin = File(k, "bin").apply { mkdirs() }
+            Os.symlink("$lib/libpyexe.so", File(bin, "python3").path)
+            Os.symlink("$lib/libpyexe.so", File(bin, "python3.13").path)
+            Os.symlink("$lib/libjq.so", File(bin, "jq").path)
+            val okuyucu = File(k, "leibniz-cikti").apply { mkdirs() }
+            Os.symlink("$lib/libsor_leibniz.so", File(okuyucu, "sor_leibniz").path)
+            File(k, "tmp").mkdirs()
+            File(k, "oturum").mkdirs()
+            // Uygulama ve emülatör taraması (adb run-as) aynı ortamla koşsun diye ortam tek betikte.
+            File(k, "kos.sh").writeText(
+                """
+                |#!/system/bin/sh
+                |export PATH="${bin.path}:/system/bin"
+                |export PYTHONHOME="${k.path}/python"
+                |export LD_LIBRARY_PATH="$lib"
+                |export CIKTI="${okuyucu.path}"
+                |export TMPDIR="${k.path}/tmp"
+                |export HOME="${k.path}"
+                |export LC_ALL=C
+                |cd "${k.path}/oturum"
+                |exec sh "${pnp(c).path}/dil-skillpack/bag/bagla.sh" "${'$'}@"
+                |
+                """.trimMargin(),
+            )
+            File(k, ".hazir").writeText(SURUM)
+        }
+    }
+
+    /** Bir sohbet turu. Dönen: bagla.sh'in cevap JSON'u (stdout) ya da hata metni. */
+    suspend fun tur(c: Context, mesaj: String, persona: String = "-"): String = withContext(Dispatchers.IO) {
+        hazirla(c)
+        val k = kok(c)
+        val p = ProcessBuilder("/system/bin/sh", File(k, "kos.sh").path, "--sohbet", File(k, "oturum/s.json").path, persona, mesaj)
+            .directory(File(k, "oturum"))
+            .redirectError(File(k, "son-hata.txt"))
+            .start()
+        val cikti = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
+        val kod = p.waitFor()
+        if (kod != 0 || cikti.isBlank()) {
+            "Zincir çıkış $kod: " + File(k, "son-hata.txt").readTextOrNull().orEmpty().takeLast(1500)
+        } else {
+            cikti
+        }
+    }
+
+    /** Ekranda: cevabın tümcesi, türü, varsa kaynağı. */
+    fun metin(cikti: String): String = try {
+        val o = JSONObject(cikti.trim())
+        buildString {
+            append(o.optString("tumce", "(tümce yok)"))
+            append("\n\ntür: ").append(o.optString("tur"))
+            o.optJSONObject("kaynak")?.let { kaynak ->
+                append("\nkaynak: katman/seviye ")
+                append(kaynak.opt("katman") ?: kaynak.opt("seviye"))
+                append(", ").append(kaynak.optString("guven"))
+                append("\n").append(kaynak.optString("adres"))
+            }
+            append("\nçalışan paket: ").append(o.optJSONArray("iz")?.length() ?: 0)
+        }
+    } catch (e: Exception) {
+        cikti
+    }
+
+    private fun File.readTextOrNull() = if (exists()) readText(Charsets.UTF_8) else null
+
+    /** tar.gz açar: düz dosya, klasör, sembolik bağ; GNU uzun ad (L) ve ustar önek alanı. */
+    private fun tarAc(giris: InputStream, hedef: File) {
+        hedef.mkdirs()
+        val s = BufferedInputStream(GZIPInputStream(BufferedInputStream(giris, 1 shl 16), 1 shl 16), 1 shl 16)
+        val baslik = ByteArray(512)
+        var uzunAd: String? = null
+        while (true) {
+            if (!okuTam(s, baslik)) break
+            if (baslik.all { it.toInt() == 0 }) break
+            fun alan(bas: Int, boy: Int): String {
+                var son = bas
+                while (son < bas + boy && baslik[son].toInt() != 0) son++
+                return String(baslik, bas, son - bas, Charsets.UTF_8)
+            }
+            val boyut = alan(124, 12).trim().ifEmpty { "0" }.toLong(8)
+            val tur = baslik[156].toInt().toChar()
+            val onek = alan(345, 155)
+            var ad = uzunAd ?: (if (onek.isNotEmpty()) "$onek/" else "") + alan(0, 100)
+            uzunAd = null
+            val bag = alan(157, 100)
+            val dolgu = (512 - boyut % 512) % 512
+            if (tur == 'L') {
+                val b = ByteArray(boyut.toInt())
+                okuTam(s, b)
+                s.skipTam(dolgu)
+                uzunAd = String(b, Charsets.UTF_8).trimEnd('\u0000')
+                continue
+            }
+            ad = ad.removePrefix("./")
+            require(!ad.split('/').contains("..")) { "tar: $ad" }
+            val f = File(hedef, ad)
+            when (tur) {
+                '5' -> f.mkdirs()
+                '2' -> {
+                    f.parentFile?.mkdirs()
+                    f.delete()
+                    Os.symlink(bag, f.path)
+                }
+                '0', '\u0000' -> {
+                    f.parentFile?.mkdirs()
+                    f.outputStream().use { o ->
+                        var kalan = boyut
+                        val tampon = ByteArray(1 shl 16)
+                        while (kalan > 0) {
+                            val n = s.read(tampon, 0, minOf(tampon.size.toLong(), kalan).toInt())
+                            require(n > 0) { "tar kısa: $ad" }
+                            o.write(tampon, 0, n)
+                            kalan -= n
+                        }
+                    }
+                    s.skipTam(dolgu)
+                    continue
+                }
+            }
+            s.skipTam(boyut + dolgu)
+        }
+    }
+
+    private fun okuTam(s: InputStream, b: ByteArray): Boolean {
+        var o = 0
+        while (o < b.size) {
+            val n = s.read(b, o, b.size - o)
+            if (n < 0) return o > 0 && false
+            o += n
+        }
+        return true
+    }
+
+    private fun InputStream.skipTam(n: Long) {
+        var kalan = n
+        val t = ByteArray(8192)
+        while (kalan > 0) {
+            val r = read(t, 0, minOf(t.size.toLong(), kalan).toInt())
+            if (r < 0) break
+            kalan -= r
+        }
+    }
+}
