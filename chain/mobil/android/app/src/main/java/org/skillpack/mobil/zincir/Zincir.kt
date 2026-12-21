@@ -38,7 +38,7 @@ import org.json.JSONObject
  * yolla değiştirilir (bag/leibniz-kimlik.sh, bag/sohbet-plani.json).
  */
 object Zincir {
-    private const val SURUM = "3"
+    private const val SURUM = "4"
     private val kilit = Mutex()
 
     private fun kok(c: Context) = File(c.filesDir, "zincir")
@@ -90,9 +90,18 @@ object Zincir {
     suspend fun tur(c: Context, mesaj: String, persona: String = "-"): String = withContext(Dispatchers.IO) {
         hazirla(c)
         val k = kok(c)
-        val p = ProcessBuilder("/system/bin/sh", File(k, "kos.sh").path, "--sohbet", File(k, "oturum/s.json").path, persona, mesaj)
+        val pb = ProcessBuilder("/system/bin/sh", File(pnp(c), "dil-skillpack/bag/bagla.sh").path, "--sohbet", File(k, "oturum/s.json").path, persona, mesaj)
             .directory(File(k, "oturum"))
-            .start()
+        pb.environment().apply {
+            put("PATH", "${File(k, "bin").path}:/system/bin")
+            put("PYTHONHOME", File(k, "python").path)
+            put("LD_LIBRARY_PATH", c.applicationInfo.nativeLibraryDir)
+            put("CIKTI", File(k, "leibniz-cikti").path)
+            put("TMPDIR", File(k, "tmp").path)
+            put("HOME", k.path)
+            put("LC_ALL", "C")
+        }
+        val p = pb.start()
         // Hata akışı ayrı iş parçacığında dosyaya (ProcessBuilder.redirectError API 26 ister, en düşük 24).
         val hata = Thread { File(k, "son-hata.txt").outputStream().use { o -> p.errorStream.copyTo(o) } }.apply { start() }
         val cikti = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
