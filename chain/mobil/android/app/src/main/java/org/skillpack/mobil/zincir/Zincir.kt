@@ -38,7 +38,7 @@ import org.json.JSONObject
  * yolla değiştirilir (bag/leibniz-kimlik.sh, bag/sohbet-plani.json).
  */
 object Zincir {
-    private const val SURUM = "4"
+    private const val SURUM = "5"
     private val kilit = Mutex()
 
     private fun kok(c: Context) = File(c.filesDir, "zincir")
@@ -85,32 +85,41 @@ object Zincir {
         }
     }
 
-    /** Bir sohbet turu. Dönen: bagla.sh'in cevap JSON'u (stdout) ya da hata metni. */
+    /**
+     * Bir sohbet turu: arayüz yalnız eşleştiriciye bağlıdır. Sorgu, eski arayüzün eşleştirme tanımından
+     * (sunucu/dil-aktarma.json "eslestirme") gelir: her yuva için aynı sorgu, çıktı etiketi yuvanınki. Eşleştirici
+     * paket kendi giriş noktasıyla (python3 -B tool/main.py) çalışır; stdout ekrana olduğu gibi gelir.
+     */
     suspend fun tur(c: Context, mesaj: String, persona: String = "-"): String = withContext(Dispatchers.IO) {
         hazirla(c)
         val k = kok(c)
-        val pb = ProcessBuilder("/system/bin/sh", File(pnp(c), "dil-skillpack/bag/bagla.sh").path, "--sohbet", File(k, "oturum/s.json").path, persona, mesaj)
-            .directory(File(k, "oturum"))
-        pb.environment().apply {
-            put("PATH", "${File(k, "bin").path}:/system/bin")
-            put("PYTHONHOME", File(k, "python").path)
-            put("LD_LIBRARY_PATH", c.applicationInfo.nativeLibraryDir)
-            put("CIKTI", File(k, "leibniz-cikti").path)
-            put("TMPDIR", File(k, "tmp").path)
-            put("HOME", k.path)
-            put("LC_ALL", "C")
-        }
-        val p = pb.start()
-        // Hata akışı ayrı iş parçacığında dosyaya (ProcessBuilder.redirectError API 26 ister, en düşük 24).
-        val hata = Thread { File(k, "son-hata.txt").outputStream().use { o -> p.errorStream.copyTo(o) } }.apply { start() }
-        val cikti = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
-        val kod = p.waitFor()
-        hata.join()
-        if (kod != 0 || cikti.isBlank()) {
-            "Zincir çıkış $kod: " + File(k, "son-hata.txt").readTextOrNull().orEmpty().takeLast(1500)
-        } else {
-            cikti
-        }
+        val e = JSONObject(File(k, "dil-aktarma.json").readText(Charsets.UTF_8)).getJSONObject("eslestirme")
+        val es = File(pnp(c), "dil-skillpack/bag/skillpack-eslestirici-dil")
+        val yuvalar = e.getJSONArray("yuvalar")
+        buildString {
+            for (i in 0 until yuvalar.length()) {
+                val y = yuvalar.getJSONObject(i)
+                val sorgu = JSONObject(e.getJSONObject("sorgu").toString()).put("cikti", y.getString("cikti"))
+                val pb = ProcessBuilder(File(k, "bin/python3").path, "-B", "tool/main.py").directory(es)
+                pb.environment().apply {
+                    put("PATH", "${File(k, "bin").path}:/system/bin")
+                    put("PYTHONHOME", File(k, "python").path)
+                    put("LD_LIBRARY_PATH", c.applicationInfo.nativeLibraryDir)
+                    put("TMPDIR", File(k, "tmp").path)
+                    put("HOME", k.path)
+                    put("LC_ALL", "C")
+                }
+                val p = pb.start()
+                val hata = Thread { File(k, "son-hata.txt").outputStream().use { o -> p.errorStream.copyTo(o) } }.apply { start() }
+                p.outputStream.use { it.write(sorgu.toString().toByteArray(Charsets.UTF_8)) }
+                val cikti = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
+                val kod = p.waitFor()
+                hata.join()
+                append(y.getString("etiket")).append(" (çıkış ").append(kod).append("):\n")
+                append(cikti.trim().ifEmpty { File(k, "son-hata.txt").readTextOrNull().orEmpty().takeLast(500) })
+                append("\n\n")
+            }
+        }.trim()
     }
 
     /** Ekranda: cevabın tümcesi, türü, varsa kaynağı. */

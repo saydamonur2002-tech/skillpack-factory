@@ -20,7 +20,6 @@ package org.skillpack.mobil.conversation
 
 import org.skillpack.mobil.divkit.DivKitCevap
 import org.skillpack.mobil.zincir.Zincir
-import org.skillpack.mobil.sunucu.SkillpackSunucu
 import android.content.ClipDescription
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -241,24 +240,14 @@ fun ConversationContent(
                                 annotatedContent = annotatedContent.takeIf { it.spanStyles.isNotEmpty() },
                             ),
                         )
-                        // Mesaj dil katmanına gider; zinciri dil katmanı seçer, cevap K/Z/B etiketli DivKit belgesi döner.
-                        // Sunucuya ulaşılamazsa (telefonda) mesaj telefondaki tam zincirde koşar (bagla.sh --sohbet).
+                        // Mesaj telefondaki eşleştiriciye gider (Zincir.tur).
                         scope.launch {
-                            val cevap = try {
-                                Message(
-                                    author = "Skillpack",
-                                    content = "",
-                                    timestamp = timeNow,
-                                    divkit = SkillpackSunucu.dilCevap(annotatedContent.text),
-                                )
-                            } catch (e: Exception) {
-                                val metin = try {
-                                    Zincir.metin(Zincir.tur(context, annotatedContent.text))
-                                } catch (e2: Exception) {
-                                    "Zincir koşamadı: ${e2.message}"
-                                }
-                                Message("Skillpack", metin, timeNow)
+                            val metin = try {
+                                Zincir.metin(Zincir.tur(context, annotatedContent.text))
+                            } catch (e2: Exception) {
+                                "Zincir koşamadı: ${e2.message}"
                             }
+                            val cevap = Message("Skillpack", metin, timeNow)
                             uiState.addMessage(cevap)
                         }
                     },
