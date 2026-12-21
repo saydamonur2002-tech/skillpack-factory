@@ -38,7 +38,7 @@ import org.json.JSONObject
  * yolla değiştirilir (bag/leibniz-kimlik.sh, bag/sohbet-plani.json).
  */
 object Zincir {
-    private const val SURUM = "5"
+    private const val SURUM = "4"
     private val kilit = Mutex()
 
     private fun kok(c: Context) = File(c.filesDir, "zincir")
@@ -85,91 +85,33 @@ object Zincir {
         }
     }
 
-    /**
-     * Bir sohbet turu. Arayüz çalıştırıcıdır: zincir doğrulayıcı 6.2.2-b'nin "Kullanım akışı" adımlarını kendisi
-     * yürütür, araya bagla.sh / jq girmez. Dört yuvanın her biri için: 1) eşleştirici (1.1.0) aday zincirleri verir,
-     * 2) doğrulayıcı sırayı verir, 3) sıradaki aday paketi kendi giriş noktasıyla (python3 -B tool/main.py) çalışır,
-     * 4) doğrulayıcı zincir çağrısı sonucu denetler; "gecti" ise değer ekrana gelir. Çok adımlı aday bu sürümde yok.
-     */
+    /** Bir sohbet turu. Dönen: bagla.sh'in cevap JSON'u (stdout) ya da hata metni. */
     suspend fun tur(c: Context, mesaj: String, persona: String = "-"): String = withContext(Dispatchers.IO) {
         hazirla(c)
-        val bag = File(pnp(c), "dil-skillpack/bag")
-        val es = File(bag, "skillpack-eslestirici-dil")
-        val dg = File(bag, "skillpack-zincir-dogrulayici-dil")
-        val pk = File(pnp(c), "dil-skillpack/paketler")
-        val dil = "tr"
-        val ornek = JSONObject()
-            .put("girdi", JSONObject().put("dil", dil).put("tumce", mesaj).put("metin", mesaj))
-            .put("vektor", JSONObject(
-                "{\"secim\":[\"esle\",\"a\",[\"adaylar\"],[\"al\",[\"ad\",\"a\"],\"sira\"]]," +
-                    "\"yonerge\":[\"degil\",[\"esit\",[\"deger\"],null]]}"))
-        val satirlar = mutableListOf<String>()
-        for (yuva in listOf("dil-oyunu-listesi", "anlam-yonu", "istenen-nesne", "oznel-oneri")) {
-            val sorgu = JSONObject().put("cikti", yuva)
-                .put("girdiler", JSONObject().put("dil", "dil-kodu").put("tumce", "tumce").put("metin", "metin"))
-                .put("kabul", "gelistirme").put("maks_derinlik", 1).put("uygulama", "dil")
-            val (ek, esCikti) = py(c, es, sorgu.toString())
-            val adaylar = try { JSONObject(esCikti).getJSONObject("result").getJSONArray("adaylar") } catch (e: Exception) {
-                satirlar.add("$yuva: eşleştirici çıkış $ek ${esCikti.take(300)}"); continue
-            }
-            val siraGirdi = JSONObject().put("adaylar", adaylar).put("ornek", ornek).put("hafiza", JSONObject())
-            val (sk, siraCikti) = py(c, dg, siraGirdi.toString())
-            val sira = try { JSONObject(siraCikti).getJSONObject("result").getJSONArray("sira") } catch (e: Exception) {
-                satirlar.add("$yuva: doğrulayıcı sıra çıkış $sk ${siraCikti.take(300)}"); continue
-            }
-            var sonucMetni = "$yuva: bilmiyorum"
-            for (j in 0 until sira.length()) {
-                val aday = adaylar.getJSONObject(sira.getInt(j))
-                if (aday.optInt("adim_sayisi", 1) > 1) continue
-                val adim = aday.getJSONObject("plan").getJSONObject("adim")
-                val paket = File(pk, adim.getString("paket"))
-                val alan = adim.getString("cikti_alani")
-                var sonuc = JSONObject().put("durum", "hata")
-                if (sha256(File(paket, "manifest.json")) == adim.optString("manifest_sha256")) {
-                    val pg = JSONObject()
-                    val gir = adim.getJSONObject("girdiler")
-                    for (ad in gir.keys()) pg.put(ad, ornek.getJSONObject("girdi").opt(gir.getJSONObject(ad).getString("baslangic")))
-                    val (_, pc) = py(c, paket, pg.toString())
-                    try {
-                        val o = JSONObject(pc)
-                        if (o.optBoolean("ok") && o.getJSONObject("result").has(alan)) {
-                            sonuc = JSONObject().put("durum", "cikti").put("deger", o.getJSONObject("result").get(alan))
-                        }
-                    } catch (_: Exception) {}
-                }
-                val zg = JSONObject().put("aday", aday).put("sonuc", sonuc).put("ornek", ornek).put("hafiza", JSONObject())
-                val (_, zc) = py(c, dg, zg.toString())
-                val durum = try { JSONObject(zc).getJSONObject("result").optString("durum", "hata") } catch (_: Exception) { "hata" }
-                if (durum == "gecti") { sonucMetni = "$yuva (${paket.name}): ${sonuc.opt("deger")}"; break }
-            }
-            satirlar.add(sonucMetni)
-        }
-        satirlar.joinToString("\n")
-    }
-
-    /** Bir paketi kendi giriş noktasıyla çalıştırır: stdin JSON, stdout JSON. */
-    private fun py(c: Context, klasor: File, girdi: String): Pair<Int, String> {
         val k = kok(c)
-        val pb = ProcessBuilder(File(k, "bin/python3").path, "-B", "tool/main.py").directory(klasor)
+        val pb = ProcessBuilder("/system/bin/sh", File(pnp(c), "dil-skillpack/bag/bagla.sh").path, "--sohbet", File(k, "oturum/s.json").path, persona, mesaj)
+            .directory(File(k, "oturum"))
         pb.environment().apply {
             put("PATH", "${File(k, "bin").path}:/system/bin")
             put("PYTHONHOME", File(k, "python").path)
             put("LD_LIBRARY_PATH", c.applicationInfo.nativeLibraryDir)
+            put("CIKTI", File(k, "leibniz-cikti").path)
             put("TMPDIR", File(k, "tmp").path)
             put("HOME", k.path)
             put("LC_ALL", "C")
         }
         val p = pb.start()
+        // Hata akışı ayrı iş parçacığında dosyaya (ProcessBuilder.redirectError API 26 ister, en düşük 24).
         val hata = Thread { File(k, "son-hata.txt").outputStream().use { o -> p.errorStream.copyTo(o) } }.apply { start() }
-        p.outputStream.use { it.write(girdi.toByteArray(Charsets.UTF_8)) }
         val cikti = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
         val kod = p.waitFor()
         hata.join()
-        return kod to (if (cikti.isBlank()) File(k, "son-hata.txt").readTextOrNull().orEmpty().takeLast(300) else cikti)
+        if (kod != 0 || cikti.isBlank()) {
+            "Zincir çıkış $kod: " + File(k, "son-hata.txt").readTextOrNull().orEmpty().takeLast(1500)
+        } else {
+            cikti
+        }
     }
-
-    private fun sha256(f: File): String = java.security.MessageDigest.getInstance("SHA-256")
-        .digest(f.readBytes()).joinToString("") { "%02x".format(it) }
 
     /** Ekranda: cevabın tümcesi, türü, varsa kaynağı. */
     fun metin(cikti: String): String = try {
