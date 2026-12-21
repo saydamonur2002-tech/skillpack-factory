@@ -103,13 +103,6 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: KVM
-        working-directory: .
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
       - name: disk aç
         working-directory: .
         run: |
@@ -145,12 +138,3 @@ jobs:
         with:
           name: skillpack-prototip-apk
           path: chain/mobil/android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: ekler
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-prototip
-          path: |
-            chain/mobil/android/app/build/reports/
-            chain/mobil/android/tarama/

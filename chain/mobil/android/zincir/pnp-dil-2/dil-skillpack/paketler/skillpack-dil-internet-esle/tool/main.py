@@ -193,7 +193,7 @@ def uygun(s, v):
 import urllib.error
 import urllib.request
 
-AZAMI_GOVDE = 8388608        # 0.2.0: 8 MiB. wordset en büyük harf dosyası s.json 6.935.808 bayt (21 Ara 2026); kayıt sınırı HAM_SINIRI değişmedi
+AZAMI_GOVDE = 200000          # github-blob-read 0.2.0 ile aynı sınır
 SURE_S = 8
 SATIR_SINIRI = 2048           # veri standardı: kayıt satırı
 HAM_SINIRI = 60000            # çağrı zarfı 65.536 bayt içinde kalsın diye
@@ -239,7 +239,7 @@ def _getir(adres, kayitli):
             return "erisilemedi", None
         k = kayitli[adres]
         return k["status"], (k["body"].encode("utf-8") if k["body"] is not None else b"")
-    istek = urllib.request.Request(adres, headers={"User-Agent": "skillpack-dil-internet-esle/0.2.0"})
+    istek = urllib.request.Request(adres, headers={"User-Agent": "skillpack-dil-internet-esle/0.1.0"})
     try:
         with urllib.request.build_opener(_Yonlendirmesiz).open(istek, timeout=SURE_S) as yanit:
             return yanit.status, yanit.read(AZAMI_GOVDE + 1)

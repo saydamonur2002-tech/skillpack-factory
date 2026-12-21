@@ -82,22 +82,6 @@ object Zincir {
             Os.symlink("$lib/libsor_leibniz.so", File(okuyucu, "sor_leibniz").path)
             File(k, "tmp").mkdirs()
             File(k, "oturum").mkdirs()
-            // Uygulama ve emülatör taraması (adb run-as) aynı ortamla koşsun diye ortam tek betikte.
-            File(k, "kos.sh").writeText(
-                """
-                |#!/system/bin/sh
-                |export PATH="${bin.path}:/system/bin"
-                |export PYTHONHOME="${k.path}/python"
-                |export LD_LIBRARY_PATH="$lib"
-                |export CIKTI="${okuyucu.path}"
-                |export TMPDIR="${k.path}/tmp"
-                |export HOME="${k.path}"
-                |export LC_ALL=C
-                |cd "${k.path}/oturum"
-                |exec sh "${pnp(c).path}/dil-skillpack/bag/bagla.sh" "${'$'}@"
-                |
-                """.trimMargin(),
-            )
             File(k, ".hazir").writeText(SURUM)
         }
     }
