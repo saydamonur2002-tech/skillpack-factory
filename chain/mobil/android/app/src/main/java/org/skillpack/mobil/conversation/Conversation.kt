@@ -19,6 +19,7 @@
 package org.skillpack.mobil.conversation
 
 import org.skillpack.mobil.divkit.DivKitCevap
+import org.skillpack.mobil.internet.Cihazda
 import org.skillpack.mobil.sunucu.SkillpackSunucu
 import android.content.ClipDescription
 import androidx.compose.animation.AnimatedVisibility
@@ -113,6 +114,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -161,6 +163,7 @@ fun ConversationContent(
     val topBarState = rememberTopAppBarState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topBarState)
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     var background by remember {
         mutableStateOf(Color.Transparent)
@@ -235,6 +238,7 @@ fun ConversationContent(
                             ),
                         )
                         // Mesaj dil katmanına gider; zinciri dil katmanı seçer, cevap K/Z/B etiketli DivKit belgesi döner.
+                        // Sunucuya ulaşılamazsa (telefonda) mesaj cihazda internetten eşlenir; 6. katman genel internettir.
                         scope.launch {
                             val cevap = try {
                                 Message(
@@ -244,7 +248,12 @@ fun ConversationContent(
                                     divkit = SkillpackSunucu.dilCevap(annotatedContent.text),
                                 )
                             } catch (e: Exception) {
-                                Message("Skillpack", "Sunucuya ulaşılamadı: ${e.message}", timeNow)
+                                val metin = try {
+                                    Cihazda.cevap(context, annotatedContent.text)
+                                } catch (e2: Exception) {
+                                    "Cevap kurulamadı: ${e2.message}"
+                                }
+                                Message("Skillpack", metin, timeNow)
                             }
                             uiState.addMessage(cevap)
                         }

@@ -1,0 +1,22 @@
+# kaynak-katmanlari.txt: hafızada olmayan sözcük için 6 katmanlı kaynak listesi (21 Aralık 2026)
+# Biçim: veri standardı 21 Ara, satır türü alansoz (yeni tür yok). Bir kayıt bir satır, en çok 2.048 bayt.
+#   alansoz <dil> kaynak-katman-<N> <kesin|zanni|gundelik> <okuyucu> <adres>
+#   <dil>: tr ya da en. <okuyucu>: wordset-json (paketin okuyabildiği tek biçim) ya da - (okuyucu yok, satır atlanır).
+#   <adres>: {h} sözcüğün ilk harfi, {s} sözcüğün kendisi.
+# Dosyanın ilk satırı "onaylandi" değil: usta onayı yok.
+# Altı katmanın hepsi her zaman açık (ustanın kararı 21 Ara: "6 katman da açık"): hiçbir katman kapatılmaz; paket her sözcükte 1'den 6'ya hepsini sırayla dener. 6. katman ayrıca serbesttir.
+# Ustanın kuralı: 1-3 kesin, 4-5 zannî, 6 gündelik; GitHub 3. katman (21 Ara 14:27); 6. katman güvenilir Google siteleri ve bloglar, serbest (21 Ara 15:57).
+# [Tasarım kararı] işaretli satırlar ve katman 1, 2, 4, 5'in içeriği Claude'un kararıdır (kaynak: gorev04 acik-internet-kaynaklari.md ve guvenilir-kaynaklar-onaya.md, 20 Ara).
+#
+# Katman 1, kesin: resmi kurumun kendi kesin verisi. [Tasarım kararı] Türkçe sözcük için TDK Güncel Türkçe Sözlük. Okuyucu yazılmadı; bu oturumdan erişim yok (403).
+alansoz tr kaynak-katman-1 kesin - https://sozluk.gov.tr/gts?ara={s}
+# Katman 2, kesin: resmi kurumun geçici ya da düzeltilebilir verisi. [Tasarım kararı] Belgelerde sözcük için böyle bir kaynak yok; katman açık, site eklenince denenir.
+# Katman 3, kesin: GitHub (ustanın kuralı). wordset-dictionary, İngilizce, CC BY-SA 4.0, harf başına bir JSON dosyası.
+alansoz en kaynak-katman-3 kesin wordset-json https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/{h}.json
+# Katman 4, zannî: kimliği belli, resmi olmayan kaynak. [Tasarım kararı] Vikisözlük (20 Ara listesinde Vikipedi ve Wikidata 4. katmanda). Okuyucu yazılmadı; erişim yok (403).
+alansoz tr kaynak-katman-4 zanni - https://tr.wiktionary.org/wiki/{s}
+alansoz en kaynak-katman-4 zanni - https://en.wiktionary.org/wiki/{s}
+# Katman 5, zannî: resmi verinin ayna ya da aracı kopyası. [Tasarım kararı] Belgelerde sözcük için böyle bir kaynak yok; katman açık, site eklenince denenir.
+# Katman 6, gündelik, hep açık (ustanın kararı 21 Ara: "6 hep açık kalsın"): güvenilir Google siteleri ve bloglar serbestçe kullanılır; sabit bir site listesine bağlı değildir (adres *). Örnek: blog.google, developers.googleblog.com, support.google.com. Okuyucu yok.
+alansoz tr kaynak-katman-6 gundelik - *
+alansoz en kaynak-katman-6 gundelik - *

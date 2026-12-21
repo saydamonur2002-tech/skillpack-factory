@@ -1,0 +1,371 @@
+[
+  {
+    "id": "zephyr-katman-3",
+    "case": "typical",
+    "covers": [
+      "bulundu",
+      "katman-sirasi"
+    ],
+    "input": {
+      "sozcuk": "zephyr",
+      "kayitli_yanitlar": {
+        "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/z.json": {
+          "status": 200,
+          "body": "{\"zephyr\":{\"word\":\"zephyr\",\"meanings\":[{\"def\":\"a slight wind, usually refreshing\",\"speech_part\":\"noun\"}]}}"
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "result": {
+        "anlam": "a slight wind, usually refreshing",
+        "denenen": [
+          {
+            "adres": "https://sozluk.gov.tr/gts?ara={s}",
+            "katman": 1,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/z.json",
+            "katman": 3,
+            "sonuc": "bulundu"
+          }
+        ],
+        "dil": "en",
+        "durum": "kesin",
+        "ham": "{\"meanings\":[{\"def\":\"a slight wind, usually refreshing\",\"speech_part\":\"noun\"}],\"word\":\"zephyr\"}",
+        "katman": 3,
+        "kaynak": {
+          "adres": "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/z.json",
+          "satir": 14
+        },
+        "sozcuk": "zephyr",
+        "sozcuk_turu": "noun"
+      }
+    },
+    "expected_exit": 0
+  },
+  {
+    "id": "sozluk-te-yok",
+    "case": "edge",
+    "covers": [
+      "yok"
+    ],
+    "input": {
+      "sozcuk": "zebu",
+      "kayitli_yanitlar": {
+        "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/z.json": {
+          "status": 200,
+          "body": "{\"zephyr\":{\"word\":\"zephyr\",\"meanings\":[{\"def\":\"a slight wind, usually refreshing\",\"speech_part\":\"noun\"}]}}"
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "result": {
+        "denenen": [
+          {
+            "adres": "https://sozluk.gov.tr/gts?ara={s}",
+            "katman": 1,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/z.json",
+            "katman": 3,
+            "sonuc": "yok"
+          },
+          {
+            "adres": "https://tr.wiktionary.org/wiki/{s}",
+            "katman": 4,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "https://en.wiktionary.org/wiki/{s}",
+            "katman": 4,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "*",
+            "katman": 6,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "*",
+            "katman": 6,
+            "sonuc": "okuyucu-yok"
+          }
+        ],
+        "durum": "bilmiyorum",
+        "sozcuk": "zebu"
+      }
+    },
+    "expected_exit": 0
+  },
+  {
+    "id": "erisilemedi",
+    "case": "edge",
+    "covers": [
+      "erisilemedi"
+    ],
+    "input": {
+      "sozcuk": "zephyr",
+      "kayitli_yanitlar": {}
+    },
+    "expected": {
+      "ok": true,
+      "result": {
+        "denenen": [
+          {
+            "adres": "https://sozluk.gov.tr/gts?ara={s}",
+            "katman": 1,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/z.json",
+            "katman": 3,
+            "sonuc": "erisilemedi"
+          },
+          {
+            "adres": "https://tr.wiktionary.org/wiki/{s}",
+            "katman": 4,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "https://en.wiktionary.org/wiki/{s}",
+            "katman": 4,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "*",
+            "katman": 6,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "*",
+            "katman": 6,
+            "sonuc": "okuyucu-yok"
+          }
+        ],
+        "durum": "bilmiyorum",
+        "sozcuk": "zephyr"
+      }
+    },
+    "expected_exit": 0
+  },
+  {
+    "id": "http-404",
+    "case": "edge",
+    "covers": [
+      "http-hatasi"
+    ],
+    "input": {
+      "sozcuk": "zephyr",
+      "kayitli_yanitlar": {
+        "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/z.json": {
+          "status": 404,
+          "body": null
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "result": {
+        "denenen": [
+          {
+            "adres": "https://sozluk.gov.tr/gts?ara={s}",
+            "katman": 1,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/z.json",
+            "katman": 3,
+            "sonuc": "http-404"
+          },
+          {
+            "adres": "https://tr.wiktionary.org/wiki/{s}",
+            "katman": 4,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "https://en.wiktionary.org/wiki/{s}",
+            "katman": 4,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "*",
+            "katman": 6,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "*",
+            "katman": 6,
+            "sonuc": "okuyucu-yok"
+          }
+        ],
+        "durum": "bilmiyorum",
+        "sozcuk": "zephyr"
+      }
+    },
+    "expected_exit": 0
+  },
+  {
+    "id": "yalniz-tr",
+    "case": "edge",
+    "covers": [
+      "dil-suzgeci",
+      "okuyucu-yok"
+    ],
+    "input": {
+      "sozcuk": "zephyr",
+      "dil": "tr",
+      "kayitli_yanitlar": {
+        "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/z.json": {
+          "status": 200,
+          "body": "{\"zephyr\":{\"word\":\"zephyr\",\"meanings\":[{\"def\":\"a slight wind, usually refreshing\",\"speech_part\":\"noun\"}]}}"
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "result": {
+        "denenen": [
+          {
+            "adres": "https://sozluk.gov.tr/gts?ara={s}",
+            "katman": 1,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "https://tr.wiktionary.org/wiki/{s}",
+            "katman": 4,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "*",
+            "katman": 6,
+            "sonuc": "okuyucu-yok"
+          }
+        ],
+        "durum": "bilmiyorum",
+        "sozcuk": "zephyr"
+      }
+    },
+    "expected_exit": 0
+  },
+  {
+    "id": "ilk-harf-disi",
+    "case": "edge",
+    "covers": [
+      "adres-kurulamadi"
+    ],
+    "input": {
+      "sozcuk": "çay",
+      "dil": "en",
+      "kayitli_yanitlar": {
+        "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/z.json": {
+          "status": 200,
+          "body": "{\"zephyr\":{\"word\":\"zephyr\",\"meanings\":[{\"def\":\"a slight wind, usually refreshing\",\"speech_part\":\"noun\"}]}}"
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "result": {
+        "denenen": [
+          {
+            "adres": "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/{h}.json",
+            "katman": 3,
+            "sonuc": "adres-kurulamadi"
+          },
+          {
+            "adres": "https://en.wiktionary.org/wiki/{s}",
+            "katman": 4,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "*",
+            "katman": 6,
+            "sonuc": "okuyucu-yok"
+          }
+        ],
+        "durum": "bilmiyorum",
+        "sozcuk": "çay"
+      }
+    },
+    "expected_exit": 0
+  },
+  {
+    "id": "bozuk-govde",
+    "case": "edge",
+    "covers": [
+      "okunamadi"
+    ],
+    "input": {
+      "sozcuk": "zephyr",
+      "kayitli_yanitlar": {
+        "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/z.json": {
+          "status": 200,
+          "body": "{"
+        }
+      }
+    },
+    "expected": {
+      "ok": true,
+      "result": {
+        "denenen": [
+          {
+            "adres": "https://sozluk.gov.tr/gts?ara={s}",
+            "katman": 1,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "https://raw.githubusercontent.com/wordset/wordset-dictionary/master/data/z.json",
+            "katman": 3,
+            "sonuc": "okunamadi"
+          },
+          {
+            "adres": "https://tr.wiktionary.org/wiki/{s}",
+            "katman": 4,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "https://en.wiktionary.org/wiki/{s}",
+            "katman": 4,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "*",
+            "katman": 6,
+            "sonuc": "okuyucu-yok"
+          },
+          {
+            "adres": "*",
+            "katman": 6,
+            "sonuc": "okuyucu-yok"
+          }
+        ],
+        "durum": "bilmiyorum",
+        "sozcuk": "zephyr"
+      }
+    },
+    "expected_exit": 0
+  },
+  {
+    "id": "gecersiz-buyuk-harf",
+    "case": "invalid",
+    "covers": [
+      "gecersiz"
+    ],
+    "input": {
+      "sozcuk": "Zephyr",
+      "kayitli_yanitlar": {}
+    },
+    "expected": {
+      "error": {
+        "code": "INVALID_INPUT",
+        "message": "Girdi koşulları karşılanmadı."
+      },
+      "ok": false
+    },
+    "expected_exit": 2
+  }
+]
