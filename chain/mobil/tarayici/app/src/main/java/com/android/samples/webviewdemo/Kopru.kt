@@ -73,20 +73,11 @@ class Kopru(private val webView: WebView) {
             }
         }
 
-        private val kilit = Any()
-        private var surec: Process? = null
-        private var surecOku: java.io.BufferedReader? = null
-
-        private fun surecYasiyor(): Boolean = try { surec?.exitValue(); false } catch (e: IllegalThreadStateException) { true }
-
         /**
-         * Bir tur. Yürütücü ayrı süreçte, sürekli kipte çalışır (yurutucu.py --surekli): ilk mesajda başlar, sonraki
-         * mesajlarda aynı süreç kullanılır; her mesaj bir satır istek, yanıt bir satırdır. Böylece paket arşivleri her
-         * mesajda yeniden doğrulanıp açılmaz. Süreç yoksa ya da ölmüşse yeniden başlatılır. Küme hafızaları uygulamanın
-         * files/hafiza klasöründe kalıcıdır; ilk turda zincirle gelen hafıza (bag/hafiza) oraya kopyalanır. Yürütücünün
-         * tam çıktısı files/son-tur.json'a yazılır.
+         * Bir tur: yürütücü ayrı süreçte çalışır. Küme hafızaları uygulamanın files/hafiza klasöründe kalıcıdır; ilk
+         * turda zincirle gelen hafıza (bag/hafiza) oraya kopyalanır. Yürütücünün tam çıktısı files/son-tur.json'a yazılır.
          */
-        fun yurut(c: Context, mesaj: String): String = synchronized(kilit) {
+        fun yurut(c: Context, mesaj: String): String {
             runBlocking { Zincir.hazirla(c) }
             val k = File(c.filesDir, "zincir")
             val bag = File(k, "pnp-dil-2/dil-skillpack/bag")
@@ -95,34 +86,18 @@ class Kopru(private val webView: WebView) {
                 hafiza.mkdirs()
                 File(bag, "hafiza").listFiles { f -> f.name.endsWith(".json") }?.forEach { it.copyTo(File(hafiza, it.name)) }
             }
+            val python = File(k, "bin/python3").path
+            val pb = ProcessBuilder(python, "-B", "yurutucu.py", File(k, "catalog").path, bag.path, hafiza.path).directory(k)
+            ortam(pb, c, k, python)
             val hata = File(k, "yurutucu-hata.txt")
-            var cikti: String? = null
-            try {
-                if (!surecYasiyor()) {
-                    val python = File(k, "bin/python3").path
-                    val pb = ProcessBuilder(python, "-B", "yurutucu.py", "--surekli", File(k, "catalog").path, bag.path, hafiza.path).directory(k)
-                    ortam(pb, c, k, python)
-                    val p = pb.redirectError(hata).start()
-                    surec = p
-                    surecOku = p.inputStream.bufferedReader(Charsets.UTF_8)
-                }
-                val yaz = surec!!.outputStream
-                yaz.write((JSONObject().put("mesaj", mesaj).toString() + "\n").toByteArray(Charsets.UTF_8))
-                yaz.flush()
-                cikti = surecOku!!.readLine()
-            } catch (e: java.io.IOException) {
-                Log.i("Yurutucu", "süreç hatası: $e")
-            }
-            val hataMetni = if (hata.isFile) hata.readText(Charsets.UTF_8).takeLast(1500) else ""
-            val yanit = cikti ?: ""
-            if (yanit.isBlank()) {
-                surec?.destroy()
-                surec = null
-                return@synchronized "Yürütücü yanıt vermedi\n$hataMetni"
-            }
-            File(c.filesDir, "son-tur.json").writeText(yanit + "\n", Charsets.UTF_8)
-            Log.i("Yurutucu", "mesaj: $mesaj\n${yanit.take(3000)}\nstderr: $hataMetni")
-            JSONObject(yanit).getString("metin")
+            val p = pb.redirectError(hata).start()
+            p.outputStream.use { it.write(JSONObject().put("mesaj", mesaj).toString().toByteArray(Charsets.UTF_8)) }
+            val cikti = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
+            val kod = p.waitFor()
+            File(c.filesDir, "son-tur.json").writeText(cikti, Charsets.UTF_8)
+            Log.i("Yurutucu", "mesaj: $mesaj çıkış $kod\n${cikti.take(3000)}\nstderr: ${hata.readText(Charsets.UTF_8).takeLast(1500)}")
+            if (kod != 0 || cikti.isBlank()) return "Yürütücü çıkış $kod\n" + hata.readText(Charsets.UTF_8).takeLast(1500)
+            return JSONObject(cikti).getString("metin")
         }
 
         fun kos(c: Context, paket: Array<String>, girdi: String): Pair<Int, String> {

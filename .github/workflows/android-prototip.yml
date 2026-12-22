@@ -1,8 +1,7 @@
 # Prototip Android uygulaması (chain/mobil/android): telefonda tam zincir.
 # ortam: paketlere dokunmadan uygulamanın çalışma ortamını Android için hazırlar: Python 3.13.18 (CPython'un kendi
-#   Android/android.py derlemesi), jq 1.7 (jqlang'in kendi Linux ikilileri). x86_64 (emülatör) ve aarch64 (telefon).
-#   Leibniz okuyucusu derlemesizdir (22 Ara 2026): zincirdeki kok/src/sor_leibniz.py telefonun Python'uyla koşar;
-#   APK'da onun için derlenmiş kitaplık yok. tarayici işi, eski C okuyucuyu yalnız karşılaştırma için derler.
+#   Android/android.py derlemesi), jq 1.7 (jqlang'in kendi Linux ikilileri), Leibniz okuyucusu sor_leibniz (paketin
+#   kendi C kaynağı, NDK clang ile). x86_64 (emülatör) ve aarch64 (telefon).
 # tarayici: APK (chain/mobil/tarayici). Zincirin paketleri arşiv olarak yerel kataloğa konur; uygulama mesajı
 #   yürütücüye verir, yürütücü her paketi beceri çalıştırıcısıyla (chain/skillchain, Android kafesi) çağırır.
 #   Emülatörde: ekrandan bir örnek yazılır; ayrıca 37 örnek telefonda koşulur ve teshis/ornek-sonuclari.txt ile
@@ -67,32 +66,20 @@ jobs:
           python3 Android/android.py configure-host ${{ matrix.host }}
           python3 Android/android.py make-host ${{ matrix.host }}
 
-      # 22 Ara: kitaplık bayt kodu olmadan paketleniyordu ve işçiler "python -B" ile koştuğu için her paket çağrısı
-      # (mesaj başına onlarca süreç) içe aldığı kitaplık modüllerini kaynaktan yeniden derliyordu. Bayt kodu burada,
-      # aynı küçük sürümün (3.13) yorumlayıcısıyla üretilir; "unchecked-hash" kipinde kaynak dosyanın tarihine
-      # bakılmaz (telefonda arşiv açılırken tarihler değişir).
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-
       - name: ortamı topla
         run: |
           set -eux
           P=cpython/cross-build/${{ matrix.host }}/prefix
-          find $P/lib/python3.13 -name __pycache__ -type d -prune -exec rm -rf {} +
-          rm -rf $P/lib/python3.13/test $P/lib/python3.13/idlelib $P/lib/python3.13/tkinter $P/lib/python3.13/turtledemo
-          python3.13 -c 'import sys, importlib.util; print(sys.version, importlib.util.MAGIC_NUMBER)'
-          python3.13 -m compileall -q -j 0 --invalidation-mode unchecked-hash $P/lib/python3.13 || true
-          find $P/lib/python3.13 -name '*.pyc' | wc -l
           ls -la $P/bin $P/lib | head -60
           O=ortam/${{ matrix.abi }}; mkdir -p $O/jniLibs $O/assets
           NDK=${ANDROID_NDK_LATEST_HOME:-$ANDROID_HOME/ndk/27.3.13750724}
           T=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin
           cp -L $P/bin/python3.13 $O/jniLibs/libpyexe.so
           for f in $P/lib/*.so; do cp -L "$f" "$O/jniLibs/$(basename "$f")"; done
+          $T/${{ matrix.host }}24-clang -O2 -o $O/jniLibs/libsor_leibniz.so chain/mobil/android/zincir/pnp-dil-2/leibniz-okuyucu/skillpack-kok-ilke-leibniz/kok/src/sor_leibniz.c
           $T/llvm-strip $O/jniLibs/*.so || true
           chmod +x $O/jniLibs/*.so
-          tar czf $O/assets/python.tar.gz -C $P lib/python3.13
+          tar czf $O/assets/python.tar.gz -C $P --exclude=__pycache__ --exclude='lib/python3.13/test' --exclude='lib/python3.13/idlelib' --exclude='lib/python3.13/tkinter' --exclude='lib/python3.13/turtledemo' lib/python3.13
           ls -la $O/jniLibs $O/assets
 
       - uses: actions/upload-artifact@v4
@@ -151,7 +138,7 @@ jobs:
           # (yurutucu/katalog_kur.py); dökümü tutmayan internet-esle katalogdan düşer (ağ ister, kafeste çalışmaz).
           D=../android/zincir/pnp-dil-2/dil-skillpack
           python3 -I yurutucu/katalog_kur.py /tmp/rn/catalog --dokumu-yenile $D/bag/skillpack-zincir-dogrulayici-dil $D/paketler/*/
-          cp yurutucu/yurutucu.py yurutucu/sohbet.py /tmp/rn/
+          cp yurutucu/yurutucu.py /tmp/rn/
           cp -r ../../skillchain /tmp/rn/
           # 22 Ara: jsonschema 4.26.0 rpds-py (derlenmiş, Android dağıtımı yok) istediği için Runner'ın jsonschema'sı
           # github-blob-read 0.2.1'in saf Python jsonschema 4.17.3 + pyrsistent 0.20.0 kopyası; attrs ve rfc8785 kilitteki özetlerle.
@@ -160,15 +147,10 @@ jobs:
           python3 -m pip download -q --no-deps --require-hashes -r /tmp/rn/req.txt -d /tmp/rn/whl
           for w in /tmp/rn/whl/*.whl; do unzip -q -o "$w" -d /tmp/rn/site; done
           sha256sum /tmp/rn/catalog/*.zip /tmp/rn/whl/*.whl
-          tar rf $A/zincir.tar -C /tmp/rn skillchain catalog site yurutucu.py sohbet.py
+          tar rf $A/zincir.tar -C /tmp/rn skillchain catalog site yurutucu.py
           du -sh /tmp/rn/catalog
           sha256sum $A/index.html $A/ekran.js $A/ekran.css
           du -sh $A/* app/src/main/jniLibs/*
-
-      - name: Leibniz okuyucu - derlemesiz sürüm eski derlenmiş sürümle bayt bayt aynı mı
-        working-directory: chain/mobil/android/zincir/pnp-dil-2
-        run: |
-          CIKTI=/tmp/lz-kiyas MASSIVE=$PWD/lb/leibniz-massive sh leibniz-okuyucu/skillpack-kok-ilke-leibniz/calistir.sh leibniz-kiyas kisa
 
       - name: derle
         run: |
@@ -210,7 +192,7 @@ jobs:
             adb exec-out screencap -p > acilis.png
             S=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); X=${S%x*}; Y=${S#*x}; adb shell input tap $((X/2)) $((Y*84/100))
             sleep 2
-            adb shell input text merhaba
+            adb shell input text kok-bulma
             sleep 1
             adb exec-out screencap -p > yazildi.png
             adb shell input keyevent 4
@@ -235,18 +217,11 @@ jobs:
             adb shell "run-as com.android.samples.webviewdemo sh -c 'cd files/zincir && L=\$(dirname \$(readlink bin/python3)) && export PATH=\$PWD/bin:/system/bin PYTHONHOME=\$PWD/python PYTHONPATH=\$PWD:\$PWD/site LD_LIBRARY_PATH=\$L TMPDIR=\$PWD/tmp HOME=\$PWD SKILLCHAIN_WORKER_PYTHON=\$PWD/bin/python3 && rm -rf ../hafiza-deneme && mkdir ../hafiza-deneme && bin/python3 -B ../ornekleri_kos.py \$PWD/catalog \$PWD/pnp-dil-2/dil-skillpack/bag \$PWD/../hafiza-deneme 2>../ornekler-hata.txt'" | tr -d '\r' > telefon-sonuclari.txt || true
             adb shell run-as com.android.samples.webviewdemo cat files/ornekler-hata.txt | tail -40 || true
             cat telefon-sonuclari.txt
-            echo "=== telefonda sohbet planı: 12 mesaj, boş hafıza ve oturumla (ifadeler skillpack-json-alan-secme ile)"
-            adb push teshis/sohbet_kos.py /data/local/tmp/sohbet_kos.py
-            adb shell "cat /data/local/tmp/sohbet_kos.py | run-as com.android.samples.webviewdemo sh -c 'cat > files/sohbet_kos.py'"
-            adb shell "run-as com.android.samples.webviewdemo sh -c 'cd files/zincir && L=\$(dirname \$(readlink bin/python3)) && export PATH=\$PWD/bin:/system/bin PYTHONHOME=\$PWD/python PYTHONPATH=\$PWD:\$PWD/site LD_LIBRARY_PATH=\$L TMPDIR=\$PWD/tmp HOME=\$PWD LC_ALL=C SKILLCHAIN_WORKER_PYTHON=\$PWD/bin/python3 && rm -rf ../sohbet-deneme && mkdir ../sohbet-deneme && bin/python3 -B ../sohbet_kos.py \$PWD/catalog \$PWD/pnp-dil-2/dil-skillpack/bag \$PWD/../sohbet-deneme 2>../sohbet-hata.txt'" | tr -d '\r' > telefon-sohbet.txt || true
-            adb shell run-as com.android.samples.webviewdemo cat files/sohbet-hata.txt | cut -c1-1500 | tail -60 || true
-            cat telefon-sohbet.txt
-            echo "=== ekrandan yazılan tur (merhaba) cümle verdi mi"
+            echo "=== ekrandan yazılan tur (kok-bulma) geçti mi"
             adb shell run-as com.android.samples.webviewdemo cat files/son-tur.json > son-tur.json || true
             echo "=== karşılaştırma: telefon ile teshis/ornek-sonuclari.txt"
             diff telefon-sonuclari.txt teshis/ornek-sonuclari.txt && echo "ORNEKLER AYNI" || echo "ORNEKLER FARKLI" > fark.txt
-            diff telefon-sohbet.txt teshis/sohbet-sonuclari.txt && echo "SOHBET AYNI" || echo "SOHBET FARKLI" >> fark.txt
-            grep -q '"metin": "Merhaba."' son-tur.json && echo "EKRAN TURU GECTI" || echo "EKRAN TURU GECMEDI" >> fark.txt
+            grep -q '"durum": "gecti"' son-tur.json && grep -q '"deger": "kitap"' son-tur.json && echo "EKRAN TURU GECTI" || echo "EKRAN TURU GECMEDI" >> fark.txt
             if [ -s fark.txt ]; then cat fark.txt; exit 1; fi
 
       - name: deneme çıktıları
@@ -258,5 +233,4 @@ jobs:
           path: |
             chain/mobil/tarayici/*.png
             chain/mobil/tarayici/telefon-sonuclari.txt
-            chain/mobil/tarayici/telefon-sohbet.txt
             chain/mobil/tarayici/son-tur.json
