@@ -41,6 +41,9 @@ class MainActivity : AppCompatActivity() {
             view: WebView,
             request: WebResourceRequest
         ): WebResourceResponse? {
+            if (request.url.path == "/views-widgets-samples/assets/index.html") {
+                Kopru.sayfa(view.context)?.let { return it }
+            }
             return assetLoader.shouldInterceptRequest(request.url)
         }
 

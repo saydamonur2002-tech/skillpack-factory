@@ -180,6 +180,16 @@ jobs:
           done
           (cd ../android && tar cf ../tarayici/$A/zincir.tar --exclude-from=ci/yalniz-tr-en.txt -C zincir pnp-dil-2 dynamik-taklit skillpack-kok-ilke-0_7.zip skillpack-sohbet-ekrani-0.4.0.zip -C "$GITHUB_WORKSPACE/chain/sunucu" dil-aktarma.json)
           tar xOf $A/zincir.tar skillpack-sohbet-ekrani-0.4.0.zip | sha256sum
+          # Deney: Skill Runner (chain/skillchain, değiştirilmeden), katalog ve Runner'ın saf Python bağımlılıkları
+          # (requirements-runtime.txt'deki sürüm ve özetlerle). rpds-py'nin Android dağıtımı PyPI'da yok; konmadı.
+          mkdir -p /tmp/rn/catalog /tmp/rn/site /tmp/rn/whl
+          cp katalog/skillpack-eslestirici-1.1.0.zip ../android/zincir/skillpack-sohbet-ekrani-0.4.0.zip /tmp/rn/catalog/
+          cp -r ../../skillchain /tmp/rn/
+          grep -v -E '^(rpds-py|xlsxwriter)==' ../../requirements-runtime.txt > /tmp/rn/req.txt
+          python3 -m pip download -q --no-deps --require-hashes -r /tmp/rn/req.txt -d /tmp/rn/whl
+          for w in /tmp/rn/whl/*.whl; do unzip -q -o "$w" -d /tmp/rn/site; done
+          sha256sum /tmp/rn/catalog/*.zip /tmp/rn/whl/*.whl
+          tar rf $A/zincir.tar -C /tmp/rn skillchain catalog site
           sha256sum $A/index.html $A/ekran.js $A/ekran.css
           du -sh $A/* app/src/main/jniLibs/*
 
@@ -204,9 +214,12 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: emülatörde aç ve merhaba yaz
-        env:
-          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -226,7 +239,8 @@ jobs:
             adb shell input keyevent 66
             sleep 150
             adb exec-out screencap -p > cevap.png
-            adb logcat -d -s Kopru:I chromium:I AndroidRuntime:E | tail -200
+            adb logcat -d -s Runner:I Kopru:I chromium:I AndroidRuntime:E | tail -300
+            adb shell run-as com.android.samples.webviewdemo cat files/zincir/runner-hata.txt || true
             adb shell run-as com.android.samples.webviewdemo cat files/son-hata.txt || true
             adb shell run-as com.android.samples.webviewdemo cat files/zincir-hazirlik-hata.txt || true
             for f in acilis yazildi cevap; do echo "=== $f.png base64"; base64 -w0 $f.png; echo; echo "=== son"; done
