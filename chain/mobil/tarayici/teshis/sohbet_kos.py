@@ -18,10 +18,15 @@ MESAJLAR = ["merhaba", "dosyayı sil", "onu sildin mi", "bugün çok yorgunum", 
             "kitabı oku", "zephyr ne demek", "kitap nedir", "ben Ali", "teşekkürler", "3 elma aldım"]
 (Path(calisma) / "hafiza").mkdir(parents=True, exist_ok=True)
 y = yurutucu.Yurutucu(katalog, str(Path(calisma) / "hafiza"), os.environ.get("SKILLCHAIN_WORKER_PYTHON") or sys.executable)
+n = 0
 try:
     for mesaj in MESAJLAR:
         c = sohbet.tur(y, katalog, bag, Path(calisma) / "oturum" / "deneme.json", "-", mesaj)
         print(f"{mesaj} => {sohbet.metin(c)} | {c.get('tur')} | {c.get('adim')} | {len(c.get('iz') or [])}", flush=True)
+        print("# iz", mesaj, ":", " ".join(i["paket"].replace("skillpack-dil-", "") for i in c.get("iz") or []), file=sys.stderr)
+        print("# başarısız", mesaj, ":", [(k["paket"], k["cikis"], k["hata"], k["neden"]) for k in y.cagrilar[n:] if k["cikis"] != 0],
+              file=sys.stderr)
+        n = len(y.cagrilar)
 finally:
     y.kapat()
 ifade = [c for c in y.cagrilar if c["rol"] == "ifade"]

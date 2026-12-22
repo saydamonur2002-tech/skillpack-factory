@@ -221,7 +221,7 @@ jobs:
             adb push teshis/sohbet_kos.py /data/local/tmp/sohbet_kos.py
             adb shell "cat /data/local/tmp/sohbet_kos.py | run-as com.android.samples.webviewdemo sh -c 'cat > files/sohbet_kos.py'"
             adb shell "run-as com.android.samples.webviewdemo sh -c 'cd files/zincir && L=\$(dirname \$(readlink bin/python3)) && export PATH=\$PWD/bin:/system/bin PYTHONHOME=\$PWD/python PYTHONPATH=\$PWD:\$PWD/site LD_LIBRARY_PATH=\$L TMPDIR=\$PWD/tmp HOME=\$PWD LC_ALL=C SKILLCHAIN_WORKER_PYTHON=\$PWD/bin/python3 && rm -rf ../sohbet-deneme && mkdir ../sohbet-deneme && bin/python3 -B ../sohbet_kos.py \$PWD/catalog \$PWD/pnp-dil-2/dil-skillpack/bag \$PWD/../sohbet-deneme 2>../sohbet-hata.txt'" | tr -d '\r' > telefon-sohbet.txt || true
-            adb shell run-as com.android.samples.webviewdemo cat files/sohbet-hata.txt | tail -40 || true
+            adb shell run-as com.android.samples.webviewdemo cat files/sohbet-hata.txt | cut -c1-1500 | tail -60 || true
             cat telefon-sohbet.txt
             echo "=== ekrandan yazılan tur (merhaba) cümle verdi mi"
             adb shell run-as com.android.samples.webviewdemo cat files/son-tur.json > son-tur.json || true
