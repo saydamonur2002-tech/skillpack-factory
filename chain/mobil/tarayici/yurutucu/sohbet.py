@@ -15,6 +15,7 @@ sohbet.sh'tan bilinen farklar: yuvalar sırayla çalışır (orada birlikte baş
 (orada her yuva hafızanın geçici kopyasıyla çalışır); ağ isteyen paketler yalıtımda çalışmaz.
 """
 
+import concurrent.futures
 import copy
 import shutil
 import tempfile
@@ -92,6 +93,10 @@ class Tur:
         self.sira = 0
         self.kayit = []
         self.birlesik = True
+        self.havuz = None      # öngörülen ve eş zamanlı koşan adımların iş parçacıkları
+        self.ongoru = {}       # adım kimliği -> (girdi anahtarı, işler): girdisi şimdiden belli olan sonraki adımlar
+        self.atik = []         # girdisi sonradan değiştiği için kullanılmayan işler
+        self.atilan = 0        # bunların yaptığı çağrı sayısı (kayda girmez)
 
     # ---- planın ifadeleri: skillpack-json-alan-secme paketi (jq dili), öteki paketler gibi beceri çalıştırıcısından
     def sec(self, ifadeler):
@@ -168,12 +173,100 @@ class Tur:
         kayit = self.y.dizin.get(ozet)
         if kayit is None or kayit["klasor"] != ad:
             return {"durum": "hata", "neden": "ozet-tutmuyor", "paket": ad}
-        kod, yanit = self.y.cagir(kayit, girdi, "plan")
+        return self.paket_isle(ad, self.paket_ham(ad, girdi), kaynaklar, anahtar)
+
+    def paket_ham(self, ad, girdi):
+        """Paketi kendi kolunda çağırır; duruma, kayda, ize dokunmaz (başka adımlarla eş zamanlı koşabilir)."""
+        kayit = self.y.dizin.get(self.plan["paketler"].get(ad, ""))
+        if kayit is None or kayit["klasor"] != ad:
+            return None
+        kol = self.y.kol(self.y.hafiza_klasoru)
+        kod, yanit = kol.cagir(kayit, girdi, "plan")
+        return kol.cagrilar[-1], yanit
+
+    def paket_isle(self, ad, ham, kaynaklar, anahtar):
+        """Çağrının sonucunu plan sırası geldiğinde kayda ve ize işler."""
+        if ham is None:
+            return {"durum": "hata", "neden": "ozet-tutmuyor", "paket": ad}
+        cagri, yanit = ham
+        self.y.cagrilar.append(cagri)
         n = self.yeni_sira()
-        self.kayit_yaz(self.y.cagrilar[-1], n, kaynaklar)
+        self.kayit_yaz(cagri, n, kaynaklar)
         self.calisti(n, ad, kaynaklar, anahtar)
         sonuc = yanit.get("result")
         return yanit if sonuc is None or sonuc is False else sonuc
+
+    # ---- eş zamanlı yürütme: girdisi belli olan adım, sırası gelmeden başlatılır
+    def is_ver(self, islev, *a):
+        if self.havuz is None:
+            self.havuz = concurrent.futures.ThreadPoolExecutor(max_workers=6)
+        return self.havuz.submit(islev, *a)
+
+    def baslat(self, adim, girdi):
+        """Adımın çağrılarını başlatır; işlerin listesini verir. Yalnız durumu değiştirmeyen türler (paket, leibniz,
+        cagrilar): sonuçları yalnız girdiye bağlıdır. cagrilar adımının çağrıları birbirinden bağımsızdır."""
+        if adim["tur"] == "paket":
+            return [self.is_ver(self.paket_ham, adim["paket"], girdi)]
+        if adim["tur"] == "leibniz":
+            return [self.is_ver(self.leibniz_ham, girdi)]
+        return [self.is_ver(self.paket_ham, oge["paket"], oge["girdi"]) for oge in girdi]
+
+    def al(self, adim, girdi):
+        """Sırası gelen adımın işleri: öngörüyle başlatılmışsa ve girdisi aynıysa onlar, değilse şimdi başlatılır."""
+        o = self.ongoru.pop(adim["id"], None)
+        if o is not None:
+            if o[0] == json.dumps(girdi, ensure_ascii=False, sort_keys=True):
+                return o[1]
+            self.atik.extend(o[1])
+        return self.baslat(adim, girdi)
+
+    def basvurular(self, adim):
+        """Adımın ifadelerinde adı geçen durum alanları (tanımların içindekilerle birlikte)."""
+        metin = " ".join(str(adim.get(k) or "") for k in ("kosul", "girdi", "kaynak"))
+        tanimlar = dict(re.findall(r"def ([a-z_0-9]+)[^:]*: (.*?);(?= def |$)", self.tan))
+        eklenen = set()
+        while True:
+            yeni = [ad for ad in tanimlar if ad not in eklenen and re.search(rf"(?<![.\w$]){ad}(?!\w)", metin)]
+            if not yeni:
+                break
+            for ad in yeni:
+                eklenen.add(ad)
+                metin += " " + tanimlar[ad]
+        return set(re.findall(r"\.([a-z][a-z0-9_]*)", metin)) | set(re.findall(r'"([a-z][a-z0-9-]*)', metin))
+
+    def ongor(self, adimlar, simdiki, hazir):
+        """Şimdiki adım koşarken, ifadeleri şimdiki durumda hesaplanmış sonraki adımlardan koşulu tutan, girdisi belli
+        olan ve ifadeleri aradaki hiçbir adımın sonucuna bakmayanları başlatır. Sonuç, adımın sırası geldiğinde ve
+        gerçek girdisi öngörülenle aynıysa kullanılır; kayıt ve iz yine plan sırasıyla yazılır."""
+        aradaki = {adimlar[simdiki]["id"], "iz"}
+        for j in range(simdiki + 1, len(adimlar)):
+            adim, u = adimlar[j], hazir.get(j)
+            if j not in hazir:
+                break
+            if (u is not None and u[0] == (True, 1) and u[1][0] and adim["tur"] in ("paket", "leibniz", "cagrilar")
+                    and adim["id"] not in self.ongoru and not (self.basvurular(adim) & aradaki)
+                    and (adim["tur"] != "cagrilar" or isinstance(u[1][1], list))):
+                try:
+                    self.ongoru[adim["id"]] = (json.dumps(u[1][1], ensure_ascii=False, sort_keys=True),
+                                               self.baslat(adim, u[1][1]))
+                except (TypeError, KeyError):
+                    pass
+            aradaki.add(adim["id"])
+
+    def bitir(self):
+        """Tur biterken kullanılmayan işleri bekler (çalıştırıcı kapanmadan önce bitsinler) ve çağrılarını sayar."""
+        for isler in [self.atik] + [o[1] for o in self.ongoru.values()]:
+            for f in isler:
+                try:
+                    f.result()
+                    self.atilan += 1
+                except Exception:
+                    pass
+        self.ongoru, self.atik = {}, []
+        if self.havuz is not None:
+            self.havuz.shutdown()
+            self.havuz = None
+        self.y.atilan = getattr(self.y, "atilan", 0) + self.atilan
 
     def ornek(self, ad, ornek_dosyasi, kaynaklar, anahtar, esle):
         """Bir örneği yürütücüyle koşar; çağrılarını sırayla kayda ve ize işler (sohbet.sh yuva_kos / esle_kos)."""
@@ -266,6 +359,9 @@ class Tur:
         return {"durum": "cikti", "deger": k["deger"]} if k["durum"] == "gecti" else {"durum": "bilmiyorum"}
 
     def leibniz(self, sozcukler, kaynaklar, kimlik):
+        return self.leibniz_isle(self.leibniz_ham(sozcukler), kaynaklar, kimlik)
+
+    def leibniz_ham(self, sozcukler):
         satirlar = []
         for w in sozcukler:
             w = re.sub("[.,?!«»]", "", str(w))
@@ -276,6 +372,10 @@ class Tur:
         ortam = dict(os.environ, MASSIVE=self.plan["leibniz"]["massive"])
         p = subprocess.run(["sh", str(self.bag / self.plan["leibniz"]["betik"]), "tr"], input=girdi,
                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=ortam, timeout=120)
+        return girdi, p
+
+    def leibniz_isle(self, ham, kaynaklar, kimlik):
+        girdi, p = ham
         sonuc = {}
         for satir in p.stdout.decode("utf-8", "replace").split("\n"):
             e = re.match(r"^([^ ]+) (.*)$", satir)
@@ -320,6 +420,12 @@ class Tur:
 
     # ---- planı yürüt
     def kos(self):
+        try:
+            return self.kos_ic()
+        finally:
+            self.bitir()
+
+    def kos_ic(self):
         adimlar, i, hazir = self.plan["adimlar"], 0, {}
         while i < len(adimlar):
             try:
@@ -350,19 +456,23 @@ class Tur:
             if not ikinci[0]:
                 continue   # sohbet.sh'ta da girdisi hesaplanamayan adım sonuç yazmaz
             girdi, ks = ikinci[1], ucuncu[1] if ucuncu[0] else []
-            hazir = {}   # bu adım durumu değiştirir; sonraki adımların ifadeleri yeniden hesaplanır
+            onceki, hazir = hazir, {}   # bu adım durumu değiştirir; sonraki adımların ifadeleri yeniden hesaplanır
+            isler = None
+            if tur in ("paket", "leibniz") or (tur == "cagrilar" and isinstance(girdi, list)):
+                isler = self.al(adim, girdi)
+            self.ongor(adimlar, i - 1, onceki)
             if tur == "paket":
-                self.s[kimlik] = self.paket(adim["paket"], girdi, ks, kimlik)
+                self.s[kimlik] = self.paket_isle(adim["paket"], isler[0].result(), ks, kimlik)
             elif tur == "yuvalar":
                 self.s[kimlik] = self.yuvalar(girdi if isinstance(girdi, str) else json.dumps(girdi), ks, kimlik)
             elif tur == "leibniz":
-                self.s[kimlik] = self.leibniz(girdi, ks, kimlik)
+                self.s[kimlik] = self.leibniz_isle(isler[0].result(), ks, kimlik)
             elif tur == "esle":
                 self.s[kimlik] = self.esle(girdi, ks, kimlik)
             elif tur == "cagrilar":
                 sonuc = []
-                for oge in girdi:
-                    c = self.paket(oge["paket"], oge["girdi"], ks, kimlik)
+                for oge, f in zip(girdi, isler):
+                    c = self.paket_isle(oge["paket"], f.result(), ks, kimlik)
                     deger = c.get(oge["alan"]) if isinstance(c, dict) else None
                     sonuc.append(dict(oge, deger=None if deger is False else deger))
                 self.s[kimlik] = sonuc
