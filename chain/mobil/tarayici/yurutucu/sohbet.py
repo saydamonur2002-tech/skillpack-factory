@@ -173,44 +173,28 @@ class Tur:
         kayit = self.y.dizin.get(ozet)
         if kayit is None or kayit["klasor"] != ad:
             return {"durum": "hata", "neden": "ozet-tutmuyor", "paket": ad}
-        return self.paket_isle(ad, self.paket_ham(ad, girdi, self.y.hafiza_oku()), kaynaklar, anahtar)
+        return self.paket_isle(ad, self.paket_ham(ad, girdi), kaynaklar, anahtar)
 
-    def paket_ham(self, ad, girdi, ilk):
-        """Paketi eşleştiriciye sorarak çalıştırır (S2-S9): plandaki sorgu (istenen çıktı etiketi, girdi etiketleri,
-        işlev) eşleştiriciye gider; adayını doğrulayıcı sıralar, yürütücü çalıştırır, doğrulayıcı denetler. Kendi
-        kolunda ve hafızanın verilen kopyasıyla (ilk) koşar; duruma, kayda, ize ve hafıza dosyalarına dokunmaz."""
-        sorgu = self.plan["sorgular"].get(ad)
-        if sorgu is None:
+    def paket_ham(self, ad, girdi):
+        """Paketi kendi kolunda çağırır; duruma, kayda, ize dokunmaz (başka adımlarla eş zamanlı koşabilir).
+        Plan adımının paketi doğrudan çalışır; eşleştirici yalnız yuvalar ve esle adımları içindir (iş tanımı:
+        "1. adımda selamlama çalışır ... 2. adımda eşleştirici (dört yuva) çalışır ... 3. adımda bağlam sürekliliği")."""
+        kayit = self.y.dizin.get(self.plan["paketler"].get(ad, ""))
+        if kayit is None or kayit["klasor"] != ad:
             return None
-        hafiza = copy.deepcopy(ilk)
-        kol = self.y.kol(hafiza=hafiza)
-        k = kol.ornek_kos(ad, {"kume": "", "sorgu": sorgu,
-                               "ornek": {"girdi": girdi, "vektor": self.plan["sorgu_vektoru"]}})
-        return k, ilk, hafiza
+        kol = self.y.kol(self.y.hafiza_klasoru)
+        kod, yanit = kol.cagir(kayit, girdi, "plan")
+        return kol.cagrilar[-1], yanit
 
     def paket_isle(self, ad, ham, kaynaklar, anahtar):
-        """Sonucu plan sırası geldiğinde kayda, ize ve hafızaya işler. Adımın sonucu, çalışan paketin yanıtıdır."""
+        """Çağrının sonucunu plan sırası geldiğinde kayda ve ize işler."""
         if ham is None:
-            return {"durum": "hata", "neden": "sorgu-yok", "paket": ad}
-        k, ilk, son = ham
-        self.y.cagrilar.extend(k["cagrilar"])
-        onceki = 0
-        for c in k["cagrilar"]:
-            n = self.yeni_sira()
-            paket = KLASOR_ADI.get(c["klasor"], c["klasor"])
-            ka = kaynaklar if c["rol"] == "adim" else [onceki] if c["rol"] == "dogrulayici-zincir" else []
-            self.kayit_yaz(c, n, ka)
-            self.calisti(n, paket, ka, f"{anahtar}.{paket}")
-            if c["rol"] == "adim":
-                self.s["ks"][anahtar] = self.s["ks"].get(anahtar, []) + [n]
-            onceki = n
-        yeni = self.y.hafiza_oku()
-        degisen = hafiza_ekle(yeni, ilk, son)
-        if degisen:
-            self.y.hafiza_yaz({kume: yeni[kume] for kume in degisen})
-        yanit = k.get("son_paket_yaniti")
-        if yanit is None:   # eşleştirici aday vermedi, aday katalogda yok ya da doğrulayıcı hiçbirini sıraya almadı
-            return {"durum": "hata", "neden": k.get("neden") or "aday-calismadi", "paket": ad}
+            return {"durum": "hata", "neden": "ozet-tutmuyor", "paket": ad}
+        cagri, yanit = ham
+        self.y.cagrilar.append(cagri)
+        n = self.yeni_sira()
+        self.kayit_yaz(cagri, n, kaynaklar)
+        self.calisti(n, ad, kaynaklar, anahtar)
         sonuc = yanit.get("result")
         return yanit if sonuc is None or sonuc is False else sonuc
 
@@ -224,11 +208,10 @@ class Tur:
         """Adımın çağrılarını başlatır; işlerin listesini verir. Yalnız durumu değiştirmeyen türler (paket, leibniz,
         cagrilar): sonuçları yalnız girdiye bağlıdır. cagrilar adımının çağrıları birbirinden bağımsızdır."""
         if adim["tur"] == "paket":
-            return [self.is_ver(self.paket_ham, adim["paket"], girdi, self.y.hafiza_oku())]
+            return [self.is_ver(self.paket_ham, adim["paket"], girdi)]
         if adim["tur"] == "leibniz":
             return [self.is_ver(self.leibniz_ham, girdi)]
-        ilk = self.y.hafiza_oku()   # hafızanın bu andaki hali: çağrıların hepsi aynı kopyadan başlar
-        return [self.is_ver(self.paket_ham, oge["paket"], oge["girdi"], ilk) for oge in girdi]
+        return [self.is_ver(self.paket_ham, oge["paket"], oge["girdi"]) for oge in girdi]
 
     def al(self, adim, girdi):
         """Sırası gelen adımın işleri: öngörüyle başlatılmışsa ve girdisi aynıysa onlar, değilse şimdi başlatılır."""

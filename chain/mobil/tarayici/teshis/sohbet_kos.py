@@ -18,7 +18,7 @@ import yurutucu
 
 katalog, bag, calisma = sys.argv[1:4]
 MESAJLAR = ["merhaba", "dosyayı sil", "onu sildin mi", "bugün çok yorgunum", "raporu anlat", "dosyayı silmeyi anlat",
-            "kitabı oku", "zephyr ne demek", "kitap nedir", "ben Ali", "teşekkürler", "3 elma aldım"]
+            "kitabı oku", "zephyr ne demek", "kitap nedir", "ben Ali", "teşekkürler", "3 elma aldım", "mekaniği anlat"]
 (Path(calisma) / "hafiza").mkdir(parents=True, exist_ok=True)
 y = yurutucu.Yurutucu(katalog, str(Path(calisma) / "hafiza"), os.environ.get("SKILLCHAIN_WORKER_PYTHON") or sys.executable)
 n = 0
