@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import sohbet
@@ -22,8 +23,12 @@ MESAJLAR = ["merhaba", "dosyayı sil", "onu sildin mi", "bugün çok yorgunum", 
 y = yurutucu.Yurutucu(katalog, str(Path(calisma) / "hafiza"), os.environ.get("SKILLCHAIN_WORKER_PYTHON") or sys.executable)
 n = 0
 try:
+    sureler = []
     for mesaj in MESAJLAR:
+        t0 = time.monotonic()
         c = sohbet.tur(y, katalog, bag, Path(calisma) / "oturum" / "deneme.json", "-", mesaj)
+        sureler.append(round(time.monotonic() - t0, 2))
+        print("# süre", mesaj, ":", sureler[-1], "sn", file=sys.stderr)
         kayit = sorted((Path(calisma) / "oturum" / "deneme.json.kayit").glob("*.jsonl"))
         lz = [k["cikti_sha256"] for k in map(json.loads, kayit[-1].read_text(encoding="utf-8").splitlines())
               if k.get("paket") == "leibniz-kimlik.sh"] if kayit else []
@@ -38,5 +43,7 @@ finally:
 okuyucu = Path(bag).parent.parent / "leibniz-okuyucu" / "skillpack-kok-ilke-leibniz" / "kok" / "src" / "sor_leibniz.py"
 print("# leibniz okuyucusu (derlemesiz):", okuyucu, "var" if okuyucu.is_file() else "YOK", file=sys.stderr)
 ifade = [c for c in y.cagrilar if c["rol"] == "ifade"]
+print("# mesaj süreleri (sn):", sureler, "toplam:", round(sum(sureler), 1), "en uzun:", max(sureler),
+      "kullanılmayan öngörü çağrısı:", getattr(y, "atilan", 0), file=sys.stderr)
 print("# çağrı:", len(y.cagrilar), "ifade çağrısı:", len(ifade), "başarısız ifade:", sum(1 for c in ifade if c["cikis"] != 0),
       "en uzun ms:", max(c["ms"] for c in y.cagrilar), "toplam ms:", sum(c["ms"] for c in y.cagrilar), file=sys.stderr)
