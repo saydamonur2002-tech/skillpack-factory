@@ -1,7 +1,8 @@
 # Prototip Android uygulaması (chain/mobil/android): telefonda tam zincir.
 # ortam: paketlere dokunmadan uygulamanın çalışma ortamını Android için hazırlar: Python 3.13.18 (CPython'un kendi
-#   Android/android.py derlemesi), jq 1.7 (jqlang'in kendi Linux ikilileri), Leibniz okuyucusu sor_leibniz (paketin
-#   kendi C kaynağı, NDK clang ile). x86_64 (emülatör) ve aarch64 (telefon).
+#   Android/android.py derlemesi), jq 1.7 (jqlang'in kendi Linux ikilileri). x86_64 (emülatör) ve aarch64 (telefon).
+#   Leibniz okuyucusu derlemesizdir (22 Ara 2026): zincirdeki kok/src/sor_leibniz.py telefonun Python'uyla koşar;
+#   APK'da onun için derlenmiş kitaplık yok. tarayici işi, eski C okuyucuyu yalnız karşılaştırma için derler.
 # tarayici: APK (chain/mobil/tarayici). Zincirin paketleri arşiv olarak yerel kataloğa konur; uygulama mesajı
 #   yürütücüye verir, yürütücü her paketi beceri çalıştırıcısıyla (chain/skillchain, Android kafesi) çağırır.
 #   Emülatörde: ekrandan bir örnek yazılır; ayrıca 37 örnek telefonda koşulur ve teshis/ornek-sonuclari.txt ile
@@ -76,7 +77,6 @@ jobs:
           T=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin
           cp -L $P/bin/python3.13 $O/jniLibs/libpyexe.so
           for f in $P/lib/*.so; do cp -L "$f" "$O/jniLibs/$(basename "$f")"; done
-          $T/${{ matrix.host }}24-clang -O2 -o $O/jniLibs/libsor_leibniz.so chain/mobil/android/zincir/pnp-dil-2/leibniz-okuyucu/skillpack-kok-ilke-leibniz/kok/src/sor_leibniz.c
           $T/llvm-strip $O/jniLibs/*.so || true
           chmod +x $O/jniLibs/*.so
           tar czf $O/assets/python.tar.gz -C $P --exclude=__pycache__ --exclude='lib/python3.13/test' --exclude='lib/python3.13/idlelib' --exclude='lib/python3.13/tkinter' --exclude='lib/python3.13/turtledemo' lib/python3.13
@@ -151,6 +151,11 @@ jobs:
           du -sh /tmp/rn/catalog
           sha256sum $A/index.html $A/ekran.js $A/ekran.css
           du -sh $A/* app/src/main/jniLibs/*
+
+      - name: Leibniz okuyucu - derlemesiz sürüm eski derlenmiş sürümle bayt bayt aynı mı
+        working-directory: chain/mobil/android/zincir/pnp-dil-2
+        run: |
+          CIKTI=/tmp/lz-kiyas MASSIVE=$PWD/lb/leibniz-massive sh leibniz-okuyucu/skillpack-kok-ilke-leibniz/calistir.sh leibniz-kiyas kisa
 
       - name: derle
         run: |

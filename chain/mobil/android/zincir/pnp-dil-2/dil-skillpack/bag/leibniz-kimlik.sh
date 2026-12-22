@@ -1,6 +1,6 @@
 #!/bin/sh
 # Leibniz kimligi: stdin'deki her sozcugu (satir satir) Leibniz MASSIVE kumelerinde okuyucunun kendisiyle arar.
-# Okuyucu (sor_leibniz, paketin kendi "calistir.sh derle"siyle derlenmis) her kume dosyasi icin ayri surec olarak baslar;
+# Okuyucu (sor_leibniz) her kume dosyasi icin ayri surec olarak calisir;
 # sozcugun bulundugu kumede L o sozcugun asalidir. Aranan klasorler: sozcugun dili ve tr (21 Ara: kavramin yeri tr kumesi,
 # diller arasi bag oraya yazildi). <NNNN>-<k>.txt ek dosyasi ayni kumedir, kimlikte <NNNN> yazilir.
 # Cikti: "<sozcuk> <dil>:<8 haneli koordinat>" ya da "<sozcuk> yok". Koordinat, okuyucunun verdigi asalin ozelliginin
@@ -8,13 +8,15 @@
 #   sh leibniz-kimlik.sh <dil> < sozcukler
 L=/home/user/pnp-dil-2/leibniz-okuyucu/skillpack-kok-ilke-leibniz
 M=${MASSIVE:-$L/hafiza/leibniz-massive}
-C=${CIKTI:-/home/user/pnp-dil-2/leibniz-cikti}; [ -x "$C/sor_leibniz" ] || (cd "$L" && CIKTI="$C" sh calistir.sh derle >/dev/null 2>&1)
-D=$(mktemp -d); cat > "$D/s"; : > "$D/bos-ilke.txt"; mkdir "$D/c"
+# 22 Ara 2026: okuyucu derlemesiz (kok/src/sor_leibniz.py; kurallar, hafiza ve cikti derlenmis sor_leibniz ile bayt bayt ayni).
+# Yorumlayici bir kez baslar ("kumeler"), her kume dosyasi icin yine ayri surec acar ve ciktisini kendi dosyasina yazar.
+P=${PYTHON:-python3}
+D=$(mktemp -d); cat > "$D/s"; : > "$D/bos-ilke.txt"; mkdir "$D/c" "$D/h"
 for k in $(echo "$1 tr" | tr ' ' '\n' | sort -u); do
-  for f in "$M/$k"/[0-9]*.txt; do
-    "$C/sor_leibniz" "$f" "$D/bos-ilke.txt" < "$D/s" | sed "s/.*L=\([0-9]*\).*/\1/" > "$D/c/$k@$(basename "$f" .txt)" &
-  done
-done; wait
+  for f in "$M/$k"/[0-9]*.txt; do printf '%s\t%s\n' "$D/h/$k@$(basename "$f" .txt)" "$f"; done
+done > "$D/liste"
+"$P" "$L/kok/src/sor_leibniz.py" kumeler "$D/bos-ilke.txt" "$D/liste" < "$D/s"
+for f in "$D"/h/*; do sed "s/.*L=\([0-9]*\).*/\1/" "$f" > "$D/c/${f##*/}"; done
 n=0; while IFS= read -r w; do n=$((n+1)); b=""
   for f in "$D"/c/*; do a=$(sed -n "${n}p" "$f"); [ "$a" = 1 ] && continue
     k=$(basename "$f"); kd=${k%@*}; kf=${k#*@}

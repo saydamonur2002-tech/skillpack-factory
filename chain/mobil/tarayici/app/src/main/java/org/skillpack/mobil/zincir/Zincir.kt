@@ -33,12 +33,12 @@ import org.json.JSONObject
  * Leibniz kümeleri ve okuyucusu) APK'nın assets/zincir.tar dosyasında, paketlere dokunulmadan. İlk açılışta
  * uygulamanın klasörüne açılır; her mesaj, sunucudaki gibi `sh bagla.sh --sohbet <oturum> - <mesaj>` ile koşar.
  * Uygulamanın eklediği yalnız çalışma ortamıdır (assets/ortam/<abi>/python.tar ve jniLibs): Python 3.13.18,
- * jq 1.7 ve Leibniz okuyucusu sor_leibniz, Android için derlenmiş. sh ve küçük araçlar (sed, sha256sum, …)
+ * Android için derlenmiş. Leibniz okuyucusu derlemesizdir (zincirdeki sor_leibniz.py). sh ve küçük araçlar (sed, sha256sum, …)
  * telefonun kendi /system/bin araçlarıdır. Zincirde yalnız iki dosyadaki /home/user/pnp-dil-2 yolu telefondaki
  * yolla değiştirilir (bag/leibniz-kimlik.sh, bag/sohbet-plani.json).
  */
 object Zincir {
-    private const val SURUM = "11"
+    private const val SURUM = "12"
     private val kilit = Mutex()
 
     private fun kok(c: Context) = File(c.filesDir, "zincir")
@@ -81,12 +81,8 @@ object Zincir {
             // sanal ortamlardaki gibi pyvenv.cfg'deki "home"dan bulur: python/bin'den yukarı çıkıp python/lib/python3.13.
             File(k, "python/bin").mkdirs()
             File(k, "pyvenv.cfg").writeText("home = ${File(k, "python/bin").path}\n")
-            // bag/leibniz-kimlik.sh okuyucuyu pnp-dil-2/leibniz-cikti/sor_leibniz yolunda arar (yolu yukarıda yeniden
-            // yazıldı). Zincirle gelen o dosya Linux için derlenmiştir ve telefonda çalışmaz; betik çıktısız kalınca
-            // hiçbir sözcüğe "yok" demiyordu (22 Ara). Yerine Android için derlenmiş okuyucuya bağ konur.
-            val okuyucu = File(pnp(c), "leibniz-cikti").apply { mkdirs() }
-            File(okuyucu, "sor_leibniz").delete()
-            Os.symlink("$lib/libsor_leibniz.so", File(okuyucu, "sor_leibniz").path)
+            // Leibniz okuyucusu derlemesiz (22 Ara): bag/leibniz-kimlik.sh, zincirle gelen kok/src/sor_leibniz.py'yi
+            // PATH'teki python3 ile koşar. Uygulamada onun için derlenmiş kitaplık ya da bağ yok.
             File(k, "tmp").mkdirs()
             File(k, "oturum").mkdirs()
             // Zincirin dosyaları (katalog, çalıştırıcı, yürütücü, yorumlayıcı kitaplığı) salt okunur kipe alınır:
