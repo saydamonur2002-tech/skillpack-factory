@@ -117,7 +117,7 @@ jobs:
             cp /tmp/ortam/ortam-$abi/jniLibs/* app/src/main/jniLibs/$abi/
             gunzip -c /tmp/ortam/ortam-$abi/assets/python.tar.gz > app/src/main/assets/ortam/$abi/python.tar
           done
-          tar cf app/src/main/assets/zincir.tar --exclude-from=ci/yalniz-tr-en.txt -C zincir pnp-dil-2 dynamik-taklit skillpack-kok-ilke-0_7.zip -C "$GITHUB_WORKSPACE/chain/sunucu" dil-aktarma.json
+          tar cf app/src/main/assets/zincir.tar --exclude-from=ci/yalniz-tr-en.txt -C zincir pnp-dil-2 dynamik-taklit skillpack-kok-ilke-0_7.zip skillpack-sohbet-ekrani-0.1.0.zip -C "$GITHUB_WORKSPACE/chain/sunucu" dil-aktarma.json
           tar tf app/src/main/assets/zincir.tar | grep -c . ; tar tf app/src/main/assets/zincir.tar | grep 'assets/diller/' | sed 's#.*/##' | sort -u | tr '\n' ' '
           du -sh app/src/main/assets/* app/src/main/jniLibs/*
 
