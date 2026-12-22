@@ -73,6 +73,5 @@ echo "$?"
 - `sayi-yazimi`: Sayılar jq'nun yazımıyla döner; `nan` null olur. Vektör: sayi-yazimi.
 - `unicode`: ASCII dışı anahtar ve değerler; tırnaksız ASCII dışı alan adı jq dilinde geçersizdir. Vektör: unicode.
 - `gecersiz`: Şemaya uymayan girdi `INVALID_INPUT` döndürür. Vektör: ek-alan, ifade-17, ifade-8193, ifade-bos, ifade-metin-degil, ifade-yok, tanimlar-metin-degil, veri-eksik.
-- `cagri`: Çağrı sözleşmesi sınırları (65.536 bayt girdi, tek JSON nesnesi); tests/test_contract.py.
 
 Bağımsız kıyası olmayan sınıflar: `kapsam-disi` ve `tam-sayi-siniri` aşımı bu paketin kendi kurallarıdır (sözleşme vektörü); `tanimli` ve ilk örnek purejq'nun doğrudan çağrısıyla kıyaslandı. jq'dan bilinen farklar: jq tanımsız adı derlemede yakalar, purejq ancak o ad hesaplanırken; bu yüzden hesaplanmayan dalda tanımsız ad olan ifade (`if true then 1 else tanimsiz end`) jq 1.7'de hata, burada 1 verir. `ltrimstr` dize olmayan girdide jq 1.7'de girdiyi aynen verir, purejq'da hata verir.

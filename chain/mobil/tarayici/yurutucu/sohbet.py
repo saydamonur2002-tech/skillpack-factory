@@ -27,7 +27,7 @@ from pathlib import Path
 ES_AD, DG_AD = "skillpack-eslestirici-dil", "skillpack-zincir-dogrulayici-dil"
 KLASOR_ADI = {"skillpack-eslestirici": ES_AD, "skillpack-zincir-dogrulayici": DG_AD}
 # Planın jq ifadelerini hesaplayan paket: skillpack-json-alan-secme 0.1.0 (dil-skillpack/paketler), künye özetiyle sabit.
-SECICI_OZET = "47f04cc62e26cecb9acffc9d9e037dee96f898f907f9aa602ab89ad02838280d"
+SECICI_OZET = "b1aeaeb7c9599b944502b403b4d4adc1fca58c9275dcf2b547210a406bcd008d"
 GRUP = 5   # bir çağrıda ifadeleri hesaplanan adım sayısı (adım başına 3 ifade; paket sınırı 16 ifade)
 
 

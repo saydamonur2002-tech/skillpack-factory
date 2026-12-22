@@ -237,6 +237,44 @@ def islev_cagri(nesne):
                          for ifade in nesne["ifadeler"]]}
 
 
+def _jas_sayi(f):
+    """Kayan sayıyı RFC 8785'in (ECMAScript Number::toString) yazımıyla verir; repr en kısa geri dönen rakamları verir."""
+    if f != f or f in (float("inf"), float("-inf")):
+        raise ValueError("sonlu olmayan sayı")
+    if f == 0:
+        return "0"
+    m, _, us = repr(abs(f)).partition("e")
+    tam, _, kesir = m.partition(".")
+    rakam = (tam + kesir).lstrip("0")
+    n = len(rakam) + int(us or 0) - len(kesir)   # değer = 0.<rakam> x 10^n
+    rakam = rakam.rstrip("0")
+    k = len(rakam)
+    isaret = "-" if f < 0 else ""
+    if k <= n <= 21:
+        return isaret + rakam + "0" * (n - k)
+    if 0 < n <= 21:
+        return isaret + rakam[:n] + "." + rakam[n:]
+    if -6 < n <= 0:
+        return isaret + "0." + "0" * (-n) + rakam
+    e = n - 1
+    return isaret + rakam[0] + ("." + rakam[1:] if k > 1 else "") + "e" + ("+" if e >= 0 else "-") + str(abs(e))
+
+
+_jas_sablon_jcs = jcs
+
+
+def jcs(v):
+    """Şablondaki JCS'nin aynısı; yalnız kayan sayılar RFC 8785 yazımıyla (şablon repr kullanır, üslü sayılarda ayrışır)."""
+    if isinstance(v, float):
+        return _jas_sayi(v)
+    if isinstance(v, list):
+        return "[" + ",".join(jcs(x) for x in v) + "]"
+    if isinstance(v, dict):
+        anahtarlar = sorted(v, key=lambda a: a.encode("utf-16-be"))
+        return "{" + ",".join(json.dumps(a, ensure_ascii=False) + ":" + jcs(v[a]) for a in anahtarlar) + "}"
+    return _jas_sablon_jcs(v)
+
+
 def _yaz(zarf, kod):
     sys.stdout.buffer.write((jcs(zarf) + "\n").encode("utf-8"))
     sys.stdout.flush()

@@ -18,7 +18,7 @@ cat "$K/islev.py" >> "$P.yeni/tool/main.py"
 printf '\n\n' >> "$P.yeni/tool/main.py"
 cat "$KOK/sablon/main_son.py" >> "$P.yeni/tool/main.py"
 cp -r "$K/schema" "$K/references" "$K/licenses" "$P.yeni/"
-cp "$K/tests/vectors.json" "$KOK/sablon/test_contract.py" "$P.yeni/tests/"
+cp "$K"/tests/*.json "$K"/tests/*.py "$KOK/sablon/test_contract.py" "$P.yeni/tests/"
 cp "$K/SKILL.md" "$K/TEACHING.md" "$K/SOURCE.md" "$K/NOTICE" "$P.yeni/"
 { cat "$KOK/sablon/LICENSE"; printf '\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n'; } > "$P.yeni/LICENSE"
 ( cd "$P.yeni" && find . -type f ! -name manifest.json | sed 's|^\./||' | LC_ALL=C sort | while read f; do printf '%s\t%s\n' "$f" "$(sha256sum "$f" | cut -d' ' -f1)"; done ) \
