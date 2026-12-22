@@ -47,15 +47,6 @@ dene("3 boş süzgeç, sh", ["/system/bin/sh", "-c", "echo x"], on=suzgec_kur(se
 dene("4 tam süzgeç, sh", ["/system/bin/sh", "-c", "echo x"], on=suzgec_kur(), env=temiz)
 dene("5 boş süzgeç, python", [PY, "-c", "print(1)"], on=suzgec_kur(set()), env=temiz)
 dene("6 tam süzgeç, python", [PY, "-c", "print(1)"], on=suzgec_kur(), env=temiz)
-SH = ["/system/bin/sh", "-c", "echo x"]
-for ad, bit in (("O_WRONLY", 0o1), ("O_RDWR", 0o2), ("O_CREAT", 0o100), ("O_TRUNC", 0o1000), ("O_APPEND", 0o2000)):
-    dene(f"openat yalnız {ad}, sh", SH, on=suzgec_kur({"openat"}, maske=bit), env=temiz)
-    dene(f"openat yalnız {ad}, python", [PY, "-c", "print(1)"], on=suzgec_kur({"openat"}, maske=bit), env=temiz)
-dene("openat EACCES, sh", SH, on=suzgec_kur({"openat"}, eylem=0x00050000 | 13), env=temiz)
-dene("openat EROFS, sh", SH, on=suzgec_kur({"openat"}, eylem=0x00050000 | 30), env=temiz)
-dene("openat TRAP (SIGSYS), sh", SH, on=suzgec_kur({"openat"}, eylem=0x00030000), env=temiz)
-dene("openat TRAP (SIGSYS), python", [PY, "-c", "print(1)"], on=suzgec_kur({"openat"}, eylem=0x00030000), env=temiz)
-dene("openat LOG, sh", SH, on=suzgec_kur({"openat"}, eylem=0x7FFC0000), env=temiz)
 ortam = runner.Environment(PY)
 try:
     print("ölçüm:", json.dumps(ortam.check_isolation(), sort_keys=True))

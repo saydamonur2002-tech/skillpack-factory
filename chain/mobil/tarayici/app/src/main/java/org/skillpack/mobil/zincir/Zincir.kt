@@ -38,7 +38,7 @@ import org.json.JSONObject
  * yolla değiştirilir (bag/leibniz-kimlik.sh, bag/sohbet-plani.json).
  */
 object Zincir {
-    private const val SURUM = "7"
+    private const val SURUM = "8"
     private val kilit = Mutex()
 
     private fun kok(c: Context) = File(c.filesDir, "zincir")
@@ -85,6 +85,9 @@ object Zincir {
             Os.symlink("$lib/libsor_leibniz.so", File(okuyucu, "sor_leibniz").path)
             File(k, "tmp").mkdirs()
             File(k, "oturum").mkdirs()
+            // Zincirin dosyaları (katalog, çalıştırıcı, yürütücü, yorumlayıcı kitaplığı) salt okunur kipe alınır:
+            // yalıtılmış işçi süreç bunları yazmak için açamaz (skillchain/kafes_android.py açıklaması).
+            k.walk().filter { it.isFile }.forEach { it.setWritable(false) }
             File(k, ".hazir").writeText(SURUM)
         }
     }

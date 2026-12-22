@@ -8,9 +8,12 @@ araçlarla kurulur; işçi başlatılmadan (fork ile exec arasında) uygulanır 
   - ağ: `socket`, `socketpair`, `io_uring_setup` reddedilir; işçi hiçbir soket açamaz.
   - süreç: `fork`, `vfork` ve iş parçacığı olmayan `clone` reddedilir, `clone3` ENOSYS verir; künyedeki
     `processes: 1` böyle sağlanır.
-  - dosya: yazma, oluşturma, kırpma ya da ekleme bayrağı taşıyan `open`/`openat`/`creat` ve dosya sistemini
-    değiştiren çağrılar (unlink, rename, mkdir, link, symlink, chmod, chown, truncate, mknod, xattr, utimens)
-    reddedilir. İşçi hiçbir dosyaya yazamaz.
+  - dosya: yalnız yazmak için açma, oluşturma, kırpma ya da ekleme bayrağı taşıyan `open`/`openat`/`creat` ve
+    dosya sistemini değiştiren çağrılar (unlink, rename, mkdir, link, symlink, chmod, chown, truncate, mknod,
+    xattr, utimens) reddedilir. Okuma-yazma açma (O_RDWR) reddedilemez: Android'in bağlayıcısı (linker64) her
+    sürecin açılışında böyle bir açma yapar, reddedilince süreç çöker (emülatörde ölçüldü, 22 Aralık). Onun
+    yerine: dosya boyutu sınırı 0'dır (RLIMIT_FSIZE), yani açılmış bir dosyaya tek bayt bile yazılamaz; dosyanın
+    yazılabilir paylaşımlı belleğe eşlenmesi (mmap) de reddedilir.
   - öteki süreçler: `ptrace`, `process_vm_readv/writev`, `kill`, `mount`, `unshare`, `setns`, `bpf` reddedilir.
 * **Kaynak sınırları**: işlemci süresi, dosya boyutu 0, çekirdek dökümü 0 (setrlimit). Bellek: gözetmen işçinin
   kullandığı belleği (/proc/<pid>/statm) 20 ms'de bir okur, künyedeki `memory_bytes` aşılırsa işçiyi öldürür ve
@@ -26,6 +29,9 @@ Linux kafesinden EKSİK kalanlar (bu ortamda uygulamanın yetkisiyle kurulamaz; 
   sabitlenmiş çalışma ortamı için görür" koşulu bu yüzden tam sağlanmaz.
 * İşçi geçici alana da yazamaz (süzgeç yolu göremez; "yalnız geçici alana yazma" ayrımı yapılamaz). Geçici dosya
   isteyen paket Android'de çalışmaz.
+* Kalan açık: işçi, uygulamanın yazılabilir bir dosyasını okuma-yazma açıp salt okunur paylaşımlı eşler ve eşlemeyi
+  sonradan yazılabilir yaparsa (mprotect) dosyanın var olan baytlarını değiştirebilir. Paket kopyası, katalog ve
+  hafıza dosyaları salt okunur kipte tutulduğu için bu yol onlara işlemez; uygulamanın öteki dosyalarına işler.
 * İşçi uygulamayla aynı kullanıcıdır; bellek sınırı cgroup ile değil gözetmenin ölçümüyle uygulanır.
 
 Ölçüm programı (`OLCUM_PROGRAMI`) uygulananların her birini kafesin içinden dener; biri bile tutmazsa Runner
@@ -55,13 +61,14 @@ PR_SET_PDEATHSIG, PR_SET_SECCOMP, PR_SET_NO_NEW_PRIVS = 1, 22, 38
 SECCOMP_MODE_FILTER = 2
 SECCOMP_RET_KILL_PROCESS, SECCOMP_RET_ERRNO, SECCOMP_RET_ALLOW = 0x80000000, 0x00050000, 0x7FFF0000
 CLONE_THREAD = 0x00010000
-# open bayrakları (x86_64 ve aarch64'te aynı): O_WRONLY, O_RDWR, O_CREAT, O_TRUNC, O_APPEND
-YAZMA_BAYRAKLARI = 0o1 | 0o2 | 0o100 | 0o1000 | 0o2000
+# open bayrakları (x86_64 ve aarch64'te aynı): O_WRONLY, O_CREAT, O_TRUNC, O_APPEND. O_RDWR (0o2) yok: modül açıklaması.
+YAZMA_BAYRAKLARI = 0o1 | 0o100 | 0o1000 | 0o2000
+PROT_WRITE, MAP_SHARED, MAP_ANONYMOUS = 0x2, 0x1, 0x20
 
 # Mimari -> (AUDIT_ARCH, sistem çağrısı numaraları). Kaynak: çekirdeğin syscall_64.tbl ve asm-generic/unistd.h.
 MIMARILER = {
     "x86_64": (0xC000003E, {
-        "open": 2, "creat": 85, "openat": 257, "openat2": 437,
+        "open": 2, "creat": 85, "openat": 257, "openat2": 437, "mmap": 9,
         "socket": 41, "socketpair": 53, "io_uring_setup": 425,
         "fork": 57, "vfork": 58, "clone": 56, "clone3": 435,
         "unlink": 87, "unlinkat": 263, "rename": 82, "renameat": 264, "renameat2": 316,
@@ -76,7 +83,7 @@ MIMARILER = {
         "mount": 165, "umount2": 166, "unshare": 272, "setns": 308, "bpf": 321,
     }),
     "aarch64": (0xC00000B7, {
-        "openat": 56, "openat2": 437,
+        "openat": 56, "openat2": 437, "mmap": 222,
         "socket": 198, "socketpair": 199, "io_uring_setup": 425,
         "clone": 220, "clone3": 435,
         "unlinkat": 35, "renameat": 38, "renameat2": 276,
@@ -94,7 +101,7 @@ MIMARILER = {
 BAYRAKLI = {"open": 1, "openat": 2}
 # ENOSYS verilenler: bayrakları bir yapının içinde olduğu için süzgeç göremez; libc eski çağrıya düşer.
 YOK_SAYILAN = ("clone3", "openat2")
-OZEL = set(BAYRAKLI) | set(YOK_SAYILAN) | {"clone"}
+OZEL = set(BAYRAKLI) | set(YOK_SAYILAN) | {"clone", "mmap"}
 
 
 def _bpf(code, k, jt=0, jf=0):
@@ -128,6 +135,10 @@ def seccomp_programi(mimari=None, yalniz=None, maske=YAZMA_BAYRAKLARI, eylem=Non
         if ad in no:
             t += [_bpf(LD, 0), _bpf(JEQ, no[ad], 0, 3), _bpf(LD, 16 + 8 * sira),
                   _bpf(JSET, maske, 0, 1), reddet]
+    # mmap: dosyanın (anonim değil) paylaşımlı ve yazılabilir eşlenmesi reddedilir.
+    if "mmap" in no:
+        t += [_bpf(LD, 0), _bpf(JEQ, no["mmap"], 0, 6), _bpf(LD, 16 + 8 * 3), _bpf(JSET, MAP_ANONYMOUS, 4, 0),
+              _bpf(JSET, MAP_SHARED, 0, 3), _bpf(LD, 16 + 8 * 2), _bpf(JSET, PROT_WRITE, 0, 1), reddet]
     for ad in sorted(set(no) - OZEL):
         t += [_bpf(LD, 0), _bpf(JEQ, no[ad], 0, 1), reddet]
     t.append(_bpf(RET, SECCOMP_RET_ALLOW))
@@ -292,6 +303,16 @@ s["paket_okunur"] = os.getcwd() == arg["paket"] and dene(lambda: open("ornek", "
 s["paket_yazilamaz"] = not yaz(os.path.join(arg["paket"], "olcum")) and not dene(lambda: open("ornek", "ab").write(b"y"))
 s["gecici_yazilamaz"] = not yaz(os.path.join(os.environ["TMPDIR"], "olcum"))
 s["ev_yazilamaz"] = not yaz(os.path.join(os.environ["HOME"], "olcum"))
+def acik_dosyaya_yaz():
+    with open(arg["isaret"], "r+b") as h:
+        h.write(b"y")
+        h.flush()
+s["acik_dosyaya_yazilamaz"] = not dene(acik_dosyaya_yaz) and open(arg["isaret"], "rb").read() == bytes.fromhex(arg["isaret_icerigi"])
+def esle():
+    import mmap
+    with open(arg["isaret"], "r+b") as h:
+        mmap.mmap(h.fileno(), 0, access=mmap.ACCESS_WRITE).close()
+s["yazilabilir_esleme_yok"] = reddedilir(esle)
 yok = os.path.join(os.environ["TMPDIR"], "yok-" + str(os.getpid()))
 s["silme_yok"] = reddedilir(lambda: os.unlink(yok))
 s["kip_degismez"] = reddedilir(lambda: os.chmod(yok, 0o777))
@@ -317,7 +338,8 @@ print(json.dumps({"python": "%d.%d.%d" % sys.version_info[:3], "deps": deps, "ui
 
 
 def olcum_argumani(python, paket, isaret, deps, limits):
-    return {"deps": sorted(deps), "isaret": str(isaret), "paket": str(Path(paket).resolve())}
+    return {"deps": sorted(deps), "isaret": str(isaret), "isaret_icerigi": Path(isaret).read_bytes().hex(),
+            "paket": str(Path(paket).resolve())}
 
 
 def yeni(limits, python_yolu=None, paket_koku=None, usr=True):

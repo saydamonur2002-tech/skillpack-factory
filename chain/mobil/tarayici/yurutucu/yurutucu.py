@@ -51,6 +51,8 @@ class Yurutucu:
             self.ada_gore.setdefault(kayit["ad"], kayit)
         self.hafiza_klasoru = Path(hafiza_klasoru)
         self.hafiza_klasoru.mkdir(parents=True, exist_ok=True)
+        for dosya in self.hafiza_klasoru.glob("*.json"):
+            os.chmod(dosya, 0o400)
         self.ortam = calistirici.Environment(python)
         self.runner = calistirici.Runner(calistirici.Catalog(katalog), self.ortam)
         self.cagrilar = []
@@ -89,6 +91,7 @@ class Yurutucu:
             gecici = hedef.with_suffix(".yeni")
             gecici.write_text(json.dumps({kume: hafiza[kume]}, ensure_ascii=False, separators=(",", ":")) + "\n",
                               encoding="utf-8")
+            os.chmod(gecici, 0o400)   # işçi süreçler hafızayı yazmak için açamasın (kafes_android açıklaması)
             os.replace(gecici, hedef)
             yazilan.append(kume)
         return yazilan
