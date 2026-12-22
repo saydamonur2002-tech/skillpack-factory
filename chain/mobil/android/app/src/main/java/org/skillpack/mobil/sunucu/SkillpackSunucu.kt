@@ -78,8 +78,6 @@ object SkillpackSunucu {
         val baglanti = URL(adres + yol).openConnection() as HttpURLConnection
         try {
             baglanti.requestMethod = yontem
-            // Telefonda sunucu yoksa beklemeden cihazdaki eşlemeye geçilsin.
-            baglanti.connectTimeout = 3000
             baglanti.setRequestProperty("Authorization", "Bearer $anahtar")
             if (govde != null) {
                 baglanti.doOutput = true

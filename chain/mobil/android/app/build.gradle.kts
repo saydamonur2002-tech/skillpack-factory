@@ -33,7 +33,7 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
-        versionName = "0.2.2-prototip"
+        versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         vectorDrawables.useSupportLibrary = true
@@ -88,10 +88,6 @@ android {
         compose = true
         buildConfig = true
     }
-
-    // Çalışma ortamı (python, jq, sor_leibniz) jniLibs'te: telefonda yalnız uygulamanın kitaplık klasöründeki dosyalar
-    // çalıştırılabilir, bu yüzden kurulumda açılsınlar. Zincir ve Python kitaplığı assets'te düz tar; APK onları sıkıştırır.
-    packaging.jniLibs.useLegacyPackaging = true
 
     packaging.resources {
         // Multiple dependency bring these files in. Exclude them to enable

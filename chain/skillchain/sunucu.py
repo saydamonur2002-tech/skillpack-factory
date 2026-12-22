@@ -499,8 +499,8 @@ def main(argv=None):
     s.add_argument("--adres", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8765)
     s.add_argument("--worker-python", default=sys.executable)
-    s.add_argument("--dil-katmani", help="dil-skillpack klasörü; verilirse POST /v1/dil açılır")
-    s.add_argument("--dil-python", help="dil katmanının python3'ünü taşıyan klasör (PATH'in başına eklenir)")
+    s.add_argument("--dil-katmani", help="dil kataloğu (arşivler + dizin.json, ör. chain/dil/katalog); verilirse POST /v1/dil açılır")
+    s.add_argument("--dil-python", help="dil paketlerinin işçi yorumlayıcısı (verilmezse --worker-python)")
     args = ap.parse_args(argv)
     if args.komut == "anahtar-ekle":
         print(anahtar_ekle(args.kimlikler, args.ad, args.kapsam))
@@ -508,7 +508,7 @@ def main(argv=None):
     katalog = Catalog(DEFAULT_CATALOG)
     uyg = Sunucu(Kimlikler(args.kimlikler), yapilandirma_yukle(args.isler, katalog), args.veri,
                  args.worker_python, katalog=katalog)
-    uyg.dil_katmani, uyg.dil_python = args.dil_katmani, args.dil_python or ""
+    uyg.dil_katmani, uyg.dil_python = args.dil_katmani, args.dil_python or args.worker_python
     httpd = HttpSunucu((args.adres, args.port), uyg)
     print(json.dumps({"dinliyor": f"{args.adres}:{httpd.server_address[1]}", "yalitim": uyg.yalitim},
                      ensure_ascii=False), flush=True)

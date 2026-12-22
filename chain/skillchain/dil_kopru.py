@@ -1,63 +1,28 @@
 """Dil arayüzü: tek işi eşleştirmek. Dört yuvanın etiketini eşleştiriciye sorar, geçen değerleri karta aktarır."""
 import json
-from concurrent.futures import ThreadPoolExecutor
 import os
 import re
-import shutil
-import subprocess
 import tempfile
 from pathlib import Path
 
+from . import yurutucu
+
 SECIM = ["esle", "a", ["adaylar"], ["al", ["ad", "a"], "sira"]]
 YONERGE = ["degil", ["esit", ["deger"], None]]
-_ADAY = re.compile(r"^aday (\d+): (\S+) çıktı \(çıkış (\d+)\): (.*)$")
-_SONUC = re.compile(r"^sonuç: \S+ (gecti|bilmiyorum)$")
+KATALOG = Path(__file__).resolve().parent.parent / "dil" / "katalog"
 
 
-def _calistir(dil_dizini, ornekler, python_dizini, sure):
-    """Örnekleri (ad -> örnek) dil katmanının bir geçici kopyasında tek bagla.sh çağrısıyla koşturur; ad -> kayıt."""
-    with tempfile.TemporaryDirectory(prefix="dil-") as t:
-        kopya = Path(t) / "dil-skillpack"
-        shutil.copytree(dil_dizini, kopya, symlinks=True)
-        for ad, ornek in ornekler.items():
-            (kopya / "bag" / "ornekler" / (ad + ".json")).write_text(json.dumps(ornek, ensure_ascii=False),
-                                                                     encoding="utf-8")
-        ortam = dict(os.environ, PATH=str(python_dizini) + os.pathsep + os.environ.get("PATH", ""))
-        r = subprocess.run(["sh", "bag/bagla.sh", *ornekler], cwd=kopya, env=ortam, capture_output=True,
-                           text=True, encoding="utf-8", timeout=sure)
-    bolum, ad = {a: [] for a in ornekler}, None
-    for s in r.stdout.splitlines():
-        if s.startswith("=== "):
-            ad = s[4:]
-        elif ad in bolum:
-            bolum[ad].append(s)
-    return {a: _ayristir(bolum[a], r.returncode) for a in ornekler}
-
-
-def _ayristir(satirlar, cikis):
-    adaylar, cikti_alani, son = [], {}, None
-    for s in satirlar:
-        if s.startswith("eşleştirici çıktı: "):
-            try:
-                for a in json.loads(s[len("eşleştirici çıktı: "):])["result"]["adaylar"]:
-                    cikti_alani[a["plan"]["adim"]["paket"]] = a["plan"]["adim"]["cikti_alani"]
-            except (ValueError, KeyError, TypeError):
-                pass
-        m = _ADAY.match(s)
-        if m:
-            adaylar.append((m.group(2), int(m.group(3)), m.group(4)))
-        m = _SONUC.match(s)
-        if m:
-            son = m.group(1)
-    kayit = {"cikis": cikis, "durum": son or "hata", "paket": None, "deger": None, "paket_ciktisi": None}
-    if son == "gecti" and adaylar:
-        paket, _, ham = adaylar[-1]
-        cikti = json.loads(ham)
-        kayit.update(paket=paket, paket_ciktisi=cikti.get("result"), deger=cikti["result"][cikti_alani[paket]])
-    elif adaylar:
-        paket, _, ham = adaylar[-1]
-        kayit.update(paket=paket, paket_ciktisi=json.loads(ham).get("result"))
-    return kayit
+def _kayit(k):
+    """Yürütücünün örnek kaydından arayüzün kaydı: durum, çalışan son paket, geçen değer, paketin çıktısı."""
+    denemeler = k.get("denemeler") or []
+    adimlar = denemeler[-1]["adimlar"] if denemeler else []
+    yanit = k.get("son_paket_yaniti") or {}
+    return {"cikis": 0 if k["durum"] == "gecti" else 1, "durum": k["durum"] if denemeler or k["durum"] == "gecti"
+            else "hata" if k.get("neden") else "bilmiyorum",
+            "paket": adimlar[-1]["paket"] if adimlar else None,
+            "deger": k.get("deger") if k["durum"] == "gecti" else None,
+            "paket_ciktisi": yanit.get("result") if isinstance(yanit.get("result"), dict) else None,
+            "neden": k.get("neden"), "kosu": k}
 
 
 def divkit_girdileri(kayit):
@@ -71,25 +36,31 @@ def divkit_girdileri(kayit):
 AKTARMA = Path(__file__).resolve().parent.parent / "sunucu" / "dil-aktarma.json"
 
 
-def yuvalar(dil_dizini, mesaj, python_dizini, dil="tr", kural=None, sure=120):
+def yuvalar(katalog, mesaj, python, dil="tr", kural=None, hafiza=None):
     """Arayüz eşleştiriciye dört yuvanın vektör etiketini sorar (usta 20 Ara 13:24: "4 beceriye 4 vektör ver ...
-    eşleştirici eşleştirsin"). Etiketler ve sorgu dil-aktarma.json'daki "eslestirme"dedir; her etiket için eşleştirici
-    aday zincirleri verir, doğrulayıcı sırayla dener, geçen ilk zincirin değeri o yuvanın vektörüdür.
-    Dönüş: etiket -> kayıt."""
+    eşleştirici eşleştirsin"). Etiketler ve sorgu dil-aktarma.json'daki "eslestirme"dedir; her etiket için yürütücü
+    S1-S9'u işletir: eşleştirici aday zincirleri verir, doğrulayıcı sıraya koyar, adımlar beceri çalıştırıcısından
+    geçer, doğrulayıcı sonucu sınar; geçen ilk zincirin değeri o yuvanın vektörüdür. bagla.sh ve jq kullanılmaz.
+    katalog: arşivlerin ve dizin.json'un klasörü; python: işçi yorumlayıcısı; hafiza: küme hafızalarının klasörü
+    (verilmezse tur boyunca geçici klasör). Yuvalar sırayla koşar. Dönüş: etiket -> kayıt."""
     kural = kural or json.loads(AKTARMA.read_text(encoding="utf-8"))
     e = kural.get("eslestirme")
     if not e:
         return {}
     girdi = {alan: (dil if kaynak == "dil" else mesaj) for alan, kaynak in e["girdi"].items()}
-    ornekler = {"yuva-" + y["cikti"]: {"kume": e["kume"],
-                                         "sorgu": dict(e["sorgu"], cikti=y["cikti"]),
-                                         "ornek": {"girdi": girdi, "vektor": {"secim": SECIM, "yonerge": YONERGE}}}
-                for y in e["yuvalar"]}
-    # Usta 20 Ara 19:34: "hepsi aynı anda". Her yuva kendi kopyasında, kendi bagla.sh sürecinde, aynı anda başlar.
-    with ThreadPoolExecutor(max_workers=len(ornekler)) as havuz:
-        isler = {ad: havuz.submit(_calistir, dil_dizini, {ad: o}, python_dizini, sure) for ad, o in ornekler.items()}
-        sonuc = {ad: i.result()[ad] for ad, i in isler.items()}
-    return {y["cikti"]: sonuc["yuva-" + y["cikti"]] for y in e["yuvalar"]}
+    with tempfile.TemporaryDirectory(prefix="dil-hafiza-") as gecici:
+        y = yurutucu.Yurutucu(katalog or KATALOG, hafiza or gecici, python)
+        try:
+            sonuc = {}
+            for yv in e["yuvalar"]:
+                ornek = {"kume": e["kume"], "sorgu": dict(e["sorgu"], cikti=yv["cikti"]),
+                         "ornek": {"girdi": girdi, "vektor": {"secim": SECIM, "yonerge": YONERGE}}}
+                sonuc[yv["cikti"]] = _kayit(y.ornek_kos("yuva-" + yv["cikti"], ornek))
+            return sonuc
+        finally:
+            y.kapat()
+            for dosya in Path(gecici).glob("*"):
+                os.chmod(dosya, 0o600)
 
 
 def _jcs(v):
