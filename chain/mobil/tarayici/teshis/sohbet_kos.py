@@ -29,6 +29,8 @@ try:
         n = len(y.cagrilar)
 finally:
     y.kapat()
+okuyucu = Path(bag).parent.parent / "leibniz-cikti" / "sor_leibniz"
+print("# leibniz okuyucusu:", okuyucu, "var" if os.access(okuyucu, os.X_OK) else "YOK", file=sys.stderr)
 ifade = [c for c in y.cagrilar if c["rol"] == "ifade"]
 print("# çağrı:", len(y.cagrilar), "ifade çağrısı:", len(ifade), "başarısız ifade:", sum(1 for c in ifade if c["cikis"] != 0),
       "en uzun ms:", max(c["ms"] for c in y.cagrilar), "toplam ms:", sum(c["ms"] for c in y.cagrilar), file=sys.stderr)

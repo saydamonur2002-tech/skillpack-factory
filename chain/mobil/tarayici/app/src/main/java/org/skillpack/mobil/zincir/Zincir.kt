@@ -38,7 +38,7 @@ import org.json.JSONObject
  * yolla değiştirilir (bag/leibniz-kimlik.sh, bag/sohbet-plani.json).
  */
 object Zincir {
-    private const val SURUM = "9"
+    private const val SURUM = "10"
     private val kilit = Mutex()
 
     private fun kok(c: Context) = File(c.filesDir, "zincir")
@@ -81,7 +81,9 @@ object Zincir {
             // sanal ortamlardaki gibi pyvenv.cfg'deki "home"dan bulur: python/bin'den yukarı çıkıp python/lib/python3.13.
             File(k, "python/bin").mkdirs()
             File(k, "pyvenv.cfg").writeText("home = ${File(k, "python/bin").path}\n")
-            val okuyucu = File(k, "leibniz-cikti").apply { mkdirs() }
+            // bag/leibniz-kimlik.sh okuyucuyu pnp-dil-2/leibniz-cikti altında arar (yolu yukarıda yeniden yazıldı). 22 Ara:
+            // bağ zincir köküne kuruluyordu; betik okuyucuyu bulamayınca hiçbir sözcüğe "yok" demiyordu.
+            val okuyucu = File(pnp(c), "leibniz-cikti").apply { mkdirs() }
             Os.symlink("$lib/libsor_leibniz.so", File(okuyucu, "sor_leibniz").path)
             File(k, "tmp").mkdirs()
             File(k, "oturum").mkdirs()
