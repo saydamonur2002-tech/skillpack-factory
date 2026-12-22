@@ -245,17 +245,6 @@ class Sunucu:
             self.kosular[kosu.kimlik] = kosu
         return kosu
 
-    def dil_vektoru(self, sahip, mesaj, sure=60):
-        """dil-katmani işini (genel LLM katmanı + dört yuva) koşturur, bitince adım çıktılarını döner; olmazsa None."""
-        kosu = self.baslat(sahip, "dil-katmani", {"dil": "tr", "ileti": mesaj})
-        son = time.monotonic() + sure
-        while kosu.durum not in BITMIS and time.monotonic() < son:
-            time.sleep(0.05)
-        if kosu.durum != "tamamlandi":
-            return None
-        return {k["name"]: json.loads((kosu.cikti_dizini / k["file"]).read_text(encoding="utf-8"))
-                for k in kosu.log["outputs"]}
-
     def bul(self, sahip, kosu_id):
         # Başka kimliğin koşusu "yok" sayılır (varlığı da sızmasın).
         if not KOSU_ID_RE.match(kosu_id):
@@ -409,21 +398,12 @@ class Isleyici(BaseHTTPRequestHandler):
             kosu = self.uyg.baslat(k["ad"], istek["is"], istek["girdiler"])
             return 202, kosu.ozet()
         if parca == ["dil"] and yontem == "POST" and self.uyg.dil_katmani:
-            # Mesaj dil katmanına gider; zinciri o seçer. Cevabı divkit-cevap işi şablona yerleştirir.
-            k = self._kimlik_ve_kapsam("kosu:baslat")
+            # Mesaj dil arayüzüne gider: dört yuva eş zamanlı, yürütücü ve beceri çalıştırıcısıyla (S1-S9).
+            # Sonucu arayüzün kendisi gösterir; ayrı kart işi yoktur.
+            self._kimlik_ve_kapsam("kosu:baslat")
             istek = self._govde(DIL_ISTEK_SEMASI)
-            # Akış (usta 20 Ara): dil -> genel LLM katmanı ve dört yuva (dil-katmani işi) -> arayüz -> kullanıcı.
-            vektor = self.uyg.dil_vektoru(k["ad"], istek["mesaj"]) if "dil-katmani" in self.uyg.isler else None
-            metin = vektor["genel"]["text"] if vektor and "genel" in vektor else istek["mesaj"]
-            kayit = {"durum": "eslestirme", "paket": None, "deger": None}  # ayrı karar sorusu yok
-            # Arayüz eşleştiriciye dört yuvanın vektörünü sorar (etiketler dil-aktarma.json "eslestirme").
-            esles = dil_kopru.yuvalar(self.uyg.dil_katmani, metin, self.uyg.dil_python)
-            girdi = dil_kopru.aktar(kayit, vektor or {}, esles=esles) if vektor is not None or esles \
-                else dil_kopru.divkit_girdileri(kayit)
-            kosu = self.uyg.baslat(k["ad"], "divkit-cevap", girdi)
-            return 202, dict(kosu.ozet(), dil={k2: kayit[k2] for k2 in ("durum", "paket", "deger")},
-                             vektor=vektor, eslestirici={e: {k2: v[k2] for k2 in ("durum", "paket", "deger")}
-                                                         for e, v in esles.items()})
+            esles = dil_kopru.yuvalar(self.uyg.dil_katmani, istek["mesaj"], self.uyg.dil_python)
+            return 200, dil_kopru.goster(istek["mesaj"], esles)
         if len(parca) >= 2 and parca[0] == "kosular":
             if len(parca) == 2 and yontem == "GET":
                 k = self._kimlik_ve_kapsam("kosu:oku")

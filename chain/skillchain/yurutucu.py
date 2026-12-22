@@ -27,12 +27,6 @@ from pathlib import Path
 
 from . import runner as calistirici
 
-# Depodaki doğrulayıcının sürümü "6.2.2-b"dir. Çalıştırıcı yalnız üç sayılı sürüm kabul eder (Standart v3.0.0) ve
-# bu sürümü RUNNER_USAGE ile reddeder. Paket değiştirilmedi; yalnız bu yürütücüde, SemVer'in ön sürüm ekine
-# ("-b") izin verilir. Ad + sürüm + arşiv özeti tam eşleşmesi ve öteki bütün denetimler aynen işler.
-calistirici.SEMVER_RE = re.compile(
-    r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$")
-
 ESLESTIRICI = "skillpack-eslestirici"
 DOGRULAYICI = "skillpack-zincir-dogrulayici"
 
@@ -57,6 +51,7 @@ class Yurutucu:
         self.cagrilar = []
         self.son_yanit = {}
         self._hazirla_kilidi = threading.Lock()
+        self._hafiza_kilidi = threading.Lock()   # eş zamanlı kollar aynı hafızayı sırayla okuyup yazar
 
     def kapat(self):
         self.runner.close()
@@ -186,13 +181,15 @@ class Yurutucu:
             if iz and "cikis" in iz[-1]:
                 kayit["son_paket_yaniti"] = self.son_yanit
             sonuc = {"durum": "cikti", "deger": deger} if tamam else {"durum": "hata"}
-            # S5-S6: doğrulayıcının zincir çağrısı doğrulama yönergesini sonuç üzerinde çalıştırır
-            kod, yanit = self.cagir(self.ada_gore[DOGRULAYICI],
-                                    {"aday": aday, "sonuc": sonuc, "ornek": ornek, "hafiza": self.hafiza_oku()},
-                                    "dogrulayici-zincir")
-            sonuc_govdesi = yanit.get("result") if kod == 0 and yanit.get("ok") is True else {}
-            durum = sonuc_govdesi.get("durum", "hata")
-            guncellenen = self.hafiza_yaz(sonuc_govdesi.get("hafiza"))                            # S7: hafıza
+            # S5-S6: doğrulayıcının zincir çağrısı doğrulama yönergesini sonuç üzerinde çalıştırır. Hafızanın okunması,
+            # doğrulayıcının çağrısı ve yazılması tek kilit altındadır: eş zamanlı kollar aynı hafızayı kullanır.
+            with self._hafiza_kilidi:
+                kod, yanit = self.cagir(self.ada_gore[DOGRULAYICI],
+                                        {"aday": aday, "sonuc": sonuc, "ornek": ornek, "hafiza": self.hafiza_oku()},
+                                        "dogrulayici-zincir")
+                sonuc_govdesi = yanit.get("result") if kod == 0 and yanit.get("ok") is True else {}
+                durum = sonuc_govdesi.get("durum", "hata")
+                guncellenen = self.hafiza_yaz(sonuc_govdesi.get("hafiza"))                        # S7: hafıza
             kayit["denemeler"].append({"aday": i, "adim_sayisi": aday.get("adim_sayisi", 1), "adimlar": iz, "sonuc": sonuc, "dogrulama": durum,
                                        "hafiza": guncellenen})
             if durum == "gecti":                                                                  # S7: çıktı

@@ -3,6 +3,8 @@ import json
 import os
 import re
 import tempfile
+import threading
+import time
 from pathlib import Path
 
 from . import yurutucu
@@ -25,14 +27,6 @@ def _kayit(k):
             "neden": k.get("neden"), "kosu": k}
 
 
-def divkit_girdileri(kayit):
-    """Dil katmanının cevabını divkit-cevap işinin girdisine koyar: geçen en çok Z, geçmeyen B."""
-    if kayit["durum"] == "gecti" and isinstance(kayit["deger"], str):
-        return {"sablon": "kart", "baslik": kayit["paket"], "metin": kayit["deger"], "satirlar": None, "guven": "Z"}
-    return {"sablon": "kart", "baslik": kayit["paket"] or "dil katmanı", "metin": "Bilmiyorum", "satirlar": None,
-            "guven": "B"}
-
-
 AKTARMA = Path(__file__).resolve().parent.parent / "sunucu" / "dil-aktarma.json"
 
 
@@ -42,7 +36,8 @@ def yuvalar(katalog, mesaj, python, dil="tr", kural=None, hafiza=None):
     S1-S9'u işletir: eşleştirici aday zincirleri verir, doğrulayıcı sıraya koyar, adımlar beceri çalıştırıcısından
     geçer, doğrulayıcı sonucu sınar; geçen ilk zincirin değeri o yuvanın vektörüdür. bagla.sh ve jq kullanılmaz.
     katalog: arşivlerin ve dizin.json'un klasörü; python: işçi yorumlayıcısı; hafiza: küme hafızalarının klasörü
-    (verilmezse tur boyunca geçici klasör). Yuvalar sırayla koşar. Dönüş: etiket -> kayıt."""
+    (verilmezse tur boyunca geçici klasör). Dört yuva aynı anda başlar ve aynı hafızayı kullanır.
+    Dönüş: etiket -> kayıt (basladi_ms, bitti_ms: turun başından itibaren)."""
     kural = kural or json.loads(AKTARMA.read_text(encoding="utf-8"))
     e = kural.get("eslestirme")
     if not e:
@@ -50,13 +45,30 @@ def yuvalar(katalog, mesaj, python, dil="tr", kural=None, hafiza=None):
     girdi = {alan: (dil if kaynak == "dil" else mesaj) for alan, kaynak in e["girdi"].items()}
     with tempfile.TemporaryDirectory(prefix="dil-hafiza-") as gecici:
         y = yurutucu.Yurutucu(katalog or KATALOG, hafiza or gecici, python)
+        sonuc, isler, t0 = {}, [], time.monotonic()
+
+        def kos(yv):
+            # Usta: "her yuvaya bir işlev tanımla, eş zamanlı işlet, hafıza aynı". Her yuva kendi kolunda koşar;
+            # kollar aynı hafıza klasörünü kullanır.
+            kol = y.kol(y.hafiza_klasoru)
+            ornek = {"kume": e["kume"], "sorgu": dict(e["sorgu"], cikti=yv["cikti"]),
+                     "ornek": {"girdi": girdi, "vektor": {"secim": SECIM, "yonerge": YONERGE}}}
+            basla = time.monotonic()
+            try:
+                k = _kayit(kol.ornek_kos("yuva-" + yv["cikti"], ornek))
+            except Exception as hata:   # bir yuvanın hatası ötekileri durdurmaz
+                k = {"cikis": 1, "durum": "hata", "paket": None, "deger": None, "paket_ciktisi": None,
+                     "neden": type(hata).__name__, "kosu": {"cagrilar": [], "denemeler": []}}
+            k["basladi_ms"], k["bitti_ms"] = round((basla - t0) * 1000), round((time.monotonic() - t0) * 1000)
+            sonuc[yv["cikti"]] = k
         try:
-            sonuc = {}
             for yv in e["yuvalar"]:
-                ornek = {"kume": e["kume"], "sorgu": dict(e["sorgu"], cikti=yv["cikti"]),
-                         "ornek": {"girdi": girdi, "vektor": {"secim": SECIM, "yonerge": YONERGE}}}
-                sonuc[yv["cikti"]] = _kayit(y.ornek_kos("yuva-" + yv["cikti"], ornek))
-            return sonuc
+                isler.append(threading.Thread(target=kos, args=(yv,)))
+            for i in isler:
+                i.start()
+            for i in isler:
+                i.join()
+            return {yv["cikti"]: sonuc[yv["cikti"]] for yv in e["yuvalar"]}
         finally:
             y.kapat()
             for dosya in Path(gecici).glob("*"):
@@ -67,40 +79,20 @@ def _jcs(v):
     return json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
-def aktar(kayit, vektor, kural=None, esles=None):
-    """Dil arayüzü metni aktarır (usta 20 Ara 13:01: "arayüz metni taşıyacak ... metni taşı", "hatta aktar").
-
-    Genel LLM katmanının metni ve dört yuvanın parçaları dil-aktarma.json'daki sırayla, değiştirilmeden tablo kartına
-    satır satır taşınır. esles verilirse yuva parçaları eşleştiricinin dört vektör sonucundan gelir (eşleştiricinin
-    bulduğu paket ve geçen değer); verilmezse dil-katmani vektöründen. Uzun parça satır sınırında bölünür, kısaltılmaz.
-    Başlık ve güven etiketi arayüzün kararından (kayit) gelir; bu modül karar vermez."""
+def goster(mesaj, esles, kural=None):
+    """Dil arayüzünün gösterdiği sonuç: dört yuvanın bulduğu, dil-aktarma.json'daki paragraf şablonuna yerleştirilir.
+    Ayrı bir kart paketi yoktur. Geçmeyen yuvanın yeri "bilmiyorum"dur; uzun satır sınırda bölünür, kısaltılmaz.
+    Dönüş: {"baslik", "satirlar", "guven", "yuvalar": etiket -> durum, paket, değer}."""
     kural = kural or json.loads(AKTARMA.read_text(encoding="utf-8"))
-    durum = "gecti" if kayit["durum"] == "gecti" and isinstance(kayit["deger"], str) else "bilmiyorum"
-    baslik = kural["baslik"][durum].format(deger=kayit["deger"], paket=kayit["paket"])
-    metinler = []
-    for s in kural["satirlar"]:
-        if esles is not None and "adim" in s and s["adim"] != "genel":
-            continue
-        parca = vektor.get(s["adim"])
-        if parca is None:
-            continue
-        deger = parca[s["alan"]] if "alan" in s else _jcs(parca)
-        metinler.append(s["etiket"] + ": " + deger)
-    for y in (kural.get("eslestirme") or {}).get("yuvalar", []) if esles is not None else []:
-        k = esles.get(y["cikti"]) or {}
-        if k.get("durum") == "gecti":
-            metinler.append(y["etiket"] + " [eşleştirici: " + k["paket"] + "]: " + _jcs(k["deger"]))
-        else:
-            neden = (k.get("paket_ciktisi") or {}).get("neden") if isinstance(k.get("paket_ciktisi"), dict) else None
-            metinler.append(y["etiket"] + " [eşleştirici]: bilmiyorum" + (" (" + neden + ")" if neden else
-                                                                          ("" if k.get("paket") else " (aday yok)")))
-    if esles is not None and "paragraf_sablonu" in kural:
-        metinler = _paragraf(kural["paragraf_sablonu"], vektor, esles)
+    gecen = [k for k in esles.values() if k.get("durum") == "gecti"]
+    durum = "gecti" if esles and len(gecen) == len(esles) else "bilmiyorum"
+    metinler = _paragraf(kural["paragraf_sablonu"], {"genel": {"text": mesaj}}, esles)
     satirlar, sinir = [], kural["satir_sinir"]
     for metin in metinler:
         satirlar += [metin[i:i + sinir] for i in range(0, len(metin), sinir)] or [""]
-    return {"sablon": kural["sablon"], "baslik": baslik, "metin": None, "satirlar": satirlar,
-            "guven": kural["guven"][durum]}
+    return {"baslik": kural["baslik"]["bilmiyorum"], "satirlar": satirlar, "guven": kural["guven"][durum],
+            "yuvalar": {y["etiket"]: {a: (esles.get(y["cikti"]) or {}).get(a) for a in ("durum", "paket", "deger")}
+                        for y in kural["eslestirme"]["yuvalar"]}}
 
 
 def _paragraf(sablon, vektor, esles):
