@@ -67,10 +67,23 @@ jobs:
           python3 Android/android.py configure-host ${{ matrix.host }}
           python3 Android/android.py make-host ${{ matrix.host }}
 
+      # 22 Ara: kitaplık bayt kodu olmadan paketleniyordu ve işçiler "python -B" ile koştuğu için her paket çağrısı
+      # (mesaj başına onlarca süreç) içe aldığı kitaplık modüllerini kaynaktan yeniden derliyordu. Bayt kodu burada,
+      # aynı küçük sürümün (3.13) yorumlayıcısıyla üretilir; "unchecked-hash" kipinde kaynak dosyanın tarihine
+      # bakılmaz (telefonda arşiv açılırken tarihler değişir).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
       - name: ortamı topla
         run: |
           set -eux
           P=cpython/cross-build/${{ matrix.host }}/prefix
+          find $P/lib/python3.13 -name __pycache__ -type d -prune -exec rm -rf {} +
+          rm -rf $P/lib/python3.13/test $P/lib/python3.13/idlelib $P/lib/python3.13/tkinter $P/lib/python3.13/turtledemo
+          python3.13 -c 'import sys, importlib.util; print(sys.version, importlib.util.MAGIC_NUMBER)'
+          python3.13 -m compileall -q -j 0 --invalidation-mode unchecked-hash $P/lib/python3.13 || true
+          find $P/lib/python3.13 -name '*.pyc' | wc -l
           ls -la $P/bin $P/lib | head -60
           O=ortam/${{ matrix.abi }}; mkdir -p $O/jniLibs $O/assets
           NDK=${ANDROID_NDK_LATEST_HOME:-$ANDROID_HOME/ndk/27.3.13750724}
@@ -79,7 +92,7 @@ jobs:
           for f in $P/lib/*.so; do cp -L "$f" "$O/jniLibs/$(basename "$f")"; done
           $T/llvm-strip $O/jniLibs/*.so || true
           chmod +x $O/jniLibs/*.so
-          tar czf $O/assets/python.tar.gz -C $P --exclude=__pycache__ --exclude='lib/python3.13/test' --exclude='lib/python3.13/idlelib' --exclude='lib/python3.13/tkinter' --exclude='lib/python3.13/turtledemo' lib/python3.13
+          tar czf $O/assets/python.tar.gz -C $P lib/python3.13
           ls -la $O/jniLibs $O/assets
 
       - uses: actions/upload-artifact@v4
