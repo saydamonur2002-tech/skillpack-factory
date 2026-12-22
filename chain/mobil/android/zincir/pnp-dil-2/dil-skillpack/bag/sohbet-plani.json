@@ -1,25 +1,16 @@
 {
-  "aciklama": "Sohbet turu planı (21 Ara 2026). Usta 09:09: \"Eş güdümlü? 4 vektör => olsun? arayüzü de persona yeri yap => eşleştirme zincirini o yürütsün\"; 09:21: \"Neden? bu algoritmik yazımı => arayüz ve 4 vektör skillpack algoritmasına yazmadın?\". Arayüzün çalıştırıcısı (bagla.sh --sohbet, sohbet.sh) bu adımları sırayla yürütür: her adımın girdisi jq ifadesiyle durumdan alınır, koşulu tutmayan adım atlanır, 'dur' adımı cevabı ve oturumu yazıp biter. Dil kararı paketlerdedir; plan yalnız sıra ve taşıma. Sıra ve yollar Claude'un kurduğu, onay bekliyor. 21 Ara 09:37 (usta: sıralılık nedensellik değil): her adımın 'kaynak' ifadesi girdisini hangi adımların çıktısından aldığını yazar; yürütme kaydı bunu sıra numarasıyla tutar. Paragrafın bağlarını söylem paketi bu kayıttan seçer. 21 Ara 14:27 (usta: doğruluk hiyerarşisinde GitHub 3. güvenilir veri kaynağı; o skillpack ile veri çekilsin, cümlede kullanılsın): gh adımı github-blob-read ile kaynaktan veriyi çeker; mesajda tablonun bir satır anahtarı ve bir sütun adı geçiyorsa gc/gd adımları o hücreyi tümceye koyar, son-veri biter. Kaynak ve seviye adım verisinde, Claude'un kurduğu, onay bekliyor. 21 Ara 14:32 (usta: o veriyi genel/business katmanında skillpack ile iş yaptırmak için kullan): is adımı business paketi tiered-rate-apply 0.1.0'ı (skillpack-factory katalog, 093-08 planının kademe parametreleriyle) GitHub verisindeki satıra uygular; istenen sütun tablodan çıkarılıp paketçe hesaplanır, tümceye hesaplanan değer girer. 21 Ara (usta: \"otonom grafiği dinamik arayüzde oluştur, ara yapıları skillpack yap, eşleştiriciyle otomatize et\"): 'esle' adım türü eklendi; gr adımı yalnız hedef çıktıyı (divkit-grafik-belgesi) söyler, paketleri ve sırayı eşleştirici seçer. Mesajın grafik isteği olduğunu gr'nin koşulu ('grafik' sözcüğü) anlıyor; dil katmanı bu sözcüğü bilmiyor. 21 Ara (usta: hafızada olmayan sözcüğü internetten eşleyen; 6 katmanlı site listesi güvenli kaynağı seçer): lk adımı mesajın sözcüklerini Leibniz hafızasında arar; yok olan ilk sözcük ie (skillpack-dil-internet-esle) ile kaynak listesinden eşlenir, id tümceyi kurar, son-internet biter. Sıra ve yollar Claude'un kurduğu, onay bekliyor.",
+  "aciklama": "Sohbet turu planı, tarifin 11 adımı (22 Ara 2026). bag/sohbet-plani.json'un 21 Aralık sürümünden yalnız tarifte yazan adımlar tutuldu: A1 selamlama, A2 eşleştirici (dört yuva), A3 bağlam sürekliliği, A4 kök bulma, A5 rol atama, A6 çekim planı, A7 ad çekimi, A8 fiil çekimi, A9 persona, A10 tümce dizme, A11 yeniden eşleştirme ve kök kimliği doğrulaması. Tarifte olmayan adımlar (GitHub verisi, grafik, internet eşleme, bildirme karşılığı, soru cevabı, iz anlatımı, paragraf) çıkarıldı. A6 çekim planı kesin sonuç vermezse sıra durur (son-plan). A11'de kök kimlikleri korunmuyorsa sonuç verilmez (son-dogrulanmadi). Her adımın 'tarif' alanı tarifteki adım numarasıdır. Sıra ve yollar Claude'un kurduğu, onay bekliyor.",
   "varsayilan_persona": "bilge",
   "paketler": {
     "skillpack-dil-selamlama": "873ac7de1132d7721ac51e3449cfd1248b79040993c11ca4ad1361102eb6aa13",
     "skillpack-dil-persona": "f272dfdf74acfb29aca6898a9eacc7b80fe5a6c63e4ac1756df9f61899633f05",
     "skillpack-dil-tumce-dizme": "85eea5092b5f0000712af51bf82592e8f6d36b0385c9fe446d18d5fa0bf3be46",
-    "skillpack-dil-bildirme-karsilik": "0136c9b9d30abfabce2033e813b706fb54b229519916ae831d270d190f683bbb",
     "skillpack-dil-baglam-surekliligi": "bd1ed0fbcfc27bf58298f1043c794279b459a3ac0849acff6060d180b93b1d61",
     "skillpack-dil-kok-bulma": "b7cb1d146f59e0c1f340fa561cf2991a70c40d504a71f53c4831c2e3029bf445",
     "skillpack-dil-rol-atama": "97d0f05f731bd06c2d614154676ed9988ea6f38fcbf4c82ae43d7749e75fd1ea",
-    "skillpack-dil-ek-cozumleme": "9adeba2ab1b8b251ce6cf763773849850c41edf06a6de1994cc4ae4917aabe1b",
-    "skillpack-dil-soru-cevap": "5e4aed244865ae46036ab6d2b481b4b716ac7f3b0150c75184911cc7969f82bd",
     "skillpack-dil-cekim-plani-tr": "434255d4402d1ad8df37ef1c9ad96debb7ccbe829683ff524368153d5062345c",
     "skillpack-dil-ad-cekimi": "87f675b831765b82fda6885804b4d673289ae56192bbc893e945c831d7363860",
-    "skillpack-dil-fiil-cekimi": "93b3f3c2650e3d21a4d0a8330f5b430b348596f710792cc0e644e0d77d7d0892",
-    "skillpack-dil-iz-anlatim": "1d94cb118f9d991757d325b0da520d3809e6796d0c792153f5305da66a16066d",
-    "skillpack-dil-paragraf-kur": "75db7f9dc07cc6ed0742187317e153a728ff52ff21274c7f9053705e4312b0e5",
-    "skillpack-dil-soylem-bag": "1a612fefa7f008f66a785c640dcddaeaf14459bfe582210e8fd02e33473bf4bc",
-    "github-blob-read": "1fa051fdc2268c02ec0044ae97e0887100dca5a0f0e43dc2ad19f841886fca11",
-    "tiered-rate-apply": "65970bf0f3f3411d731a836a659844406f71abe76e01afb3c8d3d1df5ca51b39",
-    "skillpack-dil-internet-esle": "8eae6e250b56384bd1a37db349d1a4b5522802610c04df7f3aaec061bfe12b1a"
+    "skillpack-dil-fiil-cekimi": "93b3f3c2650e3d21a4d0a8330f5b430b348596f710792cc0e644e0d77d7d0892"
   },
   "yuva": {
     "kume": "dil/yuva",
@@ -71,24 +62,22 @@
     "betik": "leibniz-kimlik.sh",
     "massive": "/home/user/pnp-dil-2/lb/leibniz-massive"
   },
-  "anlat": {
-    "mekanik": "iz"
-  },
-  "paragraf_hedef": 400,
-  "tanimlar": "def tur: .yuva.oyun.tur; def bildirme: (tur == \"bildirme\" or tur == \"unlem\"); def agac: (if tur == \"soru\" then .sc.agac else .rol.agac end); def pyuva: (if tur == \"soru\" then .sc.persona_yuvasi else \"emir\" end); def isaretli($p; $og): (if $p != null and ($p.isaret // \"\") != \"\" then [{rol:\"isaret\",sozcuk:$p.isaret}] else [] end) + $og; def anlat: ((.rol.agac.eylemler|map(.kavram)|index(\"anlatmak\")) != null and (.plan.anlat[.rol.agac.nesne.kavram] == \"iz\")); def kimlik: ([.lg[]]|unique) as $g | ([.lc[]]|unique) as $c | {girdi:$g,cikti:$c,korunuyor:((($g - $c)|length) == 0 and ($g|index(\"yok\")) == null)};",
+  "tanimlar": "def tur: .yuva.oyun.tur; def bildirme: (tur == \"bildirme\" or tur == \"unlem\"); def agac: .rol.agac; def pyuva: (if bildirme then \"bildirme\" else tur end); def isaretli($p; $og): (if $p != null and ($p.isaret // \"\") != \"\" then [{rol:\"isaret\",sozcuk:$p.isaret}] else [] end) + $og; def kimlik: ([.lg[]]|unique) as $g | ([.lc[]]|unique) as $c | {girdi:$g,cikti:$c,korunuyor:((($g - $c)|length) == 0 and ($g|index(\"yok\")) == null)};",
   "adimlar": [
     {
       "id": "selam",
       "tur": "paket",
       "paket": "skillpack-dil-selamlama",
-      "girdi": "{dil:\"tr\",tumce:.mesaj}"
+      "girdi": "{dil:\"tr\",tumce:.mesaj}",
+      "tarif": "A1"
     },
     {
       "id": "ps",
       "tur": "paket",
       "paket": "skillpack-dil-persona",
       "kosul": ".selam.selam",
-      "girdi": "{dil:\"tr\",arketip:.persona,yuva:\"selam\"}"
+      "girdi": "{dil:\"tr\",arketip:.persona,yuva:\"selam\"}",
+      "tarif": "A9"
     },
     {
       "id": "ds",
@@ -96,7 +85,8 @@
       "paket": "skillpack-dil-tumce-dizme",
       "kosul": ".selam.selam",
       "girdi": "{dil:\"tr\",ogeler:[{rol:\"selam\",sozcuk:.ps.isaret}]}",
-      "kaynak": "[\"ps\"]"
+      "kaynak": "[\"ps\"]",
+      "tarif": "A10"
     },
     {
       "id": "son-selam",
@@ -108,134 +98,16 @@
     {
       "id": "yuva",
       "tur": "yuvalar",
-      "girdi": ".mesaj"
-    },
-    {
-      "id": "gh",
-      "tur": "paket",
-      "paket": "github-blob-read",
-      "kosul": null,
-      "kaynak": "[]",
-      "girdi": "{owner:\"saydamonur2002-tech\",repo:\"skillpack-factory\",blob_sha:\"a65728e1cb784a8cbba14cd6a8016906a3aba5a9\"}"
-    },
-    {
-      "id": "is",
-      "tur": "paket",
-      "paket": "tiered-rate-apply",
-      "kosul": "(.gh.content_text // \"{}\" | fromjson) as $t | .mesaj as $m | ([($t.rows // [])[] | select(.[0] as $k | $m | contains($k))][0]) as $r | ([($t.columns // [])[] | select(. as $c | $m | contains($c))][0]) as $c | $r != null and $c != null",
-      "kaynak": "[\"gh\"]",
-      "girdi": "(.gh.content_text // \"{}\" | fromjson) as $t | .mesaj as $m | ([($t.rows // [])[] | select(.[0] as $k | $m | contains($k))][0]) as $r | ([($t.columns // [])[] | select(. as $c | $m | contains($c))][0]) as $c | ($t.columns|index($c)) as $i | {table:{columns:($t.columns|del(.[$i])),rows:[($r|del(.[$i]))]},quantity_column:\"matrah\",tiers:[{up_to:\"30000\",price:\"0.11\"},{up_to:\"80000\",price:\"0.18\"},{up_to:\"200000\",price:\"0.24\"},{up_to:null,price:\"0.32\"}],output_column:$c,decimals:2}"
-    },
-    {
-      "id": "gc",
-      "tur": "paket",
-      "paket": "skillpack-dil-ad-cekimi",
-      "kosul": "(.gh.content_text // \"{}\" | fromjson) as $t | .mesaj as $m | ([($t.rows // [])[] | select(.[0] as $k | $m | contains($k))][0]) as $r | ([($t.columns // [])[] | select(. as $c | $m | contains($c))][0]) as $c | $r != null and $c != null",
-      "kaynak": "[\"gh\"]",
-      "girdi": "(.gh.content_text // \"{}\" | fromjson) as $t | .mesaj as $m | ([($t.rows // [])[] | select(.[0] as $k | $m | contains($k))][0]) as $r | ([($t.columns // [])[] | select(. as $c | $m | contains($c))][0]) as $c | {dil:\"tr\",kok:$c,ekler:[\"iyelik_3t\"]}"
-    },
-    {
-      "id": "gd",
-      "tur": "paket",
-      "paket": "skillpack-dil-tumce-dizme",
-      "kosul": ".gc.durum == \"kesin\"",
-      "kaynak": "[\"gh\",\"is\",\"gc\"]",
-      "girdi": "(.gh.content_text // \"{}\" | fromjson) as $t | .mesaj as $m | ([($t.rows // [])[] | select(.[0] as $k | $m | contains($k))][0]) as $r | ([($t.columns // [])[] | select(. as $c | $m | contains($c))][0]) as $c | {dil:\"tr\",ogeler:[{rol:\"ozne\",sozcuk:($r[0] + \" \" + .gc.sozcuk)},{rol:\"belirtec\",sozcuk:\"tiered-rate-apply hesabına göre (seviye 3, kesin)\"},{rol:\"yuklem\",sozcuk:(.is.table.rows[0][.is.table.columns|index($c)])}]}"
-    },
-    {
-      "id": "son-veri",
-      "tur": "dur",
-      "kosul": ".gd.durum == \"kesin\"",
-      "cevap": "{tumce:.gd.tumce,tur:\"veri\",kaynak:{adres:\"https://github.com/saydamonur2002-tech/skillpack-factory/blob/main/chain/runs/093-08-gelir-vergisi-dilimleri/tablo.json\",blob_sha:\"a65728e1cb784a8cbba14cd6a8016906a3aba5a9\",is:{paket:\"tiered-rate-apply\",surum:\"0.1.0\",girdi_satiri:.is.table.rows[0]},seviye:3,guven:\"kesin\"}}",
-      "oturum": ".oturum+{persona}"
-    },
-    {
-      "id": "gr",
-      "tur": "esle",
-      "kosul": "(.mesaj | ascii_downcase | contains(\"grafik\")) and (.gh.content_text != null)",
-      "kaynak": "[\"gh\"]",
-      "girdi": "{sorgu:{cikti:\"divkit-grafik-belgesi\",girdiler:{table:\"ortak-tablo\",mesaj:\"metin\",width:\"grafik-genisligi(px)\",height:\"grafik-yuksekligi(px)\",guven:\"guven-etiketi\"},kabul:\"gelistirme\",maks_derinlik:3,uygulama:\"grafik\"},girdi:{table:(.gh.content_text|fromjson),mesaj:.mesaj,width:.plan.grafik.genislik,height:.plan.grafik.yukseklik,guven:.plan.grafik.guven},vektor:{secim:[\"esle\",\"a\",[\"adaylar\"],[\"al\",[\"ad\",\"a\"],\"sira\"]],yonerge:[\"degil\",[\"esit\",[\"deger\"],null]]}}"
-    },
-    {
-      "id": "son-grafik",
-      "tur": "dur",
-      "kosul": ".gr.durum == \"cikti\"",
-      "cevap": "{tumce:null,tur:\"grafik\",divkit:{templates:{},card:.gr.deger},kaynak:{adres:\"https://github.com/saydamonur2002-tech/skillpack-factory/blob/main/chain/runs/093-08-gelir-vergisi-dilimleri/tablo.json\",blob_sha:\"a65728e1cb784a8cbba14cd6a8016906a3aba5a9\",seviye:3,guven:\"kesin\"}}",
-      "oturum": ".oturum+{persona}"
-    },
-    {
-      "id": "lk",
-      "tur": "leibniz",
-      "kaynak": "[]",
-      "girdi": ".mesaj | split(\" \")"
-    },
-    {
-      "id": "ie",
-      "tur": "paket",
-      "paket": "skillpack-dil-internet-esle",
-      "kaynak": "[\"lk\"]",
-      "kosul": "[.lk[]] | any(. == \"yok\")",
-      "girdi": "{sozcuk: ([.lk | to_entries[] | select(.value == \"yok\") | .key][0])}"
-    },
-    {
-      "id": "id",
-      "tur": "paket",
-      "paket": "skillpack-dil-tumce-dizme",
-      "kaynak": "[\"ie\"]",
-      "kosul": "(.ie.durum // \"bilmiyorum\") != \"bilmiyorum\"",
-      "girdi": "{dil:\"tr\",ogeler:[{rol:\"ozne\",sozcuk:.ie.sozcuk},{rol:\"belirtec\",sozcuk:(\"internet kaynağına göre (katman \" + (.ie.katman|tostring) + \", \" + .ie.durum + \")\")},{rol:\"yuklem\",sozcuk:.ie.anlam}]}"
-    },
-    {
-      "id": "son-internet",
-      "tur": "dur",
-      "kosul": ".id.durum == \"kesin\"",
-      "cevap": "{tumce:.id.tumce,tur:\"sozcuk\",kaynak:{adres:.ie.kaynak.adres,katman:.ie.katman,guven:.ie.durum},ham:.ie.ham,denenen:.ie.denenen}",
-      "oturum": ".oturum+{persona}"
-    },
-    {
-      "id": "bk",
-      "tur": "paket",
-      "paket": "skillpack-dil-bildirme-karsilik",
-      "kosul": "bildirme",
-      "girdi": "{oznel:.yuva.oznel}",
-      "kaynak": "[\"yuva.oznel\"]"
-    },
-    {
-      "id": "son-oznel",
-      "tur": "dur",
-      "kosul": "bildirme and .bk.tumce != null",
-      "cevap": "{tumce:.bk.tumce,tur:tur}",
-      "oturum": ".oturum+{persona}"
-    },
-    {
-      "id": "pb",
-      "tur": "paket",
-      "paket": "skillpack-dil-persona",
-      "kosul": "bildirme",
-      "girdi": "{dil:\"tr\",arketip:.persona,yuva:.bk.persona_yuvasi}",
-      "kaynak": "[\"bk\"]"
-    },
-    {
-      "id": "db",
-      "tur": "paket",
-      "paket": "skillpack-dil-tumce-dizme",
-      "kosul": "bildirme",
-      "girdi": "{dil:\"tr\",ogeler:isaretli(.pb;[])}",
-      "kaynak": "[\"pb\"]"
-    },
-    {
-      "id": "son-bildirme",
-      "tur": "dur",
-      "kosul": "bildirme",
-      "cevap": "{tumce:.db.tumce,tur:tur}",
-      "oturum": ".oturum+{persona}+(if .yuva.nesne.nesne then {baglam:{nesne:(.yuva.nesne.nesne|{kavram,sozcuk}),dogrulandi:false}} else {} end)"
+      "girdi": ".mesaj",
+      "tarif": "A2"
     },
     {
       "id": "bg",
       "tur": "paket",
       "paket": "skillpack-dil-baglam-surekliligi",
       "girdi": "{dil:\"tr\",nesne:.yuva.nesne.nesne,baglam:.oturum.baglam}",
-      "kaynak": "[\"yuva.nesne\"]"
+      "kaynak": "[\"yuva.nesne\"]",
+      "tarif": "A3"
     },
     {
       "id": "son-baglam",
@@ -248,14 +120,16 @@
       "id": "kb",
       "tur": "cagrilar",
       "girdi": "[.yuva.oyun.oyun[]?.sozcuk, .bg.nesne.sozcuk] | unique | map({paket:\"skillpack-dil-kok-bulma\",girdi:{dil:\"tr\",sozcuk:.},alan:\"kok\",anahtar:.})",
-      "kaynak": "[\"yuva.oyun\",\"bg\"]"
+      "kaynak": "[\"yuva.oyun\",\"bg\"]",
+      "tarif": "A4"
     },
     {
       "id": "rol",
       "tur": "paket",
       "paket": "skillpack-dil-rol-atama",
       "girdi": "{dil:\"tr\",oyun:.yuva.oyun.oyun,tur:tur,nesne:.bg.nesne,kokler:(.kb|map(select(.deger != null)|{key:.anahtar,value:.deger})|from_entries)}",
-      "kaynak": "[\"yuva.oyun\",\"bg\",\"kb\"]"
+      "kaynak": "[\"yuva.oyun\",\"bg\",\"kb\"]",
+      "tarif": "A5"
     },
     {
       "id": "son-rol",
@@ -265,33 +139,26 @@
       "oturum": ".oturum+{persona}"
     },
     {
-      "id": "ek",
-      "tur": "paket",
-      "paket": "skillpack-dil-ek-cozumleme",
-      "kosul": "tur == \"soru\"",
-      "girdi": "{dil:\"tr\",sozcuk:([.yuva.oyun.oyun[]|select(.islev|endswith(\"-is\"))][0].sozcuk)}",
-      "kaynak": "[\"yuva.oyun\"]"
-    },
-    {
-      "id": "sc",
-      "tur": "paket",
-      "paket": "skillpack-dil-soru-cevap",
-      "kosul": "tur == \"soru\"",
-      "girdi": "{agac:.rol.agac,soru_ekleri:((.ek.ekler // [])|map({ad,ek})),kayit:.oturum.kayit}",
-      "kaynak": "[\"rol\",\"ek\"]"
-    },
-    {
       "id": "cp",
       "tur": "paket",
       "paket": "skillpack-dil-cekim-plani-tr",
       "girdi": "{agac:agac}",
-      "kaynak": "(if tur == \"soru\" then [\"sc\"] else [\"rol\"] end)"
+      "kaynak": "[\"rol\"]",
+      "tarif": "A6"
+    },
+    {
+      "id": "son-plan",
+      "tur": "dur",
+      "kosul": ".cp.durum != \"kesin\"",
+      "cevap": "{tumce:null,tur:tur}",
+      "oturum": ".oturum+{persona}"
     },
     {
       "id": "cg",
       "tur": "cagrilar",
       "girdi": ".cp.cagrilar",
-      "kaynak": "[\"cp\"]"
+      "kaynak": "[\"cp\"]",
+      "tarif": "A7-A8"
     },
     {
       "id": "pe",
@@ -299,21 +166,16 @@
       "paket": "skillpack-dil-persona",
       "kosul": "pyuva != null",
       "girdi": "{dil:\"tr\",arketip:.persona,yuva:pyuva}",
-      "kaynak": "(if tur == \"soru\" then [\"sc\"] else [] end)"
+      "kaynak": "[]",
+      "tarif": "A9"
     },
     {
       "id": "dz",
       "tur": "paket",
       "paket": "skillpack-dil-tumce-dizme",
       "girdi": "{dil:\"tr\",ogeler:isaretli(.pe;(.cg|map({rol,sozcuk:.deger})))}",
-      "kaynak": "[\"pe\",\"cg\"]"
-    },
-    {
-      "id": "son-soru",
-      "tur": "dur",
-      "kosul": "tur == \"soru\"",
-      "cevap": "{tumce:.dz.tumce,tur:tur}",
-      "oturum": ".oturum+{persona}"
+      "kaynak": "[\"pe\",\"cg\"]",
+      "tarif": "A10"
     },
     {
       "id": "son-dizme",
@@ -326,92 +188,37 @@
       "id": "yuva2",
       "tur": "yuvalar",
       "girdi": ".dz.tumce",
-      "kaynak": "[\"dz\"]"
+      "kaynak": "[\"dz\"]",
+      "tarif": "A11"
     },
     {
       "id": "lg",
       "tur": "leibniz",
       "girdi": "((.rol.agac.eylemler + .rol.agac.ilgi)|map(.kavram)) as $k | [.bg.nesne.sozcuk] + [.yuva.oyun.oyun[] | select(.kavram as $x | $k | index($x) != null) | .sozcuk] | unique",
-      "kaynak": "[\"rol\",\"bg\",\"yuva.oyun\"]"
+      "kaynak": "[\"rol\",\"bg\",\"yuva.oyun\"]",
+      "tarif": "A11"
     },
     {
       "id": "lc",
       "tur": "leibniz",
       "girdi": ".dz.tumce | split(\" \")",
-      "kaynak": "[\"dz\"]"
+      "kaynak": "[\"dz\"]",
+      "tarif": "A11"
     },
     {
-      "id": "yk",
-      "tur": "paket",
-      "paket": "skillpack-dil-fiil-cekimi",
-      "kosul": "anlat",
-      "girdi": "{dil:\"tr\",fiil:\"çalışmak\",kisi:\"3t\",zaman:\"gecmis\",olumsuz:false}"
-    },
-    {
-      "id": "tn",
-      "tur": "tanim",
-      "kosul": "anlat",
-      "girdi": ".iz[0:-1]"
-    },
-    {
-      "id": "ia",
-      "tur": "paket",
-      "paket": "skillpack-dil-iz-anlatim",
-      "kosul": "anlat",
-      "girdi": "{adimlar:(.tn|map({sira,paket,tanim,kaynaklar})),yuklem:.yk.cekim}",
-      "kaynak": "[\"yk\"]"
-    },
-    {
-      "id": "sb",
-      "tur": "paket",
-      "paket": "skillpack-dil-soylem-bag",
-      "kosul": "anlat and .ia.durum == \"kesin\"",
-      "kaynak": "[\"ia\"]",
-      "girdi": "{dil:\"tr\",adimlar:(.ia.onermeler|map({sira,kaynaklar}))}"
-    },
-    {
-      "id": "cp2",
-      "tur": "paket",
-      "paket": "skillpack-dil-cekim-plani-tr",
-      "kosul": "anlat",
-      "girdi": "{agac:(.rol.agac+{kip:{kisi:\"1t\",zaman:\"gecmis\"}})}",
-      "kaynak": "[\"rol\"]"
-    },
-    {
-      "id": "cg2",
-      "tur": "cagrilar",
-      "kosul": "anlat",
-      "girdi": ".cp2.cagrilar",
-      "kaynak": "[\"cp2\"]"
-    },
-    {
-      "id": "dz2",
-      "tur": "paket",
-      "paket": "skillpack-dil-tumce-dizme",
-      "kosul": "anlat",
-      "girdi": "{dil:\"tr\",ogeler:(.cg2|map({rol,sozcuk:.deger}))}",
-      "kaynak": "[\"cg2\"]"
-    },
-    {
-      "id": "pk",
-      "tur": "paket",
-      "paket": "skillpack-dil-paragraf-kur",
-      "kosul": "anlat and .ia.durum == \"kesin\"",
-      "girdi": "(.sb.baglar|map({key:(.sira|tostring),value:.bag})|from_entries) as $b | {dil:\"tr\",giris:.dz.tumce,sonuc:.dz2.tumce,hedef:.plan.paragraf_hedef,gelisme:(.ia.onermeler|map({tumce,bag:$b[.sira|tostring]}))}",
-      "kaynak": "[\"dz\",\"dz2\",\"ia\",\"sb\"]"
+      "id": "son-dogrulanmadi",
+      "tur": "dur",
+      "kosul": "kimlik.korunuyor | not",
+      "cevap": "{tumce:null,tur:tur,dogrulama:kimlik}",
+      "oturum": ".oturum+{persona}"
     },
     {
       "id": "son-emir",
       "tur": "dur",
-      "cevap": "{tumce:.dz.tumce,tur:tur,dogrulama:kimlik,paragraf:.pk}",
+      "cevap": "{tumce:.dz.tumce,tur:tur,dogrulama:kimlik}",
       "oturum": ".oturum+{persona}+(if kimlik.korunuyor then {kayit:(.oturum.kayit + (.rol.agac.nesne.kavram as $n | .rol.agac.eylemler|map({eylem:.kavram,nesne:$n}))),baglam:{nesne:(.bg.nesne|{kavram,sozcuk}),dogrulandi:true}} else {} end)"
     }
   ],
-  "grafik": {
-    "genislik": 360,
-    "yukseklik": 240,
-    "guven": "K"
-  },
   "sorgular": {
     "skillpack-dil-selamlama": {
       "cikti": "selamlama-durumu",
@@ -447,16 +254,6 @@
       "maks_derinlik": 1,
       "uygulama": "dil"
     },
-    "skillpack-dil-bildirme-karsilik": {
-      "cikti": "bildirme-karsilik-durumu",
-      "girdiler": {
-        "oznel": "oznel-yuva-sonucu"
-      },
-      "islev": "dil-bildirme-karsilik",
-      "kabul": "gelistirme",
-      "maks_derinlik": 1,
-      "uygulama": "dil"
-    },
     "skillpack-dil-baglam-surekliligi": {
       "cikti": "baglam-surekliligi-durumu",
       "girdiler": {
@@ -483,18 +280,6 @@
       "maks_derinlik": 1,
       "uygulama": "dil"
     },
-    "skillpack-dil-soru-cevap": {
-      "cikti": "soru-cevap-durumu",
-      "girdiler": {
-        "agac": "rol-agaci",
-        "soru_ekleri": "soru-eki-listesi",
-        "kayit": "oturum-kaydi"
-      },
-      "islev": "dil-soru-cevap",
-      "kabul": "gelistirme",
-      "maks_derinlik": 1,
-      "uygulama": "dil"
-    },
     "skillpack-dil-cekim-plani-tr": {
       "cikti": "cekim-plani-durumu",
       "girdiler": {
@@ -505,78 +290,6 @@
       "maks_derinlik": 1,
       "uygulama": "dil"
     },
-    "skillpack-dil-iz-anlatim": {
-      "cikti": "iz-anlatim-durumu",
-      "girdiler": {
-        "adimlar": "iz-adimlari",
-        "yuklem": "cekimli-fiil"
-      },
-      "islev": "dil-iz-anlatim",
-      "kabul": "gelistirme",
-      "maks_derinlik": 1,
-      "uygulama": "dil"
-    },
-    "skillpack-dil-soylem-bag": {
-      "cikti": "soylem-bag-durumu",
-      "girdiler": {
-        "dil": "dil-kodu",
-        "adimlar": "onerme-siralari"
-      },
-      "islev": "dil-soylem-bag",
-      "kabul": "gelistirme",
-      "maks_derinlik": 1,
-      "uygulama": "dil"
-    },
-    "skillpack-dil-paragraf-kur": {
-      "cikti": "paragraf-kur-durumu",
-      "girdiler": {
-        "dil": "dil-kodu",
-        "giris": "giris-tumcesi",
-        "gelisme": "gelisme-tumceleri",
-        "sonuc": "sonuc-tumcesi",
-        "hedef": "sozcuk-hedefi"
-      },
-      "islev": "dil-paragraf-kur",
-      "kabul": "gelistirme",
-      "maks_derinlik": 1,
-      "uygulama": "dil"
-    },
-    "skillpack-dil-internet-esle": {
-      "cikti": "internet-esle-durumu",
-      "girdiler": {
-        "sozcuk": "sozcuk"
-      },
-      "islev": "dil-internet-esle",
-      "kabul": "gelistirme",
-      "maks_derinlik": 1,
-      "uygulama": "dil"
-    },
-    "github-blob-read": {
-      "cikti": "http-durum-kodu",
-      "girdiler": {
-        "owner": "github-sahibi",
-        "repo": "github-deposu",
-        "blob_sha": "git-blob-ozeti"
-      },
-      "islev": "github-blob-okuma",
-      "kabul": "gelistirme",
-      "maks_derinlik": 1,
-      "uygulama": "veri"
-    },
-    "tiered-rate-apply": {
-      "cikti": "kademeli-tablo",
-      "girdiler": {
-        "table": "ortak-tablo",
-        "quantity_column": "miktar-sutunu",
-        "tiers": "kademe-listesi",
-        "output_column": "cikti-sutunu",
-        "decimals": "ondalik-basamak"
-      },
-      "islev": "kademeli-oran",
-      "kabul": "gelistirme",
-      "maks_derinlik": 1,
-      "uygulama": "veri"
-    },
     "skillpack-dil-ad-cekimi": {
       "cikti": "ad-cekimi-durumu",
       "girdiler": {
@@ -585,17 +298,6 @@
         "kok": "sozcuk-koku"
       },
       "islev": "dil-ad-cekimi",
-      "kabul": "gelistirme",
-      "maks_derinlik": 1,
-      "uygulama": "dil"
-    },
-    "skillpack-dil-ek-cozumleme": {
-      "cikti": "ek-cozumleme-durumu",
-      "girdiler": {
-        "dil": "dil-kodu",
-        "sozcuk": "sozcuk"
-      },
-      "islev": "dil-ek-cozumleme",
       "kabul": "gelistirme",
       "maks_derinlik": 1,
       "uygulama": "dil"
