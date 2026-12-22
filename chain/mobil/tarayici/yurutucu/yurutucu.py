@@ -64,7 +64,7 @@ class Yurutucu:
     def kapat(self):
         self.runner.close()
 
-    def kol(self, hafiza_klasoru):
+    def kol(self, hafiza_klasoru=None, hafiza=None):
         """Eş zamanlı koşacak bir örnek için kol: katalog ve hazırlanmış paketler ortak; çağrı listesi, son yanıt,
         çalıştırıcının çağrı teşhisi ve hafıza klasörü kola özeldir. Paket hazırlama (doğrulama, açma) kilitlidir."""
         k = copy.copy(self)
@@ -75,7 +75,14 @@ class Yurutucu:
             with self._hazirla_kilidi:
                 return asil(*a)
         k.runner.prepare = hazirla
-        k.cagrilar, k.son_yanit, k.hafiza_klasoru = [], {}, Path(hafiza_klasoru)
+        k.cagrilar, k.son_yanit = [], {}
+        if hafiza is not None:   # hafıza kolda bellekte durur (çağıranın verdiği kopya); dosyaya kol yazmaz
+            def yaz(yeni):
+                hafiza.update(yeni or {})
+                return sorted(yeni or {})
+            k.hafiza_oku, k.hafiza_yaz = (lambda: copy.deepcopy(hafiza)), yaz
+        else:
+            k.hafiza_klasoru = Path(hafiza_klasoru)
         return k
 
     # ---- çalıştırıcı üzerinden tek çağrı
