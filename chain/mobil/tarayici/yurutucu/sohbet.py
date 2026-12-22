@@ -1,9 +1,10 @@
 """Sohbet turu: bag/sohbet-plani.json'u yürütür (bag/sohbet.sh'ın aynı akışı; fark, her paketin beceri
 çalıştırıcısıyla çağrılmasıdır).
 
-Plan adımları sırayla yürür; her adımın koşulu, girdisi ve cevabı planda jq ifadesidir ve jq'nun kendisiyle
-hesaplanır (burada dil kararı yok, ifade yorumu yok). Adım türleri sohbet.sh'taki gibidir:
-  paket    : girdi = jq(durum); paketin künye özeti plandakiyle tutmalı; sonuç durum[id]
+Plan adımları sırayla yürür; her adımın koşulu, girdisi ve cevabı planda jq ifadesidir ve skillpack-json-alan-secme
+paketiyle (jq dili; öteki paketler gibi beceri çalıştırıcısından) hesaplanır. Burada dil kararı ve ifade yorumu
+yok; telefonda jq programı yok. Adım türleri sohbet.sh'taki gibidir:
+  paket    : girdi = ifade(durum); paketin künye özeti plandakiyle tutmalı; sonuç durum[id]
   yuvalar  : girdi metni planın yuva örneklerine; her yuva yürütücünün S1-S9 akışıyla (eşleştirici, doğrulayıcı)
   cagrilar : [{paket, girdi, alan}] listesi; her öğe sırayla çalışır, öğeye deger = sonuç[alan] eklenir
   esle     : {sorgu, girdi, vektor}; zinciri eşleştirici bulur, doğrulayıcı sıralar ve doğrular
@@ -25,6 +26,13 @@ from pathlib import Path
 
 ES_AD, DG_AD = "skillpack-eslestirici-dil", "skillpack-zincir-dogrulayici-dil"
 KLASOR_ADI = {"skillpack-eslestirici": ES_AD, "skillpack-zincir-dogrulayici": DG_AD}
+# Planın jq ifadelerini hesaplayan paket: skillpack-json-alan-secme 0.1.0 (dil-skillpack/paketler), künye özetiyle sabit.
+SECICI_OZET = "47f04cc62e26cecb9acffc9d9e037dee96f898f907f9aa602ab89ad02838280d"
+GRUP = 5   # bir çağrıda ifadeleri hesaplanan adım sayısı (adım başına 3 ifade; paket sınırı 16 ifade)
+
+
+class IfadeHatasi(Exception):
+    """Seçici paket çağrısı tamamlanamadı (katalogda yok ya da çalıştırıcı hatası)."""
 
 
 class Tur:
@@ -33,7 +41,7 @@ class Tur:
         self.oturum_dosyasi = Path(oturum_dosyasi)
         self.plan = json.loads((self.bag / "sohbet-plani.json").read_text(encoding="utf-8"))
         self.tan = self.plan["tanimlar"]
-        self.jq_yolu = os.environ.get("JQ", "jq")
+        self.secici = y.dizin.get(SECICI_OZET)
         oturum = {"baglam": None, "kayit": [], "tur_no": 0}
         if self.oturum_dosyasi.is_file():
             oturum.update(json.loads(self.oturum_dosyasi.read_text(encoding="utf-8")))
@@ -43,26 +51,25 @@ class Tur:
         self.sira = 0
         self.kayit = []
 
-    # ---- jq: planın ifadeleri jq'nun kendisiyle
-    def jq(self, ifade, veri=None):
-        p = subprocess.run([self.jq_yolu, "-c", ifade], input=json.dumps(self.s if veri is None else veri).encode(),
-                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
-        if p.returncode != 0 or not p.stdout.strip():
-            raise ValueError(p.stderr.decode("utf-8", "replace")[-300:])
-        return json.loads(p.stdout.decode("utf-8").splitlines()[0])
+    # ---- planın ifadeleri: skillpack-json-alan-secme paketi (jq dili), öteki paketler gibi beceri çalıştırıcısından
+    def sec(self, ifadeler):
+        """İfadeleri durum üzerinde hesaplar; her ifade için (değer var mı, değer). Çıktısız ve hatalı ifade yok sayılır."""
+        girdi = {"veri": self.s, "tanimlar": self.tan, "ifadeler": ifadeler}
+        kod, yanit = (3, {}) if self.secici is None else self.y.cagir(self.secici, girdi, "ifade")
+        if kod != 0:
+            raise IfadeHatasi((yanit.get("error") or {}).get("code") or "secici-yok")
+        return [(r["durum"] == "deger", r.get("deger")) for r in yanit["result"]["sonuclar"]]
 
-    def kosul(self, adim):
-        try:
-            return self.jq(f"{self.tan} ({adim.get('kosul') or 'true'}) | if . then 1 else 0 end") == 1
-        except ValueError:
-            return False
-
-    def kaynak_sira(self, adim):
-        try:
-            return self.jq(f"{self.tan} ({adim.get('kaynak') or '[]'}) as $ids | "
-                           "[$ids[] as $i | (.ks[$i] // [])[]] | unique")
-        except ValueError:
-            return []
+    def ifadeler(self, adim):
+        """Adımın üç ifadesi: koşul; sonra dur adımında oturum ve cevap, öteki türlerde girdi ve kaynak sıraları."""
+        kosul = f"({adim.get('kosul') or 'true'}) | if . then 1 else 0 end"
+        if adim["tur"] == "dur":
+            no = self.s["oturum"]["tur_no"] + 1
+            ek = json.dumps({"adim": adim["id"], "kayit": f"{self.oturum_dosyasi.name}.kayit/{no:04d}.jsonl"})
+            return [kosul, f"({adim['oturum']}) + {{tur_no:{no}}}",
+                    f"({adim['cevap']}) + {{arketip:.persona, iz:.iz}} + {ek}"]
+        return [kosul, adim["girdi"],
+                f"({adim.get('kaynak') or '[]'}) as $ids | [$ids[] as $i | (.ks[$i] // [])[]] | unique"]
 
     # ---- yürütme kaydı
     def yeni_sira(self):
@@ -197,27 +204,36 @@ class Tur:
 
     # ---- planı yürüt
     def kos(self):
-        for adim in self.plan["adimlar"]:
+        adimlar, i, hazir = self.plan["adimlar"], 0, {}
+        while i < len(adimlar):
+            if i not in hazir:
+                # Durum değişmedikçe sıradaki adımların ifadeleri tek çağrıda hesaplanır (atlanan adım durumu değiştirmez).
+                grup = adimlar[i:i + GRUP]
+                try:
+                    r = self.sec([x for a in grup for x in self.ifadeler(a)])
+                except IfadeHatasi as e:
+                    return {"tumce": None, "neden": "ifade-hesaplanamadi", "hata": str(e)}
+                hazir = {i + j: r[3 * j:3 * j + 3] for j in range(len(grup))}
+            adim, (kosul, ikinci, ucuncu) = adimlar[i], hazir[i]
+            i += 1
             kimlik, tur = adim["id"], adim["tur"]
-            if not self.kosul(adim):
+            if kosul != (True, 1):
                 continue
             if tur == "dur":
-                no = self.s["oturum"]["tur_no"] + 1
-                oturum = self.jq(f"{self.tan} ({adim['oturum']}) + {{tur_no:{no}}}")
+                if not (ikinci[0] and ucuncu[0]):
+                    return {"tumce": None, "neden": "cevap-hesaplanamadi", "adim": kimlik}
+                oturum, cevap = ikinci[1], ucuncu[1]
                 self.oturum_dosyasi.parent.mkdir(parents=True, exist_ok=True)
                 self.oturum_dosyasi.write_text(json.dumps(oturum, ensure_ascii=False) + "\n", encoding="utf-8")
                 kayit_klasoru = Path(str(self.oturum_dosyasi) + ".kayit")
                 kayit_klasoru.mkdir(exist_ok=True)
-                kayit_adi = f"{no:04d}.jsonl"
-                (kayit_klasoru / kayit_adi).write_text(
+                (kayit_klasoru / f"{oturum['tur_no']:04d}.jsonl").write_text(
                     "".join(json.dumps(k, ensure_ascii=False) + "\n" for k in self.kayit), encoding="utf-8")
-                ek = json.dumps({"adim": kimlik, "kayit": f"{kayit_klasoru.name}/{kayit_adi}"})
-                return self.jq(f"{self.tan} ({adim['cevap']}) + {{arketip:.persona, iz:.iz}} + {ek}")
-            try:
-                girdi = self.jq(f"{self.tan} {adim['girdi']}")
-            except ValueError:
+                return cevap
+            if not ikinci[0]:
                 continue   # sohbet.sh'ta da girdisi hesaplanamayan adım sonuç yazmaz
-            ks = self.kaynak_sira(adim)
+            girdi, ks = ikinci[1], ucuncu[1] if ucuncu[0] else []
+            hazir = {}   # bu adım durumu değiştirir; sonraki adımların ifadeleri yeniden hesaplanır
             if tur == "paket":
                 self.s[kimlik] = self.paket(adim["paket"], girdi, ks, kimlik)
             elif tur == "yuvalar":

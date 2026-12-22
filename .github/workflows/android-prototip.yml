@@ -138,7 +138,7 @@ jobs:
           # (yurutucu/katalog_kur.py); dökümü tutmayan internet-esle katalogdan düşer (ağ ister, kafeste çalışmaz).
           D=../android/zincir/pnp-dil-2/dil-skillpack
           python3 -I yurutucu/katalog_kur.py /tmp/rn/catalog --dokumu-yenile $D/bag/skillpack-zincir-dogrulayici-dil $D/paketler/*/
-          cp yurutucu/yurutucu.py /tmp/rn/
+          cp yurutucu/yurutucu.py yurutucu/sohbet.py /tmp/rn/
           cp -r ../../skillchain /tmp/rn/
           # 22 Ara: jsonschema 4.26.0 rpds-py (derlenmiş, Android dağıtımı yok) istediği için Runner'ın jsonschema'sı
           # github-blob-read 0.2.1'in saf Python jsonschema 4.17.3 + pyrsistent 0.20.0 kopyası; attrs ve rfc8785 kilitteki özetlerle.
@@ -147,7 +147,7 @@ jobs:
           python3 -m pip download -q --no-deps --require-hashes -r /tmp/rn/req.txt -d /tmp/rn/whl
           for w in /tmp/rn/whl/*.whl; do unzip -q -o "$w" -d /tmp/rn/site; done
           sha256sum /tmp/rn/catalog/*.zip /tmp/rn/whl/*.whl
-          tar rf $A/zincir.tar -C /tmp/rn skillchain catalog site yurutucu.py
+          tar rf $A/zincir.tar -C /tmp/rn skillchain catalog site yurutucu.py sohbet.py
           du -sh /tmp/rn/catalog
           sha256sum $A/index.html $A/ekran.js $A/ekran.css
           du -sh $A/* app/src/main/jniLibs/*
@@ -192,7 +192,7 @@ jobs:
             adb exec-out screencap -p > acilis.png
             S=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); X=${S%x*}; Y=${S#*x}; adb shell input tap $((X/2)) $((Y*84/100))
             sleep 2
-            adb shell input text kok-bulma
+            adb shell input text merhaba
             sleep 1
             adb exec-out screencap -p > yazildi.png
             adb shell input keyevent 4
@@ -217,11 +217,18 @@ jobs:
             adb shell "run-as com.android.samples.webviewdemo sh -c 'cd files/zincir && L=\$(dirname \$(readlink bin/python3)) && export PATH=\$PWD/bin:/system/bin PYTHONHOME=\$PWD/python PYTHONPATH=\$PWD:\$PWD/site LD_LIBRARY_PATH=\$L TMPDIR=\$PWD/tmp HOME=\$PWD SKILLCHAIN_WORKER_PYTHON=\$PWD/bin/python3 && rm -rf ../hafiza-deneme && mkdir ../hafiza-deneme && bin/python3 -B ../ornekleri_kos.py \$PWD/catalog \$PWD/pnp-dil-2/dil-skillpack/bag \$PWD/../hafiza-deneme 2>../ornekler-hata.txt'" | tr -d '\r' > telefon-sonuclari.txt || true
             adb shell run-as com.android.samples.webviewdemo cat files/ornekler-hata.txt | tail -40 || true
             cat telefon-sonuclari.txt
-            echo "=== ekrandan yazılan tur (kok-bulma) geçti mi"
+            echo "=== telefonda sohbet planı: 12 mesaj, boş hafıza ve oturumla (ifadeler skillpack-json-alan-secme ile)"
+            adb push teshis/sohbet_kos.py /data/local/tmp/sohbet_kos.py
+            adb shell "cat /data/local/tmp/sohbet_kos.py | run-as com.android.samples.webviewdemo sh -c 'cat > files/sohbet_kos.py'"
+            adb shell "run-as com.android.samples.webviewdemo sh -c 'cd files/zincir && L=\$(dirname \$(readlink bin/python3)) && export PATH=\$PWD/bin:/system/bin PYTHONHOME=\$PWD/python PYTHONPATH=\$PWD:\$PWD/site LD_LIBRARY_PATH=\$L TMPDIR=\$PWD/tmp HOME=\$PWD LC_ALL=C SKILLCHAIN_WORKER_PYTHON=\$PWD/bin/python3 && rm -rf ../sohbet-deneme && mkdir ../sohbet-deneme && bin/python3 -B ../sohbet_kos.py \$PWD/catalog \$PWD/pnp-dil-2/dil-skillpack/bag \$PWD/../sohbet-deneme 2>../sohbet-hata.txt'" | tr -d '\r' > telefon-sohbet.txt || true
+            adb shell run-as com.android.samples.webviewdemo cat files/sohbet-hata.txt | tail -40 || true
+            cat telefon-sohbet.txt
+            echo "=== ekrandan yazılan tur (merhaba) cümle verdi mi"
             adb shell run-as com.android.samples.webviewdemo cat files/son-tur.json > son-tur.json || true
             echo "=== karşılaştırma: telefon ile teshis/ornek-sonuclari.txt"
             diff telefon-sonuclari.txt teshis/ornek-sonuclari.txt && echo "ORNEKLER AYNI" || echo "ORNEKLER FARKLI" > fark.txt
-            grep -q '"durum": "gecti"' son-tur.json && grep -q '"deger": "kitap"' son-tur.json && echo "EKRAN TURU GECTI" || echo "EKRAN TURU GECMEDI" >> fark.txt
+            diff telefon-sohbet.txt teshis/sohbet-sonuclari.txt && echo "SOHBET AYNI" || echo "SOHBET FARKLI" >> fark.txt
+            grep -q '"metin": "Merhaba."' son-tur.json && echo "EKRAN TURU GECTI" || echo "EKRAN TURU GECMEDI" >> fark.txt
             if [ -s fark.txt ]; then cat fark.txt; exit 1; fi
 
       - name: deneme çıktıları
@@ -233,4 +240,5 @@ jobs:
           path: |
             chain/mobil/tarayici/*.png
             chain/mobil/tarayici/telefon-sonuclari.txt
+            chain/mobil/tarayici/telefon-sohbet.txt
             chain/mobil/tarayici/son-tur.json

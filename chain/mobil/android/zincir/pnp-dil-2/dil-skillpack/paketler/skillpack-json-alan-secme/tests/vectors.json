@@ -1,0 +1,1141 @@
+[
+ {
+  "case": "typical",
+  "covers": [
+   "alan-yolu"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": "kitap",
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "ornek-alan",
+  "input": {
+   "ifadeler": [
+    ".ad"
+   ],
+   "veri": {
+    "ad": "kitap",
+    "sayi": 3
+   }
+  },
+  "oracle": {
+   "kind": "upstream",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/upstream-oracle.py#ornek-alan",
+   "sha256": "ceebb6a6ffee86b313ab407c52b89bff7364fed0dc0515ece56a8ea78ff46489"
+  }
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "alan-yolu"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": "d",
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "ic-ice-alan",
+  "input": {
+   "ifadeler": [
+    ".a.b[1].c"
+   ],
+   "veri": {
+    "a": {
+     "b": [
+      10,
+      {
+       "c": "d"
+      }
+     ]
+    }
+   }
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#ic-ice-alan",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "nesne-kurma"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": {
+       "arketip": "bilge",
+       "tumce": "Merhaba.",
+       "tur": "selam"
+      },
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "nesne-kurma",
+  "input": {
+   "ifadeler": [
+    "{tumce:.ds.tumce,tur:\"selam\",arketip:.persona}"
+   ],
+   "veri": {
+    "ds": {
+     "tumce": "Merhaba."
+    },
+    "persona": "bilge"
+   }
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#nesne-kurma",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "alan-yolu",
+   "cok-ifade"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": true,
+      "durum": "deger"
+     },
+     {
+      "deger": "merhaba",
+      "durum": "deger"
+     },
+     {
+      "deger": {
+       "m": "merhaba"
+      },
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "cok-ifade",
+  "input": {
+   "ifadeler": [
+    ".selam.selam",
+    ".mesaj",
+    "{m:.mesaj}"
+   ],
+   "veri": {
+    "mesaj": "merhaba",
+    "selam": {
+     "selam": true
+    }
+   }
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#cok-ifade",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "tanimli"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": [
+       "a",
+       "b"
+      ],
+      "durum": "deger"
+     },
+     {
+      "deger": 3,
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "tanimli",
+  "input": {
+   "ifadeler": [
+    ".iz | tekil",
+    "say(.iz[])"
+   ],
+   "tanimlar": "def tekil: unique; def say(f): [f] | length;",
+   "veri": {
+    "iz": [
+     "a",
+     "b",
+     "a"
+    ]
+   }
+  },
+  "oracle": {
+   "kind": "upstream",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/upstream-oracle.py#tanimli",
+   "sha256": "ceebb6a6ffee86b313ab407c52b89bff7364fed0dc0515ece56a8ea78ff46489"
+  }
+ },
+ {
+  "case": "typical",
+  "covers": [
+   "alan-yolu",
+   "nesne-kurma"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": [
+       "y",
+       "z"
+      ],
+      "durum": "deger"
+     },
+     {
+      "deger": 15,
+      "durum": "deger"
+     },
+     {
+      "deger": "cok",
+      "durum": "deger"
+     },
+     {
+      "deger": "varsayilan",
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "secme-suzme",
+  "input": {
+   "ifadeler": [
+    "[.k[] | select(.n > 2) | .ad]",
+    ".k | map(.n) | add",
+    "if (.k | length) > 2 then \"cok\" else \"az\" end",
+    ".yok // \"varsayilan\""
+   ],
+   "veri": {
+    "k": [
+     {
+      "ad": "x",
+      "n": 1
+     },
+     {
+      "ad": "y",
+      "n": 5
+     },
+     {
+      "ad": "z",
+      "n": 9
+     }
+    ]
+   }
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#secme-suzme",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "boundary",
+  "covers": [
+   "ifade-sayisi"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": 3,
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "ifade-sayisi-1",
+  "input": {
+   "ifadeler": [
+    "length"
+   ],
+   "veri": [
+    1,
+    2,
+    3
+   ]
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#ifade-sayisi-1",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "boundary",
+  "covers": [
+   "ifade-sayisi"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": 0,
+      "durum": "deger"
+     },
+     {
+      "deger": 1,
+      "durum": "deger"
+     },
+     {
+      "deger": 2,
+      "durum": "deger"
+     },
+     {
+      "deger": 3,
+      "durum": "deger"
+     },
+     {
+      "deger": 4,
+      "durum": "deger"
+     },
+     {
+      "deger": 5,
+      "durum": "deger"
+     },
+     {
+      "deger": 6,
+      "durum": "deger"
+     },
+     {
+      "deger": 7,
+      "durum": "deger"
+     },
+     {
+      "deger": 8,
+      "durum": "deger"
+     },
+     {
+      "deger": 9,
+      "durum": "deger"
+     },
+     {
+      "deger": 10,
+      "durum": "deger"
+     },
+     {
+      "deger": 11,
+      "durum": "deger"
+     },
+     {
+      "deger": 12,
+      "durum": "deger"
+     },
+     {
+      "deger": 13,
+      "durum": "deger"
+     },
+     {
+      "deger": 14,
+      "durum": "deger"
+     },
+     {
+      "deger": 15,
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "ifade-sayisi-16",
+  "input": {
+   "ifadeler": [
+    ".[0]",
+    ".[1]",
+    ".[2]",
+    ".[3]",
+    ".[4]",
+    ".[5]",
+    ".[6]",
+    ".[7]",
+    ".[8]",
+    ".[9]",
+    ".[10]",
+    ".[11]",
+    ".[12]",
+    ".[13]",
+    ".[14]",
+    ".[15]"
+   ],
+   "veri": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#ifade-sayisi-16",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "boundary",
+  "covers": [
+   "ifade-uzunlugu"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": 8181,
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "ifade-uzunlugu-8192",
+  "input": {
+   "ifadeler": [
+    "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\" | length"
+   ],
+   "veri": null
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#ifade-uzunlugu-8192",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "boundary",
+  "covers": [
+   "tam-sayi-siniri"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": 9007199254740991,
+      "durum": "deger"
+     },
+     {
+      "deger": 9007199254740990,
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "tam-sayi-ust",
+  "input": {
+   "ifadeler": [
+    ".n",
+    ".n - 1"
+   ],
+   "veri": {
+    "n": 9007199254740991
+   }
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#tam-sayi-ust",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "boundary",
+  "covers": [
+   "tam-sayi-siniri"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "durum": "hata",
+      "neden": "sayi-siniri"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "tam-sayi-asim",
+  "input": {
+   "ifadeler": [
+    ".n + 1"
+   ],
+   "veri": {
+    "n": 9007199254740991
+   }
+  },
+  "oracle": {
+   "kind": "contract",
+   "reference": "skillpack-json-alan-secme@0.1.0:SKILL.md",
+   "sha256": null
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "olmayan-alan"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": null,
+      "durum": "deger"
+     },
+     {
+      "deger": null,
+      "durum": "deger"
+     },
+     {
+      "deger": 1,
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "olmayan-alan",
+  "input": {
+   "ifadeler": [
+    ".yok",
+    ".yok.alt",
+    ".a?"
+   ],
+   "veri": {
+    "a": 1
+   }
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#olmayan-alan",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "bos-cikti"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "durum": "bos"
+     },
+     {
+      "durum": "bos"
+     },
+     {
+      "durum": "bos"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "bos-cikti",
+  "input": {
+   "ifadeler": [
+    "empty",
+    ".k[]",
+    ".k[] | select(.x)"
+   ],
+   "veri": {
+    "k": []
+   }
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#bos-cikti",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "cok-cikti"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": 7,
+      "durum": "deger"
+     },
+     {
+      "deger": 1,
+      "durum": "deger"
+     },
+     {
+      "deger": 7,
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "cok-cikti",
+  "input": {
+   "ifadeler": [
+    ".k[]",
+    "1, 2",
+    ".k[0], error(\"x\")"
+   ],
+   "veri": {
+    "k": [
+     7,
+     8,
+     9
+    ]
+   }
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#cok-cikti",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "derleme-hatasi"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "durum": "hata",
+      "neden": "jq-hatasi"
+     },
+     {
+      "durum": "hata",
+      "neden": "jq-hatasi"
+     },
+     {
+      "durum": "hata",
+      "neden": "jq-hatasi"
+     },
+     {
+      "deger": null,
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "derleme-hatasi",
+  "input": {
+   "ifadeler": [
+    ".a |",
+    "bilinmeyen_islev",
+    "$tanimsiz",
+    ".a"
+   ],
+   "veri": {}
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#derleme-hatasi",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "calisma-hatasi"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "durum": "hata",
+      "neden": "jq-hatasi"
+     },
+     {
+      "durum": "hata",
+      "neden": "jq-hatasi"
+     },
+     {
+      "durum": "hata",
+      "neden": "jq-hatasi"
+     },
+     {
+      "durum": "hata",
+      "neden": "jq-hatasi"
+     },
+     {
+      "deger": 1,
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "calisma-hatasi",
+  "input": {
+   "ifadeler": [
+    ".a.b",
+    ".a | fromjson",
+    ".n / 0",
+    "error(\"dur\")",
+    ".n"
+   ],
+   "veri": {
+    "a": "abc",
+    "n": 1
+   }
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#calisma-hatasi",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "kapsam-disi"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "durum": "hata",
+      "neden": "kapsam-disi"
+     },
+     {
+      "durum": "hata",
+      "neden": "kapsam-disi"
+     },
+     {
+      "durum": "hata",
+      "neden": "kapsam-disi"
+     },
+     {
+      "durum": "hata",
+      "neden": "kapsam-disi"
+     },
+     {
+      "durum": "hata",
+      "neden": "kapsam-disi"
+     },
+     {
+      "deger": 1,
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "kapsam-disi",
+  "input": {
+   "ifadeler": [
+    "now",
+    "env.HOME",
+    "$ENV",
+    "input",
+    "def now: 1; now",
+    "1"
+   ],
+   "veri": {}
+  },
+  "oracle": {
+   "kind": "contract",
+   "reference": "skillpack-json-alan-secme@0.1.0:SKILL.md",
+   "sha256": null
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "unicode"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": "dosyayı sil 😀",
+      "durum": "deger"
+     },
+     {
+      "deger": "ı-İ",
+      "durum": "deger"
+     },
+     {
+      "deger": 13,
+      "durum": "deger"
+     },
+     {
+      "deger": [
+       "dosyayı",
+       "sil",
+       "😀"
+      ],
+      "durum": "deger"
+     },
+     {
+      "durum": "hata",
+      "neden": "jq-hatasi"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "unicode",
+  "input": {
+   "ifadeler": [
+    ".[\"söz\"]",
+    ".\"çğ\" | join(\"-\")",
+    ".[\"söz\"] | length",
+    ".[\"söz\"] | ascii_downcase | split(\" \")",
+    ".söz"
+   ],
+   "veri": {
+    "söz": "dosyayı sil 😀",
+    "çğ": [
+     "ı",
+     "İ"
+    ]
+   }
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#unicode",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "edge",
+  "covers": [
+   "sayi-yazimi"
+  ],
+  "expected": {
+   "ok": true,
+   "result": {
+    "sonuclar": [
+     {
+      "deger": 3,
+      "durum": "deger"
+     },
+     {
+      "deger": 1,
+      "durum": "deger"
+     },
+     {
+      "deger": 3.5,
+      "durum": "deger"
+     },
+     {
+      "deger": null,
+      "durum": "deger"
+     },
+     {
+      "deger": 1.1666666666666667,
+      "durum": "deger"
+     }
+    ]
+   }
+  },
+  "expected_exit": 0,
+  "id": "sayi-yazimi",
+  "input": {
+   "ifadeler": [
+    ".x * 2",
+    ".y / 2",
+    ".x + .y",
+    "nan",
+    "[.x, .y] | add / 3"
+   ],
+   "veri": {
+    "x": 1.5,
+    "y": 2
+   }
+  },
+  "oracle": {
+   "kind": "independent",
+   "reference": "skillpack-json-alan-secme@0.1.0:references/expected-results.md#sayi-yazimi",
+   "sha256": "1f4a1e494d81f6f922dd0d7340182296436e51ae2bf37ba9abb426ec4e3e0ca1"
+  }
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2,
+  "id": "veri-eksik",
+  "input": {
+   "ifadeler": [
+    ".a"
+   ]
+  },
+  "oracle": {
+   "kind": "contract",
+   "reference": "skillpack-json-alan-secme@0.1.0:SKILL.md",
+   "sha256": null
+  }
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2,
+  "id": "ifade-yok",
+  "input": {
+   "ifadeler": [],
+   "veri": {}
+  },
+  "oracle": {
+   "kind": "contract",
+   "reference": "skillpack-json-alan-secme@0.1.0:SKILL.md",
+   "sha256": null
+  }
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2,
+  "id": "ifade-17",
+  "input": {
+   "ifadeler": [
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    ".",
+    "."
+   ],
+   "veri": {}
+  },
+  "oracle": {
+   "kind": "contract",
+   "reference": "skillpack-json-alan-secme@0.1.0:SKILL.md",
+   "sha256": null
+  }
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2,
+  "id": "ifade-bos",
+  "input": {
+   "ifadeler": [
+    ""
+   ],
+   "veri": {}
+  },
+  "oracle": {
+   "kind": "contract",
+   "reference": "skillpack-json-alan-secme@0.1.0:SKILL.md",
+   "sha256": null
+  }
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2,
+  "id": "ifade-8193",
+  "input": {
+   "ifadeler": [
+    "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\" | length"
+   ],
+   "veri": {}
+  },
+  "oracle": {
+   "kind": "contract",
+   "reference": "skillpack-json-alan-secme@0.1.0:SKILL.md",
+   "sha256": null
+  }
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2,
+  "id": "ek-alan",
+  "input": {
+   "dil": "tr",
+   "ifadeler": [
+    "."
+   ],
+   "veri": {}
+  },
+  "oracle": {
+   "kind": "contract",
+   "reference": "skillpack-json-alan-secme@0.1.0:SKILL.md",
+   "sha256": null
+  }
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2,
+  "id": "ifade-metin-degil",
+  "input": {
+   "ifadeler": [
+    1
+   ],
+   "veri": {}
+  },
+  "oracle": {
+   "kind": "contract",
+   "reference": "skillpack-json-alan-secme@0.1.0:SKILL.md",
+   "sha256": null
+  }
+ },
+ {
+  "case": "invalid",
+  "covers": [
+   "gecersiz"
+  ],
+  "expected": {
+   "error": {
+    "code": "INVALID_INPUT",
+    "message": "Girdi koşulları karşılanmadı."
+   },
+   "ok": false
+  },
+  "expected_exit": 2,
+  "id": "tanimlar-metin-degil",
+  "input": {
+   "ifadeler": [
+    "."
+   ],
+   "tanimlar": 5,
+   "veri": {}
+  },
+  "oracle": {
+   "kind": "contract",
+   "reference": "skillpack-json-alan-secme@0.1.0:SKILL.md",
+   "sha256": null
+  }
+ }
+]
