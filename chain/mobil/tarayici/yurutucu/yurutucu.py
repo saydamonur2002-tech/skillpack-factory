@@ -220,35 +220,60 @@ def ozet(kayitlar):
     return "\n".join(satirlar).strip()
 
 
-def main(argv):
-    katalog, bag, hafiza = argv
-    istek = json.loads(sys.stdin.buffer.read(calistirici.INPUT_LIMIT + 1).decode("utf-8"))
+def tur_kos(katalog, bag, hafiza, istek, tut):
+    """Bir mesajı yürütür. tut: yürütücüyü mesajlar arasında saklayan sözlük ({} ise iş bitince kapatılır)."""
     secilen = ornekleri_sec(str(istek.get("mesaj", "")), bag)
     if secilen is None:
         adlar = sorted(p.stem for p in (Path(bag) / "ornekler").glob("*.json"))
-        cikti = {"metin": "Örnekler: " + ", ".join(adlar), "ornekler": []}
-    elif secilen == "sohbet":
+        return {"metin": "Örnekler: " + ", ".join(adlar), "ornekler": []}
+    y = tut.get("y")
+    if y is None:
+        python = os.environ.get("SKILLCHAIN_WORKER_PYTHON") or sys.executable
+        y = tut["y"] = Yurutucu(katalog, hafiza, python)
+    ilk = len(y.cagrilar)
+    if secilen == "sohbet":
         import sohbet
-        python = os.environ.get("SKILLCHAIN_WORKER_PYTHON") or sys.executable
-        y = Yurutucu(katalog, hafiza, python)
-        try:
-            cevap = sohbet.tur(y, katalog, bag, Path(hafiza).parent / "oturum" / "tarayici.json",
-                               str(istek.get("persona", "-")), str(istek.get("mesaj", "")))
-        finally:
-            y.kapat()
-        cikti = {"metin": sohbet.metin(cevap), "cevap": cevap, "ornekler": [], "cagrilar": y.cagrilar,
-                 "yalitim": y.ortam.last_isolation}
+        cevap = sohbet.tur(y, katalog, bag, Path(hafiza).parent / "oturum" / "tarayici.json",
+                           str(istek.get("persona", "-")), str(istek.get("mesaj", "")))
+        cikti = {"metin": sohbet.metin(cevap), "cevap": cevap, "ornekler": []}
     else:
-        python = os.environ.get("SKILLCHAIN_WORKER_PYTHON") or sys.executable
-        y = Yurutucu(katalog, hafiza, python)
-        try:
-            kayitlar = [y.ornek_kos(ad, ornek) for ad, ornek in secilen]
-        finally:
-            y.kapat()
-        cikti = {"metin": ozet(kayitlar), "ornekler": kayitlar, "cagrilar": y.cagrilar,
-                 "yalitim": y.ortam.last_isolation}
-    sys.stdout.write(json.dumps(cikti, ensure_ascii=False) + "\n")
-    return 0
+        kayitlar = [y.ornek_kos(ad, ornek) for ad, ornek in secilen]
+        cikti = {"metin": ozet(kayitlar), "ornekler": kayitlar}
+    cikti["cagrilar"] = y.cagrilar[ilk:]
+    cikti["yalitim"] = y.ortam.last_isolation
+    del y.cagrilar[:]   # sürekli kipte çağrı listesi birikmez
+    return cikti
+
+
+def main(argv):
+    """yurutucu.py <katalog> <bag> <hafıza>            : stdin'de tek istek (JSON), stdout'ta tek yanıt.
+    yurutucu.py --surekli <katalog> <bag> <hafıza>  : stdin'de her satır bir istek, her isteğe tek satır yanıt.
+    Sürekli kipte çalıştırıcı ve paketlerin doğrulanmış salt okunur kopyaları mesajlar arasında açık kalır (her mesajda
+    arşivleri yeniden doğrulayıp açmamak için). Paket sonucu, oturum ya da hafıza bellekte tutulmaz; her çağrı yine
+    kendi kafesinde ayrı süreçtir ve hafıza her çağrıda dosyadan okunur."""
+    surekli = argv[:1] == ["--surekli"]
+    katalog, bag, hafiza = argv[1:] if surekli else argv
+    tut = {}
+    try:
+        if not surekli:
+            istek = json.loads(sys.stdin.buffer.read(calistirici.INPUT_LIMIT + 1).decode("utf-8"))
+            sys.stdout.write(json.dumps(tur_kos(katalog, bag, hafiza, istek, tut), ensure_ascii=False) + "\n")
+            return 0
+        while True:
+            satir = sys.stdin.buffer.readline(calistirici.INPUT_LIMIT + 1)
+            if not satir:
+                return 0
+            try:
+                cikti = tur_kos(katalog, bag, hafiza, json.loads(satir.decode("utf-8")), tut)
+            except Exception as hata:   # tek mesajın hatası süreci düşürmez; yanıt yine tek satırdır
+                import traceback
+                traceback.print_exc()
+                cikti = {"metin": f"Yürütücü hatası: {type(hata).__name__}", "ornekler": [], "hata": True}
+            sys.stdout.write(json.dumps(cikti, ensure_ascii=False) + "\n")
+            sys.stdout.flush()
+    finally:
+        if tut.get("y") is not None:
+            tut["y"].kapat()
 
 
 if __name__ == "__main__":

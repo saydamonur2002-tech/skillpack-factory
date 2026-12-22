@@ -28,7 +28,9 @@ ES_AD, DG_AD = "skillpack-eslestirici-dil", "skillpack-zincir-dogrulayici-dil"
 KLASOR_ADI = {"skillpack-eslestirici": ES_AD, "skillpack-zincir-dogrulayici": DG_AD}
 # Planın jq ifadelerini hesaplayan paket: skillpack-json-alan-secme 0.1.0 (dil-skillpack/paketler), künye özetiyle sabit.
 SECICI_OZET = "b1aeaeb7c9599b944502b403b4d4adc1fca58c9275dcf2b547210a406bcd008d"
-GRUP = 5   # bir çağrıda ifadeleri hesaplanan adım sayısı (adım başına 3 ifade; paket sınırı 16 ifade)
+GRUP = 5   # ayrı ifadelerle: bir çağrıda hesaplanan adım sayısı (adım başına 3 ifade; paket sınırı 16 ifade)
+GRUP_BIRLESIK = 16   # birleşik ifadeyle: adım başına tek ifade
+IFADE_SINIRI = 8192  # paketin ifade uzunluğu sınırı
 
 
 class IfadeHatasi(Exception):
@@ -50,6 +52,7 @@ class Tur:
                   "plan": {k: self.plan.get(k) for k in ("anlat", "paragraf_hedef", "grafik")}, "iz": [], "ks": {}}
         self.sira = 0
         self.kayit = []
+        self.birlesik = True
 
     # ---- planın ifadeleri: skillpack-json-alan-secme paketi (jq dili), öteki paketler gibi beceri çalıştırıcısından
     def sec(self, ifadeler):
@@ -70,6 +73,40 @@ class Tur:
                     f"({adim['cevap']}) + {{arketip:.persona, iz:.iz}} + {ek}"]
         return [kosul, adim["girdi"],
                 f"({adim.get('kaynak') or '[]'}) as $ids | [$ids[] as $i | (.ks[$i] // [])[]] | unique"]
+
+    def birlesik_ifade(self, adim):
+        """Adımın üç ifadesi tek jq ifadesinde: koşul 1 ise [[ikinci ifadenin ilk çıktısı], [üçüncünün ilk çıktısı]]
+        (çıktısız ya da hatalı ifade için boş dizi), değilse 0. Koşulu tutmayan adımın öteki ifadeleri hesaplanmaz.
+        İfadelerin kendisi değişmez; yalnız jq'nun as/if/limit/try yapılarıyla yan yana konur."""
+        k, a, b = self.ifadeler(adim)
+        e = (f"({k}) as $__kosul | if $__kosul == 1 then [[limit(1; try ({a}) catch empty)], "
+             f"[limit(1; try ({b}) catch empty)]] else 0 end")
+        return e if len(e) <= IFADE_SINIRI else '"ayri"'
+
+    @staticmethod
+    def birlesik_coz(x):
+        """Birleşik ifadenin sonucundan (koşul, ikinci, üçüncü). Beklenen biçimde değilse None: adım ayrı hesaplanır."""
+        var, v = x
+        if var and type(v) is int and v == 0:
+            return [(True, 0), (False, None), (False, None)]
+        if var and isinstance(v, list) and len(v) == 2 and all(isinstance(e, list) and len(e) <= 1 for e in v):
+            return [(True, 1)] + [(True, e[0]) if e else (False, None) for e in v]
+        return None
+
+    def grup_hesapla(self, adimlar, i):
+        """i. adımdan başlayan adımların (koşul, ikinci, üçüncü) üçlüleri; durum değişmedikçe geçerlidir.
+        Önce birleşik ifadeyle 16 adım tek çağrıda; çağrı tamamlanamazsa turun kalanında ayrı ifadelerle 5 adım."""
+        if self.birlesik:
+            grup = adimlar[i:i + GRUP_BIRLESIK]
+            try:
+                r = self.sec([self.birlesik_ifade(a) for a in grup])
+            except IfadeHatasi:
+                self.birlesik = False
+            else:
+                return {i + j: self.birlesik_coz(x) for j, x in enumerate(r)}
+        grup = adimlar[i:i + GRUP]
+        r = self.sec([x for a in grup for x in self.ifadeler(a)])
+        return {i + j: r[3 * j:3 * j + 3] for j in range(len(grup))}
 
     # ---- yürütme kaydı
     def yeni_sira(self):
@@ -206,15 +243,16 @@ class Tur:
     def kos(self):
         adimlar, i, hazir = self.plan["adimlar"], 0, {}
         while i < len(adimlar):
-            if i not in hazir:
-                # Durum değişmedikçe sıradaki adımların ifadeleri tek çağrıda hesaplanır (atlanan adım durumu değiştirmez).
-                grup = adimlar[i:i + GRUP]
-                try:
-                    r = self.sec([x for a in grup for x in self.ifadeler(a)])
-                except IfadeHatasi as e:
-                    return {"tumce": None, "neden": "ifade-hesaplanamadi", "hata": str(e)}
-                hazir = {i + j: r[3 * j:3 * j + 3] for j in range(len(grup))}
-            adim, (kosul, ikinci, ucuncu) = adimlar[i], hazir[i]
+            try:
+                if i not in hazir:
+                    # Durum değişmedikçe sıradaki adımların ifadeleri tek çağrıda hesaplanır (atlanan adım durumu değiştirmez).
+                    hazir = self.grup_hesapla(adimlar, i)
+                adim, uclu = adimlar[i], hazir[i]
+                if uclu is None:   # birleşik ifade değer vermedi (koşul ya da sayı sınırı hatası): üç ifade ayrı ayrı
+                    uclu = self.sec(self.ifadeler(adim))
+            except IfadeHatasi as e:
+                return {"tumce": None, "neden": "ifade-hesaplanamadi", "hata": str(e)}
+            kosul, ikinci, ucuncu = uclu
             i += 1
             kimlik, tur = adim["id"], adim["tur"]
             if kosul != (True, 1):
