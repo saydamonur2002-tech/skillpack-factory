@@ -205,6 +205,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: emülatörde aç ve merhaba yaz
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
