@@ -14,6 +14,7 @@ on:
     paths:
       - ".github/workflows/android-prototip.yml"
       - "chain/mobil/android/**"
+      - "chain/mobil/tarayici/**"
 
 permissions:
   contents: read
@@ -117,7 +118,7 @@ jobs:
             cp /tmp/ortam/ortam-$abi/jniLibs/* app/src/main/jniLibs/$abi/
             gunzip -c /tmp/ortam/ortam-$abi/assets/python.tar.gz > app/src/main/assets/ortam/$abi/python.tar
           done
-          tar cf app/src/main/assets/zincir.tar --exclude-from=ci/yalniz-tr-en.txt -C zincir pnp-dil-2 dynamik-taklit skillpack-kok-ilke-0_7.zip skillpack-sohbet-ekrani-0.3.0.zip -C "$GITHUB_WORKSPACE/chain/sunucu" dil-aktarma.json
+          tar cf app/src/main/assets/zincir.tar --exclude-from=ci/yalniz-tr-en.txt -C zincir pnp-dil-2 dynamik-taklit skillpack-kok-ilke-0_7.zip skillpack-sohbet-ekrani-0.4.0.zip -C "$GITHUB_WORKSPACE/chain/sunucu" dil-aktarma.json
           tar tf app/src/main/assets/zincir.tar | grep -c . ; tar tf app/src/main/assets/zincir.tar | grep 'assets/diller/' | sed 's#.*/##' | sort -u | tr '\n' ' '
           du -sh app/src/main/assets/* app/src/main/jniLibs/*
 
@@ -133,3 +134,97 @@ jobs:
         with:
           name: skillpack-prototip-apk
           path: chain/mobil/android/app/build/outputs/apk/debug/app-debug.apk
+
+  # tarayici: Google'ın WebView örneği (android/views-widgets-samples 2238cc87, WebView/, Apache-2.0) kabuk olarak;
+  #   açılan sayfa skillpack-sohbet-ekrani 0.4.0'ın tool/main.py çıktısı, POST /api/turn_response eşleştiriciye
+  #   (Zincir.tur) gider. Derler, emülatörde açar, "merhaba" yazar, ekran görüntülerini base64 olarak loga basar.
+  tarayici:
+    needs: ortam
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: chain/mobil/tarayici
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+
+      - name: disk aç
+        working-directory: .
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ortam-*
+          path: /tmp/ortam
+
+      - name: sayfayı, zinciri ve ortamı APK'ya koy
+        run: |
+          set -eux
+          A=app/src/main/assets
+          mkdir -p $A /tmp/ekran
+          unzip -q ../android/zincir/skillpack-sohbet-ekrani-0.4.0.zip -d /tmp/ekran
+          printf '%s' '{"chatMessages":[]}' | (cd /tmp/ekran/skillpack-sohbet-ekrani && python3 -B tool/main.py) > /tmp/ekran/cikti.json
+          python3 -I -c 'import json,sys;sys.stdout.write(json.load(open(sys.argv[1]))["result"]["html"])' /tmp/ekran/cikti.json > $A/index.html
+          cp /tmp/ekran/skillpack-sohbet-ekrani/assets/ekran.js /tmp/ekran/skillpack-sohbet-ekrani/assets/ekran.css $A/
+          for abi in x86_64 arm64-v8a; do
+            mkdir -p app/src/main/jniLibs/$abi $A/ortam/$abi
+            cp /tmp/ortam/ortam-$abi/jniLibs/* app/src/main/jniLibs/$abi/
+            gunzip -c /tmp/ortam/ortam-$abi/assets/python.tar.gz > $A/ortam/$abi/python.tar
+          done
+          (cd ../android && tar cf ../tarayici/$A/zincir.tar --exclude-from=ci/yalniz-tr-en.txt -C zincir pnp-dil-2 dynamik-taklit skillpack-kok-ilke-0_7.zip skillpack-sohbet-ekrani-0.4.0.zip -C "$GITHUB_WORKSPACE/chain/sunucu" dil-aktarma.json)
+          tar xOf $A/zincir.tar skillpack-sohbet-ekrani-0.4.0.zip | sha256sum
+          sha256sum $A/index.html $A/ekran.js $A/ekran.css
+          du -sh $A/* app/src/main/jniLibs/*
+
+      - name: derle
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          ls -la app/build/outputs/apk/debug/
+          sha256sum app/build/outputs/apk/debug/app-debug.apk
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -E 'assets/|lib/(x86_64|arm64-v8a)/|classes'
+
+      - name: APK eki
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillpack-tarayici-apk
+          path: chain/mobil/tarayici/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: KVM
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: emülatörde aç ve merhaba yaz
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          working-directory: chain/mobil/tarayici
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -n com.android.samples.webviewdemo/.MainActivity
+            sleep 20
+            adb exec-out screencap -p > acilis.png
+            S=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); X=${S%x*}; Y=${S#*x}; adb shell input tap $((X/2)) $((Y*93/100))
+            sleep 2
+            adb shell input text merhaba
+            sleep 1
+            adb exec-out screencap -p > yazildi.png
+            adb shell input keyevent 66
+            sleep 150
+            adb exec-out screencap -p > cevap.png
+            adb logcat -d -s Kopru:I chromium:I AndroidRuntime:E | tail -200
+            adb shell run-as com.android.samples.webviewdemo cat files/son-hata.txt || true
+            adb shell run-as com.android.samples.webviewdemo cat files/zincir-hazirlik-hata.txt || true
+            for f in acilis yazildi cevap; do echo "=== $f.png base64"; base64 -w0 $f.png; echo; echo "=== son"; done
