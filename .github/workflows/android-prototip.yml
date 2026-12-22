@@ -248,4 +248,8 @@ jobs:
             adb shell run-as com.android.samples.webviewdemo cat files/zincir/runner-hata.txt || true
             adb shell run-as com.android.samples.webviewdemo cat files/son-hata.txt || true
             adb shell run-as com.android.samples.webviewdemo cat files/zincir-hazirlik-hata.txt || true
+            echo "=== Runner teşhisi"
+            adb push teshis/runner_teshis.py /data/local/tmp/runner_teshis.py
+            adb shell "cat /data/local/tmp/runner_teshis.py | run-as com.android.samples.webviewdemo sh -c 'cat > files/runner_teshis.py'"
+            adb shell "run-as com.android.samples.webviewdemo sh -c 'cd files/zincir && L=\$(dirname \$(readlink bin/python3)) && PATH=\$PWD/bin:/system/bin PYTHONHOME=\$PWD/python PYTHONPATH=\$PWD/site LD_LIBRARY_PATH=\$L TMPDIR=\$PWD/tmp HOME=\$PWD SKILLCHAIN_WORKER_PYTHON=\$PWD/bin/python3 bin/python3 -B ../runner_teshis.py \$PWD/bin/python3 2>&1'" || true
             for f in acilis yazildi cevap; do echo "=== $f.png base64"; base64 -w0 $f.png; echo; echo "=== son"; done
