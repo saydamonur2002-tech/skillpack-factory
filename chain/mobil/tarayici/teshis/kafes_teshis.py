@@ -14,9 +14,20 @@ print("platform:", sys.platform, kafes.PLATFORM, os.uname().machine, "uid", os.g
 libc = ctypes.CDLL(None, use_errno=True)
 prctl = libc.prctl
 prctl.argtypes = [ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong]
-bayt, n = ka.seccomp_programi()
-tampon = ctypes.create_string_buffer(bayt, len(bayt))
-fprog = ka._SockFprog(n, ctypes.addressof(tampon))
+
+
+def suzgec_kur(yalniz=None):
+    bayt, n = ka.seccomp_programi(yalniz=yalniz)
+    tampon = ctypes.create_string_buffer(bayt, len(bayt))
+    fprog = ka._SockFprog(n, ctypes.addressof(tampon))
+
+    def uygula():
+        _ = tampon
+        if prctl(38, 1, 0, 0, 0) != 0:
+            os._exit(126)
+        if prctl(22, 2, ctypes.addressof(fprog), 0, 0) != 0:
+            os._exit(125)
+    return uygula
 
 
 def dene(ad, komut, on=None, env=None):
@@ -27,25 +38,24 @@ def dene(ad, komut, on=None, env=None):
         print(f"{ad}: {type(hata).__name__}: {hata}", flush=True)
 
 
-def suzgec():
-    if prctl(38, 1, 0, 0, 0) != 0:
-        os._exit(126)
-    if prctl(22, 2, ctypes.addressof(fprog), 0, 0) != 0:
-        os._exit(125)
-
-
 temiz = dict(runner._clean_env("/nonexistent"), LD_LIBRARY_PATH=os.environ["LD_LIBRARY_PATH"],
              PYTHONHOME=os.environ["PYTHONHOME"])
-P = [PY, "-I", "-c", "import sys,socket,ctypes,resource,importlib.metadata;print(sys.version_info[:3])"]
-dene("1 yalın -I", P)
-dene("2 temiz ortam -I", P, env=temiz)
-dene("3 setsid", P, on=os.setsid, env=temiz)
-dene("4 rlimit cpu", P, on=lambda: resource.setrlimit(resource.RLIMIT_CPU, (10, 11)), env=temiz)
-dene("5 rlimit fsize 0", P, on=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0)), env=temiz)
-dene("6 pdeathsig", P, on=lambda: prctl(1, signal.SIGKILL, 0, 0, 0), env=temiz)
-dene("7 no_new_privs", P, on=lambda: prctl(38, 1, 0, 0, 0) and os._exit(126), env=temiz)
-dene("8 süzgeç", P, on=suzgec, env=temiz)
-dene("9 süzgeç, yalnız print", [PY, "-I", "-c", "print(1)"], on=suzgec, env=temiz)
+P = [PY, "-c", "import sys,socket,ctypes,resource,importlib.metadata;print(sys.version_info[:3])"]
+dene("1 PYTHONHOME ile", P, env=temiz)
+dene("2 -I (pyvenv.cfg)", [PY, "-I", "-c", "import sys;print(sys.prefix, sys.path)"], env=runner._clean_env("/nonexistent"))
+dene("3 boş süzgeç, sh", ["/system/bin/sh", "-c", "echo x"], on=suzgec_kur(set()), env=temiz)
+dene("4 tam süzgeç, sh", ["/system/bin/sh", "-c", "echo x"], on=suzgec_kur(), env=temiz)
+dene("5 boş süzgeç, python", [PY, "-c", "print(1)"], on=suzgec_kur(set()), env=temiz)
+dene("6 tam süzgeç, python", [PY, "-c", "print(1)"], on=suzgec_kur(), env=temiz)
+for ad in sorted(ka.MIMARILER[os.uname().machine][1]):
+    try:
+        p = subprocess.run([PY, "-c", "print(1)"], stdin=subprocess.DEVNULL, capture_output=True, timeout=30,
+                           preexec_fn=suzgec_kur({ad}), env=temiz)
+        if p.returncode != 0 or p.stdout.strip() != b"1":
+            print(f"TEK {ad}: çıkış {p.returncode} stderr {p.stderr[-300:]!r}", flush=True)
+    except Exception as hata:
+        print(f"TEK {ad}: {type(hata).__name__}: {hata}", flush=True)
+print("tek tek deneme bitti", flush=True)
 ortam = runner.Environment(PY)
 try:
     print("ölçüm:", json.dumps(ortam.check_isolation(), sort_keys=True))

@@ -101,21 +101,28 @@ def _bpf(code, k, jt=0, jf=0):
     return struct.pack("HBBI", code, jt, jf, k)
 
 
-def seccomp_programi(mimari=None):
-    """Klasik BPF programı: (bayt dizisi, talimat sayısı). Bilinmeyen mimaride KafesHatasi."""
+def seccomp_programi(mimari=None, yalniz=None):
+    """Klasik BPF programı: (bayt dizisi, talimat sayısı). Bilinmeyen mimaride KafesHatasi.
+
+    `yalniz` verilirse yalnız o adlardaki çağrılar süzülür (teşhis içindir; kafes hepsini süzer).
+    """
     mimari = mimari or platform.machine()
     if mimari not in MIMARILER:
         raise KafesHatasi("mimari")
     denetim, no = MIMARILER[mimari]
+    if yalniz is not None:
+        no = {ad: n for ad, n in no.items() if ad in yalniz}
     LD, JEQ, JSET, JGE, RET = 0x20, 0x15, 0x45, 0x35, 0x06
     reddet = _bpf(RET, SECCOMP_RET_ERRNO | errno.EPERM)
     t = [_bpf(LD, 4), _bpf(JEQ, denetim, 1, 0), _bpf(RET, SECCOMP_RET_KILL_PROCESS)]
     if mimari == "x86_64":  # x32 çağrıları
         t += [_bpf(LD, 0), _bpf(JGE, 0x40000000, 0, 1), reddet]
     for ad in YOK_SAYILAN:
-        t += [_bpf(LD, 0), _bpf(JEQ, no[ad], 0, 1), _bpf(RET, SECCOMP_RET_ERRNO | errno.ENOSYS)]
+        if ad in no:
+            t += [_bpf(LD, 0), _bpf(JEQ, no[ad], 0, 1), _bpf(RET, SECCOMP_RET_ERRNO | errno.ENOSYS)]
     # clone: CLONE_THREAD yoksa (yeni süreç) reddet; iş parçacığı serbest.
-    t += [_bpf(LD, 0), _bpf(JEQ, no["clone"], 0, 3), _bpf(LD, 16), _bpf(JSET, CLONE_THREAD, 1, 0), reddet]
+    if "clone" in no:
+        t += [_bpf(LD, 0), _bpf(JEQ, no["clone"], 0, 3), _bpf(LD, 16), _bpf(JSET, CLONE_THREAD, 1, 0), reddet]
     for ad, sira in sorted(BAYRAKLI.items()):
         if ad in no:
             t += [_bpf(LD, 0), _bpf(JEQ, no[ad], 0, 3), _bpf(LD, 16 + 8 * sira),
