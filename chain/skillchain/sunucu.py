@@ -85,7 +85,7 @@ HTTP_KODU = {"YETKISIZ": 401, "YASAK": 403, "BULUNAMADI": 404, "GECERSIZ_ISTEK":
              "KUYRUK_DOLU": 429, "YALITIM_YOK": 503, "HAZIR_DEGIL": 409, "SONUC_YOK": 409, "YONTEM_YOK": 405}
 DIL_ISTEK_SEMASI = {
     "$schema": DRAFT, "type": "object", "additionalProperties": False, "required": ["mesaj"],
-    "properties": {"mesaj": {"type": "string", "minLength": 1, "maxLength": 2000}},
+    "properties": {"mesaj": {"type": "string", "minLength": 1}},   # bayt sınırı dil arayüzünde (dil-aktarma.json)
 }
 BITMIS = {"tamamlandi", "basarisiz", "iptal"}
 
@@ -402,8 +402,12 @@ class Isleyici(BaseHTTPRequestHandler):
             # Sonucu arayüzün kendisi gösterir; ayrı kart işi yoktur.
             self._kimlik_ve_kapsam("kosu:baslat")
             istek = self._govde(DIL_ISTEK_SEMASI)
-            esles = dil_kopru.yuvalar(self.uyg.dil_katmani, istek["mesaj"], self.uyg.dil_python)
-            return 200, dil_kopru.goster(istek["mesaj"], esles)
+            try:
+                tur = dil_kopru.yuvalar(self.uyg.dil_katmani, istek["mesaj"], self.uyg.dil_python,
+                                        self.uyg.veri / "dil-hafiza")
+            except dil_kopru.IletiCokBuyuk:
+                raise ApiHatasi("COK_BUYUK")
+            return 200, dil_kopru.goster(tur)
         if len(parca) >= 2 and parca[0] == "kosular":
             if len(parca) == 2 and yontem == "GET":
                 k = self._kimlik_ve_kapsam("kosu:oku")

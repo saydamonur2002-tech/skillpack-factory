@@ -20,13 +20,13 @@ import threading
 import hashlib
 import json
 import os
-import re
 import sys
 import time
 from pathlib import Path
 
 from . import runner as calistirici
 
+HAFIZA_KILIDI = threading.Lock()   # hafızanın okunup yazılması süreç içinde tek sırada (bütün yürütücüler, bütün kollar)
 ESLESTIRICI = "skillpack-eslestirici"
 DOGRULAYICI = "skillpack-zincir-dogrulayici"
 
@@ -51,7 +51,6 @@ class Yurutucu:
         self.cagrilar = []
         self.son_yanit = {}
         self._hazirla_kilidi = threading.Lock()
-        self._hafiza_kilidi = threading.Lock()   # eş zamanlı kollar aynı hafızayı sırayla okuyup yazar
 
     def kapat(self):
         self.runner.close()
@@ -183,7 +182,7 @@ class Yurutucu:
             sonuc = {"durum": "cikti", "deger": deger} if tamam else {"durum": "hata"}
             # S5-S6: doğrulayıcının zincir çağrısı doğrulama yönergesini sonuç üzerinde çalıştırır. Hafızanın okunması,
             # doğrulayıcının çağrısı ve yazılması tek kilit altındadır: eş zamanlı kollar aynı hafızayı kullanır.
-            with self._hafiza_kilidi:
+            with HAFIZA_KILIDI:
                 kod, yanit = self.cagir(self.ada_gore[DOGRULAYICI],
                                         {"aday": aday, "sonuc": sonuc, "ornek": ornek, "hafiza": self.hafiza_oku()},
                                         "dogrulayici-zincir")

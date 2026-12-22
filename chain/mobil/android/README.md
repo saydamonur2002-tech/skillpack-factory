@@ -5,9 +5,10 @@ bkz. `ASSETS_LICENSE`). Adı ve örnek konuşmaları, kişileri, resimleri ve vi
 cihaz testleri (androidTest) de çıkarıldı.
 
 Mesaj `POST /v1/dil` ile dil arayüzüne gider (sunucu `--dil-katmani chain/dil/katalog --dil-python <python3.13>`
-ile açılırsa). Arayüz dört yuvanın etiketini eşleştiriciye sorar; dört yuva aynı anda başlar, yürütücü
-(`skillchain/yurutucu.py`) S1–S9'u işletir ve her paketi beceri çalıştırıcısından çağırır. Yanıt arayüzün gösterdiği
-sonuçtur (`baslik`, `satirlar`, `guven`, `yuvalar`); geçmeyen yuva "bilmiyorum"dur. Ayrı kart paketi yoktur.
+ile açılırsa). İleti en çok 4.096 bayttır; taşan ileti kesilmez, 413 ile reddedilir. İleti önce genel katmandan
+(text-normalize 0.1.1) geçer, sonra dört yuva aynı anda başlar; yürütücü (`skillchain/yurutucu.py`) S1–S9'u işletir
+ve her paketi beceri çalıştırıcısından çağırır. Küme hafızası `<--veri>/dil-hafiza` altında kalıcıdır. Yanıt arayüzün
+gösterdiği sonuçtur (`baslik`, `metin`, `satirlar`, `yuvalar`); geçmeyen yuva için yalnız "bilmiyorum" yazılır.
 
 Bu klasördeki uygulama eski yanıtı (divkit-cevap koşusu) bekler; yeni yanıta uyarlanmadı.
 
