@@ -238,13 +238,21 @@ class Tur:
         """Şimdiki adım koşarken, ifadeleri şimdiki durumda hesaplanmış sonraki adımlardan koşulu tutan, girdisi belli
         olan ve ifadeleri aradaki hiçbir adımın sonucuna bakmayanları başlatır. Sonuç, adımın sırası geldiğinde ve
         gerçek girdisi öngörülenle aynıysa kullanılır; kayıt ve iz yine plan sırasıyla yazılır."""
-        aradaki = {adimlar[simdiki]["id"], "iz"}
+        aradaki = {adimlar[simdiki]["id"], "iz"}   # sonucu henüz belli olmayan adımlar
         for j in range(simdiki + 1, len(adimlar)):
-            adim, u = adimlar[j], hazir.get(j)
             if j not in hazir:
                 break
+            adim, u = adimlar[j], hazir[j]
+            bagimli = bool(self.basvurular(adim) & aradaki)
+            kosmaz = u is not None and u[0] == (True, 0) and not bagimli   # koşulu tutmuyor ve artık değişemez
+            if adim["tur"] == "dur":
+                if not kosmaz:
+                    break   # tur burada bitebilir: ötesindeki adımın işi olmayabilir, başlatılmaz
+                continue
+            if kosmaz:
+                continue
             if (u is not None and u[0] == (True, 1) and u[1][0] and adim["tur"] in ("paket", "leibniz", "cagrilar")
-                    and adim["id"] not in self.ongoru and not (self.basvurular(adim) & aradaki)
+                    and adim["id"] not in self.ongoru and not bagimli
                     and (adim["tur"] != "cagrilar" or isinstance(u[1][1], list))):
                 try:
                     self.ongoru[adim["id"]] = (json.dumps(u[1][1], ensure_ascii=False, sort_keys=True),
