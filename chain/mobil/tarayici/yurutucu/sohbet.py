@@ -1,0 +1,257 @@
+"""Sohbet turu: bag/sohbet-plani.json'u yürütür (bag/sohbet.sh'ın aynı akışı; fark, her paketin beceri
+çalıştırıcısıyla çağrılmasıdır).
+
+Plan adımları sırayla yürür; her adımın koşulu, girdisi ve cevabı planda jq ifadesidir ve jq'nun kendisiyle
+hesaplanır (burada dil kararı yok, ifade yorumu yok). Adım türleri sohbet.sh'taki gibidir:
+  paket    : girdi = jq(durum); paketin künye özeti plandakiyle tutmalı; sonuç durum[id]
+  yuvalar  : girdi metni planın yuva örneklerine; her yuva yürütücünün S1-S9 akışıyla (eşleştirici, doğrulayıcı)
+  cagrilar : [{paket, girdi, alan}] listesi; her öğe sırayla çalışır, öğeye deger = sonuç[alan] eklenir
+  esle     : {sorgu, girdi, vektor}; zinciri eşleştirici bulur, doğrulayıcı sıralar ve doğrular
+  leibniz  : sözcük listesi; bag/leibniz-kimlik.sh her sözcüğün koordinatını verir (paket değil, betik)
+  tanim    : çalışmış adımların paketlerinin SKILL.md'sindeki "Tek işi:" satırı, yoksa description
+  dur      : koşul tutarsa cevap ve oturum yazılır, tur biter
+sohbet.sh'tan bilinen farklar: yuvalar sırayla çalışır (orada birlikte başlar) ve kalıcı küme hafızasını kullanır
+(orada her yuva hafızanın geçici kopyasıyla çalışır); ağ isteyen paketler yalıtımda çalışmaz.
+"""
+
+import hashlib
+import io
+import json
+import os
+import re
+import subprocess
+import zipfile
+from pathlib import Path
+
+ES_AD, DG_AD = "skillpack-eslestirici-dil", "skillpack-zincir-dogrulayici-dil"
+KLASOR_ADI = {"skillpack-eslestirici": ES_AD, "skillpack-zincir-dogrulayici": DG_AD}
+
+
+class Tur:
+    def __init__(self, y, katalog, bag, oturum_dosyasi, persona, mesaj):
+        self.y, self.katalog, self.bag = y, Path(katalog), Path(bag)
+        self.oturum_dosyasi = Path(oturum_dosyasi)
+        self.plan = json.loads((self.bag / "sohbet-plani.json").read_text(encoding="utf-8"))
+        self.tan = self.plan["tanimlar"]
+        self.jq_yolu = os.environ.get("JQ", "jq")
+        oturum = {"baglam": None, "kayit": [], "tur_no": 0}
+        if self.oturum_dosyasi.is_file():
+            oturum.update(json.loads(self.oturum_dosyasi.read_text(encoding="utf-8")))
+        self.s = {"mesaj": mesaj, "oturum": oturum,
+                  "persona": (oturum.get("persona") or self.plan["varsayilan_persona"]) if persona == "-" else persona,
+                  "plan": {k: self.plan.get(k) for k in ("anlat", "paragraf_hedef", "grafik")}, "iz": [], "ks": {}}
+        self.sira = 0
+        self.kayit = []
+
+    # ---- jq: planın ifadeleri jq'nun kendisiyle
+    def jq(self, ifade, veri=None):
+        p = subprocess.run([self.jq_yolu, "-c", ifade], input=json.dumps(self.s if veri is None else veri).encode(),
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+        if p.returncode != 0 or not p.stdout.strip():
+            raise ValueError(p.stderr.decode("utf-8", "replace")[-300:])
+        return json.loads(p.stdout.decode("utf-8").splitlines()[0])
+
+    def kosul(self, adim):
+        try:
+            return self.jq(f"{self.tan} ({adim.get('kosul') or 'true'}) | if . then 1 else 0 end") == 1
+        except ValueError:
+            return False
+
+    def kaynak_sira(self, adim):
+        try:
+            return self.jq(f"{self.tan} ({adim.get('kaynak') or '[]'}) as $ids | "
+                           "[$ids[] as $i | (.ks[$i] // [])[]] | unique")
+        except ValueError:
+            return []
+
+    # ---- yürütme kaydı
+    def yeni_sira(self):
+        self.sira += 1
+        return self.sira
+
+    def calisti(self, n, paket, kaynaklar, anahtar):
+        self.s["iz"].append({"sira": n, "paket": paket, "kaynaklar": kaynaklar})
+        self.s["ks"][anahtar] = self.s["ks"].get(anahtar, []) + [n]
+
+    def kayit_yaz(self, cagri, n, kaynaklar, **ek):
+        self.kayit.append({"tur": "calistirildi", "paket": KLASOR_ADI.get(cagri["klasor"], cagri["klasor"]),
+                           "surum": cagri["surum"], "girdi_sha256": cagri["girdi_sha256"],
+                           "cikti_sha256": cagri["cikti_sha256"], "cikis": cagri["cikis"], "sira": n,
+                           "kaynaklar": kaynaklar, **ek})
+
+    # ---- adım türleri
+    def paket(self, ad, girdi, kaynaklar, anahtar):
+        ozet = self.plan["paketler"].get(ad, "")
+        kayit = self.y.dizin.get(ozet)
+        if kayit is None or kayit["klasor"] != ad:
+            return {"durum": "hata", "neden": "ozet-tutmuyor", "paket": ad}
+        kod, yanit = self.y.cagir(kayit, girdi, "plan")
+        n = self.yeni_sira()
+        self.kayit_yaz(self.y.cagrilar[-1], n, kaynaklar)
+        self.calisti(n, ad, kaynaklar, anahtar)
+        sonuc = yanit.get("result")
+        return yanit if sonuc is None or sonuc is False else sonuc
+
+    def ornek(self, ad, ornek_dosyasi, kaynaklar, anahtar, esle):
+        """Bir örneği yürütücüyle koşar; çağrılarını sırayla kayda ve ize işler (sohbet.sh yuva_kos / esle_kos)."""
+        k = self.y.ornek_kos(ad, ornek_dosyasi)
+        onceki, anahtar_sirasi = 0, {}
+        for c in k["cagrilar"]:
+            n = self.yeni_sira()
+            paket = KLASOR_ADI.get(c["klasor"], c["klasor"])
+            if c["rol"] == "eslestirici":
+                ka = kaynaklar if esle else []
+            elif c["rol"] == "dogrulayici-sira":
+                ka = [onceki] if esle else []
+            elif c["rol"] == "dogrulayici-zincir":
+                ka = [onceki]
+            elif esle and (c["girdi_anahtarlari"] or len(anahtar_sirasi) or self._cok_adimli(k, c)):
+                ka = sorted(set([anahtar_sirasi[a] for a in c["girdi_anahtarlari"] if a in anahtar_sirasi]
+                                + (kaynaklar if c["baslangic_girdisi"] else [])))
+                anahtar_sirasi[c["anahtar"]] = n
+            else:
+                ka = [onceki] if esle else kaynaklar
+            self.kayit_yaz(c, n, ka)
+            self.calisti(n, paket, ka, f"{anahtar}.{paket}")
+            if c["rol"] == "adim" and not esle:
+                self.s["ks"][anahtar] = [n]
+            onceki = n
+        if esle:
+            self.s["ks"][anahtar] = [onceki]
+        return k
+
+    @staticmethod
+    def _cok_adimli(k, cagri):
+        return any(d.get("adim_sayisi", 1) > 1 for d in k["denemeler"])
+
+    def yuvalar(self, metin, kaynaklar, kimlik):
+        yuva, sonuc = self.plan["yuva"], {}
+        for ad, cikti in yuva["yuvalar"].items():
+            k = self.ornek(f"yuva-{cikti}", {"kume": yuva["kume"], "sorgu": dict(yuva["sorgu"], cikti=cikti),
+                                             "ornek": {"girdi": {"dil": "tr", "tumce": metin, "metin": metin},
+                                                       "vektor": yuva["vektor"]}},
+                           kaynaklar, f"{kimlik}.{ad}", esle=False)
+            yanit = k.get("son_paket_yaniti") or {}
+            deger = yanit.get("result")
+            sonuc[ad] = {} if deger is None or deger is False else deger
+        return sonuc
+
+    def esle(self, girdi, kaynaklar, kimlik):
+        k = self.ornek(f"esle-{kimlik}", {"kume": "", "sorgu": girdi["sorgu"],
+                                          "ornek": {"girdi": girdi["girdi"], "vektor": girdi["vektor"]}},
+                       kaynaklar, kimlik, esle=True)
+        return {"durum": "cikti", "deger": k["deger"]} if k["durum"] == "gecti" else {"durum": "bilmiyorum"}
+
+    def leibniz(self, sozcukler, kaynaklar, kimlik):
+        satirlar = []
+        for w in sozcukler:
+            w = re.sub("[.,?!«»]", "", str(w))
+            for buyuk, kucuk in zip("ÇŞĞÜÖİI", "çşğüöiı"):
+                w = w.replace(buyuk, kucuk)
+            satirlar.append("".join(chr(ord(h) + 32) if "A" <= h <= "Z" else h for h in w))
+        girdi = ("\n".join(satirlar) + "\n").encode("utf-8") if satirlar else b""
+        ortam = dict(os.environ, MASSIVE=self.plan["leibniz"]["massive"])
+        p = subprocess.run(["sh", str(self.bag / self.plan["leibniz"]["betik"]), "tr"], input=girdi,
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=ortam, timeout=120)
+        sonuc = {}
+        for satir in p.stdout.decode("utf-8", "replace").split("\n"):
+            e = re.match(r"^([^ ]+) (.*)$", satir)
+            if e:
+                sonuc[e.group(1)] = e.group(2)
+        n = self.yeni_sira()
+        self.kayit.append({"sira": n, "tur": "calistirildi", "paket": "leibniz-kimlik.sh",
+                           "surum": "betik (paket değil; Leibniz okuyucu sor_leibniz her küme dosyası için ayrı süreç)",
+                           "girdi_sha256": hashlib.sha256(girdi).hexdigest(),
+                           "cikti_sha256": hashlib.sha256(p.stdout).hexdigest(), "cikis": p.returncode,
+                           "kaynaklar": kaynaklar})
+        self.s["ks"][kimlik] = [n]
+        return sonuc
+
+    def tanim(self, adimlar):
+        sonuc = []
+        for a in adimlar:
+            metin = self._skill_md(a.get("paket", ""))
+            t = None
+            if metin is not None:
+                e = re.search(r"^Tek işi: (.*)$", metin, re.M)
+                if e and e.group(1):
+                    t = e.group(1)
+                else:
+                    e = re.search(r'^description: "?(.*)$', metin, re.M)
+                    t = re.sub(r'"$', "", e.group(1)) if e else None
+            sonuc.append(dict(a, tanim=t or None))
+        return sonuc
+
+    def _skill_md(self, paket):
+        if paket in (ES_AD, DG_AD):
+            yol = self.bag / paket / "SKILL.md"
+            return yol.read_text(encoding="utf-8") if yol.is_file() else None
+        kayit = next((k for k in self.y.dizin.values() if k["klasor"] == paket), None)
+        if kayit is None:
+            return None
+        try:
+            with zipfile.ZipFile(self.katalog / f"{kayit['ad']}-{kayit['surum']}.zip") as z:
+                return z.read(f"{kayit['ad']}/SKILL.md").decode("utf-8")
+        except (OSError, KeyError, zipfile.BadZipFile):
+            return None
+
+    # ---- planı yürüt
+    def kos(self):
+        for adim in self.plan["adimlar"]:
+            kimlik, tur = adim["id"], adim["tur"]
+            if not self.kosul(adim):
+                continue
+            if tur == "dur":
+                no = self.s["oturum"]["tur_no"] + 1
+                oturum = self.jq(f"{self.tan} ({adim['oturum']}) + {{tur_no:{no}}}")
+                self.oturum_dosyasi.parent.mkdir(parents=True, exist_ok=True)
+                self.oturum_dosyasi.write_text(json.dumps(oturum, ensure_ascii=False) + "\n", encoding="utf-8")
+                kayit_klasoru = Path(str(self.oturum_dosyasi) + ".kayit")
+                kayit_klasoru.mkdir(exist_ok=True)
+                kayit_adi = f"{no:04d}.jsonl"
+                (kayit_klasoru / kayit_adi).write_text(
+                    "".join(json.dumps(k, ensure_ascii=False) + "\n" for k in self.kayit), encoding="utf-8")
+                ek = json.dumps({"adim": kimlik, "kayit": f"{kayit_klasoru.name}/{kayit_adi}"})
+                return self.jq(f"{self.tan} ({adim['cevap']}) + {{arketip:.persona, iz:.iz}} + {ek}")
+            try:
+                girdi = self.jq(f"{self.tan} {adim['girdi']}")
+            except ValueError:
+                continue   # sohbet.sh'ta da girdisi hesaplanamayan adım sonuç yazmaz
+            ks = self.kaynak_sira(adim)
+            if tur == "paket":
+                self.s[kimlik] = self.paket(adim["paket"], girdi, ks, kimlik)
+            elif tur == "yuvalar":
+                self.s[kimlik] = self.yuvalar(girdi if isinstance(girdi, str) else json.dumps(girdi), ks, kimlik)
+            elif tur == "leibniz":
+                self.s[kimlik] = self.leibniz(girdi, ks, kimlik)
+            elif tur == "esle":
+                self.s[kimlik] = self.esle(girdi, ks, kimlik)
+            elif tur == "cagrilar":
+                sonuc = []
+                for oge in girdi:
+                    c = self.paket(oge["paket"], oge["girdi"], ks, kimlik)
+                    deger = c.get(oge["alan"]) if isinstance(c, dict) else None
+                    sonuc.append(dict(oge, deger=None if deger is False else deger))
+                self.s[kimlik] = sonuc
+            elif tur == "tanim":
+                self.s[kimlik] = self.tanim(girdi)
+        return {"tumce": None, "neden": "plan-bitti-dur-yok"}
+
+
+def tur(y, katalog, bag, oturum_dosyasi, persona, mesaj):
+    return Tur(y, katalog, bag, oturum_dosyasi, persona, mesaj).kos()
+
+
+def metin(cevap):
+    """Ekranda okunacak cevap: planın kurduğu tümce; paragraf varsa o da. Tümce yoksa 'bilmiyorum'."""
+    parcalar = []
+    if cevap.get("tumce"):
+        parcalar.append(str(cevap["tumce"]))
+    paragraf = cevap.get("paragraf")
+    if isinstance(paragraf, dict):
+        yazi = paragraf.get("paragraf") or paragraf.get("metin")
+        if isinstance(yazi, str) and yazi:
+            parcalar.append(yazi)
+    if not parcalar:
+        return "Bilmiyorum." + (f" ({cevap['neden']})" if cevap.get("neden") else "")
+    return "\n\n".join(parcalar)

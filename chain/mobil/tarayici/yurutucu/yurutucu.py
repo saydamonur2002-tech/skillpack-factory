@@ -14,8 +14,8 @@ bag/bagla.sh'ın (kabuk + jq) aynı akışıdır; fark, paketlerin doğrudan de�
 Kullanım: python3 -B yurutucu.py <katalog> <bag klasörü> <hafıza klasörü>      stdin: {"mesaj": "..."}
   mesaj "{" ile başlıyorsa örneğin kendisidir: {"kume", "sorgu", "ornek": {"girdi", "vektor"}}
   mesaj bag/ornekler altındaki bir örneğin adıysa ("kok-bulma") o örnek alınır; "ornekler" adları listeler
-  başka her mesaj: sohbet-plani.json'daki yuva örnekleri, girdi metni mesajın kendisi
-Çıktı (stdout): {"metin": okunacak özet, "ornekler": [her örneğin izi]}
+  başka her mesaj: sohbet turu; bag/sohbet-plani.json yürütülür (sohbet.py), cevap planın kurduğu tümcedir
+Çıktı (stdout): {"metin": okunacak cevap ya da özet, "ornekler": [her örneğin izi]}
 """
 
 import hashlib
@@ -56,12 +56,13 @@ class Yurutucu:
         self.ortam = calistirici.Environment(python)
         self.runner = calistirici.Runner(calistirici.Catalog(katalog), self.ortam)
         self.cagrilar = []
+        self.son_yanit = {}
 
     def kapat(self):
         self.runner.close()
 
     # ---- çalıştırıcı üzerinden tek çağrı
-    def cagir(self, kayit, girdi, rol):
+    def cagir(self, kayit, girdi, rol, **ek):
         ham = json.dumps(girdi, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         t = time.monotonic()
         kod, govde = self.runner.call(kayit["ad"], kayit["surum"], kayit["arsiv_sha256"], ham)
@@ -74,7 +75,8 @@ class Yurutucu:
             "girdi_sha256": hashlib.sha256(ham).hexdigest(), "cikti_sha256": hashlib.sha256(govde).hexdigest(),
             "cikis": kod, "ms": round((time.monotonic() - t) * 1000),
             "hata": None if kod == 0 else (yanit.get("error") or {}).get("code"),
-            "neden": self.runner.last_call.get("cause")})
+            "neden": self.runner.last_call.get("cause"), "klasor": kayit["klasor"], **ek})
+        self.son_yanit = yanit
         return kod, yanit
 
     # ---- küme hafızaları (70): küme başına ayrı dosya
@@ -108,17 +110,20 @@ class Yurutucu:
                 iz.append({"paket": adim["paket"], "hata": "katalogda-yok"})
                 bellek[anahtar] = None
                 return False, None
-            paket_girdisi = {}
-            for ad, kaynak in adim["girdiler"].items():
+            paket_girdisi, alt_anahtarlar, baslangictan = {}, set(), False
+            for ad, kaynak in sorted(adim["girdiler"].items()):
                 if "baslangic" in kaynak:
                     paket_girdisi[ad] = girdi.get(kaynak["baslangic"])
+                    baslangictan = True
                 else:
                     tamam, deger = self.adim_kos(kaynak["adim"], girdi, bellek, iz)
                     if not tamam:
                         bellek[anahtar] = None
                         return False, None
                     paket_girdisi[ad] = deger
-            kod, yanit = self.cagir(kayit, paket_girdisi, "adim")
+                    alt_anahtarlar.add(jcs_ozet({k: v for k, v in kaynak["adim"].items() if k != "cikti_alani"})[:16])
+            kod, yanit = self.cagir(kayit, paket_girdisi, "adim", anahtar=anahtar,
+                                    girdi_anahtarlari=sorted(alt_anahtarlar), baslangic_girdisi=baslangictan)
             iz.append({"paket": kayit["ad"], "surum": kayit["surum"], "cikis": kod,
                        "hata": self.cagrilar[-1]["hata"]})
             bellek[anahtar] = yanit.get("result") if kod == 0 and yanit.get("ok") is True else None
@@ -131,6 +136,13 @@ class Yurutucu:
     def ornek_kos(self, ad, ornek_dosyasi):
         ornek = ornek_dosyasi["ornek"]
         kayit = {"ad": ad, "istenen": ornek_dosyasi["sorgu"].get("cikti"), "denemeler": [], "durum": "bilmiyorum"}
+        ilk = len(self.cagrilar)
+        try:
+            return self._ornek_kos(ornek_dosyasi, ornek, kayit)
+        finally:
+            kayit["cagrilar"] = self.cagrilar[ilk:]   # bu örneğin çalıştırıcı çağrıları, sırayla
+
+    def _ornek_kos(self, ornek_dosyasi, ornek, kayit):
         # S2: eşleştirici istenen çıktı etiketinden geriye doğru aday zincirleri listeler
         kod, yanit = self.cagir(self.ada_gore[ESLESTIRICI], ornek_dosyasi["sorgu"], "eslestirici")
         if kod != 0 or yanit.get("ok") is not True:
@@ -150,6 +162,8 @@ class Yurutucu:
             aday = adaylar[i]
             iz = []
             tamam, deger = self.adim_kos(aday["plan"]["adim"], ornek.get("girdi") or {}, {}, iz)   # S4
+            if iz and "cikis" in iz[-1]:
+                kayit["son_paket_yaniti"] = self.son_yanit
             sonuc = {"durum": "cikti", "deger": deger} if tamam else {"durum": "hata"}
             # S5-S6: doğrulayıcının zincir çağrısı doğrulama yönergesini sonuç üzerinde çalıştırır
             kod, yanit = self.cagir(self.ada_gore[DOGRULAYICI],
@@ -158,7 +172,7 @@ class Yurutucu:
             sonuc_govdesi = yanit.get("result") if kod == 0 and yanit.get("ok") is True else {}
             durum = sonuc_govdesi.get("durum", "hata")
             guncellenen = self.hafiza_yaz(sonuc_govdesi.get("hafiza"))                            # S7: hafıza
-            kayit["denemeler"].append({"aday": i, "adimlar": iz, "sonuc": sonuc, "dogrulama": durum,
+            kayit["denemeler"].append({"aday": i, "adim_sayisi": aday.get("adim_sayisi", 1), "adimlar": iz, "sonuc": sonuc, "dogrulama": durum,
                                        "hafiza": guncellenen})
             if durum == "gecti":                                                                  # S7: çıktı
                 kayit["durum"] = "gecti"
@@ -177,11 +191,7 @@ def ornekleri_sec(mesaj, bag):
         return None
     if metin and all(h.islower() or h.isdigit() or h == "-" for h in metin) and (ornekler / f"{metin}.json").is_file():
         return [(metin, json.loads((ornekler / f"{metin}.json").read_text(encoding="utf-8")))]
-    yuva = json.loads((Path(bag) / "sohbet-plani.json").read_text(encoding="utf-8"))["yuva"]
-    return [(f"yuva {ad}", {"kume": yuva["kume"], "sorgu": dict(yuva["sorgu"], cikti=cikti),
-                            "ornek": {"girdi": {"dil": "tr", "tumce": metin, "metin": metin},
-                                      "vektor": yuva["vektor"]}})
-            for ad, cikti in yuva["yuvalar"].items()]
+    return "sohbet"
 
 
 def kisa(deger, sinir=600):
@@ -217,6 +227,17 @@ def main(argv):
     if secilen is None:
         adlar = sorted(p.stem for p in (Path(bag) / "ornekler").glob("*.json"))
         cikti = {"metin": "Örnekler: " + ", ".join(adlar), "ornekler": []}
+    elif secilen == "sohbet":
+        import sohbet
+        python = os.environ.get("SKILLCHAIN_WORKER_PYTHON") or sys.executable
+        y = Yurutucu(katalog, hafiza, python)
+        try:
+            cevap = sohbet.tur(y, katalog, bag, Path(hafiza).parent / "oturum" / "tarayici.json",
+                               str(istek.get("persona", "-")), str(istek.get("mesaj", "")))
+        finally:
+            y.kapat()
+        cikti = {"metin": sohbet.metin(cevap), "cevap": cevap, "ornekler": [], "cagrilar": y.cagrilar,
+                 "yalitim": y.ortam.last_isolation}
     else:
         python = os.environ.get("SKILLCHAIN_WORKER_PYTHON") or sys.executable
         y = Yurutucu(katalog, hafiza, python)
