@@ -18,6 +18,8 @@ Kullanım: python3 -B yurutucu.py <katalog> <bag klasörü> <hafıza klasörü> 
 Çıktı (stdout): {"metin": okunacak cevap ya da özet, "ornekler": [her örneğin izi]}
 """
 
+import copy
+import threading
 import hashlib
 import json
 import os
@@ -57,9 +59,24 @@ class Yurutucu:
         self.runner = calistirici.Runner(calistirici.Catalog(katalog), self.ortam)
         self.cagrilar = []
         self.son_yanit = {}
+        self._hazirla_kilidi = threading.Lock()
 
     def kapat(self):
         self.runner.close()
+
+    def kol(self, hafiza_klasoru):
+        """Eş zamanlı koşacak bir örnek için kol: katalog ve hazırlanmış paketler ortak; çağrı listesi, son yanıt,
+        çalıştırıcının çağrı teşhisi ve hafıza klasörü kola özeldir. Paket hazırlama (doğrulama, açma) kilitlidir."""
+        k = copy.copy(self)
+        k.runner = copy.copy(self.runner)
+        asil = self.runner.prepare
+
+        def hazirla(*a):
+            with self._hazirla_kilidi:
+                return asil(*a)
+        k.runner.prepare = hazirla
+        k.cagrilar, k.son_yanit, k.hafiza_klasoru = [], {}, Path(hafiza_klasoru)
+        return k
 
     # ---- çalıştırıcı üzerinden tek çağrı
     def cagir(self, kayit, girdi, rol, **ek):

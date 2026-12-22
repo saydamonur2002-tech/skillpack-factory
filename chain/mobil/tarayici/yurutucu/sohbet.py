@@ -15,6 +15,10 @@ sohbet.sh'tan bilinen farklar: yuvalar sırayla çalışır (orada birlikte baş
 (orada her yuva hafızanın geçici kopyasıyla çalışır); ağ isteyen paketler yalıtımda çalışmaz.
 """
 
+import copy
+import shutil
+import tempfile
+import threading
 import hashlib
 import io
 import json
@@ -35,6 +39,41 @@ IFADE_SINIRI = 8192  # paketin ifade uzunluğu sınırı
 
 class IfadeHatasi(Exception):
     """Seçici paket çağrısı tamamlanamadı (katalogda yok ya da çalıştırıcı hatası)."""
+
+
+def hafiza_ekle(hedef, ilk, son):
+    """Bir kolun hafızasındaki (son) başlangıca (ilk) göre değişikliği hedefe ekler; değişen kümeleri döndürür.
+    Ağırlıklar fark kadar artar; ilke listesine eklenen eklenir, silinen silinir; öteki alanlar kolun değerini alır."""
+    degisen = set()
+    for kume, s in son.items():
+        i = ilk.get(kume) or {}
+        if s == i:
+            continue
+        degisen.add(kume)
+        h = hedef.setdefault(kume, {})
+        for alan, deger in s.items():
+            eski = i.get(alan)
+            if deger == eski:
+                continue
+            if alan == "agirlik" and isinstance(deger, dict):
+                ha = h.setdefault("agirlik", {})
+                for ko, puan in deger.items():
+                    e = (eski or {}).get(ko) or [0] * len(puan)
+                    if puan != e:
+                        m = ha.get(ko) or [0] * len(puan)
+                        ha[ko] = [a + (b - c) for a, b, c in zip(m, puan, e)]
+                h["agirlik"] = dict(sorted(ha.items()))   # doğrulayıcının yazdığı sıra (JCS): anahtara göre
+            elif alan == "ilke" and isinstance(deger, list):
+                hi = h.setdefault("ilke", [])
+                for x in deger:
+                    if x not in (eski or []) and x not in hi:
+                        hi.append(x)
+                for x in (eski or []):
+                    if x not in deger and x in hi:
+                        hi.remove(x)
+            else:
+                h[alan] = deger
+    return degisen
 
 
 class Tur:
@@ -138,7 +177,9 @@ class Tur:
 
     def ornek(self, ad, ornek_dosyasi, kaynaklar, anahtar, esle):
         """Bir örneği yürütücüyle koşar; çağrılarını sırayla kayda ve ize işler (sohbet.sh yuva_kos / esle_kos)."""
-        k = self.y.ornek_kos(ad, ornek_dosyasi)
+        return self.ornek_isle(self.y.ornek_kos(ad, ornek_dosyasi), kaynaklar, anahtar, esle)
+
+    def ornek_isle(self, k, kaynaklar, anahtar, esle):
         onceki, anahtar_sirasi = 0, {}
         for c in k["cagrilar"]:
             n = self.yeni_sira()
@@ -169,15 +210,53 @@ class Tur:
         return any(d.get("adim_sayisi", 1) > 1 for d in k["denemeler"])
 
     def yuvalar(self, metin, kaynaklar, kimlik):
+        """Yuvalar birbirinden bağımsızdır ve eş zamanlı koşar (sohbet.sh yuva_kos gibi): her yuva, başlangıçtaki
+        hafızanın kendi kopyasıyla çalışır. Bitince çağrılar yuva sırasıyla kayda ve ize işlenir; her yuvanın
+        hafızada yaptığı değişiklik (ağırlık artışı, ilke ekleme/silme) yine yuva sırasıyla asıl hafızaya eklenir."""
         yuva, sonuc = self.plan["yuva"], {}
-        for ad, cikti in yuva["yuvalar"].items():
-            k = self.ornek(f"yuva-{cikti}", {"kume": yuva["kume"], "sorgu": dict(yuva["sorgu"], cikti=cikti),
-                                             "ornek": {"girdi": {"dil": "tr", "tumce": metin, "metin": metin},
-                                                       "vektor": yuva["vektor"]}},
-                           kaynaklar, f"{kimlik}.{ad}", esle=False)
-            yanit = k.get("son_paket_yaniti") or {}
-            deger = yanit.get("result")
-            sonuc[ad] = {} if deger is None or deger is False else deger
+        ilk = self.y.hafiza_oku()
+        gecici = Path(tempfile.mkdtemp(prefix="yuva-", dir=str(self.y.hafiza_klasoru.parent)))
+        isler = []
+        try:
+            for ad, cikti in yuva["yuvalar"].items():
+                klasor = gecici / ad
+                klasor.mkdir()
+                for dosya in self.y.hafiza_klasoru.glob("*.json"):
+                    shutil.copy(dosya, klasor / dosya.name)
+                kol = self.y.kol(klasor)
+                dosya = {"kume": yuva["kume"], "sorgu": dict(yuva["sorgu"], cikti=cikti),
+                         "ornek": {"girdi": {"dil": "tr", "tumce": metin, "metin": metin}, "vektor": yuva["vektor"]}}
+                kutu = {}
+
+                def kos(kol=kol, cikti=cikti, dosya=dosya, kutu=kutu):
+                    try:
+                        kutu["k"] = kol.ornek_kos(f"yuva-{cikti}", dosya)
+                    except BaseException as hata:
+                        kutu["hata"] = hata
+                is_ = threading.Thread(target=kos)
+                is_.start()
+                isler.append((ad, kol, kutu, is_))
+            for _, _, _, is_ in isler:
+                is_.join()
+            yeni = copy.deepcopy(ilk)
+            degisen = set()
+            for ad, kol, kutu, _ in isler:
+                if "hata" in kutu:
+                    raise kutu["hata"]
+                k = kutu["k"]
+                self.y.cagrilar.extend(k["cagrilar"])
+                self.ornek_isle(k, kaynaklar, f"{kimlik}.{ad}", esle=False)
+                degisen |= hafiza_ekle(yeni, ilk, kol.hafiza_oku())
+                yanit = k.get("son_paket_yaniti") or {}
+                deger = yanit.get("result")
+                sonuc[ad] = {} if deger is None or deger is False else deger
+            if degisen:
+                self.y.hafiza_yaz({kume: yeni[kume] for kume in degisen})
+        finally:
+            for dosya in gecici.rglob("*"):
+                if dosya.is_file():
+                    os.chmod(dosya, 0o600)
+            shutil.rmtree(gecici, ignore_errors=True)
         return sonuc
 
     def esle(self, girdi, kaynaklar, kimlik):
