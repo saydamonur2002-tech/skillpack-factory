@@ -739,11 +739,15 @@ def platform_modulu():
     if PLATFORM == "windows":
         from . import kafes_windows
         return kafes_windows
+    if PLATFORM == "android":
+        from . import kafes_android
+        return kafes_android
     return None
 
 
 def yeni(limits, python_yolu=None, paket_koku=None, usr=True, ag=None):
-    """Bu işletim sisteminin kafesi. Linux: ad alanı + cgroup; macOS: Seatbelt; Windows: AppContainer."""
+    """Bu işletim sisteminin kafesi. Linux: ad alanı + cgroup; macOS: Seatbelt; Windows: AppContainer;
+    Android: seccomp süzgeci + kaynak sınırları (kafes_android)."""
     modul = platform_modulu()
     if ag and PLATFORM != "linux":
         raise KafesHatasi("agli-kafes-yalniz-linux")

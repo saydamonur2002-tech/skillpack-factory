@@ -16,23 +16,25 @@ import org.json.JSONObject
 import org.skillpack.mobil.zincir.Zincir
 
 /**
- * Deney (22 Ara): uygulamanın tek işi paket çağırmak. Her çağrı depodaki Skill Runner'dan geçer
- * (chain/skillchain/runner.py, değiştirilmeden): `python3 -B -m skillchain.runner run <ad> <sürüm> <arşiv sha256>`,
- * girdi stdin'den, çıktı stdout'tan, çıkış kodu olduğu gibi (§5.3). Katalog: zincir/catalog.
+ * Uygulama çağırandır (tarifname 10): mesajı yürütücüye (50) verir, çıktıyı (80) ya da "bilmiyorum"u (81) gösterir.
+ * Yürütücü (zincir/yurutucu.py) eşleştiriciyi, doğrulayıcıyı ve zincirin her adımını beceri çalıştırıcısıyla (210,
+ * chain/skillchain/runner.py) çağırır; çalıştırıcı Android'de işçiyi kafes_android ile yalıtır. Katalog: zincir/catalog.
+ * Sayfa da çalıştırıcıyla çağrılan ekran paketinin çıktısıdır.
  */
 class Kopru(private val webView: WebView) {
 
-    /** Sayfanın POST /api/turn_response isteği: mesaj eşleştiriciye Runner ile gider; Runner'ın ham çıktısı döner. */
+    /** Sayfanın POST /api/turn_response isteği: son mesaj yürütücüye gider; yürütücünün özeti cevap olarak döner. */
     @JavascriptInterface
     fun tur(govde: String) {
         GlobalScope.launch(Dispatchers.Main) {
             val mesajlar = JSONObject(govde).getJSONArray("messages")
-            val mesaj = mesajlar.getJSONObject(mesajlar.length() - 1).optString("content")
-            val girdi = JSONObject().put("sohbet", JSONArray().put("-:$mesaj")).put("oturum", "tarayici").toString()
-            val (kod, cikti) = withContext(Dispatchers.IO) {
-                try { kos(webView.context.applicationContext, ESLESTIRICI, girdi) } catch (e: Throwable) { Pair(-1, e.toString()) }
+            val son = mesajlar.getJSONObject(mesajlar.length() - 1).opt("content")
+            // Ekran, içeriği düz metin ya da [{type, text}] listesi olarak yollar.
+            val mesaj = if (son is JSONArray) (0 until son.length()).joinToString("") { son.getJSONObject(it).optString("text") }
+                        else son?.toString() ?: ""
+            val metin = withContext(Dispatchers.IO) {
+                try { yurut(webView.context.applicationContext, mesaj) } catch (e: Throwable) { "Yürütücü çalışmadı: $e" }
             }
-            val metin = "Runner çıkış $kod\n$cikti"
             val oge = JSONObject().put("type", "message").put("role", "assistant").put("id", "m")
                 .put("content", JSONArray().put(JSONObject().put("type", "output_text").put("text", metin)))
             val delta = JSONObject().put("event", "response.output_text.delta")
@@ -46,7 +48,6 @@ class Kopru(private val webView: WebView) {
     companion object {
         /** Ad, sürüm, arşiv SHA-256 (katalogdaki ZIP'ler). */
         val EKRAN = arrayOf("skillpack-sohbet-ekrani", "0.4.0", "9abeb9d8cfca790ca3a4aabb65e1b019d1b688a77fa3df8511417b55ebc336a7")
-        val ESLESTIRICI = arrayOf("skillpack-eslestirici", "1.1.0", "30d53b64a5b352c63bc8cfbe54c1d2e2e1f77d70fdc5f1db4b41f834a6d2651f")
 
         /** Sayfa: ekran paketi Runner ile çağrılır. Runner başarı vermezse null döner ve APK'daki sayfa açılır. */
         fun sayfa(c: Context): WebResourceResponse? {
@@ -54,15 +55,12 @@ class Kopru(private val webView: WebView) {
                 Log.i("Runner", "ekran: $e"); return null
             }
             if (kod != 0) return null
-            val html = JSONObject(cikti).getJSONObject("result").getString("html")
+            // Eski WebView'larda (ör. Android 11 emülatörü, Chrome 83) eksik olan üç işlev sayfadan önce tanımlanır.
+            val html = JSONObject(cikti).getJSONObject("result").getString("html").replaceFirst("<head>", "<head><script>$ESKI_WEBVIEW</script>")
             return WebResourceResponse("text/html", "utf-8", html.byteInputStream(Charsets.UTF_8))
         }
 
-        fun kos(c: Context, paket: Array<String>, girdi: String): Pair<Int, String> {
-            runBlocking { Zincir.hazirla(c) }
-            val k = File(c.filesDir, "zincir")
-            val python = File(k, "bin/python3").path
-            val pb = ProcessBuilder(python, "-B", "-m", "skillchain.runner", "run", paket[0], paket[1], paket[2]).directory(k)
+        private fun ortam(pb: ProcessBuilder, c: Context, k: File, python: String) {
             pb.environment().apply {
                 put("PATH", "${File(k, "bin").path}:/system/bin")
                 put("PYTHONHOME", File(k, "python").path)
@@ -73,6 +71,41 @@ class Kopru(private val webView: WebView) {
                 put("LC_ALL", "C")
                 put("SKILLCHAIN_WORKER_PYTHON", python)
             }
+        }
+
+        /**
+         * Bir tur: yürütücü ayrı süreçte çalışır. Küme hafızaları uygulamanın files/hafiza klasöründe kalıcıdır; ilk
+         * turda zincirle gelen hafıza (bag/hafiza) oraya kopyalanır. Yürütücünün tam çıktısı files/son-tur.json'a yazılır.
+         */
+        fun yurut(c: Context, mesaj: String): String {
+            runBlocking { Zincir.hazirla(c) }
+            val k = File(c.filesDir, "zincir")
+            val bag = File(k, "pnp-dil-2/dil-skillpack/bag")
+            val hafiza = File(c.filesDir, "hafiza")
+            if (!hafiza.isDirectory) {
+                hafiza.mkdirs()
+                File(bag, "hafiza").listFiles { f -> f.name.endsWith(".json") }?.forEach { it.copyTo(File(hafiza, it.name)) }
+            }
+            val python = File(k, "bin/python3").path
+            val pb = ProcessBuilder(python, "-B", "yurutucu.py", File(k, "catalog").path, bag.path, hafiza.path).directory(k)
+            ortam(pb, c, k, python)
+            val hata = File(k, "yurutucu-hata.txt")
+            val p = pb.redirectError(hata).start()
+            p.outputStream.use { it.write(JSONObject().put("mesaj", mesaj).toString().toByteArray(Charsets.UTF_8)) }
+            val cikti = p.inputStream.bufferedReader(Charsets.UTF_8).readText()
+            val kod = p.waitFor()
+            File(c.filesDir, "son-tur.json").writeText(cikti, Charsets.UTF_8)
+            Log.i("Yurutucu", "mesaj: $mesaj çıkış $kod\n${cikti.take(3000)}\nstderr: ${hata.readText(Charsets.UTF_8).takeLast(1500)}")
+            if (kod != 0 || cikti.isBlank()) return "Yürütücü çıkış $kod\n" + hata.readText(Charsets.UTF_8).takeLast(1500)
+            return JSONObject(cikti).getString("metin")
+        }
+
+        fun kos(c: Context, paket: Array<String>, girdi: String): Pair<Int, String> {
+            runBlocking { Zincir.hazirla(c) }
+            val k = File(c.filesDir, "zincir")
+            val python = File(k, "bin/python3").path
+            val pb = ProcessBuilder(python, "-B", "-m", "skillchain.runner", "run", paket[0], paket[1], paket[2]).directory(k)
+            ortam(pb, c, k, python)
             val hata = File(k, "runner-hata.txt")
             val p = pb.redirectError(hata).start()
             p.outputStream.use { it.write(girdi.toByteArray(Charsets.UTF_8)) }
@@ -82,6 +115,10 @@ class Kopru(private val webView: WebView) {
             Log.i("Runner", "${paket[0]} ${paket[1]} girdi: $girdi\nçıkış $kod\nstdout: $cikti\nstderr: ${hata.readText(Charsets.UTF_8).takeLast(1500)}")
             return Pair(kod, sonuc)
         }
+
+        const val ESKI_WEBVIEW = "if(!Object.hasOwn)Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};" +
+            "if(!Array.prototype.at)Array.prototype.at=function(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return this[i]};" +
+            "if(!window.structuredClone)window.structuredClone=function(v){return JSON.parse(JSON.stringify(v))};"
 
         /** fetch("/api/turn_response") çağrısını Kopru.tur'a yönlendirir; öteki istekler olduğu gibi gider. */
         const val SHIM = "(function(){if(window.__kopru)return;window.__kopru=1;var f=window.fetch;" +

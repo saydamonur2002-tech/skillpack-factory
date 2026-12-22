@@ -38,7 +38,7 @@ import org.json.JSONObject
  * yolla değiştirilir (bag/leibniz-kimlik.sh, bag/sohbet-plani.json).
  */
 object Zincir {
-    private const val SURUM = "5"
+    private const val SURUM = "6"
     private val kilit = Mutex()
 
     private fun kok(c: Context) = File(c.filesDir, "zincir")
@@ -77,6 +77,9 @@ object Zincir {
             val bin = File(k, "bin").apply { mkdirs() }
             Os.symlink("$lib/libpyexe.so", File(bin, "python3").path)
             Os.symlink("$lib/libpyexe.so", File(bin, "python3.13").path)
+            // Çalıştırıcı ortam ölçümünü "python -I" ile koşar; -I PYTHONHOME'u yok sayar. Yorumlayıcı kitaplığını
+            // kendi yolundan (bin/../lib/python3.13) bulsun diye lib, python/lib'e bağlanır.
+            Os.symlink(File(k, "python/lib").path, File(k, "lib").path)
             val okuyucu = File(k, "leibniz-cikti").apply { mkdirs() }
             Os.symlink("$lib/libsor_leibniz.so", File(okuyucu, "sor_leibniz").path)
             File(k, "tmp").mkdirs()
