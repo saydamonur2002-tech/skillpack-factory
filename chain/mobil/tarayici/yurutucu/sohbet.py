@@ -93,6 +93,7 @@ class Tur:
         self.sira = 0
         self.kayit = []
         self.birlesik = True
+        self.iz_no = {}        # yürütme kaydındaki sıra -> izdeki sıra
         self.havuz = None      # öngörülen ve eş zamanlı koşan adımların iş parçacıkları
         self.ongoru = {}       # adım kimliği -> (girdi anahtarı, işler): girdisi şimdiden belli olan sonraki adımlar
         self.atik = []         # girdisi sonradan değiştiği için kullanılmayan işler
@@ -157,8 +158,16 @@ class Tur:
         self.sira += 1
         return self.sira
 
-    def calisti(self, n, paket, kaynaklar, anahtar):
-        self.s["iz"].append({"sira": n, "paket": paket, "kaynaklar": kaynaklar})
+    def ize(self, n, paket, kaynaklar):
+        """İze bir adım ekler. İz, anlatılan işlerin sırasıdır: adımlar 1'den sırayla sayılır, kaynakları da iz
+        sırasıyla gösterilir. Yürütme kaydının (her çağrı bir satır) kendi sırası ayrıdır; iz_no ikisini bağlar."""
+        k = sorted({self.iz_no[x] for x in kaynaklar if x in self.iz_no})
+        self.s["iz"].append({"sira": len(self.s["iz"]) + 1, "paket": paket, "kaynaklar": k})
+        self.iz_no[n] = len(self.s["iz"])
+
+    def calisti(self, n, paket, kaynaklar, anahtar, cikis=0):
+        if cikis != 4:   # çalıştırıcının çalıştıramadığı paket (çıkış 4) "çalıştı" diye anlatılmaz; kayıtta durur
+            self.ize(n, paket, kaynaklar)
         self.s["ks"][anahtar] = self.s["ks"].get(anahtar, []) + [n]
 
     def kayit_yaz(self, cagri, n, kaynaklar, **ek):
@@ -194,7 +203,7 @@ class Tur:
         self.y.cagrilar.append(cagri)
         n = self.yeni_sira()
         self.kayit_yaz(cagri, n, kaynaklar)
-        self.calisti(n, ad, kaynaklar, anahtar)
+        self.calisti(n, ad, kaynaklar, anahtar, cagri["cikis"])
         sonuc = yanit.get("result")
         return yanit if sonuc is None or sonuc is False else sonuc
 
@@ -282,7 +291,7 @@ class Tur:
         """Bir örneği yürütücüyle koşar; çağrılarını sırayla kayda ve ize işler (sohbet.sh yuva_kos / esle_kos)."""
         return self.ornek_isle(self.y.ornek_kos(ad, ornek_dosyasi), kaynaklar, anahtar, esle)
 
-    def ornek_isle(self, k, kaynaklar, anahtar, esle):
+    def ornek_isle(self, k, kaynaklar, anahtar, esle, yuva_izi=None):
         onceki, anahtar_sirasi = 0, {}
         for c in k["cagrilar"]:
             n = self.yeni_sira()
@@ -300,7 +309,16 @@ class Tur:
             else:
                 ka = [onceki] if esle else kaynaklar
             self.kayit_yaz(c, n, ka)
-            self.calisti(n, paket, ka, f"{anahtar}.{paket}")
+            # İz: doğrulayıcı anlatılmaz; yuvanın çağrıları tek "eşleştirici" adımıdır (yuvalar bunu yazar).
+            # Anlatılmayan çağrının kayıt sırası, bağlı olduğu iz adımına bağlanır (kaynak gösterimi kopmasın).
+            if yuva_izi is not None:
+                self.iz_no[n] = yuva_izi
+            elif c["rol"].startswith("dogrulayici"):
+                if onceki in self.iz_no:
+                    self.iz_no[n] = self.iz_no[onceki]
+            elif c["cikis"] != 4:
+                self.ize(n, paket, ka)
+            self.s["ks"][f"{anahtar}.{paket}"] = self.s["ks"].get(f"{anahtar}.{paket}", []) + [n]
             if c["rol"] == "adim" and not esle:
                 self.s["ks"][anahtar] = [n]
             onceki = n
@@ -343,12 +361,17 @@ class Tur:
                 is_.join()
             yeni = copy.deepcopy(ilk)
             degisen = set()
+            # İzde yuvaların hepsi tek adımdır: "eslestirici (dört yuva)".
+            sayi = {1: "bir", 2: "iki", 3: "üç", 4: "dört", 5: "beş"}.get(len(isler), str(len(isler)))
+            k_iz = sorted({self.iz_no[x] for x in kaynaklar if x in self.iz_no})
+            self.s["iz"].append({"sira": len(self.s["iz"]) + 1, "paket": f"eslestirici ({sayi} yuva)", "kaynaklar": k_iz})
+            yuva_izi = len(self.s["iz"])
             for ad, kol, kutu, _ in isler:
                 if "hata" in kutu:
                     raise kutu["hata"]
                 k = kutu["k"]
                 self.y.cagrilar.extend(k["cagrilar"])
-                self.ornek_isle(k, kaynaklar, f"{kimlik}.{ad}", esle=False)
+                self.ornek_isle(k, kaynaklar, f"{kimlik}.{ad}", esle=False, yuva_izi=yuva_izi)
                 degisen |= hafiza_ekle(yeni, ilk, kol.hafiza_oku())
                 yanit = k.get("son_paket_yaniti") or {}
                 deger = yanit.get("result")
@@ -416,6 +439,8 @@ class Tur:
         return sonuc
 
     def _skill_md(self, paket):
+        if paket.startswith("eslestirici ("):   # izdeki "eslestirici (dört yuva)" adımı: eşleştiricinin tanımı
+            paket = ES_AD
         if paket in (ES_AD, DG_AD):
             yol = self.bag / paket / "SKILL.md"
             return yol.read_text(encoding="utf-8") if yol.is_file() else None
