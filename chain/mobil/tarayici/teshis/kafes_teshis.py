@@ -16,8 +16,8 @@ prctl = libc.prctl
 prctl.argtypes = [ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong]
 
 
-def suzgec_kur(yalniz=None):
-    bayt, n = ka.seccomp_programi(yalniz=yalniz)
+def suzgec_kur(yalniz=None, **ek):
+    bayt, n = ka.seccomp_programi(yalniz=yalniz, **ek)
     tampon = ctypes.create_string_buffer(bayt, len(bayt))
     fprog = ka._SockFprog(n, ctypes.addressof(tampon))
 
@@ -42,20 +42,20 @@ temiz = dict(runner._clean_env("/nonexistent"), LD_LIBRARY_PATH=os.environ["LD_L
              PYTHONHOME=os.environ["PYTHONHOME"])
 P = [PY, "-c", "import sys,socket,ctypes,resource,importlib.metadata;print(sys.version_info[:3])"]
 dene("1 PYTHONHOME ile", P, env=temiz)
-dene("2 -I (pyvenv.cfg)", [PY, "-I", "-c", "import sys;print(sys.prefix, sys.path)"], env=runner._clean_env("/nonexistent"))
+dene("2 -I (pyvenv.cfg)", [PY, "-I", "-c", "import sys;print(sys.prefix, sys.path)"], env=dict(runner._clean_env("/nonexistent"), LD_LIBRARY_PATH=os.environ["LD_LIBRARY_PATH"]))
 dene("3 boş süzgeç, sh", ["/system/bin/sh", "-c", "echo x"], on=suzgec_kur(set()), env=temiz)
 dene("4 tam süzgeç, sh", ["/system/bin/sh", "-c", "echo x"], on=suzgec_kur(), env=temiz)
 dene("5 boş süzgeç, python", [PY, "-c", "print(1)"], on=suzgec_kur(set()), env=temiz)
 dene("6 tam süzgeç, python", [PY, "-c", "print(1)"], on=suzgec_kur(), env=temiz)
-for ad in sorted(ka.MIMARILER[os.uname().machine][1]):
-    try:
-        p = subprocess.run([PY, "-c", "print(1)"], stdin=subprocess.DEVNULL, capture_output=True, timeout=30,
-                           preexec_fn=suzgec_kur({ad}), env=temiz)
-        if p.returncode != 0 or p.stdout.strip() != b"1":
-            print(f"TEK {ad}: çıkış {p.returncode} stderr {p.stderr[-300:]!r}", flush=True)
-    except Exception as hata:
-        print(f"TEK {ad}: {type(hata).__name__}: {hata}", flush=True)
-print("tek tek deneme bitti", flush=True)
+SH = ["/system/bin/sh", "-c", "echo x"]
+for ad, bit in (("O_WRONLY", 0o1), ("O_RDWR", 0o2), ("O_CREAT", 0o100), ("O_TRUNC", 0o1000), ("O_APPEND", 0o2000)):
+    dene(f"openat yalnız {ad}, sh", SH, on=suzgec_kur({"openat"}, maske=bit), env=temiz)
+    dene(f"openat yalnız {ad}, python", [PY, "-c", "print(1)"], on=suzgec_kur({"openat"}, maske=bit), env=temiz)
+dene("openat EACCES, sh", SH, on=suzgec_kur({"openat"}, eylem=0x00050000 | 13), env=temiz)
+dene("openat EROFS, sh", SH, on=suzgec_kur({"openat"}, eylem=0x00050000 | 30), env=temiz)
+dene("openat TRAP (SIGSYS), sh", SH, on=suzgec_kur({"openat"}, eylem=0x00030000), env=temiz)
+dene("openat TRAP (SIGSYS), python", [PY, "-c", "print(1)"], on=suzgec_kur({"openat"}, eylem=0x00030000), env=temiz)
+dene("openat LOG, sh", SH, on=suzgec_kur({"openat"}, eylem=0x7FFC0000), env=temiz)
 ortam = runner.Environment(PY)
 try:
     print("ölçüm:", json.dumps(ortam.check_isolation(), sort_keys=True))

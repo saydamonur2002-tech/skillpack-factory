@@ -211,7 +211,15 @@ jobs:
             adb push teshis/kafes_teshis.py /data/local/tmp/kafes_teshis.py
             adb shell "cat /data/local/tmp/kafes_teshis.py | run-as com.android.samples.webviewdemo sh -c 'cat > files/kafes_teshis.py'"
             adb shell "run-as com.android.samples.webviewdemo sh -c 'cd files/zincir && L=\$(dirname \$(readlink bin/python3)) && export PATH=\$PWD/bin:/system/bin PYTHONHOME=\$PWD/python PYTHONPATH=\$PWD:\$PWD/site LD_LIBRARY_PATH=\$L TMPDIR=\$PWD/tmp HOME=\$PWD SKILLCHAIN_WORKER_PYTHON=\$PWD/bin/python3 && ls -la . lib/ | head -30; bin/python3 -B ../kafes_teshis.py 2>&1'" || true
-            adb logcat -d | grep -i -E "seccomp|audit.*python|libpyexe|SIGSYS|Fatal signal" | tail -20 || true
+            sleep 5
+            adb logcat -d -b crash -b main | grep -E "DEBUG|libc    :|Fatal signal|crash_dump|tombstone" | cut -c1-300 | tail -90 || true
+            adb root || true
+            sleep 3
+            adb shell "dmesg | grep -i -E 'seccomp|audit.*syscall|segfault' | tail -30" || true
+            adb shell "ls /data/tombstones/ 2>/dev/null | tail -5" || true
+            adb shell "cat \$(ls -t /data/tombstones/tombstone_* 2>/dev/null | grep -v pb | head -1) 2>/dev/null | head -60" || true
+            adb unroot || true
+            sleep 3
             echo "=== telefonda 37 örnek: yürütücü + çalıştırıcı + Android kafesi, boş hafızayla"
             adb push teshis/ornekleri_kos.py /data/local/tmp/ornekleri_kos.py
             adb shell "cat /data/local/tmp/ornekleri_kos.py | run-as com.android.samples.webviewdemo sh -c 'cat > files/ornekleri_kos.py'"

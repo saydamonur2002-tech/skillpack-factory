@@ -101,10 +101,11 @@ def _bpf(code, k, jt=0, jf=0):
     return struct.pack("HBBI", code, jt, jf, k)
 
 
-def seccomp_programi(mimari=None, yalniz=None):
+def seccomp_programi(mimari=None, yalniz=None, maske=YAZMA_BAYRAKLARI, eylem=None):
     """Klasik BPF programı: (bayt dizisi, talimat sayısı). Bilinmeyen mimaride KafesHatasi.
 
-    `yalniz` verilirse yalnız o adlardaki çağrılar süzülür (teşhis içindir; kafes hepsini süzer).
+    `yalniz`, `maske` ve `eylem` teşhis içindir (yalnız verilen çağrılar, yalnız verilen açma bayrakları, EPERM
+    yerine başka bir seccomp eylemi); kafes hepsini varsayılanla kurar.
     """
     mimari = mimari or platform.machine()
     if mimari not in MIMARILER:
@@ -113,7 +114,7 @@ def seccomp_programi(mimari=None, yalniz=None):
     if yalniz is not None:
         no = {ad: n for ad, n in no.items() if ad in yalniz}
     LD, JEQ, JSET, JGE, RET = 0x20, 0x15, 0x45, 0x35, 0x06
-    reddet = _bpf(RET, SECCOMP_RET_ERRNO | errno.EPERM)
+    reddet = _bpf(RET, eylem if eylem is not None else SECCOMP_RET_ERRNO | errno.EPERM)
     t = [_bpf(LD, 4), _bpf(JEQ, denetim, 1, 0), _bpf(RET, SECCOMP_RET_KILL_PROCESS)]
     if mimari == "x86_64":  # x32 çağrıları
         t += [_bpf(LD, 0), _bpf(JGE, 0x40000000, 0, 1), reddet]
@@ -126,7 +127,7 @@ def seccomp_programi(mimari=None, yalniz=None):
     for ad, sira in sorted(BAYRAKLI.items()):
         if ad in no:
             t += [_bpf(LD, 0), _bpf(JEQ, no[ad], 0, 3), _bpf(LD, 16 + 8 * sira),
-                  _bpf(JSET, YAZMA_BAYRAKLARI, 0, 1), reddet]
+                  _bpf(JSET, maske, 0, 1), reddet]
     for ad in sorted(set(no) - OZEL):
         t += [_bpf(LD, 0), _bpf(JEQ, no[ad], 0, 1), reddet]
     t.append(_bpf(RET, SECCOMP_RET_ALLOW))
