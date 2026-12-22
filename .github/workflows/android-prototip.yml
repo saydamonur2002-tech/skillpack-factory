@@ -185,7 +185,10 @@ jobs:
           mkdir -p /tmp/rn/catalog /tmp/rn/site /tmp/rn/whl
           cp katalog/skillpack-eslestirici-1.1.0.zip ../android/zincir/skillpack-sohbet-ekrani-0.4.0.zip /tmp/rn/catalog/
           cp -r ../../skillchain /tmp/rn/
-          grep -v -E '^(rpds-py|xlsxwriter)==' ../../requirements-runtime.txt > /tmp/rn/req.txt
+          # 22 Ara: jsonschema 4.26.0 rpds-py (derlenmiş, Android dağıtımı yok) istediği için Runner'ın jsonschema'sı
+          # github-blob-read 0.2.1'in saf Python jsonschema 4.17.3 + pyrsistent 0.20.0 kopyası; attrs ve rfc8785 kilitteki özetlerle.
+          cp -r ../android/zincir/pnp-dil-2/dil-skillpack/paketler/github-blob-read/tool/jsonschema ../android/zincir/pnp-dil-2/dil-skillpack/paketler/github-blob-read/tool/pyrsistent /tmp/rn/site/
+          grep -E '^(attrs|rfc8785)==' ../../requirements-runtime.txt > /tmp/rn/req.txt
           python3 -m pip download -q --no-deps --require-hashes -r /tmp/rn/req.txt -d /tmp/rn/whl
           for w in /tmp/rn/whl/*.whl; do unzip -q -o "$w" -d /tmp/rn/site; done
           sha256sum /tmp/rn/catalog/*.zip /tmp/rn/whl/*.whl
@@ -236,7 +239,9 @@ jobs:
             adb shell input text merhaba
             sleep 1
             adb exec-out screencap -p > yazildi.png
-            adb shell input keyevent 66
+            adb shell input keyevent 4
+            sleep 2
+            S=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); X=${S%x*}; Y=${S#*x}; adb shell input tap $((X*77/100)) $((Y*88/100))
             sleep 150
             adb exec-out screencap -p > cevap.png
             adb logcat -d -s Runner:I Kopru:I chromium:I AndroidRuntime:E | tail -300
