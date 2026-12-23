@@ -106,5 +106,38 @@ class Zincir(unittest.TestCase):
         self.assertEqual(zincir.kalip_sayisi(["<yok>"])["neden"], "asalsiz-ozellik")
 
 
+class KokDegistirme(unittest.TestCase):
+    """Beklenenler Eratalay (2019) makalesinden (leibniz/kaynak/kok-degistirme.md); becerinin çıktısından değil."""
+
+    def zamir(self, soz):
+        return {(k, t, e, p) for k, t, e, p in ayrisimlar(soz) if t.startswith("Prn:pers")}
+
+    def test_yonelmede_kok_degisir(self):      # s. 38
+        self.assertIn(("ben", "Prn:pers:1s", ("dat",), ("ban", "a")), self.zamir("bana"))
+        self.assertIn(("sen", "Prn:pers:2s", ("dat",), ("san", "a")), self.zamir("sana"))
+        self.assertEqual(self.zamir("bene"), set())
+        self.assertEqual(self.zamir("sene"), set())
+
+    def test_yalniz_yonelmede(self):           # s. 42: "sanda değil sende"
+        self.assertIn(("sen", "Prn:pers:2s", ("loc",), ("sen", "de")), self.zamir("sende"))
+        self.assertIn(("ben", "Prn:pers:1s", ("loc",), ("ben", "de")), self.zamir("bende"))
+        self.assertEqual(self.zamir("sanda"), set())
+        self.assertEqual(self.zamir("banda"), set())
+
+    def test_cogul_kiside_degismez(self):      # s. 44
+        self.assertIn(("biz", "Prn:pers:1p", ("dat",), ("biz", "e")), self.zamir("bize"))
+        self.assertIn(("siz", "Prn:pers:2p", ("dat",), ("siz", "e")), self.zamir("size"))
+        self.assertEqual(ayrisimlar("biza"), set())
+        self.assertEqual(ayrisimlar("siza"), set())
+
+    def test_degisen_ses_anlam_tasimaz(self):  # s. 45: kök aynı kalır, sayıya aynı asal girer
+        tablo = zincir.asallar()
+        bagli = zincir.baglanan(["kok:ben", "<dat>"], "bana")
+        self.assertTrue(any(o["tur"] == "Prn:pers:1s" for o in bagli))
+        o = next(o for o in zincir.soz_sayilari("bana")["ogeler"] if o["tur"] == "Prn:pers:1s" and o["ekler"] == ["dat"])
+        self.assertEqual(int(o["sayi"]), tablo["kok:ben"] * tablo["<Prn:pers:1s>"] * tablo["<dat>"])
+        self.assertEqual(zincir.baglanan(["kok:sen", "<dat>"], "bana"), [])
+
+
 if __name__ == "__main__":
     unittest.main()
