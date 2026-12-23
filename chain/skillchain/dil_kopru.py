@@ -188,11 +188,21 @@ def goster(tur, kural=None):
         metinler.append("bilmiyorum")
     satirlar, sinir = [], kural["satir_sinir"]
     # Okutma (usta, 23 Ara 2026: "Okut"): iletide adı geçen metin dosyası (dil_adim/<ad>.SKILL.md) okunur ve
-    # olduğu gibi yazılır. Arayüz metni yorumlamaz, ondan kural çıkarmaz.
-    for ad in dict.fromkeys((tur["metin"] or "").lower().split()):
-        dosya = Path(__file__).parent / "dil_adim" / (ad + ".SKILL.md")
-        if ad.isalpha() and dosya.is_file():
-            metinler += [ad + " metni: " + s for s in dosya.read_text(encoding="utf-8").splitlines() if s.strip()]
+    # olduğu gibi yazılır. Soruya bağlama (usta: "Metni soruya bağla"): ileti sembolik dil değilse, ustanın
+    # metinlerinin (betiği olmayan .SKILL.md dosyaları) iletiyle ortak sözcüğü olan satırları da olduğu gibi yazılır.
+    # Ortak sözcük (Claude'un ölçüsü, onay bekliyor): harfleri sadeleştirilmiş (ğ->g, ı->i, ...) iki sözcük eşitse
+    # (en az 3 harf) ya da biri ötekinin başıysa (kısa olan en az 4 harf). Arayüz satırı yorumlamaz, değiştirmez.
+    sade = lambda s: "".join(c for c in s.lower().translate(str.maketrans("ğıöüşçâîû", "giouscaiu")) if c.isalnum() or c == " ")
+    ortak = lambda a, b: (a == b and len(a) >= 3) or (min(len(a), len(b)) >= 4 and (a.startswith(b) or b.startswith(a)))
+    soru = sade(tur["metin"] or "").split()
+    klasor = Path(__file__).parent / "dil_adim"
+    for dosya in sorted(klasor.glob("*.SKILL.md")):
+        ad = dosya.name[:-len(".SKILL.md")]
+        ustanin = not (klasor / (ad + ".py")).is_file()
+        for s in dosya.read_text(encoding="utf-8").splitlines():
+            if s.strip() and (sade(ad) in soru or (ustanin and not tur.get("kod")
+                                                   and any(ortak(a, b) for a in soru for b in sade(s.replace(".", " ")).split()))):
+                metinler.append(ad + " metni: " + s)
     for metin in metinler:
         satirlar += [metin[i:i + sinir] for i in range(0, len(metin), sinir)]
     return {"baslik": kural["baslik"], "metin": tur["metin"], "satirlar": satirlar, "baglar": secilen, "tumce": kurulan,
