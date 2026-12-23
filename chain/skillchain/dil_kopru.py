@@ -5,7 +5,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import kod_dil, yurutucu
+from . import kod_dil, leibniz, yurutucu
 
 SECIM = ["esle", "a", ["adaylar"], ["al", ["ad", "a"], "sira"]]
 YONERGE = ["degil", ["esit", ["deger"], None]]
@@ -51,7 +51,7 @@ class IletiCokBuyuk(Exception):
     """İleti bayt sınırını aşıyor. İleti kesilmez; tur hiç başlamaz."""
 
 
-def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
+def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None, _ic=False):
     """Bir tur. İleti önce genel katmana gider (dil-aktarma.json "genel": text-normalize, beceri çalıştırıcısından);
     çıkan metin dört yuvaya verilir. Arayüz eşleştiriciye dört yuvanın etiketini sorar; her etiket için yürütücü
     S1-S9'u işletir. Dört yuva aynı anda başlar, her biri kendi kolunda, aynı hafıza klasörüyle.
@@ -103,10 +103,25 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
             i.join()
         adimlar = [{"sira": 1, "ad": "genel", "kaynaklar": []}]
         adimlar += [{"sira": n, "ad": yv["ad"], "kaynaklar": ["genel"]} for n, yv in enumerate(e["yuvalar"], 2)]
+        # Gündelik tümce -> C (deney; usta: "kelimerleri ve sembolleri kod diline eşlestirelim"): ileti sembolik dil
+        # değilse ve tanımı ya da data cevabı yoksa, kelimeler Leibniz sayılarıyla kod parçalarına eşlenir
+        # (skillchain/leibniz.py). C çıkarsa tur o C ile baştan yürür (Bilge, Loki, Erdem yolu); çıkmazsa eşleşmeyen
+        # kelimenin adı kayda girer. Üretilen C derlenmez, çalıştırılmaz.
+        gundelik = None
+        if not kod and not _ic:
+            on = {"genel": genel, "metin": metin, "yuvalar": sonuc, "dil": dil, "kod": None, "data": {"tarih": datetime.date.today().isoformat()}}
+            if not tumce(on, kural):
+                pc0 = {yv["ad"]: ((sonuc.get(yv["cikti"]) or {}).get("paket_ciktisi") or {}) for yv in e["yuvalar"]}
+                gundelik = leibniz.gundelik_c(metin, pc0.get("oyun", {}), pc0.get("anlam", {}), dil)
+                if gundelik["c"] and kod_dil.ayristir(gundelik["c"]):
+                    ic = yuvalar(katalog, gundelik["c"], python, hafiza, dil, kural, _ic=True)
+                    ic["gundelik"] = dict(gundelik, ileti=metin)
+                    return ic
         tur = {"genel": genel, "metin": metin, "yuvalar": {yv["cikti"]: sonuc[yv["cikti"]] for yv in e["yuvalar"]},
                "dil": dil, "adimlar": adimlar, "kod": kod, "ogrenilen": ogrenilen_oku(y.hafiza_klasoru),
                "ogrenilen_adim": adimlar_oku(y.hafiza_klasoru),
-               "data": {"tarih": datetime.date.today().isoformat()}}   # data: cihazın tarihi, turun kaydında
+               "data": {"tarih": datetime.date.today().isoformat()},   # data: cihazın tarihi, turun kaydında
+               "gundelik": gundelik}
         _pc = {yv["ad"]: ((tur["yuvalar"].get(yv["cikti"]) or {}).get("paket_ciktisi") or {}) for yv in e["yuvalar"]}
         if not kod and data_cevap(tur, _pc) and tumce(tur, kural) == data_cevap(tur, _pc):   # kullanılan data hafıza klasörüne de yazılır (dil-data.kayit)
             with open(Path(y.hafiza_klasoru) / DATA_KAYIT, "a", encoding="utf-8") as f:
@@ -238,6 +253,12 @@ def goster(tur, kural=None):
     esles, yv = tur["yuvalar"], kural["eslestirme"]["yuvalar"]
     degerler = {y["ad"]: [_yer(kural["yerler"][a], esles) for a in y["yerler"]] for y in yv}
     metinler = [tur["metin"]] if tur["metin"] else []
+    gd = tur.get("gundelik")
+    if gd:   # gündelik tümce -> C: her eşleşmede iki sayı (istenen | sağlanan)
+        metinler = ([gd["ileti"]] if gd.get("ileti") else metinler[:1])
+        metinler += ["leibniz: " + z["kelime"] + " -> " + z["parca"] + " (" + str(z["istenen"]) + " | " + str(z["saglanan"]) + "; " + z["kaynak"] + ")"
+                     for z in gd["eslesmeler"]]
+        metinler.append("kod: " + (gd["c"] if gd["c"] else "bilmiyorum: " + str(gd["bilinmeyen"])))
     secilen = baglar(tur.get("adimlar") or [], tur.get("dil", "tr"))
     kurulan = tumce(tur, kural)
     if kurulan or any(d is not None for parca in degerler.values() for d in parca):

@@ -1,0 +1,174 @@
+"""Leibniz eşlemesi ve gündelik tümce -> C (deney).
+
+Usta, 23 Ara 2026: "hepsini liebneze bagla.ve liebnezi yazıyı biliyorsun.kelimerleri ve sembolleri kod diline
+eşlestirelim diye.bunu yap. c de. deney bu.kod yazımı".
+
+Kural, eşleştirici paketinin kuralıdır (skillpack-eslestirici tool/main.py, _karsilar): her öğenin sayısı
+özelliklerinin asallarının çarpımıdır; istenen sayı sağlanan sayıyı tam bölüyorsa VE istenenin sırası sağlananın
+içinde korunuyorsa bağlanır. Sayılar sunucu/dil-leibniz.json dosyasındadır (deney verisi, usta onaylamadı);
+sembollerin sözleri ustanın tablosundan (sunucu/kod-bag.json) okunur, kelimelerin etiketleri yuvalardan.
+
+Bu bir çeviridir: üretilen C derlenmez, çalıştırılmaz.
+
+Bölünmeyle verilen kararlar: kelime -> özellik sayısı; kelime öbeği -> kod parçası (cagri, atama, eşitlik, ...).
+Bölünmeyle VERİLMEYEN, sözdizimiyle (sırayla) verilen kararlar: tümcenin virgül ve bağ sözleriyle deyimlere
+bölünmesi, koşul / gövde / değilse ayrımı, "ve" / "ya da" / "değil" in iç içe sırası. Bunlar hesap olarak kaldı."""
+import json
+from pathlib import Path
+
+VERI = Path(__file__).resolve().parent.parent / "sunucu" / "dil-leibniz.json"
+KOD_BAG = Path(__file__).resolve().parent.parent / "sunucu" / "kod-bag.json"
+
+
+class Bilinmeyen(Exception):
+    """Eşleşmeyen kelime ya da öbek: cevap "bilmiyorum" ve adıdır."""
+
+
+def veri():
+    return json.loads(VERI.read_text(encoding="utf-8"))
+
+
+def sayi(ozellikler, tablo):
+    """Özellik listesi -> (sıra, çarpım)."""
+    n = 1
+    for o in ozellikler:
+        n *= tablo["ozellikler"][o]
+    return tuple(ozellikler), n
+
+
+def karsilar(istenen, saglanan):
+    """Leibniz eşleşmesi: istenen | sağlanan VE istenenin sırası sağlananın içinde korunuyor."""
+    it = iter(saglanan[0])
+    return saglanan[1] % istenen[1] == 0 and all(o in it for o in istenen[0])
+
+
+def sembol_sozleri(dil="tr"):
+    """Ustanın tablosundan: söz (küçük harf; çok kelimeli söz "_" ile tek parça) -> sembol."""
+    soz = {}
+    for sembol, s in json.loads(KOD_BAG.read_text(encoding="utf-8"))["semboller"].items():
+        for parca in s[dil].split("…"):
+            parca = " ".join(parca.lower().split())
+            if parca:
+                soz[parca.replace(" ", "_")] = sembol
+    return soz
+
+
+def kelime(sozcuk, oyun, anlam, tablo, soz):
+    """Kelime -> {"sozcuk", "ozellik", "sayi", "ad" (C'de yazılacak biçim), "kaynak"}; eşleşmezse Bilinmeyen."""
+    def k(oz, ad, kaynak):
+        return {"sozcuk": sozcuk, "ozellik": oz, "sayi": tablo["ozellikler"][oz], "ad": ad, "kaynak": kaynak}
+    if sozcuk in soz and soz[sozcuk] in tablo["semboller"]:
+        return k(tablo["semboller"][soz[sozcuk]][0], soz[sozcuk], "tablo")
+    if sozcuk.isdigit():
+        return k(tablo["kelime_kurallari"]["rakam"], sozcuk, "rakam")
+    if len(sozcuk) == 1 and sozcuk.isalpha():
+        return k(tablo["kelime_kurallari"]["tek_harf"], sozcuk, "tek harf")
+    kok = (anlam.get("kokler") or {}).get(sozcuk, sozcuk)
+    for o in oyun.get("oyun", []):
+        if o["sozcuk"] == sozcuk:
+            i = o["islev"]
+            if i.endswith("-is"):
+                return k("eylem", kok, "oyun yuvası")
+            if "konu" in i:
+                return k("nesne", kok, "oyun yuvası")
+            if "nitelik" in i:
+                return k("nitelik", kok, "oyun yuvası")
+    for a in anlam.get("anlam", []):
+        if a["sozcuk"] == sozcuk and a.get("kavram"):
+            if a["kavram"].endswith(("mak", "mek")):
+                return k("eylem", kok, "anlam yuvası")
+            if any(x.startswith("kutup_") for x in a.get("ozellik", [])):
+                return k("nitelik", kok, "anlam yuvası")
+            return k("nesne", kok, "anlam yuvası")
+    raise Bilinmeyen(sozcuk)
+
+
+def parca(kelimeler, adaylar, tablo, iz):
+    """Kelime öbeği -> kod parçası. Her kelimenin sayısı parçanın sayısını böler ve sıra korunur (istenen | sağlanan);
+    parçanın sayısı da öbeğin çarpımını böler (parçanın her yeri dolar). Eşleşme yoksa Bilinmeyen."""
+    obek = sayi([k["ozellik"] for k in kelimeler], tablo) if len({k["ozellik"] for k in kelimeler}) == len(kelimeler) else None
+    for ad in adaylar:
+        p = tablo["parcalar"][ad]
+        s = sayi(p["ozellik"], tablo)
+        if obek and karsilar(obek, s) and karsilar(s, obek):
+            for k in kelimeler:
+                iz.append({"kelime": k["sozcuk"], "istenen": k["sayi"], "parca": ad, "saglanan": s[1], "kaynak": k["kaynak"]})
+            c = p["kalip"]
+            for k in kelimeler:
+                c = c.replace("{" + k["ozellik"] + "}", k["ad"])
+            return c
+    raise Bilinmeyen(" ".join(k["sozcuk"] for k in kelimeler))
+
+
+def gundelik_c(metin, oyun, anlam, dil="tr"):
+    """Gündelik tümce -> {"c": C metni ya da None, "bilinmeyen": eşleşmeyen kelime/öbek ya da None, "eslesmeler": iz}."""
+    tablo, soz, iz = veri(), sembol_sozleri(dil), []
+    t = " " + " ".join(metin.lower().replace(",", " , ").replace("?", " ").replace(";", " ").split()) + " "
+    if t.endswith(". "):
+        t = t[:-2] + " "
+    for cok in sorted((s for s in soz if "_" in s), key=len, reverse=True):
+        t = t.replace(" " + cok.replace("_", " ") + " ", " " + cok + " ")
+    ters = {v: k for k, v in soz.items()}   # sembol -> söz (tek parça)
+    S = lambda sembol: [s for s, v in soz.items() if v == sembol]
+
+    def kel(ws):
+        return [kelime(w, oyun, anlam, tablo, soz) for w in ws]
+
+    def bol(ws, ayrac):
+        parcalar, simdi = [], []
+        for w in ws:
+            if w in ayrac:
+                parcalar.append(simdi)
+                simdi = []
+            else:
+                simdi.append(w)
+        return parcalar + [simdi]
+
+    def atom(ws):
+        if ws and ws[-1] in S("!"):
+            kelime(ws[-1], oyun, anlam, tablo, soz)
+            iz.append({"kelime": ws[-1], "istenen": tablo["ozellikler"]["degil"], "parca": "!", "saglanan": tablo["ozellikler"]["degil"], "kaynak": "tablo"})
+            ic = atom(ws[:-1])
+            return "!" + (ic if ic.replace("_", "").isalnum() else "(" + ic + ")")
+        if not ws:
+            raise Bilinmeyen("(boş koşul)")
+        return parca(kel(ws), ["esit", "esit-sozlu", "kucuk", "buyuk", "tek-nesne", "tek-degisken"], tablo, iz)
+
+    def kosul(ws):
+        return " || ".join(" && ".join(atom(a) for a in bol(o, S("&&"))) for o in bol(ws, S("||")))
+
+    def deyim(ws):
+        """Tek deyim (virgülsüz kelime dizisi) -> ("tur", C)."""
+        if not ws:
+            raise Bilinmeyen("(boş deyim)")
+        if ws[0] in S("else"):
+            return "else", deyim(ws[1:])[1]
+        for sembol, ad in (("if", "if"), ("while", "while")):
+            for i, w in enumerate(ws):
+                if w in S(sembol) and i > 0:
+                    bas = [x for x in ws[:i] if x not in S("if")]
+                    return ad, ad + " (" + kosul(bas) + ") " + deyim(ws[i + 1:])[1]
+        for i, w in enumerate(ws):   # "küçükse", "büyükse", "eşitse": tablonun sözü koşulu da taşır
+            if soz.get(w) in ("<", ">", "==") and i + 1 < len(ws):
+                return "if", "if (" + kosul(ws[:i + 1]) + ") " + deyim(ws[i + 1:])[1]
+        if ws[0] in S("return"):
+            return "return", "return " + parca(kel(ws[1:]), ["tek-nesne", "tek-degisken"], tablo, iz) + ";"
+        if ws == S("break")[:1] or (len(ws) == 1 and ws[0] in S("break")):
+            return "break", "break;"
+        return "deyim", parca(kel(ws), ["cagri", "atama"], tablo, iz)
+
+    try:
+        cikti = []
+        for ws in bol(t.split(), [","] + S(";")):
+            if not ws:
+                continue
+            tur, c = deyim(ws)
+            if tur == "else":
+                if not cikti or not cikti[-1].startswith("if "):
+                    raise Bilinmeyen(" ".join(ws))
+                cikti[-1] += " else " + c
+            else:
+                cikti.append(c)
+        return {"c": " ".join(cikti) or None, "bilinmeyen": None, "eslesmeler": iz}
+    except Bilinmeyen as b:
+        return {"c": None, "bilinmeyen": str(b), "eslesmeler": iz}
