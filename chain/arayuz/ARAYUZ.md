@@ -186,3 +186,9 @@ bilge: görevi anladı; tanımladı; bildiği iş, uygular
 Bağlanmayan: model, cevabını bu zincirle kendisi kurmuyor. Modelin cevabı hâlâ arşivdeki sabit metin ya da bir
 becerinin sonucudur; "kurulan" yalnız iletiyi geri kurar. Modelin yeni tümce kurması için hangi parçaların
 seçileceğini söyleyen bir kural gerekir; 9 sayfada yok.
+
+Ölçüm (23 Aralık 2026; MEB tümcelerinden her dokuzuncusu, 198 tümce, arayüzün `kurulan` yuvasıyla): 63 tümce
+kuruldu, 61'i iletiyle harfi harfine aynı. 109 tümce `cok-bicim` ile durdu (bir söz için birden çok yazılış çıktı,
+seçilmedi), 26 tümce `secim-yok` ile durdu (kökü belirsiz ya da bilinmeyen söz). Aynı çıkmayan iki tümce:
+"Ay’ın" → "ayın" (özel ad yerine cins ad kuruldu) ve "Hristiyanlık" → "Hristiyan'lık" (özel ada gelen yapım eki
+kesme imiyle ayrıldı; yazım kuralı çekim eki ile yapım ekini ayırmıyor).
