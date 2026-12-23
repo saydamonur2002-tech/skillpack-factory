@@ -16,14 +16,21 @@ import re
 
 from .dil_adim import cekim_plani_tr, rol_atama, tumce_dizme
 
-PARCA = re.compile(r"\s*(==|!=|<=|>=|\+\+|--|&&|\|\||[^\W\d]\w*|\d+|[;(){}\[\]=!,<>+\-*/])")
+PARCA = re.compile(r"\s*(==|!=|<=|>=|\+\+|--|&&|\|\||[^\W\d]\w*|\d+|[;(){}\[\]=!,<>+\-*/^])")
 YAPI = ("if", "else", "while", "for", "return", "break")
 KARSILASTIRMA = ("==", "!=", "<", ">", "<=", ">=")
-ISLEM = ("+", "-", "*", "/")
+ISLEM = ("+", "-", "*", "/", "^")
+
 
 
 class Tanimsiz(Exception):
     pass
+
+
+class _Soz(dict):
+    """Sembolün sözü ustanın tablosunda yoksa çeviri yoktur (bilmiyorum); söz uydurulmaz."""
+    def __missing__(self, k):
+        raise Tanimsiz()
 
 
 def ayristir(metin):
@@ -37,6 +44,8 @@ def ayristir(metin):
         i = m.end()
     if not any(x in p for x in (";", "(", "=")):
         return None
+    if p[-1] not in (";", "}"):   # son deyimde ";" zorunlu değil (kısıt kaldırıldı, 23 Ara 2026)
+        p.append(";")
     konum = [0]
 
     def bak():
@@ -333,7 +342,7 @@ def loki(deyimler, tablo, oyun, anlam, nesne, dil="tr"):
     if not dolu:
         return None
     yaz = lambda ds: cevir(ds, tablo, oyun, anlam, nesne, dil, secenek=True)
-    soz = {k: v[dil] for k, v in tablo["semboller"].items()}
+    soz = _Soz({k: v[dil] for k, v in tablo["semboller"].items()})
     return {"basit": yaz(dolu[0]), "zor": yaz(dolu[-1]),
             "eksik": [(yaz([{"tur": "if", "kosul": k, "govde": {"tur": "{}", "ic": []}}]) or "bilmiyorum") + ", " + soz["else"]
                       + " bilmiyorum" for k in eksik]}
@@ -342,7 +351,7 @@ def loki(deyimler, tablo, oyun, anlam, nesne, dil="tr"):
 def cevir(deyimler, tablo, oyun, anlam, nesne, dil="tr", secenek=False):
     """Deyim listesi -> tümce ya da None. tablo: kod-bag.json; oyun, anlam, nesne: yuvaların paket çıktıları.
     secenek=True: eylem bildirilmez; çağrı mastarla yazılır, deyimler tek tümcede bağlanır (loki)."""
-    soz = {k: v[dil] for k, v in tablo["semboller"].items()}
+    soz = _Soz({k: v[dil] for k, v in tablo["semboller"].items()})
     kavram = {o["sozcuk"]: o for o in oyun.get("oyun") or []}
 
     def cagri(d):

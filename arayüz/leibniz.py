@@ -89,8 +89,6 @@ def kume_adaylari(sozcuk, tablo, dil="tr"):
     kök, sonra en çok ek). Rolü farklı adaylar ayrı ayrı döner; hangisinin geçerli olduğuna kod parçası eşleşmesi
     karar verir (birim yayılım), birden çok kalırsa çelişki. Köprüsü olmayan kümedeki sözcük rol almaz."""
     dizin = kumeler(dil)
-    if any(c not in kok_bulma.TR_HARF for c in sozcuk) or kok_bulma.son_unlu(sozcuk) is None:
-        return [], []
     zincir, ekk = gramer(dil), ek_kumesi(dil)   # ek sırası hafızadaki gramerden; ek adları ek kümesinden
     cozum = kok_bulma.cozumle(sozcuk, zincir, lambda k, t: (k, t) in dizin)
     rol, rolsuz = {}, []
@@ -145,6 +143,8 @@ def kelime(sozcuk, oyun, anlam, tablo, soz):
         return {"sozcuk": sozcuk, "ozellik": oz, "sayi": tablo["ozellikler"][oz], "ad": ad, "kaynak": kaynak}
     if sozcuk in soz and soz[sozcuk] in tablo["semboller"]:
         return k(tablo["semboller"][soz[sozcuk]][0], soz[sozcuk], "tablo")
+    if sozcuk in tablo["semboller"]:   # sembolün kendisi (tablo iki yönlü okunur; kısıt kaldırıldı, 23 Ara 2026)
+        return k(tablo["semboller"][sozcuk][0], sozcuk, "sembol")
     if sozcuk.isdigit():
         return k(tablo["kelime_kurallari"]["rakam"], sozcuk, "rakam")
     if len(sozcuk) == 1 and sozcuk.isalpha():
