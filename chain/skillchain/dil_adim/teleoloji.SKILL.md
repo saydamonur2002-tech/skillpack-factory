@@ -5,3 +5,6 @@ Ve gaybı bildiği gerçeği
 
 Basit=>tanrı var gaybı bilir.
 Zor=>o bilir ...
+
+O bilir=> x= 1 
+Tanrı var ve gaybı bilir.  × küçüktür 1

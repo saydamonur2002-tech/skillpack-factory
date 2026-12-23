@@ -134,7 +134,14 @@ def tumce(tur, kural=None):
     semboller sunucu/kod-bag.json tablosundan, sözcükler oyun, anlam ve nesne yuvalarının aynı turdaki çıktısından.
     İleti sembolik dil değilse tümce yoktur (None). Arayüz işi yapmaz: kurulan tümce yalnız yazıdır."""
     kural = kural or json.loads(AKTARMA.read_text(encoding="utf-8"))
-    if not tur.get("kod") or tur.get("dil", "tr") != "tr":
+    if tur.get("dil", "tr") != "tr":
+        return None
+    # Ustanın tanımı (kod-bag.json "tanimlar"): sembolik ileti tabloda varsa karşılığı ustanın sözüdür, olduğu gibi.
+    tanim = json.loads(KOD_BAG.read_text(encoding="utf-8")).get("tanimlar", {})
+    anahtar = "".join((tur.get("metin") or "").split()).rstrip(";").lower()
+    if anahtar and not anahtar.startswith("_") and anahtar in tanim:
+        return tanim[anahtar]
+    if not tur.get("kod"):
         return None
     pc = {y["ad"]: ((tur["yuvalar"].get(y["cikti"]) or {}).get("paket_ciktisi") or {}) for y in kural["eslestirme"]["yuvalar"]}
     return kod_dil.cevir(tur["kod"], json.loads(KOD_BAG.read_text(encoding="utf-8")), pc.get("oyun", {}),
@@ -162,7 +169,7 @@ def goster(tur, kural=None):
         metinler += [ad + ": " + "; ".join(d if d is not None else "bilmiyorum" for d in parca)
                      for ad, parca in degerler.items()]
         # Sembolik dilin çevirisi paragraf metnidir (deyimler sırayla, tablonun bağlarıyla bağlı tümceler).
-        metinler.append(("paragraf: " if tur.get("kod") else "tümce: ") + (kurulan or "bilmiyorum"))
+        metinler.append(("paragraf: " if tur.get("kod") or kurulan else "tümce: ") + (kurulan or "bilmiyorum"))
         # Metinlerin uygulaması (usta, 23 Ara 2026: "Metni uygulat"). Hangi tümcenin neye bağlandığı Claude'un okumasıdır.
         # Bilge (dil_adim/bilge.SKILL.md): "görevi anlamak tanımlamak ve dogru ise uygulamaktır"; "Dogruluk bildiğin işi
         # yapmak ve ögrenmektir". anlamak: ileti sembolik dil olarak ayrıştı; tanımlamak: paragraf kuruldu; doğru: bilinen
