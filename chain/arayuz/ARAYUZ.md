@@ -266,3 +266,18 @@ vektör-beceri", "Dört vektör dil kümesine ve modele bağlandı") artık geç
 Sonuç: modelin iş ve konu ayrımı dört vektörden gelmez; `kopru.is_ve_konu` ile dilbilgisinden yapılır (eylem = iş,
 öteki sözler = konu; S2 "Soru ⇒ Gramer", Claude'un okuması). Türü belirsiz sözü durduran denetim de vektörlerle
 birlikte gitti: "Kendi tasarımını anlat" yine konu dışı bir tümce yazar.
+
+**Dört vektörün kuralı ustanın tümcesidir** (usta: "Cümlemi oldugu gibi kural yap.faxlası deil."). Her vektör yalnız
+ustanın 19 Aralık tümcesinde açıkça yazanı uygular; bilgi yalnız bu dalın dil kümesindendir (kök, tür, ekler), tablo
+ya da adlandırma yoktur, adaylar arasında seçim yapılmaz (`arayuz/dort.py`):
+
+- Wittgenstein "kavram tümceye göre ayrı işleve yönelir": her kavramın bu tümcedeki işlevi = türü ve ekleri.
+- Weisgerber "baglama (gramere) göre değişir", "evrensel bir orm yoktur": kavramın anlamı = tümcedeki bağlamı
+  (öteki kavramlar, sırayla); sabit anlam tablosu yok.
+- Heidegger "sual hangi nesneyi istiyorsa o verilier": dil kümesinin nesne (belirtme) hâli verdiği söz;
+  "karsıt olarak aktarılan komut geri yansıtılır": olumsuz kurulan emir geri verilir.
+- Ponty: hangi kavramın öznel, olumlu ya da olumsuz olduğu dil kümesinde yazmadığı için "bilmiyorum".
+
+Tümcelerde yazıp uygulanamayan (nasıl yapılacağı tümcede yok): "terim basit örnekler ile aktarılır", "aktarılan işi
+oyunlastırır", "diger dillere göre degişkenlik", "saglık önerisi sunulur", "karsıt öneri sunulur". Modelin iş ve
+konu ayrımı dört vektörden beslenmez.

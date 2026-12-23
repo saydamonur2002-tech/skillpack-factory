@@ -19,20 +19,20 @@ class Gosterim(unittest.TestCase):
     def tearDown(self):
         kopru.DORT_SATIR = True
 
-    def test_dort_vektor_kuralsiz(self):      # usta: "Şimdi=>4 beceride ki bütün kural /varsayımları kaldır."
+    def test_dort_vektorun_kurali_ustanin_tumcesidir(self):      # usta: "Cümlemi oldugu gibi kural yap.faxlası deil."
         kopru.DORT_SATIR = True
-        g = kopru.goster(kopru.yuvalar("Dosyayı sil."))
-        self.assertEqual(g["satirlar"][7:11], ["Wittgenstein (yapı, dil oyunu): bilmiyorum (kural-yok)",
-                                               "Weisgerber (anlam, yön): bilmiyorum (kural-yok)",
-                                               "Heidegger (istenen nesne): bilmiyorum (kural-yok)",
-                                               "Ponty (öznel durum, öneri): bilmiyorum (kural-yok)"])
-        for y in kopru.dort.YUVALAR:      # her vektörde yalnız ustanın sözü kalır
-            v = g["dort"][y["etiket"]]
-            self.assertEqual(set(v), {"durum", "neden", "kural"})
-            self.assertTrue(v["kural"].startswith(y["etiket"].split()[0].lower() + "=>"))
-        import os
+        g = kopru.goster(kopru.yuvalar("Kant'ı anlat"))
+        self.assertEqual([s for s in g["satirlar"] if s.split(" (")[0] in ("Wittgenstein", "Weisgerber", "Heidegger", "Ponty")], [
+            "Wittgenstein (yapı, dil oyunu): kant = N:prop acc | N:prop p3s; anlat = V imp 2s",      # kavramın işlevi
+            "Weisgerber (anlam, yön): kant ← anlat; anlat ← kant",                                    # bağlam
+            "Heidegger (istenen nesne): istenen nesne: Kant'ı",
+            "Ponty (öznel durum, öneri): bilmiyorum (oznel-kavram-bilgisi-yok)"])
+        for y in kopru.dort.YUVALAR:      # her vektör ustanın tümcesini kural olarak taşır
+            self.assertTrue(g["dort"][y["etiket"]]["kural"].startswith(y["etiket"].split()[0].lower() + "=>"))
+        d = kopru.yuvalar("Dosyayı silme.")["dort"]            # seçim yok: "silme" dil kümesinde ad olarak okunur
+        self.assertEqual(d["nesne"]["nesne"], [{"sozcuk": "Dosyayı", "kavram": "dosya"}])
+        self.assertEqual(kopru.yuvalar("xyzq wvvq")["dort"]["oyun"]["neden"], "kavram-yok")
         self.assertEqual(sorted(n for n in dir(kopru.dort) if not n.startswith("_")), ["YUVALAR", "vektorler", "yazi"])
-        self.assertFalse(os.path.exists(os.path.join(os.path.dirname(kopru.__file__), "..", "dil", "katalog")))
 
     def test_ilk_satir_iletidir_dort_yuva_ve_bilge_sirayla(self):
         s = satirlar("Konuşmasında sınıflandırma yapabilme")

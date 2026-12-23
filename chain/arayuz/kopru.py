@@ -95,7 +95,7 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None, net=False):
     # verilen datadır; verilmediyse ve net açıksa netten çekilir (S4); o da yoksa boştur (hafızada arşiv kalır).
     # S8 "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri": ustanın filozof adlarıyla tanımladığı dört beceri. Kuralları ve
     # varsayımları ustanın sözüyle kaldırıldı (arayuz/dort.py); sonuç vermezler, iş ve konu onlardan çıkmaz.
-    dort_vektor = dort.vektorler(mesaj)
+    dort_vektor = dort.vektorler(mesaj, sozler)
     uretilen = None
     ayrim = is_ve_konu(sozler)
     if ayrim and not (model and model["durum"] == "gecti") and not model_durumu(model)["tanimladi"]:
