@@ -1,4 +1,5 @@
 """Dil arayüzü: ileti önce genel katmandan geçer, sonra dört yuvanın etiketi eşleştiriciye sorulur; sonucu arayüz gösterir."""
+import datetime
 import json
 import threading
 import time
@@ -103,7 +104,12 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
         adimlar = [{"sira": 1, "ad": "genel", "kaynaklar": []}]
         adimlar += [{"sira": n, "ad": yv["ad"], "kaynaklar": ["genel"]} for n, yv in enumerate(e["yuvalar"], 2)]
         tur = {"genel": genel, "metin": metin, "yuvalar": {yv["cikti"]: sonuc[yv["cikti"]] for yv in e["yuvalar"]},
-               "dil": dil, "adimlar": adimlar, "kod": kod, "ogrenilen": ogrenilen_oku(y.hafiza_klasoru)}
+               "dil": dil, "adimlar": adimlar, "kod": kod, "ogrenilen": ogrenilen_oku(y.hafiza_klasoru),
+               "data": {"tarih": datetime.date.today().isoformat()}}   # data: cihazın tarihi, turun kaydında
+        _pc = {yv["ad"]: ((tur["yuvalar"].get(yv["cikti"]) or {}).get("paket_ciktisi") or {}) for yv in e["yuvalar"]}
+        if not kod and data_cevap(tur, _pc) and tumce(tur, kural) == data_cevap(tur, _pc):   # kullanılan data hafıza klasörüne de yazılır (dil-data.kayit)
+            with open(Path(y.hafiza_klasoru) / DATA_KAYIT, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"ileti": metin, "data": tur["data"], "cevap": tumce(tur, kural)}, ensure_ascii=False) + "\n")
         # Öğrenme (usta, 23 Ara 2026: "Öğrenmeyi ekle"): iletinin paragrafı kurulduysa işleri kayda girer; bu turun
         # cevabı tur başındaki kayda (tur["ogrenilen"]) göre verilir, yani iş ikinci görüşte bilinir.
         if kod and tumce(tur, kural):
@@ -114,6 +120,24 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
 
 
 OGRENME = "dil-ogrenme.kayit"
+DATA = Path(__file__).resolve().parent.parent / "sunucu" / "dil-data.json"
+DATA_KAYIT = "dil-data.kayit"
+
+
+def data_cevap(tur, pc):
+    """Soruya data ile cevap (usta, isleyis.SKILL.md sayfa 2: "Soru ⇒ Gramer. Cevap şekli ⇒ Data aktarılır").
+    Soruyu yuvalar tanır, söyleniş değil: oyun yuvası tur "soru" ve sorulan konunun kavramını, anlam yuvası yönün
+    alanını verir; üçü sunucu/dil-data.json'daki bir kalıba uyarsa kalıbın X yeri datayla dolar. Data turun
+    kaydındadır (tur["data"], yuvalar() cihazın tarihini oraya yazar); kayıtta data yoksa cevap yoktur (None)."""
+    oyun, anlam = pc.get("oyun", {}), pc.get("anlam", {})
+    konu = [o.get("kavram") for o in oyun.get("oyun", []) if o.get("islev") == "sorulan-konu"]
+    tablo = json.loads(DATA.read_text(encoding="utf-8"))
+    for k in tablo["kaliplar"]:
+        if oyun.get("tur") == k["tur"] and k["sorulan_konu"] in konu and k["alan"] in (anlam.get("yon") or {}).get("alanlar", []):
+            tarih = (tur.get("data") or {}).get("tarih")
+            if k["data"] == "cihaz-tarihi-gun" and tarih:
+                return k["kalip"].replace("{x}", tablo["gunler"][datetime.date.fromisoformat(tarih).weekday()])
+    return None
 
 
 def ogrenilen_oku(hafiza):
@@ -141,9 +165,9 @@ def tumce(tur, kural=None):
     anahtar = "".join((tur.get("metin") or "").split()).rstrip(";").lower()
     if anahtar and not anahtar.startswith("_") and anahtar in tanim:
         return tanim[anahtar]
-    if not tur.get("kod"):
-        return None
     pc = {y["ad"]: ((tur["yuvalar"].get(y["cikti"]) or {}).get("paket_ciktisi") or {}) for y in kural["eslestirme"]["yuvalar"]}
+    if not tur.get("kod"):
+        return data_cevap(tur, pc)
     return kod_dil.cevir(tur["kod"], json.loads(KOD_BAG.read_text(encoding="utf-8")), pc.get("oyun", {}),
                          pc.get("anlam", {}), pc.get("nesne", {}), tur.get("dil", "tr"))
 
@@ -169,7 +193,8 @@ def goster(tur, kural=None):
         metinler += [ad + ": " + "; ".join(d if d is not None else "bilmiyorum" for d in parca)
                      for ad, parca in degerler.items()]
         # Sembolik dilin çevirisi paragraf metnidir (deyimler sırayla, tablonun bağlarıyla bağlı tümceler).
-        metinler.append(("paragraf: " if tur.get("kod") or kurulan else "tümce: ") + (kurulan or "bilmiyorum"))
+        tanimli = "".join((tur.get("metin") or "").split()).rstrip(";").lower() in json.loads(KOD_BAG.read_text(encoding="utf-8")).get("tanimlar", {})
+        metinler.append(("paragraf: " if tur.get("kod") or tanimli else "tümce: ") + (kurulan or "bilmiyorum"))
         # Metinlerin uygulaması (usta, 23 Ara 2026: "Metni uygulat"). Hangi tümcenin neye bağlandığı Claude'un okumasıdır.
         # Bilge (dil_adim/bilge.SKILL.md): "görevi anlamak tanımlamak ve dogru ise uygulamaktır"; "Dogruluk bildiğin işi
         # yapmak ve ögrenmektir". anlamak: ileti sembolik dil olarak ayrıştı; tanımlamak: paragraf kuruldu; doğru: bilinen
