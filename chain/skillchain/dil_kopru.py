@@ -115,7 +115,29 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
         # cevabı tur başındaki kayda (tur["ogrenilen"]) göre verilir, yani iş ikinci görüşte bilinir.
         if kod and tumce(tur, kural):
             ogren(y.hafiza_klasoru, tur["ogrenilen"], kod_dil.isler(kod))
-        tur["puan"] = puanla(y.hafiza_klasoru, tur, tumce(tur, kural))
+        # Erdem uygular (usta, 23 Ara 2026: "Erdem uygular"): seçilen yoldaki her iş, onu karşılayan paket katalogda
+        # varsa Runner üzerinden çalıştırılır ve gerçek çıktısı kayda girer; yoksa "bilmiyorum" (uygulanmış sayılmaz).
+        # Karşılama (Claude'un ölçüsü, onay bekliyor): eylemin adı paketin adının son parçasıdır. Yalnız genel katmanın
+        # paketi (dil-aktarma.json "genel": metni okur, hesaplar; dosya yazmaz, silmez, ağa çıkmaz) çalıştırılır; girdisi
+        # o kayıttaki girdi ve işin argümanlarıdır. Başka paket çalıştırılmaz.
+        # Puanda Erdem'in "bilmiyorum"u (seçemedi ya da uygulayamadı) da bilmiyorum sayılır.
+        tur["erdem"] = None
+        yol = kod_dil.erdem_yol(kod) if kod else None
+        if yol:
+            tur["erdem"] = []
+            for d in yol:
+                if d["tur"] != "cagri":
+                    continue
+                pk = paket if paket and d["islev"] == g["paket"].split("-")[-1] else None
+                if pk is None:
+                    tur["erdem"].append({"is": [d["islev"]] + list(d["arg"]), "durum": "bilmiyorum", "cikti": None})
+                    continue
+                ek, ey = y.cagir(pk, dict(g["girdi"], text=" ".join(d["arg"])), "erdem")
+                tamam = ek == 0 and ey.get("ok") is True
+                tur["erdem"].append({"is": [d["islev"]] + list(d["arg"]), "durum": "uygulandi" if tamam else "hata", "paket": pk["ad"],
+                                     "cikti": (ey.get("result") or {}).get(g["alan"]) if tamam else None})
+        erdem_bilmiyor = bool(kod) and (yol is None or any(i["durum"] == "bilmiyorum" for i in tur["erdem"] or []))
+        tur["puan"] = puanla(y.hafiza_klasoru, tur, tumce(tur, kural) and not erdem_bilmiyor)
         return tur
     finally:
         y.kapat()
@@ -280,6 +302,10 @@ def goster(tur, kural=None):
             sec = {k: s[len(k) + 2:].strip() for s in satir for k in ("Basit", "Zor") if s.startswith(k + "=>")}
             if len(sec) == 2:
                 metinler.append("loki: en basit: " + sec["Basit"] + "; en zor: " + sec["Zor"])
+    for i in tur.get("erdem") or []:   # Erdem'in uyguladığı işler: gerçek çıktı ya da "bilmiyorum"
+        metinler.append("erdem uygular: " + i["is"][0] + "(" + ", ".join(i["is"][1:]) + ") -> "
+                        + (repr(i["cikti"]) + " (paket: " + i["paket"] + ")" if i["durum"] == "uygulandi" else
+                           "bilmiyorum, karşılayan paket yok" if i["durum"] == "bilmiyorum" else "hata"))
     if tur.get("puan"):   # yapılan işin puanı: dil değil iş sayılır
         metinler.append("puan: iş " + str(tur["puan"]["is"]) + "; hata " + str(tur["puan"]["hata"])
                         + "; bilmiyorum " + str(tur["puan"]["bilmiyorum"]))
