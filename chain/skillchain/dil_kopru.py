@@ -1,12 +1,10 @@
 """Dil arayüzü: ileti önce genel katmandan geçer, sonra dört yuvanın etiketi eşleştiriciye sorulur; sonucu arayüz gösterir."""
 import json
-import os
 import threading
 import time
 from pathlib import Path
 
 from . import kod_dil, yurutucu
-from .dil_adim import baglam_surekliligi, bildirme_karsilik, cekim_plani_tr, rol_atama, soru_cevap, tumce_dizme
 
 SECIM = ["esle", "a", ["adaylar"], ["al", ["ad", "a"], "sira"]]
 YONERGE = ["degil", ["esit", ["deger"], None]]
@@ -59,8 +57,7 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
     katalog: arşivlerin ve dizin.json'un klasörü; python: işçi yorumlayıcısı; hafiza: küme hafızalarının kalıcı
     klasörü (küme başına bir dosya; turlar arasında silinmez, sonraki turun sıra çağrısı buradan okur).
     Dönüş: {"genel": kayıt, "metin": genel katmandan çıkan metin ya da None, "yuvalar": etiket -> kayıt,
-    "dil", "adimlar", "konusma"}. konusma: tur başındaki konuşma kaydı (konusma_oku); tur sonunda doğrulanmış
-    buyruk varsa kayda eklenir (konusma_yaz). adimlar turun kaydıdır: genel katman (sira 1, kaynağı yok) ve çalışan her yuva
+    "dil", "adimlar", "kod"}. kod: ileti sembolik dilse (C) ayrıştırılmış deyimler, değilse None. adimlar turun kaydıdır: genel katman (sira 1, kaynağı yok) ve çalışan her yuva
     (kaynağı genel katman, çünkü girdisi genel katmandan çıkan metindir). Kayıtta kanit alanı yoktur.
     Yuva kaydında basladi_ms, bitti_ms turun başından itibarendir. Sınırı aşan ileti IletiCokBuyuk verir."""
     kural = kural or json.loads(AKTARMA.read_text(encoding="utf-8"))
@@ -75,9 +72,8 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
         metin = (yanit.get("result") or {}).get(g["alan"]) if kod == 0 and yanit.get("ok") is True else None
         genel = {"durum": "gecti" if isinstance(metin, str) else "hata", "paket": g["paket"], "cikis": kod,
                  "basladi_ms": 0, "bitti_ms": round((time.monotonic() - t0) * 1000), "cagrilar": list(y.cagrilar)}
-        konusma = konusma_oku(y.hafiza_klasoru)
         if not isinstance(metin, str):   # genel katmandan geçmeyen ileti yuvalara verilmez
-            return {"genel": genel, "metin": None, "yuvalar": {}, "dil": dil, "adimlar": [], "konusma": konusma}
+            return {"genel": genel, "metin": None, "yuvalar": {}, "dil": dil, "adimlar": [], "kod": None}
         # Sembolik dil (C): ileti kod_dil dilbilgisine uyuyorsa yuvalara kodun adları verilir (argümanlar, sonra işlevler);
         # rolü sözdizimi verir, sözcükleri yuvalar.
         kod = kod_dil.ayristir(metin)
@@ -107,130 +103,22 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
         adimlar = [{"sira": 1, "ad": "genel", "kaynaklar": []}]
         adimlar += [{"sira": n, "ad": yv["ad"], "kaynaklar": ["genel"]} for n, yv in enumerate(e["yuvalar"], 2)]
         tur = {"genel": genel, "metin": metin, "yuvalar": {yv["cikti"]: sonuc[yv["cikti"]] for yv in e["yuvalar"]},
-               "dil": dil, "adimlar": adimlar, "konusma": konusma, "kod": kod}
-        if kod:   # kod çevirisi konuşma kaydına buyruk yazmaz
-            return tur
-        konusma_yaz(y.hafiza_klasoru, konusma, _kur(tur, kural)[1])
+               "dil": dil, "adimlar": adimlar, "kod": kod}
         return tur
     finally:
         y.kapat()
 
 
-PERSONA = "bilge"   # eski akışın planındaki varsayılan arketip (sohbet-plani.json "varsayilan_persona"); usta onayı yok
-
-
-KONUSMA = "dil-konusma.kayit"   # kalıcı hafıza klasöründe; küme hafızası (*.json) doğrulayıcıya gittiği için ayrı dosya
-
-
-def konusma_oku(hafiza):
-    """Konuşmanın kaydı: {"kayit": [{"eylem", "nesne"}], "baglam": None ya da {"nesne", "dogrulandi", "kok",
-    "ad_cekimi"}}. Dosya yoksa boş kayıt. Hafıza klasörü başına tek konuşma vardır."""
-    dosya = Path(hafiza) / KONUSMA
-    return json.loads(dosya.read_text(encoding="utf-8")) if dosya.exists() else {"kayit": [], "baglam": None}
-
-
-def konusma_yaz(hafiza, konusma, buyruk):
-    """Turun doğrulanmış buyruğunu (varsa) kayda ekler ve bağlamı o buyruğun nesnesi yapar. buyruk None ise yazmaz.
-    "Doğrulanmış" burada şudur: tümce kuruldu ve oyun, anlam, nesne yuvalarının üçü de doğrulayıcıdan geçti.
-    Kayıt buyruğun verildiğini gösterir, işin yapıldığını göstermez: arayüz işi yapmaz."""
-    if buyruk is None:
-        return
-    kayit = list(konusma["kayit"])
-    for e in buyruk["eylemler"]:
-        k = {"eylem": e, "nesne": buyruk["nesne"]["kavram"]}
-        if k not in kayit:
-            kayit.append(k)
-    yeni = {"kayit": kayit, "baglam": {"nesne": {a: buyruk["nesne"][a] for a in ("kavram", "sozcuk")}, "dogrulandi": True,
-                                       "kok": buyruk["kok"], "ad_cekimi": buyruk["ad_cekimi"]}}
-    hedef = Path(hafiza) / KONUSMA
-    gecici = hedef.with_suffix(".yeni")
-    gecici.write_text(json.dumps(yeni, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    os.chmod(gecici, 0o400)
-    os.replace(gecici, hedef)
-
-
 def tumce(tur, kural=None):
-    """Cevap tümcesi ya da None (bkz. _kur)."""
-    return _kur(tur, kural)[0]
-
-
-def _kur(tur, kural=None):
-    """Cevap tümcesini kurar. Dönüş: (tümce ya da None, kayda geçecek doğrulanmış buyruk ya da None).
-    Karar ve birleştirme arayüzdedir (dil_adim: baglam_surekliligi, rol_atama, soru_cevap, bildirme_karsilik,
-    cekim_plani_tr, tumce_dizme; betikler olduğu gibi). Sözcükler dört yuvanın aynı turdaki çıktısından seçilir:
-    oyun (selam, fiil_cekimi, ek_cozumleme), anlam (kokler), nesne (nesne, ad_cekimi), öznel (persona). Paket
-    yeniden çağrılmaz. Betiklerin sabit soru tümceleri kullanılmaz; adım "kesin" değilse tümce yoktur (None).
-    Önceki turun bağlamı ve soru_cevap'ın kaydı konuşma kaydından gelir (tur["konusma"]). Nesne önceki turdan
-    geliyorsa kökü ve çekim tablosu da kayıttan alınır (bu turun yuvaları o sözcüğü görmedi).
-    Bildirme ve ünlemde karşılık bildirme_karsilik adımındandır: öznel yuvanın önerisi varsa tümce odur.
-    Soruda ağaç soru_cevap adımından geçer; soru ekleri oyun yuvasının ilk iş sözcüğünün ek çözümlemesidir.
-    Persona işareti yalnız selamda kullanılır: buyruk, soru ve bildirmedeki işaret (ör. "peki", "evet")
-    iletide geçmeyen sabit sözcüktür, cevaba yazılmaz (kural 2 ve 28).
-    Arayüz işi yapmaz: kurulan tümce yalnız yazıdır."""
+    """Cevap tümcesi ya da None. Arayüzün tek tümce işi sembolik dili (C) gündelik dile çevirmektir (kod_dil):
+    semboller sunucu/kod-bag.json tablosundan, sözcükler oyun, anlam ve nesne yuvalarının aynı turdaki çıktısından.
+    İleti sembolik dil değilse tümce yoktur (None). Arayüz işi yapmaz: kurulan tümce yalnız yazıdır."""
     kural = kural or json.loads(AKTARMA.read_text(encoding="utf-8"))
-    dil = tur.get("dil", "tr")
-    if dil != "tr":
-        return None, None
-    if tur.get("kod"):   # sembolik dil -> gündelik dil (kod_dil); semboller kod-bag.json tablosundan
-        pc = {y["ad"]: ((tur["yuvalar"].get(y["cikti"]) or {}).get("paket_ciktisi") or {}) for y in kural["eslestirme"]["yuvalar"]}
-        return kod_dil.cevir(tur["kod"], json.loads(KOD_BAG.read_text(encoding="utf-8")), pc.get("oyun", {}),
-                             pc.get("anlam", {}), pc.get("nesne", {}), dil), None
-    c, gecti = {}, {}
-    for y in kural["eslestirme"]["yuvalar"]:
-        k = tur["yuvalar"].get(y["cikti"]) or {}
-        c[y["ad"]] = (k.get("paket_ciktisi") or {}) if k.get("durum") in ("gecti", "bilmiyorum") else {}
-        gecti[y["ad"]] = k.get("durum") == "gecti"
-    oyun, anlam, nesne = c.get("oyun", {}), c.get("anlam", {}), c.get("nesne", {})
-    persona = (c.get("öznel", {}).get("persona") or {}).get(PERSONA) or {}
-    konusma = tur.get("konusma") or {"kayit": [], "baglam": None}
-    if (oyun.get("selam") or {}).get("selam"):
-        isaret = (persona.get("selam") or {}).get("isaret")
-        if not isaret:
-            return None, None
-        return tumce_dizme.islev_cagri({"dil": dil, "ogeler": [{"rol": "selam", "sozcuk": isaret}]}).get("tumce"), None
-    if oyun.get("tur") in ("bildirme", "unlem"):
-        return bildirme_karsilik.islev_cagri({"oznel": c.get("öznel", {})})["tumce"], None
-    n, onceki = nesne.get("nesne"), konusma["baglam"]
-    if "oyun" not in oyun or (n is not None and "kavram" not in n):   # ilişki türü nesnede kavram yok (betik satır 21)
-        return None, None
-    sure = baglam_surekliligi.islev_cagri({"dil": dil, "nesne": n, "baglam": onceki and {
-        "nesne": onceki["nesne"], "dogrulandi": onceki["dogrulandi"]}})
-    if sure["durum"] != "kesin":
-        return None, None
-    kokler, ad_tablo = dict(anlam.get("kokler") or {}), dict(nesne.get("ad_cekimi") or {})
-    if sure["kaynak"] == "onceki-tur":
-        kokler[sure["nesne"]["sozcuk"]] = onceki["kok"]
-        ad_tablo[onceki["kok"]] = onceki["ad_cekimi"]
-    rol = rol_atama.islev_cagri({"dil": dil, "oyun": oyun["oyun"], "tur": oyun.get("tur"), "nesne": sure["nesne"],
-                                 "kokler": kokler})
-    if rol["durum"] != "kesin":
-        return None, None
-    agac = rol["agac"]
-    if oyun.get("tur") == "soru":
-        isler = [o["sozcuk"] for o in oyun["oyun"] if o["islev"].endswith("-is")]
-        ek = ((oyun.get("ek_cozumleme") or {}).get(isler[0]) or {}).get("ekler") or [] if isler else []
-        agac = soru_cevap.islev_cagri({"agac": agac, "soru_ekleri": [{"ad": x["ad"], "ek": x["ek"]} for x in ek],
-                                       "kayit": konusma["kayit"]})["agac"]
-    if agac["kip"] is None:
-        return None, None
-    ogeler = []
-    for cagri in cekim_plani_tr.islev_cagri({"agac": agac})["cagrilar"]:
-        g = cagri["girdi"]
-        if cagri["alan"] == "cekim":
-            s = (((oyun.get("fiil_cekimi") or {}).get(g["fiil"]) or {}).get(g["zaman"]) or {}).get(g["kisi"], {}) \
-                .get("olumsuz" if g["olumsuz"] else "olumlu")
-        else:
-            s = (ad_tablo.get(g["kok"]) or {}).get("+".join(g["ekler"]) or "yalin")
-        if not s:
-            return None, None
-        ogeler.append({"rol": cagri["rol"], "sozcuk": s})
-    kurulan = tumce_dizme.islev_cagri({"dil": dil, "ogeler": ogeler}).get("tumce")
-    buyruk = None
-    if kurulan and oyun.get("tur") == "emir" and gecti.get("oyun") and gecti.get("anlam") and gecti.get("nesne"):
-        kok = rol["agac"]["nesne"]["kok"]
-        buyruk = {"eylemler": [e["kavram"] for e in rol["agac"]["eylemler"]], "nesne": sure["nesne"], "kok": kok,
-                  "ad_cekimi": ad_tablo.get(kok) or {}}
-    return kurulan, buyruk
+    if not tur.get("kod") or tur.get("dil", "tr") != "tr":
+        return None
+    pc = {y["ad"]: ((tur["yuvalar"].get(y["cikti"]) or {}).get("paket_ciktisi") or {}) for y in kural["eslestirme"]["yuvalar"]}
+    return kod_dil.cevir(tur["kod"], json.loads(KOD_BAG.read_text(encoding="utf-8")), pc.get("oyun", {}),
+                         pc.get("anlam", {}), pc.get("nesne", {}), tur.get("dil", "tr"))
 
 
 def goster(tur, kural=None):
