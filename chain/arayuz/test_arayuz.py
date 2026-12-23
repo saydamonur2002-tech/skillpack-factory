@@ -48,8 +48,8 @@ class Gosterim(unittest.TestCase):
         self.assertEqual(kopru.ulak_is_ve_konu(tur["dort"], tur["sozler"]), (["anlat"], ["Kant'ı"]))   # Q: Ulak seçer
         g = kopru.goster(tur)
         self.assertEqual(g["tumce"], "Kant bir filozoftur. Öğrenciler Kant'ı okur.")     # özne, nesne; durum bildirir
-        self.assertIn("6 kuruldu, 2 tümceyi Ulak seçti", g["ulak"])
-        self.assertIn("Ulak Heidegger yönergesiyle 2, Weisgerber yönergesiyle 2 tümceyi almadı",
+        self.assertIn("5 kuruldu, 2 tümceyi Ulak seçti", g["ulak"])        # "Kant'ı anlat." kurulamaz (iki yazılış)
+        self.assertIn("Ulak Heidegger yönergesiyle 2, Weisgerber yönergesiyle 1 tümceyi almadı",
                       [s for s in g["satirlar"] if s.startswith("ulak adım")][0])
         tur = kopru.yuvalar("Kant'ı anlat", data={"kaynak": "Kant'a göre bilgi deneyden doğar."})
         self.assertEqual(kopru.goster(tur)["ulak"], "bilmiyorum (ulak-secmedi: 1 tümce kuruldu; Ulak Heidegger "
