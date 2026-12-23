@@ -5,7 +5,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import yurutucu
+from . import kod_dil, yurutucu
 from .dil_adim import baglam_surekliligi, bildirme_karsilik, cekim_plani_tr, rol_atama, soru_cevap, tumce_dizme
 
 SECIM = ["esle", "a", ["adaylar"], ["al", ["ad", "a"], "sira"]]
@@ -78,7 +78,11 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
         konusma = konusma_oku(y.hafiza_klasoru)
         if not isinstance(metin, str):   # genel katmandan geçmeyen ileti yuvalara verilmez
             return {"genel": genel, "metin": None, "yuvalar": {}, "dil": dil, "adimlar": [], "konusma": konusma}
-        girdi = {alan: (dil if kaynak == "dil" else metin) for alan, kaynak in e["girdi"].items()}
+        # Sembolik dil (C): ileti kod_dil dilbilgisine uyuyorsa yuvalara kodun adları verilir (argümanlar, sonra işlevler);
+        # rolü sözdizimi verir, sözcükleri yuvalar.
+        kod = kod_dil.ayristir(metin)
+        yuva_metni = " ".join(kod_dil.adlar(kod)) if kod else metin
+        girdi = {alan: (dil if kaynak == "dil" else yuva_metni) for alan, kaynak in e["girdi"].items()}
         sonuc, isler = {}, []
 
         def kos(yv):
@@ -103,7 +107,9 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
         adimlar = [{"sira": 1, "ad": "genel", "kaynaklar": []}]
         adimlar += [{"sira": n, "ad": yv["ad"], "kaynaklar": ["genel"]} for n, yv in enumerate(e["yuvalar"], 2)]
         tur = {"genel": genel, "metin": metin, "yuvalar": {yv["cikti"]: sonuc[yv["cikti"]] for yv in e["yuvalar"]},
-               "dil": dil, "adimlar": adimlar, "konusma": konusma}
+               "dil": dil, "adimlar": adimlar, "konusma": konusma, "kod": kod}
+        if kod:   # kod çevirisi konuşma kaydına buyruk yazmaz
+            return tur
         konusma_yaz(y.hafiza_klasoru, konusma, _kur(tur, kural)[1])
         return tur
     finally:
@@ -165,6 +171,10 @@ def _kur(tur, kural=None):
     dil = tur.get("dil", "tr")
     if dil != "tr":
         return None, None
+    if tur.get("kod"):   # sembolik dil -> gündelik dil (kod_dil); semboller kod-bag.json tablosundan
+        pc = {y["ad"]: ((tur["yuvalar"].get(y["cikti"]) or {}).get("paket_ciktisi") or {}) for y in kural["eslestirme"]["yuvalar"]}
+        return kod_dil.cevir(tur["kod"], json.loads(KOD_BAG.read_text(encoding="utf-8")), pc.get("oyun", {}),
+                             pc.get("anlam", {}), pc.get("nesne", {}), dil), None
     c, gecti = {}, {}
     for y in kural["eslestirme"]["yuvalar"]:
         k = tur["yuvalar"].get(y["cikti"]) or {}
