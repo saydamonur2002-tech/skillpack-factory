@@ -11,10 +11,16 @@ Tanınmayan yapı ya da hafızada olmayan sözcük: None (cevapta "bilmiyorum").
 KOD (Claude'un yazdığı, ustanın kuralı değil; onay bekliyor): ayrıştırıcının kabul ettiği yapılar; işlenenin
 sembol sözünden önce yazılması ("x 5 olur", "a b eşitse", "x değil"); işlem sözünün iki işlenen arasına
 yazılması ("y artı 1"); "…" yer tutucusuna koşulun (for'da üç parçanın virgülle) konması;
-kip (rol_atama KIP "emir": 1. tekil, şimdiki)."""
+kip (rol_atama KIP "emir": 1. tekil, şimdiki).
+
+Persona (kullanıcı, 23 Ara 2026: "jung persona=>insan davranısları bir oyundur.rol tanımıdır.sübjektif kavramlae
+örüntüsel bir hştap halidir"): rol sembolik dilde tanımlanır: "persona = <arketip>;". Bu deyim tümceye çevrilmez;
+arketipin şeması (dil_adim/persona: hitap ve söylem işareti) çevirinin başına işaret olarak girer. Tanım yoksa
+işaret yoktur; arketip şemada yoksa çeviri yoktur (None). KOD (Claude'un, onay bekliyor): rolün atama deyimiyle
+tanımlanması; çevirinin buyruk (emir) yuvasının işaretini alması; işaretin çevirinin yalnız başına konması."""
 import re
 
-from .dil_adim import cekim_plani_tr, rol_atama, tumce_dizme
+from .dil_adim import cekim_plani_tr, persona, rol_atama, tumce_dizme
 
 PARCA = re.compile(r"\s*(==|!=|<=|>=|\+\+|--|&&|\|\||[^\W\d]\w*|\d+|[;(){}\[\]=!,<>+\-*/])")
 YAPI = ("if", "else", "while", "for", "return", "break")
@@ -168,7 +174,7 @@ def adlar(deyimler):
         if isinstance(d, list):
             for x in d:
                 gez(x)
-        elif isinstance(d, dict):
+        elif isinstance(d, dict) and not _rol(d):
             if d.get("tur") == "cagri":
                 islev.append(d["islev"])
                 ad.extend(d["arg"])
@@ -180,6 +186,21 @@ def adlar(deyimler):
                         gez(v)
     gez(deyimler)
     return [x for x in dict.fromkeys(ad + islev) if not x.isdigit()]
+
+
+def _rol(d):
+    return d.get("tur") == "=" and d["sol"] == {"tur": "ad", "ad": "persona"} and d["sag"].get("tur") == "ad"
+
+
+def rol(deyimler, dil="tr"):
+    """Koddaki rol tanımı: None (tanım yok), {"durum": "bilmiyorum", "arketip"} (şemada yok) ya da persona
+    adımının çıktısı (arketip, istek, hitap, isaret; işaret buyruk yuvasınındır). Son tanım geçerlidir."""
+    tanim = [d["sag"]["ad"] for d in deyimler if _rol(d)]
+    if not tanim:
+        return None
+    if tanim[-1] not in persona.SEMA:
+        return {"durum": "bilmiyorum", "arketip": tanim[-1]}
+    return persona.islev_cagri({"dil": dil, "arketip": tanim[-1], "yuva": "emir"})
 
 
 def _kucult(s):
@@ -258,8 +279,13 @@ def cevir(deyimler, tablo, oyun, anlam, nesne, dil="tr"):
     def dizi(ds):
         return (". " + soz[";"] + " ").join(deyim(x) for x in ds)
 
+    r = rol(deyimler, dil)
+    if r is not None and r["durum"] != "kesin":
+        return None
     try:
-        s = dizi(deyimler)
+        s = dizi([d for d in deyimler if not _rol(d)])
     except Tanimsiz:
         return None
+    if r is not None and s:
+        s = r["isaret"] + ", " + s
     return ". ".join(x[0].upper() + x[1:] if x[0] not in "iı" else {"i": "İ", "ı": "I"}[x[0]] + x[1:] for x in s.split(". ")) + "." if s else None

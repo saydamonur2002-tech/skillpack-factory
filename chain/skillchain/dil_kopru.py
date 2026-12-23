@@ -141,6 +141,9 @@ def goster(tur, kural=None):
     if kurulan or any(d is not None for parca in degerler.values() for d in parca):
         metinler += [ad + ": " + "; ".join(d if d is not None else "bilmiyorum" for d in parca)
                      for ad, parca in degerler.items()]
+        r = kod_dil.rol(tur["kod"], tur.get("dil", "tr")) if tur.get("kod") else None
+        if r is not None:   # rol tanımı (persona): arketip; hitap
+            metinler.append("persona: " + r["arketip"] + "; " + (r.get("hitap") or "bilmiyorum"))
         metinler.append("tümce: " + (kurulan or "bilmiyorum"))
     else:
         metinler.append("bilmiyorum")
