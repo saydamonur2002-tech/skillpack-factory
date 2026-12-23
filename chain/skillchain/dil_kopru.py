@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 from . import yurutucu
+from .dil_adim import cekim_plani_tr, rol_atama, tumce_dizme
 
 SECIM = ["esle", "a", ["adaylar"], ["al", ["ad", "a"], "sira"]]
 YONERGE = ["degil", ["esit", ["deger"], None]]
@@ -104,30 +105,83 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
         y.kapat()
 
 
+PERSONA = "bilge"   # eski akışın planındaki varsayılan arketip (sohbet-plani.json "varsayilan_persona"); usta onayı yok
+
+
+def tumce(tur, kural=None):
+    """Cevap tümcesini kurar ya da None verir. Karar ve birleştirme arayüzdedir (dil_adim: rol_atama,
+    cekim_plani_tr, tumce_dizme; betikler olduğu gibi). Sözcükler dört yuvanın aynı turdaki çıktısından seçilir:
+    oyun (selam, fiil_cekimi), anlam (kokler), nesne (sureklilik, ad_cekimi), öznel (persona). Paket yeniden
+    çağrılmaz. Betiklerin sabit soru tümceleri kullanılmaz; adım "kesin" değilse tümce yoktur (None).
+    Kip yalnız buyruk (emir) için vardır (rol_atama KIP); öteki tümce türlerinde tümce kurulmaz.
+    Arayüz işi yapmaz: kurulan tümce yalnız yazıdır."""
+    kural = kural or json.loads(AKTARMA.read_text(encoding="utf-8"))
+    dil = tur.get("dil", "tr")
+    if dil != "tr":
+        return None
+    c = {}
+    for y in kural["eslestirme"]["yuvalar"]:
+        k = tur["yuvalar"].get(y["cikti"]) or {}
+        c[y["ad"]] = (k.get("paket_ciktisi") or {}) if k.get("durum") in ("gecti", "bilmiyorum") else {}
+    oyun, anlam, nesne = c.get("oyun", {}), c.get("anlam", {}), c.get("nesne", {})
+    persona = (c.get("öznel", {}).get("persona") or {}).get(PERSONA) or {}
+    if (oyun.get("selam") or {}).get("selam"):
+        isaret = (persona.get("selam") or {}).get("isaret")
+        if not isaret:
+            return None
+        ogeler = [{"rol": "selam", "sozcuk": isaret}]
+    else:
+        sure = nesne.get("sureklilik") or {}
+        if sure.get("durum") != "kesin" or "oyun" not in oyun:
+            return None
+        rol = rol_atama.islev_cagri({"dil": dil, "oyun": oyun["oyun"], "tur": oyun.get("tur"), "nesne": sure["nesne"],
+                                     "kokler": anlam.get("kokler") or {}})
+        if rol["durum"] != "kesin" or rol["agac"]["kip"] is None:
+            return None
+        ogeler = []
+        for cagri in cekim_plani_tr.islev_cagri({"agac": rol["agac"]})["cagrilar"]:
+            g = cagri["girdi"]
+            if cagri["alan"] == "cekim":
+                s = (((oyun.get("fiil_cekimi") or {}).get(g["fiil"]) or {}).get(g["zaman"]) or {}).get(g["kisi"], {}) \
+                    .get("olumsuz" if g["olumsuz"] else "olumlu")
+            else:
+                s = ((nesne.get("ad_cekimi") or {}).get(g["kok"]) or {}).get("+".join(g["ekler"]) or "yalin")
+            if not s:
+                return None
+            ogeler.append({"rol": cagri["rol"], "sozcuk": s})
+        isaret = (persona.get("emir") or {}).get("isaret")
+        if isaret:
+            ogeler.insert(0, {"rol": "isaret", "sozcuk": isaret})
+    return tumce_dizme.islev_cagri({"dil": dil, "ogeler": ogeler}).get("tumce")
+
+
 def goster(tur, kural=None):
     """Dil arayüzünün gösterdiği cevap. Cevapta yalnız iletinin sözcükleri, yuva adları ve yuvaların değerleri vardır;
     sabit tümce yoktur. dil-aktarma.json'daki 29 cevap kuralı ("kurallar") cevaba yazılmaz; cevap onlara uyar
     (kural numaraları parantez içinde). İlk satır iletidir (3). Sonra her yuva için bir satır: "<yuva adı>: <yerleri>";
-    yuva satırının başına turun kaydından seçilen bağlaç gelir (baglar; tablo sunucu/kod-bag.json);
+    bağlaç seçimi (baglar; tablo sunucu/kod-bag.json) dönüşte "baglar" alanında durur, satıra yazılmaz
+    (yuvalar aynı anda koşar; "Ardından" yanıltıyordu). Yuva satırlarından sonra "tümce: <kurulan tümce>" satırı
+    gelir (tumce); kurulamadıysa yeri "bilmiyorum"dur;
     boş kalan her yere "bilmiyorum" yazılır (26; öznel durum yoksa öneri verilmez, yeri "bilmiyorum"dur: 22).
     Hiçbir yuva hiçbir yeri doldurmadıysa iletiden sonra yalnız "bilmiyorum" yazılır ve cevap biter (29).
     Uzun satır sınırda bölünür, kısaltılmaz.
-    Dönüş: {"baslik", "metin", "satirlar", "baglar", "yuvalar": etiket -> durum, paket, değer}."""
+    Dönüş: {"baslik", "metin", "satirlar", "baglar", "tumce", "yuvalar": etiket -> durum, paket, değer}."""
     kural = kural or json.loads(AKTARMA.read_text(encoding="utf-8"))
     esles, yv = tur["yuvalar"], kural["eslestirme"]["yuvalar"]
     degerler = {y["ad"]: [_yer(kural["yerler"][a], esles) for a in y["yerler"]] for y in yv}
     metinler = [tur["metin"]] if tur["metin"] else []
     secilen = baglar(tur.get("adimlar") or [], tur.get("dil", "tr"))
-    bag = {b["ad"]: b["bag"] for b in secilen}
-    if any(d is not None for parca in degerler.values() for d in parca):
-        metinler += [(bag[ad] + " " if bag.get(ad) else "") + ad + ": " + "; ".join(d if d is not None else "bilmiyorum" for d in parca)
+    kurulan = tumce(tur, kural)
+    if kurulan or any(d is not None for parca in degerler.values() for d in parca):
+        metinler += [ad + ": " + "; ".join(d if d is not None else "bilmiyorum" for d in parca)
                      for ad, parca in degerler.items()]
+        metinler.append("tümce: " + (kurulan or "bilmiyorum"))
     else:
         metinler.append("bilmiyorum")
     satirlar, sinir = [], kural["satir_sinir"]
     for metin in metinler:
         satirlar += [metin[i:i + sinir] for i in range(0, len(metin), sinir)]
-    return {"baslik": kural["baslik"], "metin": tur["metin"], "satirlar": satirlar, "baglar": secilen,
+    return {"baslik": kural["baslik"], "metin": tur["metin"], "satirlar": satirlar, "baglar": secilen, "tumce": kurulan,
             "yuvalar": {y["etiket"]: {a: (esles.get(y["cikti"]) or {}).get(a) for a in ("durum", "paket", "deger")}
                         for y in yv}}
 
