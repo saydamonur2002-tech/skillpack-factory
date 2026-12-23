@@ -113,5 +113,31 @@ class Gosterim(unittest.TestCase):
                 kopru.yuvalar(bos)
 
 
+class EskiYer(unittest.TestCase):
+    """Arayüz eski yolunda (skillchain/dil_kopru.py) ve eski imzasıyla çağrılır; sunucunun /v1/dil yolu bunu kullanır."""
+
+    def test_eski_imza(self):
+        from skillchain import dil_kopru
+        tur = dil_kopru.yuvalar("kullanılmayan-katalog", "Konuşmasında sınıflandırma yapabilme", "kullanılmayan-python",
+                                "kullanılmayan-hafıza")
+        g = dil_kopru.goster(tur)
+        self.assertEqual(g["baslik"], "Eşleştir")
+        self.assertEqual(g["satirlar"][0], "Konuşmasında sınıflandırma yapabilme")
+        self.assertEqual(g["satirlar"][2], "kararlı kök: kon + sın + yap")
+        self.assertEqual(g["satirlar"], kopru.goster(kopru.yuvalar("Konuşmasında sınıflandırma yapabilme"))["satirlar"])
+
+    def test_sinir_ve_dil(self):
+        from skillchain import dil_kopru
+        with self.assertRaises(dil_kopru.IletiCokBuyuk):
+            dil_kopru.yuvalar(None, "a" * 4097, None, None)
+        with self.assertRaises(ValueError):
+            dil_kopru.yuvalar(None, "ev", None, None, dil="en")
+
+    def test_sunucu_yolu_tanimli(self):
+        kaynak = (__import__("pathlib").Path(__file__).parent.parent / "skillchain" / "sunucu.py").read_text(encoding="utf-8")
+        self.assertIn('parca == ["dil"] and yontem == "POST"', kaynak)
+        self.assertIn("dil_kopru.goster(tur)", kaynak)
+
+
 if __name__ == "__main__":
     unittest.main()

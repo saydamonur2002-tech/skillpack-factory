@@ -29,6 +29,25 @@ model: bilmiyorum (araç yok: kon, sın, yap)
 bilge: görevi anladı; tanımladı; bildiği iş, gereklilik karşılanmadı, uygulamaz
 ```
 
+## Eski yerinde (usta: "arayüzü eski yere aktar")
+
+Arayüz, eskiden durduğu yola ve sunucu adresine de kondu (bu dalda; eski arayüzün dalına itilmedi):
+
+- `chain/skillchain/dil_kopru.py`: eski yol ve eski imza (`yuvalar(katalog, mesaj, python, hafiza)`, `goster(tur)`,
+  `IletiCokBuyuk`). İçeriği bu klasördeki arayüzdür; `katalog`, `python`, `hafiza` artık kullanılmaz.
+- `chain/skillchain/sunucu.py`: eski arayüzün `POST /v1/dil` yolu geri kondu (eski dalındaki değişikliğin aynısı;
+  `kosu:baslat` kapsamı ister, gövde `{"mesaj": "…"}`). `--dil-katmani` verilirse yol açılır; değeri artık yalnız
+  aç/kapa işaretidir.
+
+```
+python -m skillchain.sunucu calistir --kimlikler K --isler sunucu/isler.json --veri V --worker-python PY --dil-katmani yeni-model
+curl -X POST http://127.0.0.1:8765/v1/dil -H "Authorization: Bearer <anahtar>" -H "Content-Type: application/json" -d '{"mesaj":"Konuşmasında sınıflandırma yapabilme"}'
+```
+
+Denendi (23 Aralık 2026): sunucu açıldı, yalıtım ölçümü geçti (19 denetim), üç ileti doğru cevaplandı, anahtarsız
+istek 401 aldı. Sunucu yolu data almaz; bu yüzden gün sorusu sunucudan "data yok: gun" döner (eski arayüz günü
+kendi data dosyasından ve saatten alıyordu; o bölüm aktarılmadı).
+
 ## Eski arayüzden korunan
 
 Sözleşme: `yuvalar(mesaj, …)` → tur, `goster(tur)` → `{"baslik", "metin", "satirlar", "tumce", "yuvalar"}`.
@@ -127,7 +146,7 @@ tanır, adımlarının araçları olmadığı için "araç yok: …" der.
 | Sembolik dil (C) çevirisi, `kod_dil.py`, `kod-bag.json` | Aktarılmadı. Yeni modelde C ayrıştırıcı yok. |
 | Persona sözü; okutma | Aktarılmadı. |
 | Yürütücü, paket kataloğu, işçi kafesi (S1-S9) | Kullanılmıyor. Yeni becerilerin standart paketi yok; arayüz onları doğrudan çağırıyor. |
-| Sunucudaki `POST /dil` yolu | Bağlanmadı. O yol eski arayüzün dalındaki `sunucu.py`'de; bu daldaki sunucuda yok. Arayüz komut satırından ve `kopru.yuvalar` / `kopru.goster` ile çalışır. |
+| Sunucudaki `POST /v1/dil` yolu | **Bağlandı** (yukarıda). |
 | Hafıza klasörü, öğrenme kaydı, adaptif kural yazıcı | Aktarılmadı. |
 | 29 cevap kuralı | Yazılı kurallar alınmadı; yukarıdaki altı gösterim kuralı uygulanıyor. |
 | İngilizce dil kümesi | Aktarılmadı (usta: "sadece türkçe"). |
