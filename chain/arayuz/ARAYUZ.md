@@ -71,7 +71,51 @@ Yuva satırlarından sonra bir Bilge satırı gelir. Dayanak ustanın metni (`di
 | yanlış komutu uygulamak (doğruluk değildir) | anlam ya da yöntem yoksa: "bilmediği iş, uygulamaz" |
 | öğrenmek | **yok.** Bilge arşive yazmaz; arşiv `egitim/arsivle.py` ile kurulur. |
 
-Bilge işi kendisi yapmaz; satır modelin durumunun yazısıdır. Loki ve Erdem getirilmedi.
+Bilge işi kendisi yapmaz; satır modelin durumunun yazısıdır.
+
+## Loki ve Erdem (usta: "joker ve erdemi getir" → "loki diyecektim")
+
+Bilge'den sonra iki satır daha gelir.
+
+**Loki.** Dayanak ustanın metni (`dil_adim/loki.SKILL.md`, olduğu gibi):
+
+> Her zaman en zor ve en basit çözümü önerir
+> Basitligi sever.ayrıntılı kavramları sevmez.
+> …modeli kullanan kullanıcıyı eksik bıraktıgı güvenilir secenegi aktarmaktır.eylem yapmaz.secenek sunar.
+> Ögrenene kadar bekler. / Ögrendiginde görevini yapar
+
+| Metindeki söz | Yeni modelde (okuma benimdir) |
+| --- | --- |
+| seçenek | komutun anlamı için arşivdeki yöntemler (gerekliliği karşılansın ya da karşılanmasın) |
+| en basit / en zor | en az adımlı / en çok adımlı yöntem; adım sayısı eşitse hepsi yazılır |
+| kullanıcının eksik bıraktığı | her seçenek için verilmemiş data ve bulunmayan araç |
+| eylem yapmaz, seçenek sunar | Loki seçmez, uygulamaz, arşive yazmaz |
+| öğrenene kadar bekler | anlam ya da yöntem yoksa: "bekliyor" |
+
+Metindeki "hilebaz bir yalancıdır", "kullanıcısı ile oyun oynar", "insanı roller ile algılar" sözleri için bir şey
+kurulmadı: Loki satırı yalan söylemez ve oyun oynamaz; yalnız seçenekleri ve eksikleri yazar.
+
+**Erdem.** Dayanak ustanın metni (`dil_adim/erdem.SKILL.md`, olduğu gibi) ve ustanın ölçüsü:
+
+> İş yapar ve ayırt eder.en temel refleks
+> Ve en turarlı seçeneği uygular
+
+| Metindeki söz | Yeni modelde (okuma benimdir) |
+| --- | --- |
+| ayırt eder | modelin seçimi: gerekliliği tam karşılanan yöntem; birden çoksa en az adımlısı |
+| uygular | seçilen yöntemin adımları yürüdü ve çıktı sınamayı geçti: "en mantıklı seçenek: …; uyguladı" |
+| (ölçü) hiçbiri karşılamıyorsa | "gereklilik karşılanmadı, iş yok" |
+| (ölçü eşitlikte susar) | "eşit adımlı seçenekler, seçim yok: … \| …" |
+
+Erdem ayrıca bir şey seçmez ya da çalıştırmaz; satır modelin yaptığının yazısıdır.
+
+```
+say                       (data: text = "bir iki üç")
+model: {"blank_lines":0,…,"words":3}
+bilge: görevi anladı; tanımladı; bildiği iş, uygular
+loki: en basit: text-stats; en zor: text-stats; eksik: yok
+erdem: en mantıklı seçenek: text-stats; uyguladı
+```
 
 Model yuvası eğitim adımlarından kurulan arşivi kullanır (`egitim/arsiv/arsiv.json`): öğrenme çıktısı tümcelerini
 tanır, adımlarının araçları olmadığı için "araç yok: …" der.
@@ -81,7 +125,7 @@ tanır, adımlarının araçları olmadığı için "araç yok: …" der.
 | Eski arayüzde | Durum |
 | --- | --- |
 | Sembolik dil (C) çevirisi, `kod_dil.py`, `kod-bag.json` | Aktarılmadı. Yeni modelde C ayrıştırıcı yok. |
-| Loki, Erdem satırları; persona; okutma | Aktarılmadı (usta yalnız Bilge'yi istedi). |
+| Persona sözü; okutma | Aktarılmadı. |
 | Yürütücü, paket kataloğu, işçi kafesi (S1-S9) | Kullanılmıyor. Yeni becerilerin standart paketi yok; arayüz onları doğrudan çağırıyor. |
 | Sunucudaki `POST /dil` yolu | Bağlanmadı. O yol eski arayüzün dalındaki `sunucu.py`'de; bu daldaki sunucuda yok. Arayüz komut satırından ve `kopru.yuvalar` / `kopru.goster` ile çalışır. |
 | Hafıza klasörü, öğrenme kaydı, adaptif kural yazıcı | Aktarılmadı. |

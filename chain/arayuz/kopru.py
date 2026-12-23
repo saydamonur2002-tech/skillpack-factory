@@ -72,7 +72,76 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
         model = model_zinciri.tur(" ".join(adim.sozler(mesaj)), data or {}, arsiv, araclar)
     except ValueError:
         model = None
-    return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model}
+    return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model,
+            "secenekler": secenekler(model, arsiv)}
+
+
+def _yol(yontem):
+    """Yöntemin adımlarının yazısı: araç adları ve aktarmalar, sırayla."""
+    return " > ".join(a["arac"] if a["is"] == "arac" else "aktar(" + a["data"] + ")" for a in yontem["adimlar"])
+
+
+def secenekler(model, arsiv):
+    """Komutun anlamı için arşivdeki bütün yöntemler (gerekliliği karşılansın ya da karşılanmasın):
+    [{"ad", "yol", "adim", "karsilandi", "eksik_data", "eksik_arac"}]; anlam yoksa boş liste."""
+    if not model:
+        return []
+    iz = {i["beceri"]: i["sonuc"] for i in model["iz"]}
+    anlam = iz.get("mlm-iliskilendir", {}).get("anlam")
+    if not anlam:
+        return []
+    z = {y["ad"]: y for y in iz.get("mlm-gereklilik", {}).get("yontemler", [])}
+    return [{"ad": y["ad"], "yol": _yol(y), "adim": len(y["adimlar"]), "karsilandi": z[y["ad"]]["karsilandi"],
+             "eksik_data": z[y["ad"]]["eksik_data"], "eksik_arac": z[y["ad"]]["eksik_arac"]}
+            for y in arsiv["yontemler"] if y["anlam"] == anlam and y["ad"] in z]
+
+
+def loki(tur):
+    """Loki satırı. Dayanak ustanın metni (dil_adim/loki.SKILL.md, olduğu gibi):
+      "Her zaman en zor ve en basit çözümü önerir" / "Basitligi sever."
+      "…modeli kullanan kullanıcıyı eksik bıraktıgı güvenilir secenegi aktarmaktır.eylem yapmaz.secenek sunar."
+      "Ögrenene kadar bekler." / "Ögrendiginde görevini yapar"
+    Okuma (Claude'un): seçenekler, komutun anlamı için arşivdeki yöntemlerdir. En basit = en az adımlı, en zor = en
+    çok adımlı (adım sayısı eşitse hepsi yazılır). Eksik = kullanıcının vermediği data ve bulunmayan araç; seçenek
+    bunlar tamamlanınca uygulanabilir. Anlam ya da yöntem yoksa Loki bekler. Loki seçmez, uygulamaz, arşive yazmaz."""
+    sec = tur.get("secenekler") or []
+    if not sec:
+        return "bekliyor"
+    en_az, en_cok = min(s["adim"] for s in sec), max(s["adim"] for s in sec)
+    basit = " | ".join(s["yol"] for s in sec if s["adim"] == en_az)
+    zor = " | ".join(s["yol"] for s in sec if s["adim"] == en_cok)
+    eksik = []   # her seçeneğin kendi eksiği: kullanıcı neyi verirse o seçenek uygulanabilir
+    for s in sec:
+        parca = ["data " + ad for ad in s["eksik_data"]] + ["araç " + ad for ad in s["eksik_arac"]]
+        if parca:
+            eksik.append((s["yol"] + ": " if len(sec) > 1 else "") + ", ".join(parca))
+    return "en basit: " + basit + "; en zor: " + zor + "; eksik: " + ("; ".join(eksik) or "yok")
+
+
+def erdem(tur):
+    """Erdem satırı. Dayanak ustanın metni (dil_adim/erdem.SKILL.md, olduğu gibi):
+      "İş yapar ve ayırt eder.en temel refleks" / "Ve en turarlı seçeneği uygular"
+    ve ustanın ölçüsü: en mantıklı seçenek = gerekliliği tam karşılanan yöntem; birden çoksa en az adımlısı;
+    hiçbiri karşılamıyorsa "bilmiyorum". Okuma (Claude'un): ayırt etmek = modelin seçimi (mlm-esle); uygulamak =
+    seçilen yöntemin adımlarının yürümesi ve çıktının sınamayı geçmesi. Satır modelin yaptığının yazısıdır; Erdem
+    ayrıca bir şey seçmez ya da çalıştırmaz."""
+    model = tur["model"]
+    if not model:
+        return "bilmiyorum"
+    iz = {i["beceri"]: i["sonuc"] for i in model["iz"]}
+    esle = iz.get("mlm-esle")
+    if not esle:
+        return "bilmiyorum"
+    if esle["durum"] == "tamam":
+        yol = next((s["yol"] for s in tur.get("secenekler") or [] if s["ad"] == esle["yontem"]), esle["yontem"])
+        return "en mantıklı seçenek: " + yol + "; " + ("uyguladı" if model["durum"] == "gecti" else
+                                                      "uygulayamadı (" + str(model["neden"]) + ")")
+    if esle["neden"] == "gereklilik-karsilanmadi":
+        return "gereklilik karşılanmadı, iş yok"
+    if esle["neden"] == "esit-adimli-yontemler":
+        yollar = [s["yol"] for s in tur.get("secenekler") or [] if s["ad"] in esle["yontemler"]]
+        return "eşit adımlı seçenekler, seçim yok: " + " | ".join(yollar)
+    return "bilmiyorum"
 
 
 def model_durumu(model):
@@ -150,13 +219,16 @@ def goster(tur, ayar=None):
                 deger = "bilmiyorum (" + ("; ".join(eksik) if eksik else model["neden"]) + ")"
             metinler.append(y["ad"] + ": " + (deger if deger is not None else "bilmiyorum"))
         metinler.append("bilge: " + bilge(model))
+        metinler.append("loki: " + loki(tur))
+        metinler.append("erdem: " + erdem(tur))
     else:
         metinler.append("bilmiyorum")
     satirlar, sinir = [], ayar["satir_sinir"]
     for metin in metinler:
         satirlar += [metin[i:i + sinir] for i in range(0, len(metin), sinir)]
     return {"baslik": ayar["baslik"], "metin": tur["metin"], "satirlar": satirlar, "tumce": tumce,
-            "bilge": bilge(model) if degerler else None,
+            "bilge": bilge(model) if degerler else None, "loki": loki(tur) if degerler else None,
+            "erdem": erdem(tur) if degerler else None,
             "yuvalar": {y["etiket"]: {"durum": "gecti" if y["ad"] in degerler else "bilmiyorum",
                                       "deger": degerler.get(y["ad"])} for y in ayar["yuvalar"]}}
 
