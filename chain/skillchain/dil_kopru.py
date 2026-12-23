@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 from . import yurutucu
-from .dil_adim import cekim_plani_tr, rol_atama, tumce_dizme
+from .dil_adim import bildirme_karsilik, cekim_plani_tr, rol_atama, soru_cevap, tumce_dizme
 
 SECIM = ["esle", "a", ["adaylar"], ["al", ["ad", "a"], "sira"]]
 YONERGE = ["degil", ["esit", ["deger"], None]]
@@ -113,7 +113,10 @@ def tumce(tur, kural=None):
     cekim_plani_tr, tumce_dizme; betikler olduğu gibi). Sözcükler dört yuvanın aynı turdaki çıktısından seçilir:
     oyun (selam, fiil_cekimi), anlam (kokler), nesne (sureklilik, ad_cekimi), öznel (persona). Paket yeniden
     çağrılmaz. Betiklerin sabit soru tümceleri kullanılmaz; adım "kesin" değilse tümce yoktur (None).
-    Kip yalnız buyruk (emir) için vardır (rol_atama KIP); öteki tümce türlerinde tümce kurulmaz.
+    Bildirme ve ünlemde karşılık bildirme_karsilik adımındandır: öznel yuvanın önerisi varsa tümce odur.
+    Soruda ağaç soru_cevap adımından geçer; soru ekleri (ek çözümleme) ve doğrulanmış kayıt arayüze bağlı değildir,
+    ikisi de boş verilir. Persona işareti yalnız selamda kullanılır: buyruk ve bildirmedeki işaret (ör. "peki")
+    iletide geçmeyen sabit sözcüktür, cevaba yazılmaz (kural 2 ve 28).
     Arayüz işi yapmaz: kurulan tümce yalnız yazıdır."""
     kural = kural or json.loads(AKTARMA.read_text(encoding="utf-8"))
     dil = tur.get("dil", "tr")
@@ -130,16 +133,23 @@ def tumce(tur, kural=None):
         if not isaret:
             return None
         ogeler = [{"rol": "selam", "sozcuk": isaret}]
+    elif oyun.get("tur") in ("bildirme", "unlem"):
+        return bildirme_karsilik.islev_cagri({"oznel": c.get("öznel", {})})["tumce"]
     else:
         sure = nesne.get("sureklilik") or {}
         if sure.get("durum") != "kesin" or "oyun" not in oyun:
             return None
         rol = rol_atama.islev_cagri({"dil": dil, "oyun": oyun["oyun"], "tur": oyun.get("tur"), "nesne": sure["nesne"],
                                      "kokler": anlam.get("kokler") or {}})
-        if rol["durum"] != "kesin" or rol["agac"]["kip"] is None:
+        if rol["durum"] != "kesin":
+            return None
+        agac = rol["agac"]
+        if oyun.get("tur") == "soru":
+            agac = soru_cevap.islev_cagri({"agac": agac, "soru_ekleri": [], "kayit": []})["agac"]
+        if agac["kip"] is None:
             return None
         ogeler = []
-        for cagri in cekim_plani_tr.islev_cagri({"agac": rol["agac"]})["cagrilar"]:
+        for cagri in cekim_plani_tr.islev_cagri({"agac": agac})["cagrilar"]:
             g = cagri["girdi"]
             if cagri["alan"] == "cekim":
                 s = (((oyun.get("fiil_cekimi") or {}).get(g["fiil"]) or {}).get(g["zaman"]) or {}).get(g["kisi"], {}) \
@@ -149,9 +159,6 @@ def tumce(tur, kural=None):
             if not s:
                 return None
             ogeler.append({"rol": cagri["rol"], "sozcuk": s})
-        isaret = (persona.get("emir") or {}).get("isaret")
-        if isaret:
-            ogeler.insert(0, {"rol": "isaret", "sozcuk": isaret})
     return tumce_dizme.islev_cagri({"dil": dil, "ogeler": ogeler}).get("tumce")
 
 
