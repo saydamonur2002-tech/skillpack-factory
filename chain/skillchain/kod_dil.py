@@ -9,14 +9,17 @@ cekim_plani_tr ile çekim çağrılarına çevrilir, sözcükler yuvaların tabl
 Tanınmayan yapı ya da hafızada olmayan sözcük: None (cevapta "bilmiyorum"). Arayüz işi yapmaz: çıkan yalnız yazıdır.
 
 KOD (Claude'un yazdığı, ustanın kuralı değil; onay bekliyor): ayrıştırıcının kabul ettiği yapılar; işlenenin
-sembol sözünden önce yazılması ("x 5 olur", "a b eşitse", "x değil"); "…" yer tutucusuna koşulun konması;
+sembol sözünden önce yazılması ("x 5 olur", "a b eşitse", "x değil"); işlem sözünün iki işlenen arasına
+yazılması ("y artı 1"); "…" yer tutucusuna koşulun (for'da üç parçanın virgülle) konması;
 kip (rol_atama KIP "emir": 1. tekil, şimdiki)."""
 import re
 
 from .dil_adim import cekim_plani_tr, rol_atama, tumce_dizme
 
-PARCA = re.compile(r"\s*(==|&&|\|\||[^\W\d]\w*|\d+|[;(){}=!,])")
-YAPI = ("if", "else", "while", "return", "break")
+PARCA = re.compile(r"\s*(==|!=|<=|>=|\+\+|--|&&|\|\||[^\W\d]\w*|\d+|[;(){}\[\]=!,<>+\-*/])")
+YAPI = ("if", "else", "while", "for", "return", "break")
+KARSILASTIRMA = ("==", "!=", "<", ">", "<=", ">=")
+ISLEM = ("+", "-", "*", "/")
 
 
 class Tanimsiz(Exception):
@@ -52,6 +55,28 @@ def ayristir(metin):
             raise Tanimsiz()
         return x
 
+    def birim():
+        a = ad()
+        if bak() == "[":
+            al()
+            i = ifade()
+            al("]")
+            return {"tur": "[]", "ad": a, "sira": i}
+        return {"tur": "ad", "ad": a}
+
+    def ifade():
+        k = birim()
+        while bak() in ISLEM:
+            k = {"tur": al(), "sol": k, "sag": birim()}
+        return k
+
+    def atama():
+        a = birim()
+        if bak() in ("++", "--"):
+            return {"tur": al(), "ic": a}
+        al("=")
+        return {"tur": "=", "sol": a, "sag": ifade()}
+
     def cagri(isim):
         al("(")
         arg = []
@@ -71,13 +96,12 @@ def ayristir(metin):
             k = kosul()
             al(")")
             return k
-        a = ad()
-        if bak() == "(":
-            return cagri(a)
-        if bak() == "==":
-            al()
-            return {"tur": "==", "sol": a, "sag": ad()}
-        return {"tur": "ad", "ad": a}
+        if konum[0] + 1 < len(p) and p[konum[0] + 1] == "(":
+            return cagri(ad())
+        a = ifade()
+        if bak() in KARSILASTIRMA:
+            return {"tur": al(), "sol": a, "sag": ifade()}
+        return a
 
     def kosul():
         k = terim()
@@ -104,21 +128,26 @@ def ayristir(metin):
                 al()
                 d["degilse"] = deyim()
             return d
+        if x == "for":
+            al()
+            al("(")
+            ilk = atama()
+            al(";")
+            k = kosul()
+            al(";")
+            adim = atama()
+            al(")")
+            return {"tur": "for", "ilk": ilk, "kosul": k, "adim": adim, "govde": deyim()}
         if x == "return":
             al()
-            d = {"tur": "return", "ad": None if bak() == ";" else ad()}
+            d = {"tur": "return", "ic": None if bak() == ";" else ifade()}
             al(";")
             return d
         if x == "break":
             al()
             al(";")
             return {"tur": "break"}
-        a = ad()
-        if bak() == "(":
-            d = cagri(a)
-        else:
-            al("=")
-            d = {"tur": "=", "sol": a, "sag": ad()}
+        d = cagri(ad()) if konum[0] + 1 < len(p) and p[konum[0] + 1] == "(" else atama()
         al(";")
         return d
 
@@ -145,7 +174,7 @@ def adlar(deyimler):
                 ad.extend(d["arg"])
             else:
                 for k, v in d.items():
-                    if k in ("sol", "sag", "ad") and isinstance(v, str):
+                    if k == "ad" and isinstance(v, str):
                         ad.append(v)
                     elif k != "tur":
                         gez(v)
@@ -192,12 +221,16 @@ def cevir(deyimler, tablo, oyun, anlam, nesne, dil="tr"):
     def kosul(k):
         if k["tur"] == "ad":
             return k["ad"]
+        if k["tur"] == "[]":
+            return k["ad"] + " " + kosul(k["sira"]) + " " + soz["[]"]
         if k["tur"] == "cagri":
             return cagri(k)
         if k["tur"] == "!":
             return kosul(k["ic"]) + " " + soz["!"]
-        if k["tur"] == "==":
-            return k["sol"] + " " + k["sag"] + " " + soz["=="]
+        if k["tur"] in ("++", "--"):
+            return kosul(k["ic"]) + " " + soz[k["tur"]]
+        if k["tur"] in KARSILASTIRMA or k["tur"] == "=":
+            return kosul(k["sol"]) + " " + kosul(k["sag"]) + " " + soz[k["tur"]]
         return kosul(k["sol"]) + " " + soz[k["tur"]] + " " + kosul(k["sag"])
 
     def yer(kalip, ic):
@@ -214,11 +247,13 @@ def cevir(deyimler, tablo, oyun, anlam, nesne, dil="tr"):
             return s + ", " + soz["else"] + " " + deyim(d["degilse"]) if "degilse" in d else s
         if t == "while":
             return yer(soz["while"], kosul(d["kosul"])) + " " + deyim(d["govde"])
+        if t == "for":
+            return yer(soz["for"], kosul(d["ilk"]) + ", " + kosul(d["kosul"]) + ", " + kosul(d["adim"])) + " " + deyim(d["govde"])
         if t == "return":
-            return soz["return"] + (" " + d["ad"] if d["ad"] else "")
+            return soz["return"] + (" " + kosul(d["ic"]) if d["ic"] else "")
         if t == "break":
             return soz["break"]
-        return d["sol"] + " " + d["sag"] + " " + soz["="]
+        return kosul(d)
 
     def dizi(ds):
         return (". " + soz[";"] + " ").join(deyim(x) for x in ds)
