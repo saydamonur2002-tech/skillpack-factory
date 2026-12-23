@@ -266,7 +266,7 @@ def goster(tur, kural=None):
         metinler = ([gd["ileti"]] if gd.get("ileti") else metinler[:1])
         metinler += ["leibniz: " + z["kelime"] + " -> " + z["parca"] + " (" + str(z["istenen"]) + " | " + str(z["saglanan"]) + "; " + z["kaynak"] + ")"
                      for z in gd["eslesmeler"]]
-        metinler.append("kod: " + (gd["c"] if gd["c"] else "bilmiyorum: " + str(gd["bilinmeyen"])))
+        metinler.append("kod: " + (gd["c"] if gd["c"] else "çelişki: " + gd["celiski"] if gd.get("celiski") else "bilmiyorum: " + str(gd["bilinmeyen"])))
     secilen = baglar(tur.get("adimlar") or [], tur.get("dil", "tr"))
     kurulan = tumce(tur, kural)
     if kurulan or any(d is not None for parca in degerler.values() for d in parca):
