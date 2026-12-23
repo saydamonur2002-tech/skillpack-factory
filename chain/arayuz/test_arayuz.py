@@ -13,6 +13,36 @@ class Gosterim(unittest.TestCase):
     def setUp(self):      # sınamalar depodaki arşivle çalışır; yerel (depoya konmayan) web kaynakçası kullanılmaz
         from egitim import kaynakca
         kopru._BELLEK["kaynakca"] = kaynakca.yukle(yerel=False)
+        # Öteki sınamalar satır sırasına bakar; dört vektör satırları kendi sınamasında (test_dort_vektor) açılır.
+        self._vektorler, kopru.dort.vektorler = kopru.dort.vektorler, lambda mesaj: None
+
+    def tearDown(self):
+        kopru.dort.vektorler = self._vektorler
+
+    def test_dort_vektor(self):      # dosya S8: "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri"; eski arayüzün dört becerisi
+        kopru.dort.vektorler = self._vektorler
+        g = kopru.goster(kopru.yuvalar("Dosyayı sil."))
+        self.assertEqual(g["satirlar"][7:11], [
+            "Wittgenstein (yapı, dil oyunu): tümce türü emir; dosyayı = buyrugun-konusu, sil = buyrulan-is",
+            "Weisgerber (anlam, yön): yön: alarm, calendar, email, lists, music, play (1 sözcük)",
+            "Heidegger (istenen nesne): istenen nesne: dosyayı (kavram: dosya; belirtme-eki)",
+            "Ponty (öznel durum, öneri): bilmiyorum (oznel-ifade-yok)"])
+        self.assertEqual(list(g["dort"]), ["Wittgenstein (yapı, dil oyunu)", "Weisgerber (anlam, yön)",
+                                           "Heidegger (istenen nesne)", "Ponty (öznel durum, öneri)"])
+        o = kopru.goster(kopru.yuvalar("Bugün çok yorgunum."))["dort"]["Ponty (öznel durum, öneri)"]
+        self.assertEqual((o["oneri_turu"], o["yon"], o["nedensellik_disi"]), ("saglik-onerisi", "olumsuz", True))
+
+    def test_dort_vektor_eksik_alanda_cokmez(self):
+        kopru.dort.vektorler = self._vektorler
+        s = kopru.goster(kopru.yuvalar(" ".join(["evlerde"] * 40)))["satirlar"]
+        self.assertTrue(any(x.startswith("Weisgerber (anlam, yön): ") for x in s))
+        self.assertEqual(kopru.dort.yazi("anlam", {"durum": "kesin"}), "durum kesin")
+
+    def test_dort_beceri_degistirilmeden_alindi(self):
+        import hashlib
+        for y in kopru.dort.YUVALAR:
+            yol = kopru.dort.KATALOG / (y["paket"] + "-" + y["surum"] + ".zip")
+            self.assertEqual(hashlib.sha256(yol.read_bytes()).hexdigest(), y["sha256"])
 
     def test_ilk_satir_iletidir_dort_yuva_ve_bilge_sirayla(self):
         s = satirlar("Konuşmasında sınıflandırma yapabilme")

@@ -28,6 +28,7 @@ from egitim import adim, adim2, adim3, adim4  # noqa: E402
 from egitim import araclar as arac_kaydi      # noqa: E402
 from egitim import kaynakca                   # noqa: E402
 from arayuz import net as net_kaynagi         # noqa: E402
+from arayuz import dort                       # noqa: E402
 from leibniz import zincir as kok_zinciri     # noqa: E402
 from mlm import zincir as model_zinciri       # noqa: E402
 from rar import zincir as soz_zinciri         # noqa: E402
@@ -110,7 +111,9 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None, net=False):
         ulak_kurulan = kur(model["metin"], _ayir(model["metin"])[0], kokses) or {
             "durum": "bilmiyorum", "neden": "soz-yok", "sira": 0, "bicimler": []}
         ulak_kurulan["kaynak_sozler"] = adim.sozler(model["metin"])
-    return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model, "kurulan": kurulan, "uretilen": uretilen,
+    # S8 "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri": ustanın filozof adlarıyla tanımladığı dört beceri iletiyi aynı anda okur.
+    dort_vektor = dort.vektorler(mesaj)
+    return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model, "kurulan": kurulan, "dort": dort_vektor, "uretilen": uretilen,
             "ulak_kurulan": ulak_kurulan,
             "secenekler": secenekler(model, arsiv)}
 
@@ -432,6 +435,9 @@ def goster(tur, ayar=None):
                     if b else "araç çalışmadı") + ") ⇒ V nasıl sıralanacak (Q + K = çıktı: " + (
                 "bütün 1 (" + str(len(b["tumceler"])) + " parça, hafızadaki sırayla); sınama geçti"
                 if model["durum"] == "gecti" else "çıktı yok") + ")")
+        for y in dort.YUVALAR:      # dört vektör-beceri, eski arayüzdeki etiketleriyle
+            if tur.get("dort"):
+                metinler.append(y["etiket"] + ": " + dort.yazi(y["ad"], tur["dort"][y["ad"]]))
         metinler.append("bilge: " + bilge(model))
         metinler.append("loki: " + loki(tur))
         metinler.append("erdem: " + erdem(tur))
@@ -444,6 +450,7 @@ def goster(tur, ayar=None):
             "ulak": haber["satir"] if degerler else None, "cevap_turu": haber["tur"],
             "bilge": bilge(model) if degerler else None, "loki": loki(tur) if degerler else None,
             "erdem": erdem(tur) if degerler else None,
+            "dort": {y["etiket"]: tur["dort"][y["ad"]] for y in dort.YUVALAR} if tur.get("dort") else None,
             "yuvalar": {y["etiket"]: {"durum": "gecti" if y["ad"] in degerler else "bilmiyorum",
                                       "deger": degerler.get(y["ad"])} for y in ayar["yuvalar"]}}
 

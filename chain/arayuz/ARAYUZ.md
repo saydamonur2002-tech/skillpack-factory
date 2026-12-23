@@ -233,3 +233,14 @@ arayüzdeki yan yoldan çıkarıldı; arşive `eylem:anlat:hafiza` yöntemi olar
 `YEREL_EYLEMLER`; araçlar `arayuz/kopru.py` `hafiza_bagla`, `tumce_butunle`). Model komutun bütününü bir anlama
 bağlayamazsa komut işe ve konuya ayrılır; iş komut, konu ve kaynak data olur. Çıktı `mlm-sina`dan geçer.
 Arşivi yeniden kurma: `python3 egitim/araclar.py` (eylem yöntemlerini yeniden ekler).
+
+**Dört vektör-beceri** (usta: "eski arayüzde 4 beceri var=>4 vektorle eş güdümlü çalısan=>filozof isimleri ila
+tanımladıgım=>al onları"). Eski arayüzün dört becerisi eski dalından değiştirilmeden alındı (`chain/dil/katalog/`;
+özetleri `arayuz/dort.py` içinde sabit ve sınanır): Wittgenstein (yapı, dil oyunu) `skillpack-dil-oyun` 0.4.3,
+Weisgerber (anlam, yön) `skillpack-dil-anlam` 0.4.1, Heidegger (istenen nesne) `skillpack-dil-nesne` 0.4.2, Ponty
+(öznel durum, öneri) `skillpack-dil-oznel` 0.4.2. Her ileti dördüne aynı anda verilir; satırları Ulak'tan sonra,
+Bilge'den önce yazılır. Kuralları ustanın kendi sözleridir (paketlerin SKILL.md dosyaları).
+
+Bağlanmayan: eski arayüzde bu dört beceriyi eşleştirici ve yürütücü (S1–S9, küme hafızası) çağırıyordu ve
+sonuçlarından paragraf kuruluyordu. Burada dördü doğrudan çağrılır ve sonuçları gösterilir; modelin iş ve konu
+ayrımı henüz bu dört vektörden beslenmiyor. Becerilerin kendi sözlükleri küçük: "Kant'ı", "tasarımını" bilinmeyen.
