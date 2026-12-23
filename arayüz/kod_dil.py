@@ -186,8 +186,54 @@ def _kucult(s):
     return ({"İ": "i", "I": "ı"}.get(s[0]) or s[0].lower()) + s[1:] if s else s
 
 
-def cevir(deyimler, tablo, oyun, anlam, nesne, dil="tr"):
-    """Deyim listesi -> tümce ya da None. tablo: kod-bag.json; oyun, anlam, nesne: yuvaların paket çıktıları."""
+def yollar(deyimler):
+    """Kodun seçenekleri: her if bir çatal (ise / değilse). Dönüş: (yollar, eksikler). Yol, sırayla işlenen
+    deyimlerin listesidir (if yerine seçilen dalın deyimleri; döngü gövdesi bir kez). else'i yazılmamış if'in
+    "değilse" dalı boş yoldur ve koşulu eksikler listesine girer."""
+    eksik = []
+
+    def ac(d):
+        if d["tur"] == "{}":
+            return dizi(d["ic"])
+        if d["tur"] == "if":
+            if "degilse" not in d:
+                eksik.append(d["kosul"])
+            return ac(d["govde"]) + (ac(d["degilse"]) if "degilse" in d else [[]])
+        if d["tur"] in ("while", "for"):
+            return ac(d["govde"])
+        return [[d]]
+
+    def dizi(ds):
+        y = [[]]
+        for d in ds:
+            y = [a + b for a in y for b in ac(d)]
+        return y
+    return dizi(deyimler), eksik
+
+
+def loki(deyimler, tablo, oyun, anlam, nesne, dil="tr"):
+    """Loki (dil_adim/loki.SKILL.md, ustanın sözü): "Her zaman en zor ve en basit çözümü önerir"; "modeli kullanan
+    kullanıcıyı eksik bıraktıgı güvenilir secenegi aktarmaktır.eylem yapmaz.secenek sunar."
+    Dönüş: {"basit", "zor", "eksik": [...]} ya da None. Seçenek kodun bir yoludur (yollar); eylem bildirilmez,
+    seçenek mastarla yazılır ("dosyayı silmek"). En basit: en az deyimli yol; en zor: en çok deyimli yol.
+    Eksik: else'i yazılmamış her if; "değilse" dalının yeri "bilmiyorum"dur.
+    KOD (Claude'un yazdığı, ustanın kuralı değil; onay bekliyor): seçeneğin kod yolu sayılması, basit/zor ölçüsünün
+    deyim sayısı olması, eksik seçeneğin yazılmamış else sayılması. Sözün "hilebaz", "yalancı", "oyun oynar"
+    kısımları için kod yoktur."""
+    hepsi, eksik = yollar(deyimler)
+    dolu = sorted((y for y in hepsi if y), key=len)
+    if not dolu:
+        return None
+    yaz = lambda ds: cevir(ds, tablo, oyun, anlam, nesne, dil, secenek=True)
+    soz = {k: v[dil] for k, v in tablo["semboller"].items()}
+    return {"basit": yaz(dolu[0]), "zor": yaz(dolu[-1]),
+            "eksik": [(yaz([{"tur": "if", "kosul": k, "govde": {"tur": "{}", "ic": []}}]) or "bilmiyorum") + ", " + soz["else"]
+                      + " bilmiyorum" for k in eksik]}
+
+
+def cevir(deyimler, tablo, oyun, anlam, nesne, dil="tr", secenek=False):
+    """Deyim listesi -> tümce ya da None. tablo: kod-bag.json; oyun, anlam, nesne: yuvaların paket çıktıları.
+    secenek=True: eylem bildirilmez; çağrı mastarla yazılır, deyimler tek tümcede bağlanır (loki)."""
     soz = {k: v[dil] for k, v in tablo["semboller"].items()}
     kavram = {o["sozcuk"]: o for o in oyun.get("oyun") or []}
 
@@ -205,7 +251,9 @@ def cevir(deyimler, tablo, oyun, anlam, nesne, dil="tr"):
         ogeler = []
         for c in cekim_plani_tr.islev_cagri({"agac": agac})["cagrilar"]:
             g = c["girdi"]
-            if c["alan"] == "cekim":
+            if c["alan"] == "cekim" and secenek:
+                s = g["fiil"]   # mastar: kavramın kendisi
+            elif c["alan"] == "cekim":
                 s = (((oyun.get("fiil_cekimi") or {}).get(g["fiil"]) or {}).get(g["zaman"]) or {}).get(g["kisi"], {}) \
                     .get("olumsuz" if g["olumsuz"] else "olumlu")
             else:
@@ -256,10 +304,12 @@ def cevir(deyimler, tablo, oyun, anlam, nesne, dil="tr"):
         return kosul(d)
 
     def dizi(ds):
-        return (". " + soz[";"] + " ").join(deyim(x) for x in ds)
+        return ((", " + _kucult(soz[";"]) + " ") if secenek else (". " + soz[";"] + " ")).join(deyim(x) for x in ds)
 
     try:
         s = dizi(deyimler)
     except Tanimsiz:
         return None
+    if secenek:
+        return s.strip() or None
     return ". ".join(x[0].upper() + x[1:] if x[0] not in "iı" else {"i": "İ", "ı": "I"}[x[0]] + x[1:] for x in s.split(". ")) + "." if s else None

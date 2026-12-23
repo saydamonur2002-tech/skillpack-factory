@@ -143,6 +143,13 @@ def goster(tur, kural=None):
                      for ad, parca in degerler.items()]
         # Sembolik dilin çevirisi paragraf metnidir (deyimler sırayla, tablonun bağlarıyla bağlı tümceler).
         metinler.append(("paragraf: " if tur.get("kod") else "tümce: ") + (kurulan or "bilmiyorum"))
+        if tur.get("kod"):   # Loki: eylem yapmaz, seçenek sunar (kod_dil.loki)
+            pc = {y["ad"]: ((esles.get(y["cikti"]) or {}).get("paket_ciktisi") or {}) for y in yv}
+            lk = kod_dil.loki(tur["kod"], json.loads(KOD_BAG.read_text(encoding="utf-8")), pc.get("oyun", {}),
+                              pc.get("anlam", {}), pc.get("nesne", {}), tur.get("dil", "tr"))
+            if lk:
+                metinler.append("loki: en basit: " + (lk["basit"] or "bilmiyorum") + "; en zor: " + (lk["zor"] or "bilmiyorum")
+                                + "; eksik: " + (" | ".join(lk["eksik"]) or "yok"))
     else:
         metinler.append("bilmiyorum")
     satirlar, sinir = [], kural["satir_sinir"]

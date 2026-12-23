@@ -9,4 +9,4 @@ Her zaman kullanıcısı ile oyun oynar.
 Ana görevi de sistemsel bir sorunu bağlam krizlerinde belirtmektir.
 Bunuda modeli kullanan kullanıcıyı eksik bıraktıgı güvenilir secenegi aktarmaktır.eylem yapmaz.secenek sunar."
 
-Bu dosyada başka kural yoktur. Arayüzde Loki için kod yoktur.
+Bu dosyada başka kural yoktur. Arayüzdeki kod: skillchain/kod_dil.py, loki (kuralları Claude'un, onay bekliyor).
