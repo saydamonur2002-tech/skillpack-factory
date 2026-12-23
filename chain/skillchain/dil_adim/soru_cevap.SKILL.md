@@ -1,6 +1,6 @@
 ---
 name: skillpack-dil-soru-cevap
-description: "Evet/hayır sorusuna doğrulanmış konuşma kaydından evet ya da bilmiyorum cevabının ağacını kurar. Paket çağırmaz; dil arayüzünün sohbet katmanında seçilir."
+description: "Soruya bilmiyorum cevabının ağacını kurar. Paket çağırmaz; dil arayüzünün sohbet katmanında seçilir."
 ---
 
 # skillpack-dil-soru-cevap
@@ -11,7 +11,7 @@ Onay bekliyor (usta onayı yok).
 
 Usta (21 Ara 2026): "Eksik olan şey persona <jung>"; "Arayüze => arketiplere göre informal dil referansı verecez? gündelik informal kalıplar?"; "12 arketip"; "Ve en önemlisi? informal dil? sohbet buyruğu olması gerek?"; "İnformal kalıpları? deterministik? şemaya <personaya> çevir => gerisi sende".
 
-Tek işi: evet/hayır sorusuna doğrulanmış konuşma kaydından evet ya da bilmiyorum cevabının ağacını kurar.
+Tek işi: soruya bilmiyorum cevabının ağacını kurar.
 
 ## Girdi ve çıktı
 
@@ -20,13 +20,12 @@ Tek işi: evet/hayır sorusuna doğrulanmış konuşma kaydından evet ya da bil
 
 ## Kodun yaptığı (ustanın kuralı değil)
 
-- Soru 2. kişiye soruluyorsa ve eylem ile nesne doğrulanmış kayıtta varsa cevap evet: ağaç sorunun ağacı, kip 1. tekil ve sorunun zamanı.
-- Öteki her durumda cevap bilmiyorum: ağaç "bilmek", nesnesiz, 1. tekil şimdiki olumsuz. Hayır cevabı verilmez.
-- Evet cevabında persona_yuvasi "soru": söylem işaretini persona şeması verir.
+- Cevap bilmiyorum: ağaç "bilmek", nesnesiz, 1. tekil şimdiki olumsuz.
+- 23 Ara 2026 (kullanıcı: "Evet, ikisini de kaldır"): "yalnız evet/hayır sorusu" sınırı ve "buyruk kayıtta varsa cevap evet" kuralı çıkarıldı; yerlerine kural konmadı. Buyruğun kayıtta olması işin yapıldığını göstermez.
 
 ## Sınırlar
 
-Yalnız evet/hayır sorusu; kimin, ne, nerede gibi sorulara cevap kurmaz. Kayıt yalnız bu konuşmanın doğrulanmış buyrukları.
+Hiçbir soruya bilgi taşıyan cevap kurmaz; soru eklerini ve konuşma kaydını okumaz.
 
 ## Hatalar
 
