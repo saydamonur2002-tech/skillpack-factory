@@ -43,12 +43,44 @@ def kumeler(dil="tr"):
         dizin = {}
         for p in sorted((KUME / dil).glob("kume-*.json")):
             k = json.loads(p.read_text(encoding="utf-8"))
+            if "kokler" not in k:   # ek kümesi kök kümesi değildir; ayrı okunur (ek_kumesi)
+                continue
             assert len(k["kokler"]) <= k["satir_siniri"], p.name
             for kok in k["kokler"]:
                 dizin.setdefault((kok, "fiil" if k["tur"] == "fiil" else "ad"), []).append(
                     {"kume": k["kume"], "kopru": k["kopru"], "sayi": list(k["ozellikler"].values())[0]})
         _KUMELER[dil] = dizin
     return _KUMELER[dil]
+
+
+_EK, _GRAMER = {}, {}
+
+
+def ek_kumesi(dil="tr"):
+    """Ekler ayrı kümedir (usta: "ekleri ayrı bir küme olarak yap"): dil/kume/<dil>/kume-ek.json. Ek adı -> asal;
+    asallar 2'den başlar, kök kümelerine karışmaz. Köprü ek adıdır."""
+    if dil not in _EK:
+        _EK[dil] = json.loads((KUME / dil / "kume-ek.json").read_text(encoding="utf-8"))["ozellikler"]
+    return _EK[dil]
+
+
+def gramer(dil="tr"):
+    """Gramer hafızada veridir (usta: "grameri hafızaya ekle"): dil/kume/<dil>/gramer.json. Ek sırası ve hangi ekin
+    hangi türe geldiği buradan okunur, koda gömülmez. Dönüş: {"ad": [ek zincirleri], "fiil": [ek zincirleri]}."""
+    if dil not in _GRAMER:
+        g = json.loads((KUME / dil / "gramer.json").read_text(encoding="utf-8"))
+        cikti = {}
+        for tur, kaliplar in g["kaliplar"].items():
+            cikti[tur] = []
+            for kalip in kaliplar:
+                dizi = [[]]
+                for yer in kalip:
+                    ad = yer.rstrip("?")
+                    secenek = ([None] if yer.endswith("?") else []) + list(g["gruplar"].get(ad, [ad]))
+                    dizi = [d + ([s] if s else []) for d in dizi for s in secenek]
+                cikti[tur] += dizi
+        _GRAMER[dil] = cikti
+    return _GRAMER[dil]
 
 
 def kume_adaylari(sozcuk, tablo, dil="tr"):
@@ -59,7 +91,7 @@ def kume_adaylari(sozcuk, tablo, dil="tr"):
     dizin = kumeler(dil)
     if any(c not in kok_bulma.TR_HARF for c in sozcuk) or kok_bulma.son_unlu(sozcuk) is None:
         return [], []
-    zincir = {"ad": kok_bulma.ad_zincirleri(), "fiil": kok_bulma.fiil_zincirleri(kok_bulma.ZAMANLAR, emir=True)}
+    zincir, ekk = gramer(dil), ek_kumesi(dil)   # ek sırası hafızadaki gramerden; ek adları ek kümesinden
     cozum = kok_bulma.cozumle(sozcuk, zincir, lambda k, t: (k, t) in dizin)
     rol, rolsuz = {}, []
     for c in cozum:
@@ -73,7 +105,8 @@ def kume_adaylari(sozcuk, tablo, dil="tr"):
         sec = kok_bulma._sec([c for c, _ in liste])
         km = next(k for c, k in liste if c is sec)
         adaylar.append({"sozcuk": sozcuk, "ozellik": kopru, "sayi": tablo["ozellikler"][kopru], "ad": sec[0],
-                        "kaynak": "küme " + km["kume"] + " (kök " + sec[0] + (", ek " + "+".join(sec[2]) if sec[2] else "") + "; küme asalı " + str(km["sayi"]) + ")"})
+                        "kaynak": "küme " + km["kume"] + " (kök " + sec[0] + "; küme asalı " + str(km["sayi"]) + ")"
+                                  + ("; ek kümesi tr/ek: " + ", ".join(e + " " + str(ekk[e]) for e in sec[2]) if sec[2] else "")})
     return adaylar, sorted(set(rolsuz))
 
 
@@ -185,7 +218,7 @@ def gundelik_c(metin, oyun, anlam, dil="tr"):
             except Bilinmeyen:
                 adaylar, rolsuz = kume_adaylari(w, tablo, dil)
                 if not adaylar:
-                    raise Bilinmeyen(w + (" (kümesi: " + ", ".join(rolsuz) + "; kod diline köprüsü yok)" if rolsuz else ""))
+                    raise Bilinmeyen(w)
                 sonuc.append(adaylar)
         return sonuc
 

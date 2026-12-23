@@ -1,22 +1,154 @@
 {
  "_aciklama": "DENEY VERİSİ (23 Ara 2026). Usta: \"hepsini liebneze bagla ... kelimerleri ve sembolleri kod diline eşlestirelim diye.bunu yap. c de. deney bu\". Bu dosyadaki her sayı, özellik adı, parça ve kelime kuralı Claude'un yazdığıdır; usta onaylamadı. Kural eşleştiricininkiyle aynıdır (skillpack-eslestirici, _karsilar): her öğenin sayısı özellik asallarının çarpımıdır; istenen sayı sağlanan sayıyı tam bölüyorsa ve sıra korunuyorsa bağlanır. Sembollerin sözleri burada değil, ustanın tablosundadır (kod-bag.json).",
- "ozellikler": {"eylem": 2, "nesne": 3, "nitelik": 5, "sayi": 7, "degisken": 11, "atama": 13, "esit": 17, "kucuk": 19, "buyuk": 23,
-                "kosul": 29, "degilse": 31, "ve": 37, "yada": 41, "degil": 43, "sira": 47, "dongu": 53, "sonuc": 59, "dur": 61,
-                "soru": 67, "gun": 71, "datetime": 73, "normalize": 79},
- "semboller": {"if": ["kosul"], "else": ["degilse"], "&&": ["ve"], "||": ["yada"], "!": ["degil"], "=": ["atama"], "==": ["esit"],
-               "<": ["kucuk"], ">": ["buyuk"], ";": ["sira"], "while": ["dongu"], "return": ["sonuc"], "break": ["dur"]},
- "parcalar": {
-  "cagri":        {"ozellik": ["nesne", "eylem"],             "kalip": "{eylem}({nesne});"},
-  "atama":        {"ozellik": ["degisken", "sayi", "atama"],  "kalip": "{degisken} = {sayi};"},
-  "esit":         {"ozellik": ["nesne", "nitelik"],           "kalip": "{nesne} == {nitelik}"},
-  "esit-sozlu":   {"ozellik": ["nesne", "nitelik", "esit"],   "kalip": "{nesne} == {nitelik}"},
-  "kucuk":        {"ozellik": ["degisken", "sayi", "kucuk"],  "kalip": "{degisken} < {sayi}"},
-  "buyuk":        {"ozellik": ["degisken", "sayi", "buyuk"],  "kalip": "{degisken} > {sayi}"},
-  "tek-nesne":    {"ozellik": ["nesne"],                      "kalip": "{nesne}"},
-  "tek-degisken": {"ozellik": ["degisken"],                   "kalip": "{degisken}"}
+ "ozellikler": {
+  "eylem": 2,
+  "nesne": 3,
+  "nitelik": 5,
+  "sayi": 7,
+  "degisken": 11,
+  "atama": 13,
+  "esit": 17,
+  "kucuk": 19,
+  "buyuk": 23,
+  "kosul": 29,
+  "degilse": 31,
+  "ve": 37,
+  "yada": 41,
+  "degil": 43,
+  "sira": 47,
+  "dongu": 53,
+  "sonuc": 59,
+  "dur": 61,
+  "soru": 67,
+  "gun": 71,
+  "datetime": 73,
+  "normalize": 79,
+  "zarf": 83,
+  "unlem": 89,
+  "ikileme": 97,
+  "edat": 101,
+  "baglac": 103,
+  "zamir": 107,
+  "noktalama": 109,
+  "belirtec": 113
  },
- "kelime_kurallari": {"rakam": "sayi", "tek_harf": "degisken",
-                      "_yuva": "oyun yuvasının işlevi: ...-is -> eylem, ...konu... -> nesne, ...nitelik... -> nitelik; oyun yuvası kelimeyi etiketlemediyse anlam yuvası: kavramı -mak/-mek ile bitiyorsa eylem, özelliğinde kutup_ varsa nitelik, başka kavram nesne"},
- "kaliplar": {"gun-sorusu": ["soru", "gun", "datetime"]},
- "paketler": {"text-normalize": ["normalize"]}
+ "semboller": {
+  "if": [
+   "kosul"
+  ],
+  "else": [
+   "degilse"
+  ],
+  "&&": [
+   "ve"
+  ],
+  "||": [
+   "yada"
+  ],
+  "!": [
+   "degil"
+  ],
+  "=": [
+   "atama"
+  ],
+  "==": [
+   "esit"
+  ],
+  "<": [
+   "kucuk"
+  ],
+  ">": [
+   "buyuk"
+  ],
+  ";": [
+   "sira"
+  ],
+  "while": [
+   "dongu"
+  ],
+  "return": [
+   "sonuc"
+  ],
+  "break": [
+   "dur"
+  ]
+ },
+ "parcalar": {
+  "cagri": {
+   "ozellik": [
+    "nesne",
+    "eylem"
+   ],
+   "kalip": "{eylem}({nesne});"
+  },
+  "atama": {
+   "ozellik": [
+    "degisken",
+    "sayi",
+    "atama"
+   ],
+   "kalip": "{degisken} = {sayi};"
+  },
+  "esit": {
+   "ozellik": [
+    "nesne",
+    "nitelik"
+   ],
+   "kalip": "{nesne} == {nitelik}"
+  },
+  "esit-sozlu": {
+   "ozellik": [
+    "nesne",
+    "nitelik",
+    "esit"
+   ],
+   "kalip": "{nesne} == {nitelik}"
+  },
+  "kucuk": {
+   "ozellik": [
+    "degisken",
+    "sayi",
+    "kucuk"
+   ],
+   "kalip": "{degisken} < {sayi}"
+  },
+  "buyuk": {
+   "ozellik": [
+    "degisken",
+    "sayi",
+    "buyuk"
+   ],
+   "kalip": "{degisken} > {sayi}"
+  },
+  "tek-nesne": {
+   "ozellik": [
+    "nesne"
+   ],
+   "kalip": "{nesne}"
+  },
+  "tek-degisken": {
+   "ozellik": [
+    "degisken"
+   ],
+   "kalip": "{degisken}"
+  }
+ },
+ "kelime_kurallari": {
+  "rakam": "sayi",
+  "tek_harf": "degisken",
+  "_yuva": "oyun yuvasının işlevi: ...-is -> eylem, ...konu... -> nesne, ...nitelik... -> nitelik; oyun yuvası kelimeyi etiketlemediyse anlam yuvası: kavramı -mak/-mek ile bitiyorsa eylem, özelliğinde kutup_ varsa nitelik, başka kavram nesne"
+ },
+ "kaliplar": {
+  "gun-sorusu": [
+   "soru",
+   "gun",
+   "datetime"
+  ]
+ },
+ "paketler": {
+  "text-normalize": [
+   "normalize"
+  ]
+ },
+ "_kume_kopruleri": "23 Ara 2026: zarf, unlem, ikileme, edat, baglac, zamir, noktalama, belirtec özellikleri eklendi (soru ve sayi vardı). Bunlar kümelerin köprü adlarıdır; hiçbir kod parçasına elle bağlanmadı. Bir parça bu özelliği taşıyorsa kümenin sözcüğü oraya oturur (bugün yalnız sayi: atama, kucuk, buyuk parçalarında)."
 }
