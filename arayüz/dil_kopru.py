@@ -146,6 +146,12 @@ def goster(tur, kural=None):
     else:
         metinler.append("bilmiyorum")
     satirlar, sinir = [], kural["satir_sinir"]
+    # Okutma (usta, 23 Ara 2026: "Okut"): iletide adı geçen metin dosyası (dil_adim/<ad>.SKILL.md) okunur ve
+    # olduğu gibi yazılır. Arayüz metni yorumlamaz, ondan kural çıkarmaz.
+    for ad in dict.fromkeys((tur["metin"] or "").lower().split()):
+        dosya = Path(__file__).parent / "dil_adim" / (ad + ".SKILL.md")
+        if ad.isalpha() and dosya.is_file():
+            metinler += [ad + " metni: " + s for s in dosya.read_text(encoding="utf-8").splitlines() if s.strip()]
     for metin in metinler:
         satirlar += [metin[i:i + sinir] for i in range(0, len(metin), sinir)]
     return {"baslik": kural["baslik"], "metin": tur["metin"], "satirlar": satirlar, "baglar": secilen, "tumce": kurulan,
