@@ -1,0 +1,68 @@
+# Eğitim (ANTİ-JEPA) — başlangıç
+
+Dayanak: ustanın `eğitim.SKILL.md` metni ve 23 Aralık 2026 iletileri: "egitimi bilyorsun ANTİ-JEPA başla. =>
+git pedagolojik dili bul. githubdan al. anaokuldan -üniye kadar. adım aıdm … basit çok ve farklı", "Meb den
+al => özellikle eski olanları => ve günümüze kadar gel. bulamazsın normal => sadece uygun olanları repodan al",
+"Al o arşivi".
+
+Usta onayı, imza, paket **üretilmedi**. Bu adım arşive ya da veriye hiçbir şey yazmaz; yalnız sınar ve sayar.
+
+## Bulunan kaynaklar (GitHub)
+
+| Depo | Lisans | İçerik | Karar |
+| --- | --- | --- | --- |
+| `cetin9/tymm` | Apache-2.0 | MEB Maarif Modeli öğrenme çıktıları, 5-6-7. sınıf, MEB sayfasından birebir | **Alındı** (Türkçe yazılmış 5 ders; İngilizce dersi alınmadı). `kaynak/tymm/` |
+| `yaso09/MEB-Arsiv` | GPL-3.0 | 287 çoktan seçmeli soru; kademe ve ders bilgisi yok, yazısı bozuk | **Alındı** (ustanın isteğiyle), kullanılmıyor. `kaynak/meb-arsiv/` |
+| `furkanotuk/meb-mufredat-curl-bot` | lisans yok | yalnız bir indirme betiği, veri yok | Alınmadı |
+| `baris636/maarif1` | lisans yok | 1. sınıf hece-kelime-cümle sayfası | Alınmadı (lisans yok) |
+
+**Eski MEB programları bulunamadı.** GitHub'da eski müfredat, eski ders kitabı ya da Tebliğler Dergisi içeren,
+lisansı belli bir depo çıkmadı. Bulunan tek kademeli MEB verisi günümüze (2026-2027 programı) aittir ve yalnız
+ortaokul 5-6-7'yi kapsar. Anaokulu, ilkokul 1-4, 8. sınıf, lise ve üniversite için kaynak yok.
+
+## Adım 1: kademe kademe söz sınaması
+
+`python3 egitim/adim.py` (`chain/` içinden, ~5 dakika). Kademeler küçükten büyüğe işlenir. Her kademede
+öğrenme çıktısı tümcelerinin sözleri çıkarılır; önceki kademede görülmemiş her söz `leibniz-ayir`'a verilir.
+Söz kök ve eke ayrılıyorsa "ayrılan", ayrılamıyorsa "bilmiyorum" sayılır. Her söz küçük bir iştir
+(basit, çok, farklı). Hiçbir söz düzeltilmez ya da tahmin edilmez.
+
+Sonuç (23 Aralık 2026):
+
+| Kademe | Tümce | Söz | Yeni söz | Ayrılan | Tek köklü | Bilmiyorum |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5. sınıf | 565 | 1250 | 1250 | 1234 | 813 | 16 |
+| 6. sınıf | 600 | 1321 | 659 | 650 | 471 | 9 |
+| 7. sınıf | 616 | 1337 | 538 | 529 | 373 | 9 |
+| Toplam | 1781 | — | 2447 | 2413 | 1657 | 34 |
+
+"Tek köklü": bütün ayrışımları aynı kökü veren söz. Kalan ayrılan sözlerde birden çok kök adayı vardır
+(ör. `öğretmenler`: `öğret` ya da `öğretme`); biri seçilmez.
+
+Bilinmeyen 34 söz (`sonuc/kademe-*.json` içinde tam liste):
+
+- Tireli birleşikler: `neden-sonuç`, `kök-yaprak`, `Hücre-doku-organ-sistem-organizma`, `Kâğıt-kalemle`, `Kur’an-ı`
+- Sayı sözleri (sayı kuralları aktarılmadı): `üç`, `dört`, `altıdan`, `birinci`, `VII-XIII`, `XI-XIII`
+- Kaynak metinde bölünmüş söz parçaları: `larından`, `nın`, `ceği`, `lumsal`, `şığın`, `ç`
+- Sözlükte olmayan sözler: `ikizkenar`, `çeşitkenar`, `Biyoçeşitliliği`, `Biyoçeşitliliğin`, `analojik`,
+  `desimetreküp`, `Tahiyyat`, `Kunut`, `Kâfirun`, `Nâs`, `naklî`, `fıkhi`, `itikadi`
+- Kısaltma ve harf: `TYMM`, `PDF'i`, `cc`, `N`
+
+Bu koşu sırasında ayırıcıda iki eksik bulundu ve giderildi: kaynak sözlükteki vurgu imi (1.532 kökte, ör.
+`tablo`, `siyah`, `nitelik`) siliniyor; kıvrık kesme imi (’) kabul ediliyor.
+
+## Bu adım neyi öğretmedi
+
+- **Yöntem öğretilmedi.** `eğitim.SKILL.md` "yöntem verilir" der. Bu adım yalnız sözün ayrılıp ayrılmadığını
+  sınar; MLM arşivine söz, bağıntı ya da yöntem yazılmadı. Öğrenme çıktısı tümcelerinden (ör. "…tahminde
+  bulunabilme") yöntem çıkarmanın kuralı iki tasarım metninde yok; uydurmadım.
+- **Anlam yok.** Kök ve ek ayrılıyor; kökün ne demek olduğu veride yok.
+- **Kademe 5-7 dışında adım yok**, çünkü kaynak yok.
+
+## Ustanın kararı gerekenler
+
+1. Eski MEB programları için bir depo ya da dosya gösterilirse aynı adım onlarla da koşar.
+2. Anaokulu-4. sınıf, 8. sınıf, lise ve üniversite için kaynak.
+3. Öğrenme çıktısı tümcesinden yöntemin nasıl çıkarılacağı (hangi söz hangi adım olur).
+4. `kaynak/meb-arsiv/` (GPL-3.0, MEB soruları, yazısı bozuk) depoda kalsın mı. Standart pakete giremez.
+5. `kaynak/tymm/` içindeki MEB metni: depo Apache-2.0 ama kendi bildirimi telifin MEB'de olduğunu söylüyor.

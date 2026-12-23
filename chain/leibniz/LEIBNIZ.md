@@ -60,28 +60,28 @@ TRmorph'un yazarı yazmıştır.
 
 | | Tutan | Toplam |
 | --- | --- | --- |
-| Kabul satırları (çözümleme çıkmalı) | 456 | 587 |
+| Kabul satırları (çözümleme çıkmalı) | 458 | 587 |
 | Ret satırları (çıkmamalı) | 148 | 152 |
-| **Toplam** | **604** | **739** |
+| **Toplam** | **606** | **739** |
 
-Tutmayan 135 satır:
+Tutmayan 133 satır:
 
 | Sayı | Neden |
 | --- | --- |
 | 84 | Sayı yazımı (`numbers.test`): rakam ve sayı kuralları aktarılmadı. |
 | 34 | Test, kaynağın bu commit'teki sözlüğünde bulunmayan bir etiket bekliyor (`<pass><V>`, `<caus><V>`, eksiz biçimde `<3p>`). `veri/ekler.json` içinde bu kayıtlar yok; kaynağın kendi derlemesiyle karşılaştırılamadı (foma kurulu değil). |
 | 6 | Birleşik adlar (`buzdolabı`, `Eminönü`): iyelik ekinden sonraki kaynaştırma n'si kuralı tutmuyor. |
-| 6 | Zamirler: isteğe bağlı ünlü düşmesi (`burda`, `nerden`, `orya`) aktarılmadı; `onlar` kök kaydı bulunamadı. |
-| 5 | Diğer (`evlerleri`, `odalarları`, `babasıların` yanlış kabul; `mi`, `geldiyse`). |
+| 4 | Zamirler: isteğe bağlı ünlü düşmesi (`burda`, `nerden`, `orya`) aktarılmadı; `onlar` kök kaydı bulunamadı. |
+| 5 | Diğer: olumsuz geniş zaman 1. tekil (`okumam`, `gülmem`) ayrılmıyor; `evlerleri`, `odalarları`, `babasıların` yanlış kabul ediliyor. |
 
 Ayrıca 16 birim testi geçiyor: `python3 -m unittest leibniz.test_leibniz -v` (`chain/` içinden).
 
 ## Aktarılmayan kurallar
 
 Sayı ve Roma rakamı yazımı; m'li ikileme (`kitap mitap`); isteğe bağlı kurallar (çift olumsuz, `güvey`e s,
-`kendi`ye n, `koy→kon`, `bura→bur`); tümü büyük harfle yazım; `mi`den önce boşluk; kesme imi yalnız `'`;
+`kendi`ye n, `koy→kon`, `bura→bur`); tümü büyük harfle yazım; `mi`den önce boşluk; kesme imi yalnız `'` ve `’`;
 kaynaktaki 32 düzenli ifadeli sözlük kaydı (`veri/alinmayan.txt`). Bu kurallara dayanan söz ayrılmaz
-(`bilmiyorum` ya da eksik ayrışım); yanlış kabul beklenen yer yukarıdaki 4 + 1 ret satırıdır.
+(`bilmiyorum` ya da eksik ayrışım); yanlış kabul görülen yer yukarıdaki 4 ret satırıdır.
 
 ## Yazılan kararlar (uydurulmadı; ustanın bakması gerekenler)
 
@@ -99,7 +99,11 @@ kaynaktaki 32 düzenli ifadeli sözlük kaydı (`veri/alinmayan.txt`). Bu kurall
 6. **Hız.** İlk çağrıda veri yüklemesi ~1 sn, söz başına 0,05–0,5 sn, asal tablosu ~4 sn. Standardın 10 sn
    sınırı içinde ama tek sözlük bir beceri için yüksek.
 
-## Eğitim (anaokulundan üniversiteye) — başlamadı
+## Eğitim
+
+Başladı: `chain/egitim/EGITIM.md`. Aşağıdaki bölüm ilk aramanın kaydıdır.
+
+### İlk arama (MEB'den önce)
 
 Usta: "git pedagolojik dili bul.githubdan al. anaokuldan -üniye kadar. adım aıdm … basit çok ve farklı."
 GitHub'da arandı; bulunanlar:

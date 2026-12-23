@@ -116,7 +116,9 @@ def _abbr(d):
 
 def _apos(d):
     d = kural(d, [[E("@APOS")]], [], sag=[[_Bp, "#"]])
-    return [[("'" if x == "@APOS" else x) for x in d]]
+    if "@APOS" not in d:
+        return [d]
+    return [[(im if x == "@APOS" else x) for x in d] for im in ("'", "’")]
 
 
 def _compnoun(d):
@@ -362,7 +364,7 @@ def _yazim(d):
     return cikti
 
 
-_SIRA = [lambda d: [[x for x in d if x not in ("^NS", "^NNS")]], _abbr, _apos,
+_SIRA = [lambda d: [[x for x in d if x not in ("^NS", "^NNS", "ˈ")]], _abbr, _apos,
          lambda d: [[x for x in d if x != "@dB"]], _compnoun, _delete_si, _delete_lar,
          lambda d: [kural(d, [[E("^(I)"), E("n"), E("^c")]], ["^c"], sol=[[E("n"), _Bp]], sag=[[E("@MB")]])],
          _insert_n, _dels, _pronoun, _insert_y, _passive, _causative, _optative, _neg_aorist, _buffer, _deye_yor,
@@ -427,7 +429,7 @@ def _yukle():
         kokler = {}
         for satir in (_VERI / "kokler.tsv").read_text(encoding="utf-8").splitlines():
             ust, alt, sonraki = satir.split("\t")
-            kokler.setdefault(alt[:1], []).append((ust, alt, sonraki))
+            kokler.setdefault(alt.lstrip("ˈ")[:1], []).append((ust, alt, sonraki))
         _VERILER["kokler"] = kokler
     return _VERILER
 
@@ -461,6 +463,8 @@ def _secenek(x, onceki, sonraki, ilk):
     ^c önündeki n."""
     if x in _ELE:
         return _ELE[x]
+    if x == "ˈ":
+        return ("",)
     if x == "^A":
         return _GENIS + ("",) if onceki in ("^(y)", "l") else _GENIS
     if x == "^I":
@@ -492,7 +496,7 @@ def _kok_yaz(simgeler):
     ünsüz kuralları uygulanır; öteki iç simgeler atılır."""
     d = []
     for x in simgeler:
-        d += ["^(s)", "^I"] if x == "@NCOMP" else [] if x[0] == "@" or x in VSIL or x in ("^sVC", "^sUC") else [x]
+        d += ["^(s)", "^I"] if x == "@NCOMP" else [] if x[0] in "@ˈ" or x in VSIL or x in ("^sVC", "^sUC") else [x]
     d = _devoicing(_harmony(_buffer(d)[0])[0])[0]
     return "".join(_TEMIZ.get(x, x) for x in d if len(x) == 1 or x in _TEMIZ)
 
@@ -569,7 +573,8 @@ def cozumle(soz, sinir=400000):
     for ilk in sorted({soz[0], _KUCUK.get(soz[0], soz[0]), _DUZ.get(soz[0], soz[0])} | {k for k, d in _DUZ.items() if d == soz[0]}):
         for ust, alt, sonraki in v["kokler"].get(ilk, ()):
             alt_s = simgele(alt)
-            konumlar = ilerle({0}, alt_s, None, True)
+            konumlar = ilerle({0}, alt_s, None, True) if alt_s[:1] != ("ˈ",) else \
+                ilerle({0}, alt_s[1:], None, True)
             if not konumlar:
                 continue
             kok = ust
