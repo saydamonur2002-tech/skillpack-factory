@@ -19,45 +19,20 @@ class Gosterim(unittest.TestCase):
     def tearDown(self):
         kopru.DORT_SATIR = True
 
-    def test_dort_vektor(self):      # dosya S8: "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri"; sözcük bilgisi bu dalın dil kümesi
+    def test_dort_vektor_kuralsiz(self):      # usta: "Şimdi=>4 beceride ki bütün kural /varsayımları kaldır."
         kopru.DORT_SATIR = True
         g = kopru.goster(kopru.yuvalar("Dosyayı sil."))
-        self.assertEqual(g["satirlar"][7:11], [
-            "Wittgenstein (yapı, dil oyunu): tümce türü emir; Dosyayı = buyrugun-konusu, sil = buyrulan-is",
-            "Weisgerber (anlam, yön): yön: alarm, calendar, email, lists, music, play (1 sözcük)",
-            "Heidegger (istenen nesne): istenen nesne: Dosyayı (kavram: dosya; belirtme-eki)",
-            "Ponty (öznel durum, öneri): bilmiyorum (oznel-ifade-yok)"])
-        self.assertEqual(list(g["dort"]), ["Wittgenstein (yapı, dil oyunu)", "Weisgerber (anlam, yön)",
-                                           "Heidegger (istenen nesne)", "Ponty (öznel durum, öneri)"])
-        o = kopru.goster(kopru.yuvalar("Bugün çok yorgunum."))["dort"]["Ponty (öznel durum, öneri)"]
-        self.assertEqual((o["oneri_turu"], o["yon"], o["nedensellik_disi"]), ("saglik-onerisi", "olumsuz", True))
-
-    def test_dort_vektor_dil_kumesine_bagli(self):          # usta: "dil kümesinede bsğla=>eskiyi boşver"
-        d = kopru.yuvalar("Kant'ı anlat")["dort"]            # eski 72 kavramlık kümede "kant" yoktu
-        self.assertEqual(d["oyun"]["oyun"], [{"sozcuk": "Kant'ı", "kavram": "kant", "islev": "buyrugun-konusu"},
-                                             {"sozcuk": "anlat", "kavram": "anlat", "islev": "buyrulan-is"}])
-        self.assertEqual(d["nesne"]["nesne"], {"kavram": "kant", "sozcuk": "Kant'ı", "kaynak": "belirtme-eki"})
-        self.assertEqual(kopru.dort.is_ve_konu(d), (["anlat"], ["Kant'ı"]))
-        self.assertEqual(kopru.yuvalar("Kitap nerede?")["dort"]["oyun"]["tur"], "soru")
-        self.assertEqual(kopru.yuvalar("Dosyayı sil!")["dort"]["oyun"]["tur"], "emir")     # emir ünlemden önce gelir
-
-    def test_turu_belirsiz_soz_varsa_is_ve_konu_yok(self):   # "Kendi": adayları farklı kavram türü verir; seçilmez
-        tur = kopru.yuvalar("Kendi tasarımını anlat")
-        self.assertEqual(tur["dort"]["oyun"]["belirsiz"], ["Kendi"])
-        self.assertIsNone(kopru.dort.is_ve_konu(tur["dort"]))
-        self.assertIsNone(kopru.goster(tur)["tumce"])           # konu dışı tümce yazmaz
-
-    def test_dort_vektor_eksik_alanda_cokmez(self):
-        kopru.DORT_SATIR = True
-        s = kopru.goster(kopru.yuvalar(" ".join(["evlerde"] * 40)))["satirlar"]
-        self.assertTrue(any(x.startswith("Weisgerber (anlam, yön): ") for x in s))
-        self.assertEqual(kopru.dort.yazi("anlam", {"durum": "kesin"}), "durum kesin")
-
-    def test_dort_beceri_degistirilmeden_alindi(self):
-        import hashlib
-        for y in kopru.dort.YUVALAR:
-            yol = kopru.dort.KATALOG / (y["paket"] + "-" + y["surum"] + ".zip")
-            self.assertEqual(hashlib.sha256(yol.read_bytes()).hexdigest(), y["sha256"])
+        self.assertEqual(g["satirlar"][7:11], ["Wittgenstein (yapı, dil oyunu): bilmiyorum (kural-yok)",
+                                               "Weisgerber (anlam, yön): bilmiyorum (kural-yok)",
+                                               "Heidegger (istenen nesne): bilmiyorum (kural-yok)",
+                                               "Ponty (öznel durum, öneri): bilmiyorum (kural-yok)"])
+        for y in kopru.dort.YUVALAR:      # her vektörde yalnız ustanın sözü kalır
+            v = g["dort"][y["etiket"]]
+            self.assertEqual(set(v), {"durum", "neden", "kural"})
+            self.assertTrue(v["kural"].startswith(y["etiket"].split()[0].lower() + "=>"))
+        import os
+        self.assertEqual(sorted(n for n in dir(kopru.dort) if not n.startswith("_")), ["YUVALAR", "vektorler", "yazi"])
+        self.assertFalse(os.path.exists(os.path.join(os.path.dirname(kopru.__file__), "..", "dil", "katalog")))
 
     def test_ilk_satir_iletidir_dort_yuva_ve_bilge_sirayla(self):
         s = satirlar("Konuşmasında sınıflandırma yapabilme")

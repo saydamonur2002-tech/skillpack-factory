@@ -93,14 +93,11 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None, net=False):
     # S2 "Soru ⇒ Gramer. Cevap şekli ⇒ Data aktarılır.": model komutun bütününü bir anlama bağlayamadıysa komut
     # işe (eylem) ve konuya ayrılır; iş modele komut olarak, konu ve kaynak data olarak verilir. Kaynak o an
     # verilen datadır; verilmediyse ve net açıksa netten çekilir (S4); o da yoksa boştur (hafızada arşiv kalır).
-    # S8 "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri": ustanın filozof adlarıyla tanımladığı dört beceri iletiyi okur; sözcük
-    # bilgisi bu dalın dil kümesindendir. İş ve konu bu vektörlerden çıkar (Wittgenstein: işlev; Heidegger: nesne).
-    dort_vektor = dort.dil_kumesi_vektorleri(mesaj, sozler)
+    # S8 "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri": ustanın filozof adlarıyla tanımladığı dört beceri. Kuralları ve
+    # varsayımları ustanın sözüyle kaldırıldı (arayuz/dort.py); sonuç vermezler, iş ve konu onlardan çıkmaz.
+    dort_vektor = dort.vektorler(mesaj)
     uretilen = None
-    ayrim = dort.is_ve_konu(dort_vektor)
-    if ayrim:      # iş modele kökle verilir ("anlat", "anlatır mısın" değil); kökü belli olmayan iş verilmez
-        is_kokleri = [sorted({a["kok"] for a in s["aday_ayrisimlar"]}) for s in sozler if s["soz"] in ayrim[0]]
-        ayrim = ([k[0] for k in is_kokleri], ayrim[1]) if all(len(k) == 1 for k in is_kokleri) else None
+    ayrim = is_ve_konu(sozler)
     if ayrim and not (model and model["durum"] == "gecti") and not model_durumu(model)["tanimladi"]:
         kaynak, net_durumu = (data or {}).get("kaynak", ""), None
         if net and not kaynak.strip():
@@ -226,6 +223,19 @@ def tumce_butunle(girdi):
 
 
 YEREL_ARACLAR = {"hafiza-bagla": hafiza_bagla, "tumce-butunle": tumce_butunle}
+
+
+def is_ve_konu(sozler):
+    """S2 "Soru ⇒ Gramer.": komutun eylemi iştir, öteki sözleri konudur (Claude'un okuması; dört vektörün kuralı
+    değildir). Eylem: bütün ayrışımları eylem olan ve kökü belli söz. Dönüş ([iş kökü], [konu sözü]) | None; konu
+    yoksa, iş yoksa ya da ayrılamayan söz varsa None."""
+    eylem = lambda s: bool(s["aday_ayrisimlar"]) and all(a["tur"].split(":")[0] == "V" for a in s["aday_ayrisimlar"])
+    isler = [s for s in sozler if eylem(s)]
+    konu = [s for s in sozler if not eylem(s)]
+    if not isler or not konu or not all(s["aday_ayrisimlar"] for s in konu) or not all(
+            len({a["kok"] for a in s["aday_ayrisimlar"]}) == 1 for s in isler):
+        return None
+    return [s["aday_ayrisimlar"][0]["kok"] for s in isler], [s["soz"] for s in konu]
 
 
 def net_cek(sozler):

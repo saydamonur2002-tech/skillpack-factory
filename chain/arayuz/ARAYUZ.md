@@ -256,3 +256,13 @@ Modelin iş ve konu ayrımı bu vektörlerden çıkar (`dort.is_ve_konu`): iş =
 sözler, konu = "…-konu" ve "…-nitelik" verdiği sözler. Bilinmeyen ya da türü belirsiz söz varsa ayrım yapılmaz.
 Örnek: "Kendi tasarımını anlat" → "Kendi" türü belirsiz → Ulak "bilmiyorum" (önceden konu dışı bir tümce yazıyordu).
 Durak sözcükler (ve, ile, bir, için, hakkında …) konuya girmez.
+
+**Dört vektörden kurallar kaldırıldı** (usta: "Şimdi=>4 beceride ki bütün kural /varsayımları kaldır."). Dört
+becerideki algoritmalar ve tablolar Claude yazımıydı ve "onay bekliyor" işaretliydi; hepsi kaldırıldı (liste
+`arayuz/dort.py` başında). Her vektörde yalnız ustanın kendi tümcesi durur ve vektör "bilmiyorum (kural-yok)" der.
+Paket arşivleri bu daldan çıkarıldı (eski dalda ve bu dalın geçmişinde durur). Yukarıdaki iki bölüm ("Dört
+vektör-beceri", "Dört vektör dil kümesine ve modele bağlandı") artık geçerli değildir.
+
+Sonuç: modelin iş ve konu ayrımı dört vektörden gelmez; `kopru.is_ve_konu` ile dilbilgisinden yapılır (eylem = iş,
+öteki sözler = konu; S2 "Soru ⇒ Gramer", Claude'un okuması). Türü belirsiz sözü durduran denetim de vektörlerle
+birlikte gitti: "Kendi tasarımını anlat" yine konu dışı bir tümce yazar.
