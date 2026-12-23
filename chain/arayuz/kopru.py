@@ -25,6 +25,7 @@ BURASI = Path(__file__).resolve().parent
 sys.path.insert(0, str(BURASI.parent))
 from egitim import adim, adim2, adim3, adim4  # noqa: E402
 from egitim import araclar as arac_kaydi      # noqa: E402
+from egitim import kaynakca                   # noqa: E402
 from leibniz import zincir as kok_zinciri     # noqa: E402
 from mlm import zincir as model_zinciri       # noqa: E402
 from rar import zincir as soz_zinciri         # noqa: E402
@@ -89,7 +90,10 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
         ulak_kurulan = kur(model["metin"], _ayir(model["metin"])[0], kokses) or {
             "durum": "bilmiyorum", "neden": "soz-yok", "sira": 0, "bicimler": []}
         ulak_kurulan["kaynak_sozler"] = adim.sozler(model["metin"])
-    return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model, "kurulan": kurulan,
+    uretilen = None        # model sonuç vermediyse Ulak kaynaktan tümce üretir
+    if not (model and model["durum"] == "gecti" and model["metin"]):
+        uretilen = uret(sozler, data or {}, ayar)
+    return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model, "kurulan": kurulan, "uretilen": uretilen,
             "ulak_kurulan": ulak_kurulan,
             "secenekler": secenekler(model, arsiv)}
 
@@ -158,6 +162,41 @@ def secenekler(model, arsiv):
             for y in arsiv["yontemler"] if y["anlam"] == anlam and y["ad"] in z]
 
 
+def uret(sozler, data, ayar):
+    """Ulak tümce üretir (usta: "tümce üretir"; "data ile veri ver."). Kaynak: data'daki "kaynak" metni (o an
+    verilir); verilmediyse arşive bağlı kaynakça (egitim/kaynakca.py). İçerik kaynaktan gelir; Ulak bilgi uydurmaz.
+    Kural (Claude'un önerisi, ustanın kuralı değil):
+      konu    komuttaki eylem olmayan sözler (bütün adayları eylem olan söz eylemdir, konu sayılmaz)
+      seçim   konu sözlerinin HER BİRİNİN kökünü taşıyan kaynak tümceleri, kaynaktaki sırayla
+      üretim  seçilen her tümce parçalarından kurulur (kök + ekler -> söz, sözler -> tümce; tr-soz-kur'un kodu);
+              kurulamayan tümce yazılmaz ve sayısı bildirilir
+      sınır   toplam söz sayısı ayar["ulak_soz_sinir"] değerini aşmayacak kadar tümce
+    Dönüş: None (konu yok ya da kaynak yok) | {"durum", "anlam", "bulunan", "kurulan", "yazilan", "konu", "kaynak"}."""
+    konu = [s for s in sozler if s["aday_ayrisimlar"] and not all(
+        a["tur"].split(":")[0] == "V" for a in s["aday_ayrisimlar"])]
+    if not konu or len(konu) != sum(1 for s in sozler if not (s["aday_ayrisimlar"] and all(
+            a["tur"].split(":")[0] == "V" for a in s["aday_ayrisimlar"]))):
+        return None      # konu sözü yok ya da ayrılamayan söz var: neyin sorulduğu belli değil
+    if isinstance(data.get("kaynak"), str) and data["kaynak"].strip():
+        kayitlar, kaynak = kaynakca.metinden(data["kaynak"]), "data"
+    else:
+        if "kaynakca" not in _BELLEK:
+            _BELLEK["kaynakca"] = kaynakca.yukle()
+        kayitlar, kaynak = _BELLEK["kaynakca"], "arşiv"
+    kokler = [{kaynakca.kucuk(a["kok"]) for a in s["aday_ayrisimlar"]} for s in konu]
+    bulunan = [k for k in kayitlar if all(kume & set(k["kokler"]) for kume in kokler)]
+    kurulan = [k for k in bulunan if k["kurulan"]]
+    yazilan, soz = [], 0
+    for k in kurulan:
+        if soz + k["soz_sayisi"] > ayar["ulak_soz_sinir"]:
+            break
+        if k["kurulan"] not in yazilan:
+            yazilan.append(k["kurulan"])
+            soz += k["soz_sayisi"]
+    return {"durum": "tamam" if yazilan else "bilmiyorum", "anlam": " ".join(yazilan) or None, "bulunan": len(bulunan),
+            "kurulan": len(kurulan), "yazilan": len(yazilan), "konu": [s["soz"] for s in konu], "kaynak": kaynak}
+
+
 def _yapili(metin):
     """Sonuç bir becerinin yapılı sonucu mu (JSON nesnesi ya da listesi)?"""
     try:
@@ -176,6 +215,13 @@ def ulak(tur):
     Bir becerinin yapılı sonucu (JSON) söz değildir, kurulmaz; "çıktı" olarak olduğu gibi verilir.
     Model sonuç vermediyse Ulak içerik uydurmaz. Dönüş: {"tur": "metin" | "çıktı" | None, "cevap", "satir"}."""
     model = tur["model"]
+    u = tur.get("uretilen")
+    if u:      # model sonuç vermedi; Ulak kaynaktan tümce üretti ya da üretemedi
+        sayim = u["kaynak"] + ": " + str(u["bulunan"]) + " tümce bulundu, " + str(u["kurulan"]) + " kurulabildi, " + str(
+            u["yazilan"]) + " yazıldı"
+        if u["durum"] == "tamam":
+            return {"tur": "metin", "cevap": u["anlam"], "satir": "metin: " + u["anlam"] + " (" + sayim + ")"}
+        return {"tur": None, "cevap": None, "satir": "bilmiyorum (" + sayim + ")"}
     if not model or model["durum"] != "gecti" or not model["metin"]:
         neden = model["neden"] if model and model["neden"] else None
         return {"tur": None, "cevap": None, "satir": "bilmiyorum" + (" (" + neden + ")" if neden else "")}

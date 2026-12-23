@@ -95,11 +95,14 @@ def _tk_soz_kur(kok, tur, ekler):
     if not bulunan:
         return ("ek-dizisi-yok",)
     # Kesme imi yazım seçeneğidir (kaynak ikisini de üretir). Türkçe yazım: özel ada gelen ek kesme imiyle ayrılır,
-    # cins ada gelen ek ayrılmaz. Kıvrık kesme imli biçim düz kesme imlisinin eşidir, atılır.
+    # cins ada gelen ek ve özel ada gelen yapım eki ayrılmaz. Kıvrık kesme imli biçim düz kesme imlisinin eşidir, atılır.
     kesmeli = {s: p for s, p in bulunan.items() if "'" in s}
     kesmesiz = {s: p for s, p in bulunan.items() if "'" not in s and "’" not in s}
     ozel = tur.split(":")[:2] == ["N", "prop"]
-    if ozel and kesmeli:
+    # Yapım eki: ilk ekten hemen sonra yeni bir tür etiketi (büyük harfle başlar: N, Adj, V, Adv) geliyorsa ilk ek
+    # söz türetmiştir (Kant + çı -> Kantçı); türemiş söz kesme imi almaz. "0" eki (ek-eylem) türetme sayılmaz.
+    turemis = len(ekler) >= 2 and ekler[0] != "0" and ekler[1][:1].isupper()
+    if ozel and kesmeli and not turemis:
         bulunan = kesmeli
     elif kesmesiz:
         bulunan = kesmesiz
