@@ -17,6 +17,7 @@ import itertools
 import json
 from pathlib import Path
 
+from . import ilke
 from .dil_adim import kok_bulma
 
 VERI = Path(__file__).resolve().parent.parent / "sunucu" / "dil-leibniz.json"
@@ -25,6 +26,7 @@ KOD_BAG = Path(__file__).resolve().parent.parent / "sunucu" / "kod-bag.json"
 
 KUME = Path(__file__).resolve().parent.parent / "dil" / "kume"
 _KUMELER = {}
+_KUME_ICI = {}
 
 
 class Bilinmeyen(Exception):
@@ -94,29 +96,38 @@ def gramer(dil="tr"):
     return _GRAMER[dil]
 
 
-def kume_adaylari(sozcuk, tablo, dil="tr"):
-    """Sözcük -> kümelerden adaylar. Kök ve ekler repodaki kök bulma parçasıyla ayrılır (dil_adim/kok_bulma.cozumle;
-    aday kök yalnız kümede varsa geçerli). Her köprü (rol) için kök bulmanın kendi seçimi uygulanır (_sec: en uzun
-    kök, sonra en çok ek). Rolü farklı adaylar ayrı ayrı döner; hangisinin geçerli olduğuna kod parçası eşleşmesi
-    karar verir (birim yayılım), birden çok kalırsa çelişki. Köprüsü olmayan kümedeki sözcük rol almaz."""
+def kume_adaylari(sozcuk, tablo, dil="tr", hafiza=None):
+    """Sözcük -> kümelerden adaylar. İş kümelere bölünür: her küme sözcüğü yalnız kendi kökleriyle çözer (repodaki
+    kök bulma betiği, dil_adim/kok_bulma.cozumle) ve sonucu kendi ilkesine yazar; aynı sözcük yeniden gelirse küme
+    işi ikinci kez yapmaz (ilke.yap). Kümeler birbirini okumaz. Aynı rolde birden çok küme kök verdiyse kök bulmanın
+    kendi kuralı uygulanır (en uzun kök, sonra en çok ek); rolü farklı adaylar ayrı döner."""
     dizin = kumeler(dil)
     zincir, ekk = gramer(dil), ek_kumesi(dil)   # ek sırası hafızadaki gramerden; ek adları ek kümesinden
-    cozum = kok_bulma.cozumle(sozcuk, zincir, lambda k, t: (k, t) in dizin)
-    rol, rolsuz = {}, []
-    for c in cozum:
-        for km in dizin[(c[0], c[1])]:
-            if km["kopru"] is None:
-                rolsuz.append(km["kume"])
-            else:
-                rol.setdefault(km["kopru"], []).append((c, km))
+    kume_ici = _KUME_ICI.setdefault(dil, {})
+    if not kume_ici:
+        for (kok, tur), liste in dizin.items():
+            for km in liste:
+                kume_ici.setdefault(km["kume"], {"kopru": km["kopru"], "kokler": {}})["kokler"][(kok, tur)] = km["sayi"]
+    rol = {}
+    for kume in sorted(kume_ici):
+        k = kume_ici[kume]
+
+        def hesap(k=k):
+            c = kok_bulma.cozumle(sozcuk, zincir, lambda kok, tur: (kok, tur) in k["kokler"])
+            if not c:
+                return None
+            s = kok_bulma._sec(c)
+            return [s[0], s[1], list(s[2])]
+        sonuc, _ = ilke.yap(hafiza, kume, sozcuk, hesap)
+        if sonuc:
+            rol.setdefault(k["kopru"], []).append((sonuc, kume, k["kokler"][(sonuc[0], sonuc[1])]))
     adaylar = []
     for kopru, liste in rol.items():
-        sec = kok_bulma._sec([c for c, _ in liste])
-        km = next(k for c, k in liste if c is sec)
-        adaylar.append({"sozcuk": sozcuk, "ozellik": kopru, "sayi": km["sayi"], "kume": km["kume"], "ad": sec[0],
-                        "kaynak": "küme " + km["kume"] + ", kök " + sec[0]
+        sec, kume, asal = sorted(liste, key=lambda x: (-len(x[0][0]), -len(x[0][2])))[0]
+        adaylar.append({"sozcuk": sozcuk, "ozellik": kopru, "sayi": asal, "kume": kume, "ad": sec[0],
+                        "kaynak": "küme " + kume + ", kök " + sec[0]
                                   + ("; ek kümesi tr/ek: " + ", ".join(e + " " + str(ekk[e]) for e in sec[2]) if sec[2] else "")})
-    return adaylar, sorted(set(rolsuz))
+    return adaylar, []
 
 
 def veri():
@@ -180,7 +191,7 @@ def kelime(sozcuk, oyun, anlam, tablo, soz):
     raise Bilinmeyen(sozcuk)
 
 
-def gundelik_c(metin, oyun, anlam, dil="tr"):
+def gundelik_c(metin, oyun, anlam, dil="tr", hafiza=None):
     """Gündelik tümce -> C. Kalıp tablosu yoktur (usta, 23 Ara 2026: "Kalıp tablosunu kaldır, çarpım ve sıra ile kur").
     Her sözcüğün bir sayısı vardır (kümesindeki asalı ya da tablodaki sembol asalı). Tümcenin anlamı sözcüklerin
     SIRASI ve küme başına ÇARPIMIdır; ikisi "anlam" alanında döner. C, sıradan kurulur:
@@ -210,7 +221,7 @@ def gundelik_c(metin, oyun, anlam, dil="tr"):
             return [{"sozcuk": w, "sinif": "islenen", "ad": w, "ozellik": "sayi", "sayi": tablo["ozellikler"]["sayi"], "kume": "rakam", "kaynak": "rakam"}]
         if len(w) == 1 and w.isalpha():
             return [{"sozcuk": w, "sinif": "islenen", "ad": w, "ozellik": "degisken", "sayi": tablo["ozellikler"]["degisken"], "kume": "tek harf", "kaynak": "tek harf"}]
-        kume, _ = kume_adaylari(w, tablo, dil)
+        kume, _ = kume_adaylari(w, tablo, dil, hafiza)
         if not kume:
             try:
                 k = kelime(w, oyun, anlam, tablo, soz)

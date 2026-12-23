@@ -1,0 +1,68 @@
+KOMUT: x = 0; if (x < 1) anlat(mekanik); else anlat(dosya);
+    x = 0; if (x < 1) anlat(mekanik); else anlat(dosya);
+    paragraf: X 0 olur. Ardından eğer x 1 küçükse ise mekaniği anlatıyorum, değilse dosyayı anlatıyorum.
+    bilge: görevi anladı; tanımladı; ilk kez gördü, öğrendi, uygulamaz
+    loki: bekliyor, şimdi öğrendi
+    bilge çıkarım: X 0 olur. Dolayısıyla mekaniği anlatıyorum.
+    erdem: en mantıklı seçenek: mekaniği anlatmak
+    erdem uygular: anlat(mekanik) -> bilmiyorum, karşılayan paket yok
+KOMUT: x = 5; if (x < 1) anlat(mekanik); else anlat(dosya);
+    x = 5; if (x < 1) anlat(mekanik); else anlat(dosya);
+    paragraf: X 5 olur. Ardından eğer x 1 küçükse ise mekaniği anlatıyorum, değilse dosyayı anlatıyorum.
+    bilge: görevi anladı; tanımladı; bildiği iş, uygular
+    loki: en basit: x 5 olur, ardından mekaniği anlatmak; en zor: x 5 olur, ardından dosyayı anlatmak; eksik: yok
+    bilge çıkarım: X 5 olur. Dolayısıyla dosyayı anlatıyorum.
+    erdem: en mantıklı seçenek: dosyayı anlatmak
+    erdem uygular: anlat(dosya) -> bilmiyorum, karşılayan paket yok
+KOMUT: if (dosya == büyük) anlat(mekanik); else anlat(dosya);
+    if (dosya == büyük) anlat(mekanik); else anlat(dosya);
+    paragraf: Eğer dosya büyük eşitse ise mekaniği anlatıyorum, değilse dosyayı anlatıyorum.
+    bilge: görevi anladı; tanımladı; bildiği iş, uygular
+    loki: en basit: mekaniği anlatmak; en zor: dosyayı anlatmak; eksik: yok
+    bilge çıkarım: bilmiyorum
+    erdem: bilmiyorum
+KOMUT: anlat(mekanik); anlat(dosya);
+    anlat(mekanik); anlat(dosya);
+    paragraf: Mekaniği anlatıyorum. Ardından dosyayı anlatıyorum.
+    bilge: görevi anladı; tanımladı; bildiği iş, uygular
+    loki: en basit: mekaniği anlatmak, ardından dosyayı anlatmak; en zor: mekaniği anlatmak, ardından dosyayı anlatmak; eksik: yok
+    erdem: en mantıklı seçenek: mekaniği anlatmak, ardından dosyayı anlatmak
+    erdem uygular: anlat(mekanik) -> bilmiyorum, karşılayan paket yok
+    erdem uygular: anlat(dosya) -> bilmiyorum, karşılayan paket yok
+KOMUT: normalize(dosya);
+    normalize(dosya);
+    paragraf: bilmiyorum
+    bilge: görevi anladı; tanımlayamadı; bilmediği iş, uygulamaz, öğrenemedi
+    loki: bekliyor, öğrenemedi
+    erdem uygular: normalize(dosya) -> 'dosya' (paket: text-normalize)
+KOMUT: x = 0; if (x < 1) normalize(mekanik);
+    x = 0; if (x < 1) normalize(mekanik);
+    paragraf: bilmiyorum
+    bilge: görevi anladı; tanımlayamadı; bilmediği iş, uygulamaz, öğrenemedi
+    loki: bekliyor, öğrenemedi
+    erdem uygular: normalize(mekanik) -> 'mekanik' (paket: text-normalize)
+KOMUT: bugün günlerden ne?
+    bugün günlerden ne?
+    tümce: Bugün Çarşamba günüdür
+    bilge: görevi anlamadı; tanımladı; bilmediği iş, uygulamaz, öğrenemedi
+    loki: bekliyor, öğrenemedi
+KOMUT: x = 2 + 3
+    x = 2 + 3
+    paragraf: X 2 artı 3 olur.
+    bilge: görevi anladı; tanımladı; bilmediği iş, uygulamaz, öğrenemedi
+    loki: bekliyor, öğrenemedi
+    erdem: gereklilik karşılanmadı, iş yok
+KOMUT: 2x + 3 = 7
+    2x + 3 = 7
+    kod: bilmiyorum: 2x
+    bilmiyorum
+KOMUT: (a + b)^2 = a^2 + 2ab + b^2
+    (a + b)^2 = a^2 + 2ab + b^2
+    kod: bilmiyorum: (a
+    tümce: bilmiyorum
+    bilge: görevi anlamadı; tanımlayamadı; bilmediği iş, uygulamaz, öğrenemedi
+    loki: bekliyor, öğrenemedi
+KOMUT: x^n + y^n = z^n
+    x^n + y^n = z^n
+    kod: bilmiyorum: x^n
+    bilmiyorum
