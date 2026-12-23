@@ -245,7 +245,17 @@ def erdem_yol(deyimler):
     Veri belli olduğunda en çok bir yol karşılanır; "birden çoksa en az adımlısı" bu yüzden burada hiç devreye girmez.
     Döngü gövdesi bir kez alınır (Loki'nin yollarındaki gibi); arayüz kodu çalıştırmaz, döngüyü döndürmez.
     KOD (Claude'un, onay bekliyor): gerekliliğin koşul sayılması ve karşılanmanın iletideki sayılarla ölçülmesi."""
-    ortam, yol = {}, []
+    c = cikarim(deyimler)
+    return None if c is None else c["yol"]
+
+
+def cikarim(deyimler):
+    """Bilge'nin mantıksal çıkarımı (usta, 23 Ara 2026: "Bilge mantıksal çıkarım yapabilir ... Modele bırak").
+    Hangi yapının neden-sonuç olduğu tabloya yazılmaz; iletinin verisinden çıkarılır: bir koşul iletideki atamalarla
+    kesinleşiyorsa atamalar neden (öncül), koşulun açtığı yol sonuçtur. Dönüş: {"yol": seçilen deyimler,
+    "onculler": koşulu kesinleştiren atamalar (sırayla), "kosul": kesinleşen koşul sayısı} ya da None (veri yetmiyor).
+    kosul 0 ise çıkarım yoktur, yalnız sıra vardır."""
+    ortam, yol, oncul, sayac = {}, [], [], [0]
 
     def deger(k):
         t = k["tur"]
@@ -268,6 +278,7 @@ def erdem_yol(deyimler):
         return None   # çağrı, dizi öğesi: değeri iletide yok
 
     def ata(d):
+        oncul.append(d)
         if d["tur"] == "=" and d["sol"]["tur"] == "ad":
             v = deger(d["sag"])
             ortam.pop(d["sol"]["ad"], None) if v is None else ortam.__setitem__(d["sol"]["ad"], v)
@@ -278,6 +289,7 @@ def erdem_yol(deyimler):
         v = deger(k)
         if v is None:
             raise Belirsiz()
+        sayac[0] += 1
         return bool(v)
 
     def isle(d):
@@ -306,7 +318,7 @@ def erdem_yol(deyimler):
             isle(d)
     except Belirsiz:
         return None
-    return yol
+    return {"yol": yol, "onculler": oncul if sayac[0] else [], "kosul": sayac[0]}
 
 
 def loki(deyimler, tablo, oyun, anlam, nesne, dil="tr"):

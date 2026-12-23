@@ -253,6 +253,15 @@ def goster(tur, kural=None):
         if anladi and kurulan:
             yol = kod_dil.erdem_yol(tur["kod"])
             pc = {y["ad"]: ((esles.get(y["cikti"]) or {}).get("paket_ciktisi") or {}) for y in yv}
+            # Bilge'nin çıkarımı: koşulu iletinin verisi kesinleştirdiyse öncüller ve sonuç, tablonun "cikarim" sözüyle
+            # (kod-bag.json kanit.cikarim) bağlanır. Koşul yoksa yalnız sıra vardır, çıkarım sözü yazılmaz.
+            ck, tb = kod_dil.cikarim(tur["kod"]), json.loads(KOD_BAG.read_text(encoding="utf-8"))
+            cev = lambda ds: kod_dil.cevir(ds, tb, pc.get("oyun", {}), pc.get("anlam", {}), pc.get("nesne", {}), tur.get("dil", "tr"))
+            if ck is None:
+                metinler.append("bilge çıkarım: bilmiyorum")
+            elif ck["kosul"] and ck["yol"] and cev(ck["onculler"]) and cev(ck["yol"]):
+                s = cev(ck["yol"])
+                metinler.append("bilge çıkarım: " + cev(ck["onculler"]) + " " + tb["kanit"]["cikarim"][tur.get("dil", "tr")] + " " + s[0].lower() + s[1:])
             sec = None if yol is None else kod_dil.cevir(yol, json.loads(KOD_BAG.read_text(encoding="utf-8")), pc.get("oyun", {}),
                                                          pc.get("anlam", {}), pc.get("nesne", {}), tur.get("dil", "tr"), secenek=True) if yol else ""
             metinler.append("erdem: " + ("bilmiyorum" if sec is None else "en mantıklı seçenek: " + sec if sec else "gereklilik karşılanmadı, iş yok"))
