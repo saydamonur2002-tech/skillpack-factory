@@ -197,3 +197,17 @@ kesme imiyle ayrıldı; yazım kuralı çekim eki ile yapım ekini ayırmıyor).
 parçalarından yeniden kurulur ve arayüzün cevabı (`tumce`) bu kurulan tümcedir. Kurulamayan cevapta `tumce` boştur
 ve Ulak "bilmiyorum" ile nedenini yazar; `model` satırı modelin kendi yazısını göstermeyi sürdürür. Kurma kuralı
 genişledi: kökü belirsiz sözde de bütün adaylar kurulur, hepsi aynı sözü verirse söz bellidir ("açıklar").
+
+**Ulak datadan tümce üretir** (usta: "tümce üretir"; "data ile veri ver."; "sadece verdigim dosyaya göre ulagı
+düzelt"). Model sonuç vermediyse ve komutla birlikte `kaynak` datası verildiyse Ulak, konuyu taşıyan tümceleri
+parçalarından kurup datadaki sırayla yazar. Kuralların her biri ustanın dosyasındaki bir tümceye dayanır; tablo
+`arayuz/persona/ulak.md` içindedir. Dosyada olmayan sınır (söz sayısı, arşivden okuma) eklenmedi.
+
+```
+python3 arayuz/kopru.py "Kant'ı anlat" "kaynak=Kant bir filozoftur. Ali kitabı okudu. Kantçı etik ödevi savunur."
+…
+ulak: metin: Kant bir filozoftur. Kantçı etik ödevi savunur. (data: 2 tümce konuyu taşıyor, 2 kuruldu)
+```
+
+Söz kurma burada `tr-soz-kur` paketinin kodu süreç içinde çağrılarak yapılır (`egitim/kaynakca.py`); çalıştırıcıyı
+her söz için başlatmak uzun kaynakta dakikalar sürer. "kurulan" yuvası çalıştırıcıyı kullanmayı sürdürür.

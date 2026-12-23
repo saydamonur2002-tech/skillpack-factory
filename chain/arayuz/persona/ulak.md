@@ -4,34 +4,53 @@ Usta (23 Aralık 2026, olduğu gibi):
 
 > yeni persona yaz=>bu persona hepsinden öncelikli=>ulak=>görevi komuta uygun cevap vermek.metin veya çıktı
 
-## Görev
-
-Komuta uygun cevabı vermek. Cevap ya metindir ya çıktıdır.
-
-## Öncelik
-
-Ulak bütün personalardan önce gelir: arayüzde persona satırlarının ilki Ulak'ındır (Bilge, Loki, Erdem ondan
-sonra) ve arayüzün cevabı (`tumce`) Ulak'ın verdiği cevaptır.
-
-## Ulak cevabı kendi kurar
-
-Usta (23 Aralık 2026, olduğu gibi):
-
 > ulak metni yazar
 
 > ulak cevabı kendi kursun.
 
-## Okuma (Claude'un; ustanın kuralı değil, onay bekler)
+> tümce üretir
 
-- İçerik modelden gelir; yazıyı Ulak kurar. Modelin düz yazı sonucunun her sözü parçalarına ayrılır (kök, tür,
-  ekler; kök değinge + kökses + kalan), `tr-soz-kur` paketiyle yeniden kurulur, sözler RAR ile tümceye bütünlenir.
-  Ulak'ın cevabı bu kurulan tümcedir (**metin**); modelin yazısı kopyalanmaz.
-- Ulak seçim yapmaz. Bir sözün eşit adayları varsa hepsi kurulur; yalnız hepsi aynı sözü veriyorsa söz bellidir.
-  Farklı söz veriyorlarsa (`cok-bicim`) ya da söz ayrılamıyorsa (`secim-yok`) Ulak yazmaz: "bilmiyorum" ve nedeni.
-  Örnek: "Bugün Çarşamba günüdür" kurulamaz (özel ad `Çarşamba`, cins ad `çarşamba`); "Bugün pazar günüdür" kurulur.
-- **çıktı**: bir becerinin yapılı sonucu (JSON nesnesi ya da listesi) söz değildir, kurulmaz; olduğu gibi verilir.
-- Model sonuç vermediyse Ulak içerik uydurmaz: "bilmiyorum" ve modelin nedeni. Ulak arşive yazmaz.
+> data ile veri ver.
 
-Açık noktalar: (1) "öncelikli" sözünü satır sırası ve cevabın sahibi olarak okudum. (2) Ulak yalnız modelin verdiği
-içeriği kurar; hazır cevabı olmayan komuta ("Kant felsefesini anlat") metin yazmaz, çünkü hangi sözlerin seçileceğini
-söyleyen kural yok. (3) Eşit adaylar arasında seçim kuralı verilirse Ulak daha çok cevabı kurabilir.
+> knk=>sadece verdigim dosyaya göre ulagı düzelt
+
+## Görev
+
+Komuta uygun cevabı vermek. Cevap ya metindir ya çıktıdır. Ulak bütün personalardan önce gelir; arayüzün cevabı
+Ulak'ın cevabıdır.
+
+## Kurallar: yalnız ustanın dosyasından ("Model İşleyiş Tasarımım", 23 Aralık 2026)
+
+| Dosyadaki tümce | Ulak ne yapar |
+| --- | --- |
+| S9 "Girdi ⇒ Komuttur. → Anlam ⇒ Çıktıdır." | Girdi komuttur; Ulak'ın verdiği cevap anlamdır. |
+| S2 "Soru ⇒ Gramer. Cevap şekli [?] ⇒ Data aktarılır." | Komutun eylemi iştir, öteki sözleri konudur. Cevap, datanın aktarılmasıdır. |
+| S4 "Data ⇒ Anlık çekilir ⇒ Hafızada kullanılır." | Kaynak komutla birlikte, o an data olarak verilir (`kaynak` alanı). Tur boyunca kullanılır, saklanmaz. |
+| S4 "Girdi: Parça 1 (Data) ... Girdi: Parça α ⇒ Sembolik içerik üretilir" | Data tümcelere, tümce sözlere, söz kök ve eklere ayrılır. |
+| S4 "Bilmiyorum = Konu hakkında olmayan datada iş yapılmaz." | Konuyu taşımayan tümce alınmaz. Hiçbiri taşımıyorsa "bilmiyorum (konu-datada-yok)"; data verilmediyse "bilmiyorum" ve modelin nedeni. |
+| S1 "X (girdi) ⇒ { Parça 1, 2, ... x } → dağıtık kod → Çıktı" | Her tümce parçalarından yeniden kurulur (kök + ekler → söz, sözler → tümce). |
+| S2 "Sıralı mantıkla yapılır." "Ana işlemde (toparlama) ⇒ Birleştirilir." | Tümceler datadaki sırayla, arka arkaya birleştirilir. |
+| S3 "Öncelik yoktur." | Tümceler arasında seçme, sıralama, puanlama yapılmaz. |
+| S1 "Sıklık yasak X." | Sıklık ve tahmin kullanılmaz. |
+
+Dosyada olmayan sınır eklenmedi: söz sayısı sınırı yok, arşivden okuma yok.
+
+## Model sonuç verdiğinde
+
+Modelin sonucu düz yazıysa Ulak onu parçalarından yeniden kurar (**metin**). Bir becerinin yapılı sonucuysa (JSON)
+olduğu gibi verir (**çıktı**). Kuramadığı cevabı yazmaz.
+
+## Okuma (Claude'un; dosyada açık yazmıyor, onay bekler)
+
+- "Konuyu taşımak": konu sözlerinin her birinin kökü tümcede geçer.
+- Eylem: bütün ayrışımları eylem olan söz (`anlat`).
+- Kurulamayan tümce (bir sözü iki yazılış veren ya da ayrılamayan) yazılmaz; sayısı Ulak'ın satırında bildirilir.
+- Sözlerin arasındaki imler (virgül, tırnak) ve kaynaktaki büyük harf, data aktarılırken olduğu gibi kalır.
+
+## Dosyada olup kurulmayan
+
+- S4 "Nedensellik mimarisi ile ya da olağan senaryo kalıpları bulunur." ve "Tasarı üzerinde işlem yapılarak üretim
+  yapılır.": tanımları dosyada yok; kurulmadı. Ulak tümceler arasında neden-sonuç bağı kurmaz.
+- S4 "[AI SDK] ⇒ Data = Anlık netten çekilir.": data elle verilir; arayüz netten çekmez.
+- S4 "Kişi (kullanıcı) öz tanıtması [?] tutulur.", "Görsel + Metin + Ses": yalnız metin; öz tanıtma tutulmaz.
+- Bölüm 2'deki dokuz eşikli denetim katmanı: usta "sonraya bırakacaz" demiştir; dokunulmadı.

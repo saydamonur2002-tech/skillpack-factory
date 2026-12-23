@@ -46,7 +46,7 @@ gerekir. Bu paket foma kullanmaz; kaynağı şöyle uyarlar:
 | `analyzer.xfst` (çözümleme yönü) | `perform` (üretim yönü) | Aynı sözlük ve aynı kurallar etiket dizisinden yazılışa doğru yürütülür. |
 
 Kasıtlı farklar: (1) Kaynak kesme imini seçenek olarak üç biçimde üretir; paket Türkçe yazım kuralını uygular
-(özel ada gelen ek kesmeli, cins ada gelen ek kesmesiz). (2) Büyük harf ve düzeltme imi seçenekleri üretilmez; taban
+(özel ada gelen çekim eki kesmeli; cins ada gelen ek ve özel ada gelen yapım eki kesmesiz). (2) Büyük harf ve düzeltme imi seçenekleri üretilmez; taban
 yazılış verilir. (3) Birden çok yazılış çıkarsa biri seçilmez (`cok-bicim`).
 
 Doğruluk referansı: kaynak sembolü burada çalıştırılamadığı için **doğrudan kaynak kıyası yapılamadı** (foma yok).

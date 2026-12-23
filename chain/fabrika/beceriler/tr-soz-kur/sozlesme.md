@@ -23,6 +23,8 @@ Girdi: `{"deginge", "kokses", "kalan", "tur", "ekler"}`; beşi de zorunlu, başk
 Kural: kök sözlükte aranır; kökün sözlük sınıfından başlanarak yalnız kaynağın izin verdiği ek sırasıyla ilerlenir;
 etiket dizisi girdiye tam eşit olan yolda ses kuralları uygulanır (ünlü uyumu, tampon ses, yumuşama, ünlü düşmesi,
 zamir çekimi). Yazım: özel ada (`N:prop`) gelen ek kesme imiyle ayrılır, cins ada gelen ek ayrılmaz.
+Özel ada gelen yapım eki de ayrılmaz (TDK: `Ankaralı`, `Kantçı`): ilk ekten hemen sonra yeni bir tür etiketi
+(`N`, `Adj`, `V`, `Adv`) geliyorsa ilk ek yapım ekidir; `0` eki (ek-eylem) yapım eki sayılmaz (`Ali'ydi`).
 
 Sonuç:
 - `{"durum": "tamam", "soz", "kok", "kararli_kok", "parcalar"}`; `parcalar` sözün yazılışındaki kök ve ek öbekleri

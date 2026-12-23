@@ -106,6 +106,26 @@ class Gosterim(unittest.TestCase):
                                                 "ulak: bilmiyorum (cok-bicim: Çarşamba; Çarşamba | çarşamba)"])
         self.assertEqual((g["tumce"], g["cevap_turu"]), (None, None))
 
+    KAYNAK = ("Kant bir filozoftur. Ali kitabı okudu. Kant'a göre bilgi, akıl ile deneyin birliğinden doğar. "
+              "Kantçı etik ödevi savunur. Kant açıklar.")   # sınama için yazılmış tümceler
+
+    def test_ulak_datadan_tumce_uretir(self):               # dosya S4: "Data ⇒ Anlık çekilir ⇒ Hafızada kullanılır."
+        g = kopru.goster(kopru.yuvalar("Kant'ı anlat", data={"kaynak": self.KAYNAK}))
+        self.assertEqual(g["tumce"], "Kant bir filozoftur. Kant'a göre bilgi, akıl ile deneyin birliğinden doğar. "
+                                     "Kantçı etik ödevi savunur. Kant açıklar.")   # sırayla; konu dışı tümce yok
+        self.assertEqual(g["cevap_turu"], "metin")
+        self.assertTrue(g["ulak"].endswith("(data: 4 tümce konuyu taşıyor, 4 kuruldu)"))
+
+    def test_ulak_konu_disi_datada_is_yapmaz(self):         # dosya S4: "Bilmiyorum = Konu hakkında olmayan datada…"
+        g = kopru.goster(kopru.yuvalar("Kant'ı anlat", data={"kaynak": "Ali kitabı okudu. Çocuklar bahçede oynuyor."}))
+        self.assertEqual((g["tumce"], g["ulak"]), (None, "bilmiyorum (konu-datada-yok)"))
+        g = kopru.goster(kopru.yuvalar("Kant'ı anlat"))
+        self.assertEqual((g["tumce"], g["ulak"]), (None, "bilmiyorum (tanimsiz-soz)"))      # data verilmedi
+
+    def test_ulak_kuramadigi_tumceyi_yazmaz(self):          # "sınıflandırma" iki yazılış verir
+        g = kopru.goster(kopru.yuvalar("Kant'ı anlat", data={"kaynak": "Kant sınıflandırma yapar."}))
+        self.assertEqual(g["ulak"], "bilmiyorum (kurulamadi: 1 tümce konuyu taşıyor, hiçbiri kurulamadı)")
+
     def test_kurulan_parcalardan_butun(self):               # tr-soz-kur paketi + RAR (rar/zincir.py)
         self.assertEqual(satirlar("Ali kitabı okudu.")[4], "kurulan: Ali kitabı okudu.")
         self.assertEqual(satirlar("Ben okula gidiyorum.")[4], "kurulan: Ben okula gidiyorum.")

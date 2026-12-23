@@ -17,7 +17,7 @@ GOVDE = (
     "Kök sözlükte aranır; yalnız kaynağın izin verdiği ek sırasıyla ilerlenir; etiket dizisi girdiye tam eşit olan "
     "yolda ses kuralları uygulanır (ünlü uyumu, tampon ses, ünsüz yumuşaması, ünlü düşmesi, zamir çekimi). Beceri "
     "ek eklemez, çıkarmaz, sırayı değiştirmez. Yazım: özel ada (`N:prop`) gelen ek kesme imiyle ayrılır, cins ada "
-    "gelen ek ayrılmaz.\n\n"
+    "gelen ek ve özel ada gelen yapım eki (ilk ekten hemen sonra yeni tür etiketi gelir: `li`, `Adj`) ayrılmaz.\n\n"
     "Sonuç `durum: tamam` ise `soz` (yazılış), `kok`, `kararli_kok` (yapısız kökte boş) ve `parcalar` (yazılıştaki "
     "kök ve ek öbekleri; özel adda kesme imi ayrı parça). `durum: bilmiyorum` ise `neden`: `kok-yok`, "
     "`ek-dizisi-yok` ya da `cok-bicim` (birden çok yazılış; hepsi `bicimler`de, biri seçilmez). Kök tahmin edilmez.\n\n"
@@ -46,7 +46,8 @@ SONUC_SEMASI = {"oneOf": [
 ]}
 BOLUMLER = ["ad-cekimi", "eylem-cekimi", "yapisiz-kok", "zamir-cekimi"]
 SINIRLAR = ["eksiz-soz"]
-UCLAR = ["bilinmeyen-kok", "kok-degisimi", "kurulamayan-ek-dizisi", "ozel-ad-kesme-imi", "unsuz-yumusamasi"]
+UCLAR = ["bilinmeyen-kok", "kok-degisimi", "kurulamayan-ek-dizisi", "ozel-ad-kesme-imi", "ozel-ad-yapim-eki",
+         "unsuz-yumusamasi"]
 KAPSAM = {
     "ad-cekimi": "Kararlı köklü ad ve ad ekleri: `ev` + çoğul + bulunma → `evlerde`.",
     "eylem-cekimi": "Eylem kökü, zaman ve kişi: `oku` + geçmiş + 1. tekil → `okudum`; şimdiki zamanda `okuyorum`.",
@@ -57,6 +58,7 @@ KAPSAM = {
     "kok-degisimi": "`ben` + yönelme → `bana`: yazılışta kök `ban`, kök kimliği `ben` kalır.",
     "kurulamayan-ek-dizisi": "Ada eylem eki: `ev` + geçmiş zaman kurulamaz: `bilmiyorum`, neden `ek-dizisi-yok`.",
     "ozel-ad-kesme-imi": "Özel ada gelen ek kesme imiyle ayrılır: `Ali` + bulunma → `Ali'de`.",
+    "ozel-ad-yapim-eki": "Özel ada gelen yapım eki kesme imiyle ayrılmaz: `Ali` + `li` (sıfat) → `Alili`.",
     "unsuz-yumusamasi": "Kök sonundaki sert ünsüz ünlüyle başlayan ek önünde yumuşar: `ağaç` + belirtme → `ağacı`.",
 }
 ORNEK_GECERLI = "ornek-evlerde"
@@ -141,6 +143,8 @@ VEKTORLER = [
      "input": _g("", "al", "i", "N:prop", ["loc"]), "expected": _t("Ali'de", "ali", "al", ["Ali", "'", "de"])},
     {"id": "agaci", "case": "edge", "covers": ["unsuz-yumusamasi"], "oracle": "agaci",
      "input": _g("", "ağ", "aç", "N", ["acc"]), "expected": _t("ağacı", "ağaç", "ağ", ["ağac", "ı"])},
+    {"id": "alili", "case": "edge", "covers": ["ozel-ad-yapim-eki"], "oracle": "sozlesme",
+     "input": _g("", "al", "i", "N:prop", ["li", "Adj"]), "expected": _t("Alili", "ali", "al", ["Ali", "li"])},
     {"id": "bilinmeyen-kok", "case": "edge", "covers": ["bilinmeyen-kok"], "oracle": "sozlesme",
      "input": _g("z", "ıv", "q", "N", []), "expected": _b("kok-yok")},
     {"id": "ada-eylem-eki", "case": "edge", "covers": ["kurulamayan-ek-dizisi"], "oracle": "sozlesme",
