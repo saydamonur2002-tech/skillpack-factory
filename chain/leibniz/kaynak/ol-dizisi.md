@@ -34,4 +34,7 @@ ekler değiştirilerek kurulmuştur. 44 söz, 25 farklı yazılış; `ol`dan kur
 Yani "en az ekli" ölçüsü, sözlükte kalıplaşmış biçimi varsa kökü gizliyor; "kök ve ek ayrı" ile çelişiyor.
 Ölçüyü değiştirmedim; karar ustanındır (`chain/egitim/EGITIM.md`, karar listesi).
 
+**Kararlı kök ile (sonradan eklendi):** `kokses-ayir` adayların kökünü kararlı köke indirince 23 yazılışın
+23'ü `ol` çıkıyor (`kaynak/kokses.md`, test `Kokses.test_ol_dizisi_tek_kararli_koke_iner`).
+
 Sınama: `test_leibniz.py` içindeki `OlDizisi` sınıfı (23 yazılışın her birinde `ol` eylem kökü bulunur).

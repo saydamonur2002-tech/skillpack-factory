@@ -156,5 +156,37 @@ class OlDizisi(unittest.TestCase):
         self.assertIn(("ol", "V", ("evid", "3s", "dir"), ("ol", "muş", "tur")), ayrisimlar("olmuştur"))
 
 
+class Kokses(unittest.TestCase):
+    """Beklenenler Göktaş 2020'nin kendi ayırdığı biçimlerdir (leibniz/kaynak/kokses.md)."""
+    KITAP = [("ben", "b", "en"), ("sen", "s", "en"), ("yeni", "y", "en"), ("yer", "y", "er"), ("yan", "y", "an"),
+             ("kapı", "k", "ap"), ("kan", "k", "an"), ("tan", "t", "an"), ("san", "s", "an"), ("ban", "b", "an"),
+             ("sık", "s", "ık"), ("kıs", "k", "ıs"), ("tek", "t", "ek"), ("bek", "b", "ek"), ("sek", "s", "ek"),
+             ("yok", "y", "ok"), ("yoğ", "y", "oğ"), ("çoğ", "ç", "oğ"), ("bil", "b", "il"), ("sil", "s", "il"),
+             ("ger", "g", "er"), ("ek", "", "ek"), ("en", "", "en")]
+
+    def test_kitabin_bicimleri(self):
+        for kok, deginge, kokses in self.KITAP:
+            r = B("kokses-ayir")({"kok": kok})
+            self.assertEqual((r["durum"], r["deginge"], r["kokses"], r["kararli_kok"]),
+                             ("tamam", deginge, kokses, deginge + kokses), kok)
+
+    def test_kalan_ve_buyuk_harf(self):
+        self.assertEqual(B("kokses-ayir")({"kok": "Kapı"}),
+                         {"durum": "tamam", "deginge": "k", "kokses": "ap", "kararli_kok": "kap", "kalan": "ı"})
+        self.assertEqual(B("kokses-ayir")({"kok": "İş"})["kararli_kok"], "iş")
+        self.assertEqual(B("kokses-ayir")({"kok": "Isı"})["kararli_kok"], "ıs")
+
+    def test_yapiya_uymayan_kok(self):
+        for kok in ("su", "o", "ve", "tren", "Kur’an", "a"):
+            self.assertEqual(B("kokses-ayir")({"kok": kok}), {"durum": "bilmiyorum", "neden": "yapi-uymuyor"}, kok)
+
+    def test_ol_dizisi_tek_kararli_koke_iner(self):   # ol-dizisi.md: ölçünün kaçırdığı 9 yazılış dahil 23'ü de
+        from egitim import adim3
+        ayir, kokses = B("leibniz-ayir"), B("kokses-ayir")
+        for soz in OlDizisi.SOZLER:
+            a = adim3.soz_adimi(soz, ayir({"soz": soz})["ayrisimlar"], kokses)
+            self.assertEqual((a["durum"], a["kararli_kok"]), ("tek", "ol"), soz)
+
+
 if __name__ == "__main__":
     unittest.main()

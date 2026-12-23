@@ -91,6 +91,50 @@ Bilmiyorum kalan 720 tümcenin nedeni:
 
 Tam liste: `sonuc/yontemler.jsonl` (her tümce için adımlar), özet: `sonuc/yontem-ozet.json`.
 
+## Adım 3: tümceden kararlı kök dizisi
+
+`python3 egitim/adim3.py` (~5 dakika). Dayanak: Göktaş, *Kökses Teorisi* (`leibniz/kaynak/kokses.md`): kararlı kök
+= değinge + kökses, tek hece; "isimlere, fiillere, kavramlara, bağlaçlara ne varsa hepsine kararlı kökler
+üzerinden geçilir" (s. 31). Adım 2'deki en az ekli ayrışımların kökleri `kokses-ayir` ile kararlı köküne indirilir;
+adayların kararlı kökü aynıysa söz tektir.
+
+Örnek (FB.6.3.9.c, "Denetleyici ve düzenleyici sağlığı konusunda bulduğu bilgileri doğrular."):
+`den` → `ve` → `düz` → `sağ` → `kon` → `bul` → `bil` → `doğ`.
+
+Sonuç (23 Aralık 2026):
+
+| Kademe | Tümce | Tam | Bilmiyorum |
+| --- | --- | --- | --- |
+| 5. sınıf | 565 | 511 | 54 |
+| 6. sınıf | 600 | 565 | 35 |
+| 7. sınıf | 616 | 594 | 22 |
+| Toplam | 1781 | 1670 | 111 |
+
+Adım 2 ile karşılaştırma: orada 30 tümce tam, 1031 kök dizisi, 720 bilmiyorum idi.
+
+Neden bu kadar değişti:
+
+- Adım 2'de kök belirsiz kalan sözlerin adayları aynı kararlı köke iniyor: `açıklar` (`açık` / `açıkla`) → `aç`;
+  `toplar` → `top`; `Bir` / `bir` → `bir`; `Yazısında` (`Yazı` / `yazı`) → `yaz`. Tümce başı büyük harf sorunu bu
+  düzeyde kalmıyor, çünkü büyük harf ses ayrımı değil.
+- Kalıplaşmış biçimler de aynı köke iniyor: `ol` dizisindeki 23 yazılışın 23'ü `ol` (adım 2 ölçüsüyle 14'ü).
+
+Kalan 111 tümce: 102 kez söz hiç ayrılamadı (adım 1'deki sözler), 30 kez adaylar farklı kararlı köke indi
+(`dua` / `duâ`, `plan` / `plân`: sözlükte düzeltme imli ikinci kayıt; `bunlar`: `bu` / `bun`).
+
+**Bu düzeyin bedeli.** Kararlı kök kaba bir kimliktir:
+
+- Farklı kökler birleşiyor: 814 kök 374 kararlı köke indi. `kara`, `karar`, `kare`, `kart`, `karış`, `karşı` → `kar`;
+  `ayet`, `ayna`, `aynı`, `ayır` → `ay`; `algoritma`, `altın`, `algı` → `al`.
+- Kural alıntı sözlere de uygulanıyor: `mükemmel` → `mük`, `evren` → `ev`. Kitap kararlı kökü Türkçenin yapısı
+  sayar ama hangi sözün Türkçe kökenli olduğunu söyleyen bir liste vermez.
+- Yapıya uymayan 31 kök olduğu gibi kaldı (`ve` 693 kez, `problem`, `strateji`, `bu`, `grup`).
+- Ek ilişkileri bu dizide yok; yalnız adımların sırası var.
+
+Yani adım 2 ayrıntılı ama çoğu tümcede kararsız; adım 3 kararlı ama kaba. İkisi birlikte okunmalı.
+
+Tam liste: `sonuc/kararli-kok-dizileri.jsonl`, özet: `sonuc/kararli-kok-ozet.json`.
+
 ## Bu adım neyi öğretmedi
 
 - **Yöntem arşive yazılmadı.** Adım 2 yöntemi tümceden çıkarır ve sayar; MLM arşivine söz, bağıntı ya da
@@ -109,6 +153,8 @@ Tam liste: `sonuc/yontemler.jsonl` (her tümce için adımlar), özet: `sonuc/yo
 5. **Kalıplaşmış biçim kökü gizliyor.** Sözlükte `olamaz`, `oldu`, `olsun`, `olur` ayrıca eksiz söz olarak da
    kayıtlı; "en az ekli" ölçüsü bunları `ol` + ek ayrışımına yeğliyor (`leibniz/kaynak/ol-dizisi.md`: 23 yazılışın
    9'unda kök `ol` çıkmıyor). Ölçü böyle mi kalsın, yoksa kökü en kısa olan ayrışım mı alınsın?
+5a. **Kararlı kök hangi köklere uygulansın.** Alıntı sözlerde (`mükemmel` → `mük`) ve ilgisiz köklerin birleşmesinde
+   (`kara` / `karar` / `kart` → `kar`) kural anlamsız sonuç veriyor. Türkçe kökenli köklerin listesi gerekiyor.
 5b. **Kök dizisinden MLM yöntemine çeviri** (hangi kök hangi araç ya da adım olur).
 6. `kaynak/meb-arsiv/` (GPL-3.0, MEB soruları, yazısı bozuk) depoda kalsın mı. Standart pakete giremez.
 7. `kaynak/tymm/` içindeki MEB metni: depo Apache-2.0 ama kendi bildirimi telifin MEB'de olduğunu söylüyor.
