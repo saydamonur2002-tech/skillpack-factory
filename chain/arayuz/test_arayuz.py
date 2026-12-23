@@ -19,18 +19,25 @@ class Gosterim(unittest.TestCase):
     def tearDown(self):
         kopru.DORT_SATIR = True
 
-    def test_dort_vektorun_kurali_ustanin_tumcesidir(self):      # usta: "Cümlemi oldugu gibi kural yap.faxlası deil."
+    def test_dort_vektorun_kurali_ustanin_tumceleridir(self):    # usta: "Tamam kuralı ben yazacam bekle" + tümceler
+        self.assertEqual({y["etiket"].split()[0]: y["kural"] for y in kopru.dort.YUVALAR}, {      # harfi harfine
+            "Wittgenstein": ["Basit ve güvenilir tümceler <yazılan epistemeler> dogru ise işlevlidir",
+                             "Dil gramere uyar.gramer neden-sonuc ilişkisi ile yazılır .",
+                             "Kavram sadece istenen seyi yansıtır"],
+            "Weisgerber": ["Gramer baglamı kurar.sözün dikte ettigi cevabı değiştirir.",
+                           "Nesnel bir durum bildirme en tutarlı olandır.", "Mantık işlevseldir"],
+            "Heidegger": ["Tümcenşn hitap ettigi nesneyi bilirler.", "Özne-nesne ilişkisini belirtir"],
+            "Ponty": ["Olumsuz öznel kavrama hitaben öneri sunar.", "Olumlu kavrama karşıt öneri sunar."]})
         kopru.DORT_SATIR = True
         g = kopru.goster(kopru.yuvalar("Kant'ı anlat"))
         self.assertEqual([s for s in g["satirlar"] if s.split(" (")[0] in ("Wittgenstein", "Weisgerber", "Heidegger", "Ponty")], [
-            "Wittgenstein (yapı, dil oyunu): kant = N:prop acc | N:prop p3s; anlat = V imp 2s",      # kavramın işlevi
-            "Weisgerber (anlam, yön): kant ← anlat; anlat ← kant",                                    # bağlam
-            "Heidegger (istenen nesne): istenen nesne: Kant'ı",
-            "Ponty (öznel durum, öneri): bilmiyorum (oznel-kavram-bilgisi-yok)"])
-        for y in kopru.dort.YUVALAR:      # her vektör ustanın tümcesini kural olarak taşır
-            self.assertTrue(g["dort"][y["etiket"]]["kural"].startswith(y["etiket"].split()[0].lower() + "=>"))
-        d = kopru.yuvalar("Dosyayı silme.")["dort"]            # seçim yok: "silme" dil kümesinde ad olarak okunur
-        self.assertEqual(d["nesne"]["nesne"], [{"sozcuk": "Dosyayı", "kavram": "dosya"}])
+            "Wittgenstein (yapı, dil oyunu): kavramlar: kant + anlat",
+            "Weisgerber (anlam, yön): gramer bağlamı: [N:prop acc | N:prop p3s] + [V imp 2s]",
+            "Heidegger (istenen nesne): nesne: Kant'ı; özne: 2s (anlat)",
+            "Ponty (öznel durum, öneri): bilmiyorum (oznel-kavram-ve-oneri-bilgisi-yok)"])
+        for y in kopru.dort.YUVALAR:
+            self.assertEqual(g["dort"][y["etiket"]]["kural"], y["kural"])
+        self.assertEqual(kopru.yuvalar("Ben okula gidiyorum.")["dort"]["nesne"]["ozne"], [{"sozcuk": "gidiyorum", "kisi": "1s"}])
         self.assertEqual(kopru.yuvalar("xyzq wvvq")["dort"]["oyun"]["neden"], "kavram-yok")
         self.assertEqual(sorted(n for n in dir(kopru.dort) if not n.startswith("_")), ["YUVALAR", "vektorler", "yazi"])
 

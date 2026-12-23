@@ -281,3 +281,18 @@ ya da adlandırma yoktur, adaylar arasında seçim yapılmaz (`arayuz/dort.py`):
 Tümcelerde yazıp uygulanamayan (nasıl yapılacağı tümcede yok): "terim basit örnekler ile aktarılır", "aktarılan işi
 oyunlastırır", "diger dillere göre degişkenlik", "saglık önerisi sunulur", "karsıt öneri sunulur". Modelin iş ve
 konu ayrımı dört vektörden beslenmez.
+
+**Dört vektörün kurallarını usta yazdı** (23 Aralık 2026: "Tamam kuralı ben yazacam bekle"). Kurallar
+`arayuz/dort.py` `YUVALAR` içinde harfi harfine durur ve bir sınama bunu denetler; 19 Aralık tümceleri ve onlardan
+çıkarılanlar kaldırıldı. Bir önceki bölüm artık geçerli değildir.
+
+| Vektör | Ustanın kuralı (aynen) |
+| --- | --- |
+| Wittgenstein | "Basit ve güvenilir tümceler <yazılan epistemeler> dogru ise işlevlidir" / "Dil gramere uyar.gramer neden-sonuc ilişkisi ile yazılır ." / "Kavram sadece istenen seyi yansıtır" |
+| Weisgerber | "Gramer baglamı kurar.sözün dikte ettigi cevabı değiştirir." / "Nesnel bir durum bildirme en tutarlı olandır." / "Mantık işlevseldir" |
+| Heidegger | "Tümcenşn hitap ettigi nesneyi bilirler." / "Özne-nesne ilişkisini belirtir" |
+| Ponty | "Olumsuz öznel kavrama hitaben öneri sunar." / "Olumlu kavrama karşıt öneri sunar." |
+
+Uygulanan (Claude'un okuması): Wittgenstein tümcenin kavramlarını (kökler) verir; Weisgerber gramer bağlamını (her
+sözün türü ve ekleri); Heidegger nesneyi (dil kümesinin nesne hâli verdiği söz) ve özneyi (eylemin kişi eki); Ponty
+"bilmiyorum" der (öznel kavram ve öneri bilgisi dil kümesinde yok). Öteki tümceler kuralda durur, uygulanmaz.

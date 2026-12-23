@@ -1,41 +1,45 @@
-"""Dört vektör-beceri: kural ustanın tümcesidir, olduğu gibi; fazlası değil.
+"""Dört vektör-beceri: kuralı usta yazdı; olduğu gibi, fazlası değil.
 
 Usta (23 Aralık 2026): "Şimdi=>4 beceride ki bütün kural /varsayımları kaldır." / "Cümlemi oldugu gibi kural yap.
-faxlası deil."  Ustanın dosyası S8: "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri"; S6: "Her parça kendi işini yapar."
+faxlası deil." / "Tamam kuralı ben yazacam bekle" — ardından aşağıdaki tümceleri yazdı. YUVALAR içindeki "kural"
+alanları o tümcelerdir, harfi harfine (yazım düzeltilmedi). Önceki 19 Aralık tümceleri ve onlardan çıkarılan her şey
+kaldırıldı. Ustanın dosyası S8: "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri"; S6: "Her parça kendi işini yapar."
 
-Her vektörün kuralı ustanın 19 Aralık 2026 tümcesidir (YUVALAR, aynen). Vektör yalnız o tümcede açıkça yazanı
-uygular; tablo, liste, sıra, eşik ya da adlandırma eklenmez. Bilgi yalnız bu dalın dil kümesinden gelir: her sözün
-kökü, türü ve ekleri (arayüzün söz kayıtları; en az ekli aday ayrışımlar). Adaylar arasında seçim yapılmaz.
-Tümcenin gerektirdiği bilgi dil kümesinde yoksa vektör "bilmiyorum" der ve neyin eksik olduğunu yazar.
+Vektör yalnız tümcede açıkça yazanı uygular; tablo, liste, eşik, adlandırma eklenmez. Bilgi yalnız bu dalın dil
+kümesinden gelir: her sözün kökü, türü ve ekleri (arayüzün söz kayıtları; en az ekli aday ayrışımlar). Adaylar
+arasında seçim yapılmaz. Tümcenin gerektirdiği bilgi dil kümesinde yoksa vektör "bilmiyorum" der.
 
-Tümceden alınan (tırnak içi ustanın sözü):
-  Wittgenstein  "kavram tümceye göre ayrı işleve yönelir"  -> her kavramın (kök) bu tümcedeki işlevi: türü ve ekleri
-                Uygulanmayan: "terim basit örnekler ile aktarılır", "aktarılan işi oyunlastırır" (nasıl yapılacağı
-                tümcede yazmıyor).
-  Weisgerber    "baglama (gramere) göre değişir", "evrensel bir orm yoktur"  -> kavramın anlamı için sabit tablo
-                yoktur; anlam kavramın bu tümcedeki bağlamıdır: tümcedeki öteki kavramlar, sırasıyla
-                Uygulanmayan: "diger dillere göre degişkenlik" (yalnız Türkçe var).
-  Heidegger     "sual hangi nesneyi istiyorsa o verilier"  -> tümcedeki nesne: dil kümesinin belirtme (nesne) hâli
-                verdiği söz;  "karsıt olarak aktarılan komut geri yansıtılır" -> olumsuz kurulan emir geri verilir
-  Ponty         "subjektif durum bildiren kavramlar", "olumsuz kavrama", "olumlu kavrama"  -> hangi kavramın öznel,
-                olumlu ya da olumsuz olduğu dil kümesinde yazmıyor; vektör bilmiyorum der. Öneri tümcesi uydurulmaz.
+Tümceden uygulanan (Claude'un okuması; tırnak içi ustanın sözü):
+  Wittgenstein  "Kavram sadece istenen seyi yansıtır"      -> tümcenin kavramları (kökler), sırasıyla; başka bir şey değil
+  Weisgerber    "Gramer baglamı kurar."                     -> tümcenin gramer bağlamı: her sözün türü ve ekleri, sırasıyla
+  Heidegger     "Tümcenşn hitap ettigi nesneyi bilirler."   -> dil kümesinin nesne (belirtme) hâli verdiği söz
+                "Özne-nesne ilişkisini belirtir"            -> özne: eylemin kişi eki (dil kümesinde yazıyorsa)
+  Ponty         "Olumsuz öznel kavrama hitaben öneri sunar." "Olumlu kavrama karşıt öneri sunar."
+                -> hangi kavramın öznel, olumlu ya da olumsuz olduğu ve önerinin ne olduğu dil kümesinde ve tümcede
+                   yazmıyor; vektör bilmiyorum der, öneri uydurulmaz
+Uygulanmayan (nasıl yapılacağı tümcede yazmıyor; ustanın sözü olarak kuralda durur): "Basit ve güvenilir tümceler
+<yazılan epistemeler> dogru ise işlevlidir", "Dil gramere uyar.gramer neden-sonuc ilişkisi ile yazılır .",
+"sözün dikte ettigi cevabı değiştirir.", "Nesnel bir durum bildirme en tutarlı olandır.", "Mantık işlevseldir".
 """
 
-YUVALAR = [      # ad ve etiket eski arayüzdeki gibidir; kural ustanın sözüdür (19 Aralık 2026, aynen)
-    {"ad": "oyun", "etiket": "Wittgenstein (yapı, dil oyunu)",
-     "kural": "wittgenstein=>terim basit örnekler ile aktarılır/dilin bir çok kullaım biçim amaclanır.yani kavram "
-              "tümceye göre ayrı işleve yönelir/buna dilin oyunu denir.dil herseyi söylemez.aktarılan işi oyunlastırır."},
-    {"ad": "anlam", "etiket": "Weisgerber (anlam, yön)",
-     "kural": "weisgerber=>dil diıs dünya ile gerçeklik arasında ara dünyadadır.aktarılan tümcenin kavramın anlmaı "
-              "diger dillere göre degişkenlik gösterir.evrensel bir orm yoktur.baglama (gramere) göre değişir"},
-    {"ad": "nesne", "etiket": "Heidegger (istenen nesne)",
-     "kural": "heidegger=>sual hangi nesneyi istiyorsa o verilier.(karsıt olarak aktarılan konut geri yansıtılır) "
-              "dil varlığı yansıtır"},
-    {"ad": "öznel", "etiket": "Ponty (öznel durum, öneri)",
-     "kural": "ponty=>subjektif durum bildiren kavramlar nedensellik dısı tutulur.fenomon dünya görüşü olumsuz "
-              "kavrama giderse saglık önerisi sunulur.(kural) .olumlu kavrama giderse (karsıt öneri sunulur(şüphe)"},
+YUVALAR = [      # ad ve etiket eski arayüzdeki gibidir; kural ustanın 23 Aralık 2026 tümceleridir, aynen
+    {"ad": "oyun", "etiket": "Wittgenstein (yapı, dil oyunu)", "kural": [
+        "Basit ve güvenilir tümceler <yazılan epistemeler> dogru ise işlevlidir",
+        "Dil gramere uyar.gramer neden-sonuc ilişkisi ile yazılır .",
+        "Kavram sadece istenen seyi yansıtır"]},
+    {"ad": "anlam", "etiket": "Weisgerber (anlam, yön)", "kural": [
+        "Gramer baglamı kurar.sözün dikte ettigi cevabı değiştirir.",
+        "Nesnel bir durum bildirme en tutarlı olandır.",
+        "Mantık işlevseldir"]},
+    {"ad": "nesne", "etiket": "Heidegger (istenen nesne)", "kural": [
+        "Tümcenşn hitap ettigi nesneyi bilirler.",
+        "Özne-nesne ilişkisini belirtir"]},
+    {"ad": "öznel", "etiket": "Ponty (öznel durum, öneri)", "kural": [
+        "Olumsuz öznel kavrama hitaben öneri sunar.",
+        "Olumlu kavrama karşıt öneri sunar."]},
 ]
 _KURAL = {y["ad"]: y["kural"] for y in YUVALAR}
+_KISI = ("1s", "2s", "3s", "1p", "2p", "3p")
 
 
 def _kucuk(s):
@@ -48,37 +52,33 @@ def _bilmiyorum(ad, neden):
 
 def vektorler(mesaj, sozler):
     """Dört vektör. sozler: arayüzün söz kayıtları ({"soz", "aday_ayrisimlar": [{"kok", "tur", "ekler"}]})."""
-    kavramlar = []      # dil kümesinin tanıdığı sözler, sırasıyla
-    for s in sozler:
-        if s["aday_ayrisimlar"]:
-            kavramlar.append({"sozcuk": s["soz"], "kavram": "/".join(sorted({_kucuk(a["kok"]) for a in s["aday_ayrisimlar"]})),
-                              "adaylar": s["aday_ayrisimlar"]})
-    if not kavramlar:
+    bilinen = [s for s in sozler if s["aday_ayrisimlar"]]
+    if not bilinen:
         return {y["ad"]: _bilmiyorum(y["ad"], "kavram-yok") for y in YUVALAR}
-    # Wittgenstein: "kavram tümceye göre ayrı işleve yönelir" — kavramın bu tümcedeki işlevi türü ve ekleridir
-    oyun = []
-    for k in kavramlar:
-        islevler = []
-        for a in k["adaylar"]:
-            islev = " ".join([a["tur"]] + a["ekler"])
-            if islev not in islevler:
-                islevler.append(islev)
-        oyun.append({"sozcuk": k["sozcuk"], "kavram": k["kavram"], "islev": islevler})
-    # Weisgerber: "baglama (gramere) göre değişir" — kavramın anlamı bu tümcedeki bağlamıdır: öteki kavramlar, sırayla
-    anlam = [{"sozcuk": k["sozcuk"], "kavram": k["kavram"],
-              "baglam": [o["kavram"] for o in kavramlar if o is not k]} for k in kavramlar]
-    # Heidegger: "sual hangi nesneyi istiyorsa o verilier" — dil kümesinin nesne (belirtme) hâli verdiği sözler;
-    # "karsıt olarak aktarılan komut geri yansıtılır" — olumsuz kurulan emir geri verilir
-    nesneler = [{"sozcuk": k["sozcuk"], "kavram": k["kavram"]} for k in kavramlar
-                if any("acc" in a["ekler"] for a in k["adaylar"])]
-    karsit = [{"sozcuk": k["sozcuk"], "kavram": k["kavram"]} for k in kavramlar
-              if all("neg" in a["ekler"] and "imp" in a["ekler"] for a in k["adaylar"])]
-    nesne = {"durum": "kesin", "kural": _KURAL["nesne"], "nesne": nesneler, "karsit": karsit} if nesneler or karsit \
+    kavram = lambda s: "/".join(sorted({_kucuk(a["kok"]) for a in s["aday_ayrisimlar"]}))
+
+    def gramer(s):      # sözün türü ve ekleri; adaylar seçilmeden, hepsi
+        g = []
+        for a in s["aday_ayrisimlar"]:
+            yazi = " ".join([a["tur"]] + a["ekler"])
+            if yazi not in g:
+                g.append(yazi)
+        return g
+
+    nesneler = [s["soz"] for s in bilinen if any("acc" in a["ekler"] for a in s["aday_ayrisimlar"])]
+    ozneler = []      # eylemin kişi eki: bütün adaylar eylemse ve aynı kişiyi veriyorsa
+    for s in bilinen:
+        kisiler = {next((e for e in a["ekler"] if e in _KISI), None) if a["tur"].split(":")[0] == "V" else None
+                   for a in s["aday_ayrisimlar"]}
+        if len(kisiler) == 1 and None not in kisiler:
+            ozneler.append({"sozcuk": s["soz"], "kisi": kisiler.pop()})
+    nesne = {"durum": "kesin", "kural": _KURAL["nesne"], "nesne": nesneler, "ozne": ozneler} if nesneler or ozneler \
         else _bilmiyorum("nesne", "nesne-yok")
-    return {"oyun": {"durum": "kesin", "kural": _KURAL["oyun"], "oyun": oyun},
-            "anlam": {"durum": "kesin", "kural": _KURAL["anlam"], "anlam": anlam},
+    return {"oyun": {"durum": "kesin", "kural": _KURAL["oyun"], "kavramlar": [kavram(s) for s in bilinen]},
+            "anlam": {"durum": "kesin", "kural": _KURAL["anlam"],
+                      "baglam": [{"sozcuk": s["soz"], "gramer": gramer(s)} for s in bilinen]},
             "nesne": nesne,
-            "öznel": _bilmiyorum("öznel", "oznel-kavram-bilgisi-yok")}
+            "öznel": _bilmiyorum("öznel", "oznel-kavram-ve-oneri-bilgisi-yok")}
 
 
 def yazi(ad, r):
@@ -86,8 +86,8 @@ def yazi(ad, r):
     if r["durum"] != "kesin":
         return "bilmiyorum (" + r["neden"] + ")"
     if ad == "oyun":
-        return "; ".join(o["kavram"] + " = " + " | ".join(o["islev"]) for o in r["oyun"])
+        return "kavramlar: " + " + ".join(r["kavramlar"])
     if ad == "anlam":
-        return "; ".join(o["kavram"] + " ← " + (" + ".join(o["baglam"]) or "tek başına") for o in r["anlam"])
-    return "; ".join((["istenen nesne: " + ", ".join(n["sozcuk"] for n in r["nesne"])] if r["nesne"] else []) +
-                     (["geri yansıtılan: " + ", ".join(k["sozcuk"] for k in r["karsit"])] if r["karsit"] else []))
+        return "gramer bağlamı: " + " + ".join("[" + " | ".join(b["gramer"]) + "]" for b in r["baglam"])
+    return "; ".join((["nesne: " + ", ".join(r["nesne"])] if r["nesne"] else []) +
+                     (["özne: " + ", ".join(o["kisi"] + " (" + o["sozcuk"] + ")" for o in r["ozne"])] if r["ozne"] else []))
