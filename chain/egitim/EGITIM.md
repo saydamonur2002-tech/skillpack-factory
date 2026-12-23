@@ -51,11 +51,51 @@ Bilinmeyen 34 söz (`sonuc/kademe-*.json` içinde tam liste):
 Bu koşu sırasında ayırıcıda iki eksik bulundu ve giderildi: kaynak sözlükteki vurgu imi (1.532 kökte, ör.
 `tablo`, `siyah`, `nitelik`) siliniyor; kıvrık kesme imi (’) kabul ediliyor.
 
+## Adım 2: tümceden yöntem (kök dizisi + ek ilişkileri)
+
+`python3 egitim/adim2.py` (~5 dakika). Dayanak: Eratalay 2019, s. 37 — "Sözcükler, değişmeyen sözcük kökleri ile
+sınırları belirli eklerin birleşiminden oluşmaktadır." Ustanın onayladığı okuma: kök = adım (ne), ek = ilişki,
+köklerin sırası = adımların sırası. Seçim ustanın ölçüsüyle: birden çok ayrışım varsa en az eklisi; en az
+eklide eşitlik varsa seçim yapılmaz.
+
+Örnek (T.K.5.11, "Konuşmasında sınıflandırma yapabilme"):
+`konuşma` (iyelik, bulunma) → `sınıf` (lan, ettirgen, ad-eylem) → `yap` (yeterlik, ad-eylem).
+
+Sonuç (23 Aralık 2026), tümce düzeyi:
+
+| Kademe | Tümce | Tam | Kök dizisi | Bilmiyorum |
+| --- | --- | --- | --- | --- |
+| 5. sınıf | 565 | 5 | 319 | 241 |
+| 6. sınıf | 600 | 13 | 331 | 256 |
+| 7. sınıf | 616 | 12 | 381 | 223 |
+| Toplam | 1781 | 30 | 1031 | 720 |
+
+- **Tam:** her sözde tek ayrışım; kökler, sıra ve bütün ek ilişkileri belli.
+- **Kök dizisi:** adımların sırası belli; en az bir sözde ek ilişkisi belirsiz (aynı kök, eşit ekli birden çok
+  ayrışım; ör. `içeriğine`: senin / onun).
+- **Bilmiyorum:** en az bir sözde kök belirsiz ya da söz ayrılamadı.
+
+Söz düzeyi (15.109 söz): 8.799 tek, 5.438 kök belli, 770 kök belirsiz, 102 ayrılamadı.
+
+Bilmiyorum kalan 720 tümcenin nedeni:
+
+| Tümce | Neden |
+| --- | --- |
+| 418 | Yalnız büyük harf: tümce başındaki söz, sözlükteki özel adla aynı yazılıyor (`Bir` / `bir`, `Yazısında`: `Yazı` özel adı / `yazı`). 105 farklı söz. |
+| 164 | Yalnız gerçek kök belirsizliği: `açıklar` (`açık`+lar / `açıkla`+r), `toplar`, `planlar`, `ortaya`. 54 farklı söz. |
+| 48 | Yalnız ayrılamayan söz (adım 1'deki 34 söz). |
+| 90 | Bunların birleşimi. |
+
+"Kök belli" ama ilişkisi belirsiz kalan sözlerin başında bağlaç ve edatlar var: `ve` (693 kez), `yönelik` (290),
+`ile` (187), `ilgili`, `ilişkin`, `için`. Bunlarda kök tek, tür birden çok (ör. `yönelik`: sıfat / edat).
+
+Tam liste: `sonuc/yontemler.jsonl` (her tümce için adımlar), özet: `sonuc/yontem-ozet.json`.
+
 ## Bu adım neyi öğretmedi
 
-- **Yöntem öğretilmedi.** `eğitim.SKILL.md` "yöntem verilir" der. Bu adım yalnız sözün ayrılıp ayrılmadığını
-  sınar; MLM arşivine söz, bağıntı ya da yöntem yazılmadı. Öğrenme çıktısı tümcelerinden (ör. "…tahminde
-  bulunabilme") yöntem çıkarmanın kuralı iki tasarım metninde yok; uydurmadım.
+- **Yöntem arşive yazılmadı.** Adım 2 yöntemi tümceden çıkarır ve sayar; MLM arşivine söz, bağıntı ya da
+  yöntem yazmaz. Çıkan kök dizilerinin MLM'in yöntem kaydına (adım = `aktar` / `arac`) nasıl çevrileceği
+  yazılmadı; uydurmadım.
 - **Anlam yok.** Kök ve ek ayrılıyor; kökün ne demek olduğu veride yok.
 - **Kademe 5-7 dışında adım yok**, çünkü kaynak yok.
 
@@ -63,6 +103,9 @@ Bu koşu sırasında ayırıcıda iki eksik bulundu ve giderildi: kaynak sözlü
 
 1. Eski MEB programları için bir depo ya da dosya gösterilirse aynı adım onlarla da koşar.
 2. Anaokulu-4. sınıf, 8. sınıf, lise ve üniversite için kaynak.
-3. Öğrenme çıktısı tümcesinden yöntemin nasıl çıkarılacağı (hangi söz hangi adım olur).
-4. `kaynak/meb-arsiv/` (GPL-3.0, MEB soruları, yazısı bozuk) depoda kalsın mı. Standart pakete giremez.
-5. `kaynak/tymm/` içindeki MEB metni: depo Apache-2.0 ama kendi bildirimi telifin MEB'de olduğunu söylüyor.
+3. **Tümce başı büyük harf.** 418 tümce yalnız bu yüzden düşüyor. Tümcenin ilk sözü küçük harfle de okunsun
+   mu? Okunursa `Bir` → `bir` olur ama `Güneş`, `Allah` gibi gerçek özel adlarla karışır; kuralı ben koymadım.
+4. **Eşit ekli ayrışımlar.** Kök aynı, ilişki farklı olduğunda (1031 tümce) hangisinin alınacağına dair ölçü yok.
+5. **Kök dizisinden MLM yöntemine çeviri** (hangi kök hangi araç ya da adım olur).
+6. `kaynak/meb-arsiv/` (GPL-3.0, MEB soruları, yazısı bozuk) depoda kalsın mı. Standart pakete giremez.
+7. `kaynak/tymm/` içindeki MEB metni: depo Apache-2.0 ama kendi bildirimi telifin MEB'de olduğunu söylüyor.
