@@ -105,6 +105,19 @@ if __name__ == "__main__":
     veri = BURASI / "veri"
     kok = sozlukler.pop("Root")
     (veri / "kokler.tsv").write_text("".join("\t".join(k) + "\n" for k in kok), encoding="utf-8")
+    # Kök dizini (söz kurma için): kökün küçük harfli sözlük yazımı <TAB> üst <TAB> alt <TAB> sonraki sözlük.
+    # Yazım, leibniz-ayir'daki _kok_yaz ile hesaplanır; üstünde etiket taşıyan kayıtlarda etiketten önceki bölüm alınır.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ayir", BURASI / "beceriler" / "leibniz-ayir" / "perform.py")
+    ayir = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ayir)
+    simgele = ayir._yukle()["simgele"]
+    kucuk = lambda s: s.replace("I", "ı").replace("İ", "i").lower()
+    satirlar = []
+    for ust, alt, sonraki in kok:
+        k = ust.find("<")
+        satirlar.append("\t".join([kucuk(ayir._kok_yaz(simgele(ust if k < 0 else ust[:k]))), ust, alt, sonraki]) + "\n")
+    (veri / "kok-dizini.tsv").write_text("".join(satirlar), encoding="utf-8")
     (veri / "ekler.json").write_text(json.dumps({"cok_karakterli": cok, "sozlukler": sozlukler}, ensure_ascii=False,
                                                 sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
     print(len(kok), "kök kaydı;", len(sozlukler), "sözlük;", sum(map(len, sozlukler.values())), "ek kaydı;", len(cok), "simge;",
