@@ -38,18 +38,11 @@ class IletiCokBuyuk(Exception):
     """İleti bayt sınırını aşıyor. İleti kesilmez; tur hiç başlamaz."""
 
 
-def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
-    """Bir tur. Dönüş: {"metin": ileti, "sozler": [söz kaydı], "kararli": [söz kaydı], "butun": bütün | None,
-    "model": MLM turu | None}. data: {ad: metin} (model yuvası için; arayüz datayı kendisi çekmez).
-    arsiv verilmezse eğitim adımlarından kurulan arşiv kullanılır (egitim/arsiv/arsiv.json; usta onaylı değildir)."""
-    ayar = ayar or json.loads(AYAR.read_text(encoding="utf-8"))
-    if not isinstance(mesaj, str) or not mesaj.strip():
-        raise ValueError("mesaj")
-    if len(mesaj.encode("utf-8")) > ayar["ileti_sinir_bayt"]:
-        raise IletiCokBuyuk()
+def _ayir(metin):
+    """Metnin sözleri -> (söz kayıtları, kararlı kök kayıtları). Tümcenin ilk sözü küçük harfle okunur."""
     ayir, kokses = kok_zinciri.beceri("leibniz-ayir").perform, kok_zinciri.beceri("kokses-ayir").perform
     sozler, kararli = [], []
-    for n, soz in enumerate(adim.sozler(mesaj)):
+    for n, soz in enumerate(adim.sozler(metin)):
         ayrisimlar = adim.ayristir(ayir, soz, n == 0)   # tümcenin ilk sözü küçük harfle okunur
         en_az = min((len(a["ekler"]) for a in ayrisimlar), default=None)
         secim = adim2.sec(ayrisimlar)
@@ -59,6 +52,20 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
             aday_ayrisimlar=[{"kok": a["kok"], "tur": a["tur"], "ekler": a["ekler"]} for a in ayrisimlar
                              if len(a["ekler"]) == en_az]))
         kararli.append(adim3.soz_adimi(soz, ayrisimlar, kokses))
+    return sozler, kararli
+
+
+def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
+    """Bir tur. Dönüş: {"metin": ileti, "sozler": [söz kaydı], "kararli": [söz kaydı], "butun": bütün | None,
+    "model": MLM turu | None}. data: {ad: metin} (model yuvası için; arayüz datayı kendisi çekmez).
+    arsiv verilmezse eğitim adımlarından kurulan arşiv kullanılır (egitim/arsiv/arsiv.json; usta onaylı değildir)."""
+    ayar = ayar or json.loads(AYAR.read_text(encoding="utf-8"))
+    if not isinstance(mesaj, str) or not mesaj.strip():
+        raise ValueError("mesaj")
+    if len(mesaj.encode("utf-8")) > ayar["ileti_sinir_bayt"]:
+        raise IletiCokBuyuk()
+    kokses = kok_zinciri.beceri("kokses-ayir").perform
+    sozler, kararli = _ayir(mesaj)
     butun = None
     if kararli and all(k["durum"] == "tek" for k in kararli):
         butunle = adim4.butunle_becerisi()
@@ -77,7 +84,13 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
         model = model_zinciri.tur(" ".join(adim.sozler(mesaj)), data or {}, arsiv, araclar)
     except ValueError:
         model = None
+    ulak_kurulan = None     # Ulak cevabı kendi kurar: modelin düz yazı sonucu parçalarından yeniden kurulur
+    if model and model["durum"] == "gecti" and model["metin"] and not _yapili(model["metin"]):
+        ulak_kurulan = kur(model["metin"], _ayir(model["metin"])[0], kokses) or {
+            "durum": "bilmiyorum", "neden": "soz-yok", "sira": 0, "bicimler": []}
+        ulak_kurulan["kaynak_sozler"] = adim.sozler(model["metin"])
     return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model, "kurulan": kurulan,
+            "ulak_kurulan": ulak_kurulan,
             "secenekler": secenekler(model, arsiv)}
 
 
@@ -88,9 +101,9 @@ def kur(mesaj, sozler, kokses):
     """Parçalardan bütün (usta: "kelime işlemci … paketle … RAR MİMARİSİNİ bagla"; "Modele bağla"): her sözün
     ayrışımı (kök, tür, ekler) kökses-ayir ile değinge + kökses + kalan'a ayrılır, tr-soz-kur paketi sözü yeniden
     kurar, rar-butunle sözleri tümceye bütünler (rar/zincir.py).
-    Seçim yapılmaz: söz tek ayrışımlıysa o kurulur; kök belli, ek belirsizse en az ekli adayların HEPSİ kurulur ve
-    yalnız hepsi aynı sözü veriyorsa söz belli sayılır (hangi aday seçilirse seçilsin sonuç aynıdır). Kökü belirsiz
-    söz, adayları farklı söz veren söz ya da aday sayısı sınırı aşan söz kurulmaz; o zaman tümce de kurulmaz.
+    Seçim yapılmaz: söz tek ayrışımlıysa o kurulur; değilse en az ekli adayların HEPSİ kurulur ve yalnız hepsi aynı
+    sözü veriyorsa söz belli sayılır (hangi aday seçilirse seçilsin sonuç aynıdır). Adayları farklı söz veren söz
+    (cok-bicim), ayrışımı olmayan ya da aday sayısı sınırı aşan söz (secim-yok) kurulmaz; o zaman tümce de kurulmaz.
     Dönüş: {"durum": "tamam", "anlam", "butun", "sozler"} | {"durum": "bilmiyorum", "neden", "sira", "bicimler"}."""
     def bilmiyorum(neden, sira, bicimler=()):
         return {"durum": "bilmiyorum", "neden": neden, "sira": sira, "bicimler": list(bicimler)}
@@ -99,7 +112,7 @@ def kur(mesaj, sozler, kokses):
         return None
     kurulanlar = []
     for sira, s in enumerate(sozler, 1):
-        if s["durum"] not in ("tek", "kok-belli") or not 1 <= len(s["aday_ayrisimlar"]) <= ADAY_SINIRI:
+        if not 1 <= len(s["aday_ayrisimlar"]) <= ADAY_SINIRI:
             return bilmiyorum("secim-yok", sira)
         sonuclar = []
         for a in s["aday_ayrisimlar"]:
@@ -145,22 +158,35 @@ def secenekler(model, arsiv):
             for y in arsiv["yontemler"] if y["anlam"] == anlam and y["ad"] in z]
 
 
+def _yapili(metin):
+    """Sonuç bir becerinin yapılı sonucu mu (JSON nesnesi ya da listesi)?"""
+    try:
+        return isinstance(json.loads(metin), (dict, list))
+    except ValueError:
+        return False
+
+
 def ulak(tur):
-    """Ulak satırı ve cevabı. Dayanak ustanın sözü (arayuz/persona/ulak.md, olduğu gibi):
+    """Ulak satırı ve cevabı. Dayanak ustanın sözleri (arayuz/persona/ulak.md, olduğu gibi):
       "yeni persona yaz=>bu persona hepsinden öncelikli=>ulak=>görevi komuta uygun cevap vermek.metin veya çıktı"
-    Okuma (Claude'un): cevap modelin komut için verdiği sonuçtur; düz yazıysa "metin", bir becerinin yapılı sonucuysa
-    (JSON nesnesi ya da listesi) "çıktı". Model sonuç vermediyse Ulak cevap uydurmaz. Ulak taşır; seçmez, uygulamaz.
-    Dönüş: {"tur": "metin" | "çıktı" | None, "cevap": metin | None, "satir": yazı}."""
+      "ulak metni yazar" / "ulak cevabı kendi kursun."
+    Ulak cevabı kendi kurar: modelin düz yazı sonucunun sözleri parçalarına ayrılır, tr-soz-kur ile yeniden kurulur ve
+    RAR ile tümceye bütünlenir (kur). Cevap "metin"dir ve Ulak'ın kurduğu tümcedir; modelin yazısı kopyalanmaz.
+    Bir söz kurulamıyorsa (seçim yok, birden çok yazılış, bilinmeyen kök) Ulak yazmaz: "bilmiyorum" ve nedeni.
+    Bir becerinin yapılı sonucu (JSON) söz değildir, kurulmaz; "çıktı" olarak olduğu gibi verilir.
+    Model sonuç vermediyse Ulak içerik uydurmaz. Dönüş: {"tur": "metin" | "çıktı" | None, "cevap", "satir"}."""
     model = tur["model"]
     if not model or model["durum"] != "gecti" or not model["metin"]:
         neden = model["neden"] if model and model["neden"] else None
         return {"tur": None, "cevap": None, "satir": "bilmiyorum" + (" (" + neden + ")" if neden else "")}
-    try:
-        yapili = isinstance(json.loads(model["metin"]), (dict, list))
-    except ValueError:
-        yapili = False
-    tur_adi = "çıktı" if yapili else "metin"
-    return {"tur": tur_adi, "cevap": model["metin"], "satir": tur_adi + ": " + model["metin"]}
+    if _yapili(model["metin"]):
+        return {"tur": "çıktı", "cevap": model["metin"], "satir": "çıktı: " + model["metin"]}
+    k = tur.get("ulak_kurulan")
+    if not k or k["durum"] != "tamam":
+        neden = (k["neden"] + (": " + k["kaynak_sozler"][k["sira"] - 1] if k["sira"] else "") + (
+            "; " + " | ".join(k["bicimler"]) if k["bicimler"] else "")) if k else "kurulamadi"
+        return {"tur": None, "cevap": None, "satir": "bilmiyorum (" + neden + ")"}
+    return {"tur": "metin", "cevap": k["anlam"], "satir": "metin: " + k["anlam"]}
 
 
 def loki(tur):
@@ -277,8 +303,8 @@ def goster(tur, ayar=None):
     model = tur["model"]
     haber = ulak(tur)
     tumce = haber["cevap"]      # arayüzün cevabı Ulak'ın verdiği cevaptır
-    if tumce:
-        degerler["model"] = tumce
+    if model and model["durum"] == "gecti" and model["metin"]:
+        degerler["model"] = model["metin"]
     metinler = [tur["metin"]]
     if degerler:
         for y in ayar["yuvalar"]:

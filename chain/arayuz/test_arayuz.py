@@ -25,11 +25,11 @@ class Gosterim(unittest.TestCase):
         self.assertEqual(s[6], "ulak: bilmiyorum (gereklilik-karsilanmadi)")      # Ulak bütün personalardan önce
         self.assertEqual(s[7], "bilge: görevi anladı; tanımladı; bildiği iş, gereklilik karşılanmadı, uygulamaz")
 
-    def test_model_yuvasi_data_ile_cevap_verir(self):
-        g = kopru.goster(kopru.yuvalar("Bugün günlerden ne?", data={"gun": "Çarşamba"}))
-        self.assertEqual(g["tumce"], "Bugün Çarşamba günüdür")
+    def test_model_yuvasi_data_ile_cevap_verir(self):       # Ulak cevabı parçalardan kendi kurar
+        g = kopru.goster(kopru.yuvalar("Bugün günlerden ne?", data={"gun": "pazar"}))
+        self.assertEqual(g["tumce"], "Bugün pazar günüdür")
         self.assertEqual(g["cevap_turu"], "metin")
-        self.assertEqual(g["satirlar"][-5:], ["model: Bugün Çarşamba günüdür", "ulak: metin: Bugün Çarşamba günüdür",
+        self.assertEqual(g["satirlar"][-5:], ["model: Bugün pazar günüdür", "ulak: metin: Bugün pazar günüdür",
                                               "bilge: görevi anladı; tanımladı; bildiği iş, uygular",
                                               "loki: en basit: aktar(gun); en zor: aktar(gun); eksik: yok",
                                               "erdem: en mantıklı seçenek: aktar(gun); uyguladı"])
@@ -100,6 +100,12 @@ class Gosterim(unittest.TestCase):
         g = kopru.goster(kopru.yuvalar("Ali kitabı okudu."))   # iletinin yeniden kurulması cevap sayılmaz
         self.assertEqual((g["tumce"], g["cevap_turu"], g["ulak"]), (None, None, "bilmiyorum (tanimsiz-soz)"))
 
+    def test_ulak_kuramadigi_cevabi_yazmaz(self):           # iki yazılış: özel ad Çarşamba, cins ad çarşamba
+        g = kopru.goster(kopru.yuvalar("Bugün günlerden ne?", data={"gun": "Çarşamba"}))
+        self.assertEqual(g["satirlar"][-5:-3], ["model: Bugün Çarşamba günüdür",
+                                                "ulak: bilmiyorum (cok-bicim: Çarşamba; Çarşamba | çarşamba)"])
+        self.assertEqual((g["tumce"], g["cevap_turu"]), (None, None))
+
     def test_kurulan_parcalardan_butun(self):               # tr-soz-kur paketi + RAR (rar/zincir.py)
         self.assertEqual(satirlar("Ali kitabı okudu.")[4], "kurulan: Ali kitabı okudu.")
         self.assertEqual(satirlar("Ben okula gidiyorum.")[4], "kurulan: Ben okula gidiyorum.")
@@ -107,7 +113,7 @@ class Gosterim(unittest.TestCase):
         self.assertEqual(g["yuvalar"]["kurulan (parçalar -> söz -> tümce)"], {"durum": "gecti", "deger": "Bugün günlerden ne?"})
 
     def test_kurulan_secim_yapmaz(self):
-        self.assertEqual(satirlar("açıklar")[4], "kurulan: bilmiyorum (secim-yok: açıklar)")      # kök belirsiz
+        self.assertEqual(satirlar("açıklar")[4], "kurulan: Açıklar")      # kök belirsiz, iki aday da aynı sözü kurar
         self.assertEqual(satirlar("ev xyzq")[4], "kurulan: bilmiyorum (secim-yok: xyzq)")          # bilinmeyen söz
         self.assertEqual(satirlar("Konuşmasında sınıflandırma yapabilme")[4],                      # iki yazılış
                          "kurulan: bilmiyorum (cok-bicim: sınıflandırma; sınıflandırma | sınıflandırmak)")

@@ -192,3 +192,8 @@ kuruldu, 61'i iletiyle harfi harfine aynı. 109 tümce `cok-bicim` ile durdu (bi
 seçilmedi), 26 tümce `secim-yok` ile durdu (kökü belirsiz ya da bilinmeyen söz). Aynı çıkmayan iki tümce:
 "Ay’ın" → "ayın" (özel ad yerine cins ad kuruldu) ve "Hristiyanlık" → "Hristiyan'lık" (özel ada gelen yapım eki
 kesme imiyle ayrıldı; yazım kuralı çekim eki ile yapım ekini ayırmıyor).
+
+**Ulak cevabı kendi kurar** (usta: "ulak metni yazar"; "ulak cevabı kendi kursun."): modelin düz yazı sonucu
+parçalarından yeniden kurulur ve arayüzün cevabı (`tumce`) bu kurulan tümcedir. Kurulamayan cevapta `tumce` boştur
+ve Ulak "bilmiyorum" ile nedenini yazar; `model` satırı modelin kendi yazısını göstermeyi sürdürür. Kurma kuralı
+genişledi: kökü belirsiz sözde de bütün adaylar kurulur, hepsi aynı sözü verirse söz bellidir ("açıklar").

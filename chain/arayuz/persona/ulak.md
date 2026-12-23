@@ -13,14 +13,25 @@ Komuta uygun cevabı vermek. Cevap ya metindir ya çıktıdır.
 Ulak bütün personalardan önce gelir: arayüzde persona satırlarının ilki Ulak'ındır (Bilge, Loki, Erdem ondan
 sonra) ve arayüzün cevabı (`tumce`) Ulak'ın verdiği cevaptır.
 
+## Ulak cevabı kendi kurar
+
+Usta (23 Aralık 2026, olduğu gibi):
+
+> ulak metni yazar
+
+> ulak cevabı kendi kursun.
+
 ## Okuma (Claude'un; ustanın kuralı değil, onay bekler)
 
-- Cevap, modelin komut için verdiği sonuçtur. Ulak onu taşır; değiştirmez, kısaltmaz, süslemez, kendisi üretmez.
-- **metin**: modelin sonucu düz yazıdır (ör. "Bugün Çarşamba günüdür").
-- **çıktı**: modelin sonucu bir becerinin yapılı sonucudur (JSON nesnesi ya da listesi; ör. sayım tablosu).
-- Model sonuç vermediyse Ulak cevap uydurmaz: "bilmiyorum" der ve modelin nedenini yazar.
-- Ulak seçmez, uygulamaz, arşive yazmaz. İletinin parçalardan yeniden kurulan hali ("kurulan" satırı) cevap
-  sayılmaz; o komutun kendisidir, karşılığı değil.
+- İçerik modelden gelir; yazıyı Ulak kurar. Modelin düz yazı sonucunun her sözü parçalarına ayrılır (kök, tür,
+  ekler; kök değinge + kökses + kalan), `tr-soz-kur` paketiyle yeniden kurulur, sözler RAR ile tümceye bütünlenir.
+  Ulak'ın cevabı bu kurulan tümcedir (**metin**); modelin yazısı kopyalanmaz.
+- Ulak seçim yapmaz. Bir sözün eşit adayları varsa hepsi kurulur; yalnız hepsi aynı sözü veriyorsa söz bellidir.
+  Farklı söz veriyorlarsa (`cok-bicim`) ya da söz ayrılamıyorsa (`secim-yok`) Ulak yazmaz: "bilmiyorum" ve nedeni.
+  Örnek: "Bugün Çarşamba günüdür" kurulamaz (özel ad `Çarşamba`, cins ad `çarşamba`); "Bugün pazar günüdür" kurulur.
+- **çıktı**: bir becerinin yapılı sonucu (JSON nesnesi ya da listesi) söz değildir, kurulmaz; olduğu gibi verilir.
+- Model sonuç vermediyse Ulak içerik uydurmaz: "bilmiyorum" ve modelin nedeni. Ulak arşive yazmaz.
 
-Açık nokta: "öncelikli" sözünü satır sırası ve cevabın sahibi olarak okudum. Ulak'ın öteki personaların dediğini
-geçersiz kılması (ör. Erdem "seçim yok" derken Ulak'ın yine de cevap vermesi) istenmişse bu yazılmadı.
+Açık noktalar: (1) "öncelikli" sözünü satır sırası ve cevabın sahibi olarak okudum. (2) Ulak yalnız modelin verdiği
+içeriği kurar; hazır cevabı olmayan komuta ("Kant felsefesini anlat") metin yazmaz, çünkü hangi sözlerin seçileceğini
+söyleyen kural yok. (3) Eşit adaylar arasında seçim kuralı verilirse Ulak daha çok cevabı kurabilir.
