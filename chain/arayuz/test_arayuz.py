@@ -131,13 +131,13 @@ class Gosterim(unittest.TestCase):
         g = kopru.goster(kopru.yuvalar("Kant etiğini anlat", data={"kaynak": kaynak}))
         self.assertEqual(g["tumce"], "Kant etiği ödeve dayanır.")       # ters sırada geçen tümce alınmaz
 
-    def test_ulak_adimlari_neden_sonuc_dizisidir(self):     # dosya S2: "Kural dizilimi tanımlanır [Neden-sonuç]."
+    def test_ulak_adimlari_q_k_v(self):     # dosya S8: Q ⇒ K (RAR + Q) ⇒ V (Q + K = Çıktı); S2 "[Neden-sonuç]"
         s = satirlar("Kant'ı anlat", data={"kaynak": "Kant bir filozoftur. Kant 18. yüzyılda yaşadı."})
         self.assertEqual(s[6], "ulak: metin: Kant bir filozoftur. Kant 18. yüzyılda yaşadı. "
                                "(hafıza: 2 tümce konuyu taşıyor, 2 kuruldu)")      # "18." tümce bitirmez
-        self.assertEqual(s[7], "ulak adımları: komut (iş: anlat; konu: kant) ⇒ data (1783 tümce hafızada) ⇒ "
-                               "eşleme (2 tümce konuyu taşıyor) ⇒ kurma (2 tümce parçalarından kuruldu) ⇒ "
-                               "birleştirme (1 metin)")
+        self.assertEqual(s[7], "ulak adımları: Q ne istiyor (iş: anlat; konu: kant) ⇒ K ne yapmalıyım (RAR + Q: "
+                               "1783 tümce hafızada, 2 tümceye konu bağlanıyor, 2 tümce parçalarından kuruldu) ⇒ "
+                               "V nasıl sıralanacak (Q + K = çıktı: bütün 1 (2 parça, hafızadaki sırayla))")
 
     def test_ulak_datayi_netten_ceker(self):                # dosya S4: "Data = Anlık netten çekilir." (ağ taklit edilir)
         from arayuz import net

@@ -28,6 +28,16 @@ _BELLEK = {}
 _SOZ_BELLEK = {}
 
 
+def beceri(ad):
+    """RAR becerisinin perform işlevi ("rar-butunle", "rar-baglanir")."""
+    if ad not in _BELLEK:
+        spec = importlib.util.spec_from_file_location(ad.replace("-", "_"), BURASI / "beceriler" / ad / "perform.py")
+        modul = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(modul)
+        _BELLEK[ad] = modul.perform
+    return _BELLEK[ad]
+
+
 def _butunle():
     if "butunle" not in _BELLEK:
         spec = importlib.util.spec_from_file_location("rar_butunle", BURASI / "beceriler" / "rar-butunle" / "perform.py")

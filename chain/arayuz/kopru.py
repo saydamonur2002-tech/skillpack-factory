@@ -17,6 +17,7 @@ modelin dört adımı durur; hepsi bu depodaki becerilerdir, yürütücü ve kat
   model         ileti komut olarak MLM zincirine verilir (arşiv ve data ile): yöntem seçilirse çıktı metni
 Arayüz karar vermez ve işi yapmaz; becerilerin sonucunu taşır ve yazar.
 """
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -213,15 +214,15 @@ def uret(sozler, data, ayar=None, net=False):
     sonuc = {"durum": "bilmiyorum", "neden": None, "anlam": None, "bulunan": 0, "kurulan": 0, "yazilan": 0,
              "konu": [s["soz"] for s in konu], "net": net_durumu}
     kokler = [{kaynakca.kucuk(a["kok"]) for a in s["aday_ayrisimlar"]} for s in konu]
-    def sirayla(k):      # S7: sıra anlamı belirler; konu sözlerinin kökleri tümcede komuttaki sırayla geçmelidir
-        yer = 0
-        for kume in kokler:
-            while yer < len(k["dizi"]) and not kume & set(k["dizi"][yer]):
-                yer += 1
-            if yer == len(k["dizi"]):
-                return False
-            yer += 1
-        return True
+    # S8 "K ⇒ Ne yapmalıyım? ⇒ Leibniz + Q" (usta: "Liebnex=RAR oldu"): K = RAR + Q. Konunun kökleri (Q) tümcenin kök
+    # dizisine RAR ile bağlanır mı (rar-baglanir: parçalar aynı sırayla geçer, arada başka parça olabilir). Bu aynı
+    # zamanda S7'dir: sıra anlamı belirler. Bir sözün birden çok aday kökü varsa her seçenek ayrı sorulur.
+    baglanir = soz_zinciri.beceri("rar-baglanir")
+
+    def sirayla(k):
+        saglanan = [kok for soz_kokleri in k["dizi"] for kok in soz_kokleri]
+        return bool(saglanan) and any(baglanir({"istenen": list(secenek), "saglanan": saglanan})["baglanir"]
+                                      for secenek in itertools.product(*[sorted(kume) for kume in kokler]))
 
     bulunan = [k for k in hafiza if sirayla(k)]
     yazilan = []
@@ -231,18 +232,23 @@ def uret(sozler, data, ayar=None, net=False):
     # S2 "Görevler çeşitli adımlara bölünür. ⇒ Kural dizilimi tanımlanır [Neden-sonuç]. ⇒ Sıralı mantıkla yapılır.
     #     ⇒ Ana işlemde (toparlama) ⇒ Birleştirilir."  Her adımın sonucu bir sonrakinin nedenidir (girdisidir).
     # S1 "Temel parçada → sabit bağıntı" / "İlişki parçada": konunun temel parçası köktür, ilişkisi ekleridir.
-    sonuc["adimlar"] = [
-        {"adim": "komut", "sonuc": "iş: " + (", ".join(s["soz"] for s in sozler if eylem(s)) or "yok") + "; konu: " + ", ".join(
-            "/".join(sorted(kume)) + (" (" + ", ".join(s["ekler"]) + ")" if s.get("ekler") else "")
-            for s, kume in zip(konu, kokler))},
-        {"adim": "data", "sonuc": ("net: " + net_durumu + "; " if net_durumu else "") + str(len(hafiza)) + " tümce hafızada"},
-        {"adim": "eşleme", "sonuc": str(len(bulunan)) + " tümce konuyu taşıyor"},
-        {"adim": "kurma", "sonuc": str(len(yazilan)) + " tümce parçalarından kuruldu"},
-        {"adim": "birleştirme", "sonuc": "1 metin" if yazilan else "metin yok"}]
+    # S8 "V ⇒ Nasıl sıralanacak? ⇒ Q + K = Çıktı": kurulan tümceler hafızadaki sırayla RAR ile bütünlenir
+    # (rar-butunle: her parça 1, bağ artı, bütün 1); çıktı o bütünün yazısıdır.
+    butun = soz_zinciri.beceri("rar-butunle")({"parcalar": yazilan}) if yazilan else None
+    sonuc["butun"] = butun
+    sonuc["adimlar"] = [      # S8: Q ⇒ K ⇒ V; her adımın sonucu sonrakinin nedenidir (S2 "[Neden-sonuç]")
+        {"adim": "Q ne istiyor", "sonuc": "iş: " + (", ".join(s["soz"] for s in sozler if eylem(s)) or "yok") +
+         "; konu: " + " + ".join("/".join(sorted(kume)) for kume in kokler)},
+        {"adim": "K ne yapmalıyım", "sonuc": "RAR + Q: " + ("net " + net_durumu + "; " if net_durumu else "") + str(
+            len(hafiza)) + " tümce hafızada, " + str(len(bulunan)) + " tümceye konu bağlanıyor, " + str(
+            len(yazilan)) + " tümce parçalarından kuruldu"},
+        {"adim": "V nasıl sıralanacak", "sonuc": "Q + K = çıktı: " + (
+            "bütün " + str(butun["deger"]) + " (" + str(butun["parca_sayisi"]) + " parça, hafızadaki sırayla)"
+            if butun else "çıktı yok")}]
     sonuc.update(bulunan=len(bulunan), kurulan=len(yazilan), yazilan=len(yazilan),
                  neden=None if yazilan else ("kurulamadi" if bulunan else "konu-hafizada-yok"))
     if yazilan:
-        sonuc.update(durum="tamam", anlam=" ".join(yazilan))
+        sonuc.update(durum="tamam", anlam=" ".join(x["parca"] for x in butun["parcalar"]))
     return sonuc
 
 

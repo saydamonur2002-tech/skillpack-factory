@@ -38,6 +38,9 @@ yi düzelt"; Sayfa 2 ve Sayfa 1 için "Bunu da düzelt".
 | S2 "Görevler çeşitli [?] adımlara bölünür." "Kural dizilimi tanımlanır [Neden-sonuç]." | İş beş adımdır: komut ⇒ data ⇒ eşleme ⇒ kurma ⇒ birleştirme. Her adımın sonucu sonrakinin nedenidir; dizi `ulak adımları` satırında yazılır. |
 | S2 "Sıralı mantıkla yapılır." "Ana işlemde (toparlama) ⇒ Birleştirilir." | Tümceler hafızadaki sırayla (önce data, sonra arşiv), arka arkaya birleştirilir. |
 | S7 "… geri yansıtılır. Yansıtma işlemi [?] ve kullanıcının ihtiyacı olan dönütle ve işin yapılması ile yapılır." | Cevapla birlikte dönüt verilir: kaç tümce konuyu taşıyor, kaçı kuruldu, net ne oldu. |
+| S8 "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri" | Q: komutun işi ve konusu (dört yuvanın ayırdığı sözlerden). |
+| S8 "K ⇒ Ne yapmalıyım? ⇒ Leibniz + Q" (usta: "Liebnex=RAR oldu") | K = RAR + Q: konunun kökleri tümcenin kök dizisine `rar-baglanir` ile bağlanır mı; bağlanan tümceler kurulur. |
+| S8 "V ⇒ Nasıl sıralanacak? ⇒ Q + K = Çıktı" | V: kurulan tümceler hafızadaki sırayla `rar-butunle` ile bütünlenir; çıktı o bütündür. `ulak adımları` satırı Q ⇒ K ⇒ V diye yazılır. |
 | S3 "Öncelik yoktur." | Tümceler arasında seçme, puanlama yapılmaz. |
 | S1 "Sıklık yasak X." | Sıklık ve tahmin kullanılmaz. |
 
@@ -56,6 +59,9 @@ olduğu gibi verir (**çıktı**). Kuramadığı cevabı yazmaz.
 - "Neden-sonuç" Sayfa 2'de görevin adımları için yazılmıştır; Ulak onu kendi adım dizisi olarak uygular. Tümcelerin
   içeriği arasında (Kant şunu dedi, bu yüzden şu oldu) neden-sonuç bağı kurmaz.
 - Kurulamayan tümce (bir sözü iki yazılış veren ya da ayrılamayan) yazılmaz; sayısı dönütte bildirilir.
+- Bilinen kusur: tümceler tek tek alındığı için önceki tümceye bağlı tümce yanlış anlaşılabilir. Örnek (Vikipedi,
+  Kant): "…annesi … bir ev kadınıdır. Kant henüz 14 yaşındayken ölmüştür." Ulak yalnız ikinci tümceyi yazar ve
+  ölenin Kant olduğu sanılır. Tümceler arası bağ (özne taşıma) kurulmadı.
 - Sözlerin arasındaki imler ve kaynaktaki büyük harf, data aktarılırken olduğu gibi kalır. Rakamdan sonraki nokta
   ("18. yüzyıl") tümce bitirmez.
 - Net kaynağı olarak Türkçe Vikipedi'yi ben seçtim (ham sayfa adresi buradan erişilebiliyor; içerik CC BY-SA).
