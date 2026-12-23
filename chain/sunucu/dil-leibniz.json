@@ -30,7 +30,17 @@
   "baglac": 103,
   "zamir": 107,
   "noktalama": 109,
-  "belirtec": 113
+  "belirtec": 113,
+  "arti": 127,
+  "eksi": 131,
+  "carpi": 137,
+  "bolu": 139,
+  "us": 149,
+  "artar": 151,
+  "azalir": 157,
+  "kucukesit": 163,
+  "buyukesit": 167,
+  "esitdegil": 173
  },
  "semboller": {
   "if": [
@@ -71,67 +81,37 @@
   ],
   "break": [
    "dur"
+  ],
+  "+": [
+   "arti"
+  ],
+  "-": [
+   "eksi"
+  ],
+  "*": [
+   "carpi"
+  ],
+  "/": [
+   "bolu"
+  ],
+  "^": [
+   "us"
+  ],
+  "++": [
+   "artar"
+  ],
+  "--": [
+   "azalir"
+  ],
+  "<=": [
+   "kucukesit"
+  ],
+  ">=": [
+   "buyukesit"
+  ],
+  "!=": [
+   "esitdegil"
   ]
- },
- "parcalar": {
-  "cagri": {
-   "ozellik": [
-    "nesne",
-    "eylem"
-   ],
-   "kalip": "{eylem}({nesne});"
-  },
-  "atama": {
-   "ozellik": [
-    "degisken",
-    "sayi",
-    "atama"
-   ],
-   "kalip": "{degisken} = {sayi};"
-  },
-  "esit": {
-   "ozellik": [
-    "nesne",
-    "nitelik"
-   ],
-   "kalip": "{nesne} == {nitelik}"
-  },
-  "esit-sozlu": {
-   "ozellik": [
-    "nesne",
-    "nitelik",
-    "esit"
-   ],
-   "kalip": "{nesne} == {nitelik}"
-  },
-  "kucuk": {
-   "ozellik": [
-    "degisken",
-    "sayi",
-    "kucuk"
-   ],
-   "kalip": "{degisken} < {sayi}"
-  },
-  "buyuk": {
-   "ozellik": [
-    "degisken",
-    "sayi",
-    "buyuk"
-   ],
-   "kalip": "{degisken} > {sayi}"
-  },
-  "tek-nesne": {
-   "ozellik": [
-    "nesne"
-   ],
-   "kalip": "{nesne}"
-  },
-  "tek-degisken": {
-   "ozellik": [
-    "degisken"
-   ],
-   "kalip": "{degisken}"
-  }
  },
  "kelime_kurallari": {
   "rakam": "sayi",
@@ -150,5 +130,32 @@
    "normalize"
   ]
  },
- "_kume_kopruleri": "23 Ara 2026: zarf, unlem, ikileme, edat, baglac, zamir, noktalama, belirtec özellikleri eklendi (soru ve sayi vardı). Bunlar kümelerin köprü adlarıdır; hiçbir kod parçasına elle bağlanmadı. Bir parça bu özelliği taşıyorsa kümenin sözcüğü oraya oturur (bugün yalnız sayi: atama, kucuk, buyuk parçalarında)."
+ "_kume_kopruleri": "23 Ara 2026: zarf, unlem, ikileme, edat, baglac, zamir, noktalama, belirtec özellikleri eklendi (soru ve sayi vardı). Bunlar kümelerin köprü adlarıdır; hiçbir kod parçasına elle bağlanmadı. Bir parça bu özelliği taşıyorsa kümenin sözcüğü oraya oturur (bugün yalnız sayi: atama, kucuk, buyuk parçalarında).",
+ "sembol_yeri": {
+  "_aciklama": "23 Ara 2026, usta: \"Kalıp tablosunu kaldır, çarpım ve sıra ile kur\". Tümce kalıbı yoktur. Burada yalnız her sembolün kendi yeri durur (Claude yazdı, usta onaylamadı): sonda-ikili = sözü iki işlenenden sonra gelir (x 5 olur); arada-ikili = iki işlenenin arasında (a ve b); sonda-tekli = bir işlenenden sonra (bitti değil).",
+  "sonda-ikili": [
+   "=",
+   "==",
+   "!=",
+   "<",
+   ">",
+   "<=",
+   ">="
+  ],
+  "arada-ikili": [
+   "&&",
+   "||",
+   "+",
+   "-",
+   "*",
+   "/",
+   "^"
+  ],
+  "sonda-tekli": [
+   "!",
+   "++",
+   "--"
+  ]
+ },
+ "_kalip_tablosu": "Kaldırıldı (23 Ara 2026). Anlam, sözcüklerin sayılarının çarpımı ve sırasıyla kurulur (skillchain/leibniz.py, kur)."
 }

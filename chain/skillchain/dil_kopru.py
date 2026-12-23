@@ -264,8 +264,11 @@ def goster(tur, kural=None):
     gd = tur.get("gundelik")
     if gd:   # gündelik tümce -> C: her eşleşmede iki sayı (istenen | sağlanan)
         metinler = ([gd["ileti"]] if gd.get("ileti") else metinler[:1])
-        metinler += ["leibniz: " + z["kelime"] + " -> " + z["parca"] + " (" + str(z["istenen"]) + " | " + str(z["saglanan"]) + "; " + z["kaynak"] + ")"
+        metinler += ["leibniz: " + z["kelime"] + " -> " + z["parca"] + " (sayı " + str(z["istenen"]) + "; " + z["kaynak"] + ")"
                      for z in gd["eslesmeler"]]
+        if gd.get("anlam") and gd["anlam"]["sira"]:   # anlam: sıra ve küme başına çarpım
+            metinler.append("anlam: sıra " + " ".join(str(n) for _, n in gd["anlam"]["sira"]) + "; çarpım "
+                            + ", ".join(k + " " + str(n) for k, n in gd["anlam"]["carpim"].items()))
         metinler.append("kod: " + (gd["c"] if gd["c"] else "çelişki: " + gd["celiski"] if gd.get("celiski") else "bilmiyorum: " + str(gd["bilinmeyen"])))
     secilen = baglar(tur.get("adimlar") or [], tur.get("dil", "tr"))
     kurulan = tumce(tur, kural)

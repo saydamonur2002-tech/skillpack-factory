@@ -35,6 +35,17 @@ class Celiski(Exception):
     """Birden çok aday kaldı; seçilmez: cevap "çelişki" ve adaylarıdır."""
 
 
+def _asallar(n):
+    """İlk n asal (2'den)."""
+    sinir = max(64, n * 12)
+    elek = bytearray([1]) * sinir
+    elek[0:2] = b"\x00\x00"
+    for i in range(2, int(sinir ** 0.5) + 1):
+        if elek[i]:
+            elek[i * i::i] = bytearray(len(elek[i * i::i]))
+    return [i for i in range(sinir) if elek[i]][:n]
+
+
 def kumeler(dil="tr"):
     """Dilin kümeleri (dil/kume/<dil>/kume-*.json; usta: "basit küme mimarisi"). Dönüş: (kök, biçim türü) ->
     [{"kume", "kopru", "sayi"}]. Her kümenin asalı kendi dosyasındadır ve 2'den başlar; kümeler birbirini okumaz,
@@ -46,9 +57,9 @@ def kumeler(dil="tr"):
             if "kokler" not in k:   # ek kümesi kök kümesi değildir; ayrı okunur (ek_kumesi)
                 continue
             assert len(k["kokler"]) <= k["satir_siniri"], p.name
-            for kok in k["kokler"]:
+            for kok, asal in zip(k["kokler"], _asallar(len(k["kokler"]))):   # her kökün kendi asalı; küme 2'den başlar
                 dizin.setdefault((kok, "fiil" if k["tur"] == "fiil" else "ad"), []).append(
-                    {"kume": k["kume"], "kopru": k["kopru"], "sayi": list(k["ozellikler"].values())[0]})
+                    {"kume": k["kume"], "kopru": k["kopru"], "sayi": asal})
         _KUMELER[dil] = dizin
     return _KUMELER[dil]
 
@@ -102,8 +113,8 @@ def kume_adaylari(sozcuk, tablo, dil="tr"):
     for kopru, liste in rol.items():
         sec = kok_bulma._sec([c for c, _ in liste])
         km = next(k for c, k in liste if c is sec)
-        adaylar.append({"sozcuk": sozcuk, "ozellik": kopru, "sayi": tablo["ozellikler"][kopru], "ad": sec[0],
-                        "kaynak": "küme " + km["kume"] + " (kök " + sec[0] + "; küme asalı " + str(km["sayi"]) + ")"
+        adaylar.append({"sozcuk": sozcuk, "ozellik": kopru, "sayi": km["sayi"], "kume": km["kume"], "ad": sec[0],
+                        "kaynak": "küme " + km["kume"] + ", kök " + sec[0]
                                   + ("; ek kümesi tr/ek: " + ", ".join(e + " " + str(ekk[e]) for e in sec[2]) if sec[2] else "")})
     return adaylar, sorted(set(rolsuz))
 
@@ -169,58 +180,114 @@ def kelime(sozcuk, oyun, anlam, tablo, soz):
     raise Bilinmeyen(sozcuk)
 
 
-def parca(kelimeler, adaylar, tablo, iz):
-    """Kelime öbeği -> kod parçası. Her kelimenin sayısı parçanın sayısını böler ve sıra korunur (istenen | sağlanan);
-    parçanın sayısı da öbeğin çarpımını böler (parçanın her yeri dolar). Eşleşme yoksa Bilinmeyen."""
-    # kelimeler: her sözcük için aday listesi (yuvadan ya da tablodan gelen sözcükte tek aday; kümeden gelende rol
-    # başına bir aday). Birim yayılım: aday dizilimlerinden yalnız bir kod parçasına tam oturanlar kalır.
-    uyan = {}
-    for dizilim in itertools.product(*kelimeler):
-        if len({k["ozellik"] for k in dizilim}) != len(dizilim):
-            continue
-        obek = sayi([k["ozellik"] for k in dizilim], tablo)
-        for ad in adaylar:
-            p = tablo["parcalar"][ad]
-            s = sayi(p["ozellik"], tablo)
-            if karsilar(obek, s) and karsilar(s, obek):
-                c = p["kalip"]
-                for k in dizilim:
-                    c = c.replace("{" + k["ozellik"] + "}", k["ad"])
-                uyan.setdefault(c, (dizilim, ad, s))
-                break
-    if len(uyan) > 1:
-        raise Celiski(" ".join(k[0]["sozcuk"] for k in kelimeler) + " -> " + " / ".join(sorted(uyan)))
-    if not uyan:
-        raise Bilinmeyen(" ".join(k[0]["sozcuk"] for k in kelimeler))
-    c, (dizilim, ad, s) = next(iter(uyan.items()))
-    for k in dizilim:
-        iz.append({"kelime": k["sozcuk"], "istenen": k["sayi"], "parca": ad, "saglanan": s[1], "kaynak": k["kaynak"]})
-    return c
-
-
 def gundelik_c(metin, oyun, anlam, dil="tr"):
-    """Gündelik tümce -> {"c": C metni ya da None, "bilinmeyen": eşleşmeyen kelime/öbek ya da None, "eslesmeler": iz}."""
-    tablo, soz, iz = veri(), sembol_sozleri(dil), []
+    """Gündelik tümce -> C. Kalıp tablosu yoktur (usta, 23 Ara 2026: "Kalıp tablosunu kaldır, çarpım ve sıra ile kur").
+    Her sözcüğün bir sayısı vardır (kümesindeki asalı ya da tablodaki sembol asalı). Tümcenin anlamı sözcüklerin
+    SIRASI ve küme başına ÇARPIMIdır; ikisi "anlam" alanında döner. C, sıradan kurulur:
+      - işlenen (eylem ve sembol olmayan her sözcük) sıraya girer;
+      - eylem, kendinden önce sırada bekleyen işlenenleri alır: eylem(işlenen, ...);
+      - sembol, tablodaki sözüyle gelir ve kendi yerine göre bağlanır (dil-leibniz.json "sembol_yeri").
+    Koşul, döngü, değilse, sonuç ve sıra sözleri ustanın tablosundaki biçimleriyle ayrılır (kod-bag.json).
+    Bir sözcüğün birden çok adayı varsa bütün dizilimler kurulur; tam kurulan tek bir C kalırsa o alınır (birim
+    yayılım), birden çok farklı C kalırsa çelişki, hiçbiri kurulmazsa bilmiyorum.
+    Dönüş: {"c", "bilinmeyen", "celiski", "eslesmeler", "anlam": {"sira", "carpim"}}."""
+    tablo, soz = veri(), sembol_sozleri(dil)
+    yer = {s: y for y, liste in tablo["sembol_yeri"].items() if not y.startswith("_") for s in liste}
     t = " " + " ".join(metin.lower().replace(",", " , ").replace("?", " ").replace(";", " ").split()) + " "
     if t.endswith(". "):
         t = t[:-2] + " "
     for cok in sorted((s for s in soz if "_" in s), key=len, reverse=True):
         t = t.replace(" " + cok.replace("_", " ") + " ", " " + cok + " ")
-    ters = {v: k for k, v in soz.items()}   # sembol -> söz (tek parça)
     S = lambda sembol: [s for s, v in soz.items() if v == sembol]
 
-    def kel(ws):
-        """Her sözcük için aday listesi. Önce bugünkü dağarcık (tablo, rakam, tek harf, yuvalar); orada yoksa kümeler."""
-        sonuc = []
-        for w in ws:
+    def adaylar(w):
+        """Sözcüğün adayları: tablo sözü ya da sembolün kendisi; rakam; tek harf; kümeler; kümede yoksa yuvalar."""
+        if soz.get(w) in tablo["semboller"] or w in tablo["semboller"]:
+            s = soz.get(w, w)
+            return [{"sozcuk": w, "sinif": "sembol", "ad": s, "ozellik": tablo["semboller"][s][0],
+                     "sayi": tablo["ozellikler"][tablo["semboller"][s][0]], "kume": "sembol", "kaynak": "tablo"}]
+        if w.isdigit():
+            return [{"sozcuk": w, "sinif": "islenen", "ad": w, "ozellik": "sayi", "sayi": tablo["ozellikler"]["sayi"], "kume": "rakam", "kaynak": "rakam"}]
+        if len(w) == 1 and w.isalpha():
+            return [{"sozcuk": w, "sinif": "islenen", "ad": w, "ozellik": "degisken", "sayi": tablo["ozellikler"]["degisken"], "kume": "tek harf", "kaynak": "tek harf"}]
+        kume, _ = kume_adaylari(w, tablo, dil)
+        if not kume:
             try:
-                sonuc.append([kelime(w, oyun, anlam, tablo, soz)])
+                k = kelime(w, oyun, anlam, tablo, soz)
+                kume = [dict(k, kume="yuva")]
             except Bilinmeyen:
-                adaylar, rolsuz = kume_adaylari(w, tablo, dil)
-                if not adaylar:
-                    raise Bilinmeyen(w)
-                sonuc.append(adaylar)
-        return sonuc
+                raise Bilinmeyen(w)
+        return [dict(k, sinif="eylem" if k["ozellik"] == "eylem" else "islenen") for k in kume]
+
+    def kur(dizilim, deyim_mi):
+        """Bir dizilimi sırayla kurar; kurulamıyorsa None."""
+        sira, bekleyen = [], None   # sira: kurulmuş işlenenler; bekleyen: arada-ikili sembol
+        def koy(x):
+            nonlocal bekleyen
+            if bekleyen:
+                if not sira:
+                    return False
+                sira.append(sira.pop() + " " + bekleyen + " " + x)
+                bekleyen = None
+            else:
+                sira.append(x)
+            return True
+        son = None
+        for k in dizilim:
+            if k["sinif"] == "islenen":
+                if not koy(k["ad"]):
+                    return None
+            elif k["sinif"] == "eylem":
+                if bekleyen:
+                    return None
+                arg = ", ".join(sira)
+                sira.clear()
+                sira.append(k["ad"] + "(" + arg + ")")
+            else:
+                y = yer.get(k["ad"])
+                if y == "arada-ikili":
+                    if bekleyen or not sira:
+                        return None
+                    bekleyen = k["ad"]
+                elif y == "sonda-ikili":
+                    if bekleyen or len(sira) != 2:
+                        return None
+                    b, a = sira.pop(), sira.pop()
+                    sira.append(a + " " + k["ad"] + " " + b)
+                elif y == "sonda-tekli":
+                    if bekleyen or not sira:
+                        return None
+                    ic = sira.pop()
+                    sira.append((k["ad"] + (ic if ic.replace("_", "").isalnum() else "(" + ic + ")")) if k["ad"] == "!" else ic + k["ad"])
+                else:
+                    return None
+            son = k
+        if bekleyen or len(sira) != 1:
+            return None
+        if deyim_mi and not (son["sinif"] == "eylem" or son["ad"] in ("=", "++", "--")):
+            return None   # deyim bir işle biter: eylem ya da atama
+        return sira[0] + (";" if deyim_mi else "")
+
+    iz, anlam_sira = [], []
+
+    def obek(ws, deyim_mi):
+        if not ws:
+            raise Bilinmeyen("(boş)")
+        import itertools
+        uyan = {}
+        for dizilim in itertools.product(*[adaylar(w) for w in ws]):
+            c = kur(dizilim, deyim_mi)
+            if c is not None:
+                uyan.setdefault(c, dizilim)
+        if len(uyan) > 1:
+            raise Celiski(" ".join(ws) + " -> " + " / ".join(sorted(uyan)))
+        if not uyan:
+            raise Bilinmeyen(" ".join(ws))
+        c, dizilim = next(iter(uyan.items()))
+        for k in dizilim:
+            iz.append({"kelime": k["sozcuk"], "istenen": k["sayi"], "parca": k["ozellik"], "saglanan": k["kume"], "kaynak": k["kaynak"]})
+            anlam_sira.append((k["kume"], k["sayi"]))
+        return c
 
     def bol(ws, ayrac):
         parcalar, simdi = [], []
@@ -232,38 +299,26 @@ def gundelik_c(metin, oyun, anlam, dil="tr"):
                 simdi.append(w)
         return parcalar + [simdi]
 
-    def atom(ws):
-        if ws and ws[-1] in S("!"):
-            kelime(ws[-1], oyun, anlam, tablo, soz)
-            iz.append({"kelime": ws[-1], "istenen": tablo["ozellikler"]["degil"], "parca": "!", "saglanan": tablo["ozellikler"]["degil"], "kaynak": "tablo"})
-            ic = atom(ws[:-1])
-            return "!" + (ic if ic.replace("_", "").isalnum() else "(" + ic + ")")
-        if not ws:
-            raise Bilinmeyen("(boş koşul)")
-        return parca(kel(ws), ["esit", "esit-sozlu", "kucuk", "buyuk", "tek-nesne", "tek-degisken"], tablo, iz)
-
-    def kosul(ws):
-        return " || ".join(" && ".join(atom(a) for a in bol(o, S("&&"))) for o in bol(ws, S("||")))
-
     def deyim(ws):
-        """Tek deyim (virgülsüz kelime dizisi) -> ("tur", C)."""
         if not ws:
             raise Bilinmeyen("(boş deyim)")
         if ws[0] in S("else"):
             return "else", deyim(ws[1:])[1]
-        for sembol, ad in (("if", "if"), ("while", "while")):
+        for sembol in ("if", "while"):
             for i, w in enumerate(ws):
-                if w in S(sembol) and i > 0:
-                    bas = [x for x in ws[:i] if x not in S("if")]
-                    return ad, ad + " (" + kosul(bas) + ") " + deyim(ws[i + 1:])[1]
-        for i, w in enumerate(ws):   # "küçükse", "büyükse", "eşitse": tablonun sözü koşulu da taşır
-            if soz.get(w) in ("<", ">", "==") and i + 1 < len(ws):
-                return "if", "if (" + kosul(ws[:i + 1]) + ") " + deyim(ws[i + 1:])[1]
+                if w in S(sembol) and i > 0 and i + 1 < len(ws):
+                    return sembol, sembol + " (" + obek([x for x in ws[:i] if x not in S("if")], False) + ") " + deyim(ws[i + 1:])[1]
         if ws[0] in S("return"):
-            return "return", "return " + parca(kel(ws[1:]), ["tek-nesne", "tek-degisken"], tablo, iz) + ";"
-        if ws == S("break")[:1] or (len(ws) == 1 and ws[0] in S("break")):
+            return "return", "return " + obek(ws[1:], False) + ";"
+        if len(ws) == 1 and ws[0] in S("break"):
             return "break", "break;"
-        return "deyim", parca(kel(ws), ["cagri", "atama"], tablo, iz)
+        return "deyim", obek(ws, True)
+
+    def son():
+        carpim = {}
+        for kume, n in anlam_sira:
+            carpim[kume] = carpim.get(kume, 1) * n
+        return {"sira": [list(x) for x in anlam_sira], "carpim": carpim}
 
     try:
         cikti = []
@@ -277,8 +332,8 @@ def gundelik_c(metin, oyun, anlam, dil="tr"):
                 cikti[-1] += " else " + c
             else:
                 cikti.append(c)
-        return {"c": " ".join(cikti) or None, "bilinmeyen": None, "celiski": None, "eslesmeler": iz}
+        return {"c": " ".join(cikti) or None, "bilinmeyen": None, "celiski": None, "eslesmeler": iz, "anlam": son()}
     except Bilinmeyen as b:
-        return {"c": None, "bilinmeyen": str(b), "celiski": None, "eslesmeler": iz}
+        return {"c": None, "bilinmeyen": str(b), "celiski": None, "eslesmeler": iz, "anlam": son()}
     except Celiski as b:
-        return {"c": None, "bilinmeyen": None, "celiski": str(b), "eslesmeler": iz}
+        return {"c": None, "bilinmeyen": None, "celiski": str(b), "eslesmeler": iz, "anlam": son()}
