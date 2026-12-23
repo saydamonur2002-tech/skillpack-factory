@@ -25,6 +25,25 @@ def _kayit(k):
 
 
 AKTARMA = Path(__file__).resolve().parent.parent / "sunucu" / "dil-aktarma.json"
+KOD_BAG = Path(__file__).resolve().parent.parent / "sunucu" / "kod-bag.json"
+
+
+def baglar(adimlar, dil="tr", tablo=None):
+    """Kod sembolü -> bağlaç (skillpack-dil-soylem-bag 0.2.0 islev.py'den aktarıldı; tablo sunucu/kod-bag.json, veri).
+    Bağlacı seçmek karardır, karar verici dil arayüzüdür; o yüzden burada durur, yuva paketlerinde değil.
+    İlişki yalnız kayıttan: kanit "nedensel" ise nedensel, "cikarim" ise cikarim; değilse kaynaklar doluysa veri,
+    boşsa zamansal. nedensel ve cikarim bağı tablonun "kanit" bölümünden, ötekiler "kayit_sembol"ün gösterdiği
+    sembolden okunur. Kayıtta olmayan yapının (if, while, return ...) sembolü seçilmez. İlk adımın bağı yoktur."""
+    tablo = tablo or json.loads(KOD_BAG.read_text(encoding="utf-8"))
+    r = []
+    for i, a in enumerate(adimlar):
+        k = a.get("kanit")
+        il = "nedensel" if k == "nedensel" else "cikarim" if k == "cikarim" else "veri" if a.get("kaynaklar") else "zamansal"
+        sembol = tablo["kayit_sembol"].get(il)
+        bag = tablo["kanit"][il][dil] if il in tablo["kanit"] else tablo["semboller"][sembol][dil]
+        r.append({"sira": a["sira"], "ad": a.get("ad"), "iliski": il, "sembol": sembol, "bag": bag if i else None,
+                  "kaynaklar": a.get("kaynaklar") or []})
+    return r
 
 
 class IletiCokBuyuk(Exception):
@@ -37,7 +56,9 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
     S1-S9'u işletir. Dört yuva aynı anda başlar, her biri kendi kolunda, aynı hafıza klasörüyle.
     katalog: arşivlerin ve dizin.json'un klasörü; python: işçi yorumlayıcısı; hafiza: küme hafızalarının kalıcı
     klasörü (küme başına bir dosya; turlar arasında silinmez, sonraki turun sıra çağrısı buradan okur).
-    Dönüş: {"genel": kayıt, "metin": genel katmandan çıkan metin ya da None, "yuvalar": etiket -> kayıt}.
+    Dönüş: {"genel": kayıt, "metin": genel katmandan çıkan metin ya da None, "yuvalar": etiket -> kayıt,
+    "dil", "adimlar"}. adimlar turun kaydıdır: genel katman (sira 1, kaynağı yok) ve çalışan her yuva
+    (kaynağı genel katman, çünkü girdisi genel katmandan çıkan metindir). Kayıtta kanit alanı yoktur.
     Yuva kaydında basladi_ms, bitti_ms turun başından itibarendir. Sınırı aşan ileti IletiCokBuyuk verir."""
     kural = kural or json.loads(AKTARMA.read_text(encoding="utf-8"))
     if len(mesaj.encode("utf-8")) > kural["ileti_sinir_bayt"]:
@@ -52,7 +73,7 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
         genel = {"durum": "gecti" if isinstance(metin, str) else "hata", "paket": g["paket"], "cikis": kod,
                  "basladi_ms": 0, "bitti_ms": round((time.monotonic() - t0) * 1000), "cagrilar": list(y.cagrilar)}
         if not isinstance(metin, str):   # genel katmandan geçmeyen ileti yuvalara verilmez
-            return {"genel": genel, "metin": None, "yuvalar": {}}
+            return {"genel": genel, "metin": None, "yuvalar": {}, "dil": dil, "adimlar": []}
         girdi = {alan: (dil if kaynak == "dil" else metin) for alan, kaynak in e["girdi"].items()}
         sonuc, isler = {}, []
 
@@ -75,7 +96,10 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
             i.start()
         for i in isler:
             i.join()
-        return {"genel": genel, "metin": metin, "yuvalar": {yv["cikti"]: sonuc[yv["cikti"]] for yv in e["yuvalar"]}}
+        adimlar = [{"sira": 1, "ad": "genel", "kaynaklar": []}]
+        adimlar += [{"sira": n, "ad": yv["ad"], "kaynaklar": ["genel"]} for n, yv in enumerate(e["yuvalar"], 2)]
+        return {"genel": genel, "metin": metin, "yuvalar": {yv["cikti"]: sonuc[yv["cikti"]] for yv in e["yuvalar"]},
+                "dil": dil, "adimlar": adimlar}
     finally:
         y.kapat()
 
@@ -84,23 +108,26 @@ def goster(tur, kural=None):
     """Dil arayüzünün gösterdiği cevap. Cevapta yalnız iletinin sözcükleri, yuva adları ve yuvaların değerleri vardır;
     sabit tümce yoktur. dil-aktarma.json'daki 29 cevap kuralı ("kurallar") cevaba yazılmaz; cevap onlara uyar
     (kural numaraları parantez içinde). İlk satır iletidir (3). Sonra her yuva için bir satır: "<yuva adı>: <yerleri>";
+    yuva satırının başına turun kaydından seçilen bağlaç gelir (baglar; tablo sunucu/kod-bag.json);
     boş kalan her yere "bilmiyorum" yazılır (26; öznel durum yoksa öneri verilmez, yeri "bilmiyorum"dur: 22).
     Hiçbir yuva hiçbir yeri doldurmadıysa iletiden sonra yalnız "bilmiyorum" yazılır ve cevap biter (29).
     Uzun satır sınırda bölünür, kısaltılmaz.
-    Dönüş: {"baslik", "metin", "satirlar", "yuvalar": etiket -> durum, paket, değer}."""
+    Dönüş: {"baslik", "metin", "satirlar", "baglar", "yuvalar": etiket -> durum, paket, değer}."""
     kural = kural or json.loads(AKTARMA.read_text(encoding="utf-8"))
     esles, yv = tur["yuvalar"], kural["eslestirme"]["yuvalar"]
     degerler = {y["ad"]: [_yer(kural["yerler"][a], esles) for a in y["yerler"]] for y in yv}
     metinler = [tur["metin"]] if tur["metin"] else []
+    secilen = baglar(tur.get("adimlar") or [], tur.get("dil", "tr"))
+    bag = {b["ad"]: b["bag"] for b in secilen}
     if any(d is not None for parca in degerler.values() for d in parca):
-        metinler += [ad + ": " + "; ".join(d if d is not None else "bilmiyorum" for d in parca)
+        metinler += [(bag[ad] + " " if bag.get(ad) else "") + ad + ": " + "; ".join(d if d is not None else "bilmiyorum" for d in parca)
                      for ad, parca in degerler.items()]
     else:
         metinler.append("bilmiyorum")
     satirlar, sinir = [], kural["satir_sinir"]
     for metin in metinler:
         satirlar += [metin[i:i + sinir] for i in range(0, len(metin), sinir)]
-    return {"baslik": kural["baslik"], "metin": tur["metin"], "satirlar": satirlar,
+    return {"baslik": kural["baslik"], "metin": tur["metin"], "satirlar": satirlar, "baglar": secilen,
             "yuvalar": {y["etiket"]: {a: (esles.get(y["cikti"]) or {}).get(a) for a in ("durum", "paket", "deger")}
                         for y in yv}}
 
