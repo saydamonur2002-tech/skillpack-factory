@@ -53,6 +53,22 @@ def sozler(tumce):
     return cikan
 
 
+def ayristir(ayir, soz, ilk):
+    """Sözün ayrışımları. Usta (23 Aralık 2026): "başlangıc büyük harf gerisi küçük" — tümcenin ilk sözündeki büyük
+    harf yalnız tümce başıdır; söz ilk harfi küçültülerek okunur. Sonraki sözler yazıldığı gibi okunur (büyük harfli
+    söz özel addır). İlk söz küçük harfle hiç ayrılamıyorsa yazıldığı gibi okunur (tümce başındaki özel ad:
+    "Allah’ın …"); bu son kural Claude'un eklemesidir."""
+    def oku(s):
+        try:
+            return ayir({"soz": s}).get("ayrisimlar", [])
+        except (ValueError, OverflowError):
+            return []
+    if ilk and soz[:1] != soz[:1].replace("I", "ı").replace("İ", "i").lower():
+        kucuk = soz[:1].replace("I", "ı").replace("İ", "i").lower() + soz[1:]
+        return oku(kucuk) or oku(soz)
+    return oku(soz)
+
+
 def kos():
     ayir = zincir.beceri("leibniz-ayir").perform
     veri, gorulen, ozet = tumceler(), set(), []

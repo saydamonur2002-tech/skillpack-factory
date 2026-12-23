@@ -10,15 +10,23 @@ sözle kalktı. Eski arayüzün dalına (`claude/adoring-babbage-t5q5z7`) **doku
 
 ```
 python3 arayuz/kopru.py "Bugün günlerden ne?" gun=Çarşamba
-python3 -m unittest arayuz.test_arayuz -v        # 8 test
+python3 -m unittest arayuz.test_arayuz -v
 ```
 
 ```
 Bugün günlerden ne?
-kök ve ek: Bugün = bilmiyorum (Bugün | bugün); günlerden = gün + ler + den (gün; pl, abl); ne = ne (ek belirsiz)
+kök ve ek: Bugün = bugün (ek belirsiz); günlerden = gün + ler + den (gün; pl, abl); ne = ne (ek belirsiz)
 kararlı kök: bug + gün + ne
 bütün: 1 (3 parça)
 model: Bugün Çarşamba günüdür
+bilge: görevi anladı; tanımladı; bildiği iş, uygular
+```
+
+```
+Konuşmasında sınıflandırma yapabilme
+…
+model: bilmiyorum (araç yok: kon, sın, yap)
+bilge: görevi anladı; tanımladı; bildiği iş, gereklilik karşılanmadı, uygulamaz
 ```
 
 ## Eski arayüzden korunan
@@ -47,12 +55,33 @@ Gösterim kuralları (eski `goster` açıklamasından):
 Eşleme sıradır, anlam eşlemesi değildir: eski yuvanın yaptığı iş yenisinde yoktur. Dört yuva sayısı korundu
 (işleyiş metni: "Katmanda 4 beceri").
 
+## Bilge (usta: "bilge personasını getir sadece")
+
+Yuva satırlarından sonra bir Bilge satırı gelir. Dayanak ustanın metni (`dil_adim/bilge.SKILL.md`, olduğu gibi):
+
+> Bilge eşittir görevi anlamak tanımlamak ve dogru ise uygulamaktır.
+> Dogruluk eşit değildir.yanlıs komutu uygulamak.
+> Dogruluk bildiğin işi yapmak ve ögrenmektir.
+
+| Metindeki söz | Yeni modelde (okuma benimdir) |
+| --- | --- |
+| anlamak | komut parçalandı ve bir anlama bağlandı |
+| tanımlamak | o anlam için arşivde yöntem var |
+| doğru ise uygulamak; bildiğin işi yapmak | gereklilik tam karşılandıysa model çıktıyı verir: "bildiği iş, uygular"; karşılanmadıysa "bildiği iş, gereklilik karşılanmadı, uygulamaz" |
+| yanlış komutu uygulamak (doğruluk değildir) | anlam ya da yöntem yoksa: "bilmediği iş, uygulamaz" |
+| öğrenmek | **yok.** Bilge arşive yazmaz; arşiv `egitim/arsivle.py` ile kurulur. |
+
+Bilge işi kendisi yapmaz; satır modelin durumunun yazısıdır. Loki ve Erdem getirilmedi.
+
+Model yuvası eğitim adımlarından kurulan arşivi kullanır (`egitim/arsiv/arsiv.json`): öğrenme çıktısı tümcelerini
+tanır, adımlarının araçları olmadığı için "araç yok: …" der.
+
 ## Aktarılmayan
 
 | Eski arayüzde | Durum |
 | --- | --- |
 | Sembolik dil (C) çevirisi, `kod_dil.py`, `kod-bag.json` | Aktarılmadı. Yeni modelde C ayrıştırıcı yok. |
-| Bilge, Loki, Erdem satırları; persona; okutma | Aktarılmadı. Bunlar eski yuvaların ve `kod_dil`in çıktısına dayanıyordu. |
+| Loki, Erdem satırları; persona; okutma | Aktarılmadı (usta yalnız Bilge'yi istedi). |
 | Yürütücü, paket kataloğu, işçi kafesi (S1-S9) | Kullanılmıyor. Yeni becerilerin standart paketi yok; arayüz onları doğrudan çağırıyor. |
 | Sunucudaki `POST /dil` yolu | Bağlanmadı. O yol eski arayüzün dalındaki `sunucu.py`'de; bu daldaki sunucuda yok. Arayüz komut satırından ve `kopru.yuvalar` / `kopru.goster` ile çalışır. |
 | Hafıza klasörü, öğrenme kaydı, adaptif kural yazıcı | Aktarılmadı. |
@@ -61,11 +90,10 @@ Eşleme sıradır, anlam eşlemesi değildir: eski yuvanın yaptığı iş yenis
 
 ## Bilinmesi gerekenler
 
-- **Model yuvası neredeyse her iletiye "bilmiyorum" der.** MLM arşivinde yalnız örnek gün sorusu öğretilmiş
-  durumda (usta onaylı kayıt değil). Eğitim adımları arşive bir şey yazmıyor.
+- **Model yuvası yalnız eğitimde geçen söz biçimlerini tanır.** Arşivde 1.239 yöntem var ama adımlarının araçları
+  yok; gün sorusu dışında hiçbir komut uygulanmıyor.
 - **Data.** Model yuvası datayı çağırandan alır (`gun=Çarşamba`). Arayüz saati, ağı okumaz.
 - **Söz sınırı farkı.** İlk üç yuva sözü noktalamasız görür (`ne`); model yuvası iletiyi olduğu gibi görür (`ne?`),
   çünkü MLM'de söz yazıldığı gibi aranır.
-- **Tümce başı büyük harf.** `Bugün` kök ve ek yuvasında "bilmiyorum (Bugün | bugün)" çıkar; kararlı kök yuvasında
-  sorun olmaz (`bug`). Bu, EGITIM.md'deki açık kararın aynısıdır.
+- **Tümce başı büyük harf.** İlk söz küçük harfle okunur (usta kararı; EGITIM.md).
 - **Hız.** İlk ileti ~1 sn (veri yüklemesi), sonrakiler söz başına 0,05-0,5 sn.

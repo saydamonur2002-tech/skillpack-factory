@@ -47,18 +47,14 @@ def soz_adimi(soz, ayrisimlar, kokses):
 def kos():
     ayir, kokses, bellek = zincir.beceri("leibniz-ayir").perform, zincir.beceri("kokses-ayir").perform, {}
 
-    def adim_cikar(soz):
-        if soz not in bellek:
-            try:
-                r = ayir({"soz": soz})
-            except (ValueError, OverflowError):
-                r = {}
-            bellek[soz] = soz_adimi(soz, r.get("ayrisimlar", []), kokses)
-        return bellek[soz]
+    def adim_cikar(soz, ilk):
+        if (soz, ilk) not in bellek:
+            bellek[(soz, ilk)] = soz_adimi(soz, adim.ayristir(ayir, soz, ilk), kokses)
+        return bellek[(soz, ilk)]
 
     satirlar, ozet = [], {}
     for t in adim.tumceler():
-        adimlar = [adim_cikar(s) for s in adim.sozler(t["tumce"])]
+        adimlar = [adim_cikar(s, n == 0) for n, s in enumerate(adim.sozler(t["tumce"]))]
         durum = "tam" if adimlar and all(a["durum"] == "tek" for a in adimlar) else "bilmiyorum"
         satirlar.append({"kademe": t["kademe"], "ders": t["ders"], "kod": t["kod"], "tumce": t["tumce"], "durum": durum,
                          "dizi": [a["kararli_kok"] for a in adimlar] if durum == "tam" else None, "adimlar": adimlar})

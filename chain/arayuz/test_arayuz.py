@@ -10,21 +10,35 @@ def satirlar(mesaj, **k):
 
 
 class Gosterim(unittest.TestCase):
-    def test_ilk_satir_iletidir_ve_dort_yuva_sirayla(self):
+    def test_ilk_satir_iletidir_dort_yuva_ve_bilge_sirayla(self):
         s = satirlar("Konuşmasında sınıflandırma yapabilme")
         self.assertEqual(s[0], "Konuşmasında sınıflandırma yapabilme")
-        self.assertEqual([x.split(":")[0] for x in s[1:]], ["kök ve ek", "kararlı kök", "bütün", "model"])
+        self.assertEqual([x.split(":")[0] for x in s[1:]], ["kök ve ek", "kararlı kök", "bütün", "model", "bilge"])
         self.assertEqual(s[2], "kararlı kök: kon + sın + yap")
         self.assertEqual(s[3], "bütün: 1 (3 parça)")
-        self.assertEqual(s[4], "model: bilmiyorum (tanimsiz-soz)")
         self.assertIn("yapabilme = yap + abil + me (yap; abil, vn:inf, N)", s[1])
+
+    def test_ogretilmis_cikti_taninir_araci_yoktur(self):   # eğitim arşivi: yöntem var, adımların araçları yok
+        s = satirlar("Konuşmasında sınıflandırma yapabilme")
+        self.assertEqual(s[4], "model: bilmiyorum (araç yok: kon, sın, yap)")
+        self.assertEqual(s[5], "bilge: görevi anladı; tanımladı; bildiği iş, gereklilik karşılanmadı, uygulamaz")
 
     def test_model_yuvasi_data_ile_cevap_verir(self):
         g = kopru.goster(kopru.yuvalar("Bugün günlerden ne?", data={"gun": "Çarşamba"}))
         self.assertEqual(g["tumce"], "Bugün Çarşamba günüdür")
-        self.assertEqual(g["satirlar"][-1], "model: Bugün Çarşamba günüdür")
+        self.assertEqual(g["satirlar"][-2:], ["model: Bugün Çarşamba günüdür",
+                                              "bilge: görevi anladı; tanımladı; bildiği iş, uygular"])
         self.assertEqual(g["baslik"], "Eşleştir")
-        self.assertEqual(satirlar("Bugün günlerden ne?")[-1], "model: bilmiyorum (gereklilik-karsilanmadi)")
+        self.assertEqual(satirlar("Bugün günlerden ne?")[-2], "model: bilmiyorum (data yok: gun)")
+
+    def test_bilmedigi_is(self):
+        s = satirlar("ev okul")
+        self.assertEqual(s[-1], "bilge: görevi anlamadı; tanımlayamadı; bilmediği iş, uygulamaz")
+
+    def test_tumce_basi_buyuk_harf_kucuk_okunur(self):      # usta: "başlangıc büyük harf gerisi küçük"
+        self.assertIn("Bir = bir", satirlar("Bir ev")[1])
+        self.assertNotIn("Bir |", satirlar("Bir ev")[1])
+        self.assertIn("Güneş", satirlar("ev Güneş")[1])      # sonraki söz yazıldığı gibi okunur
 
     def test_hicbir_yuva_vermediyse_yalniz_bilmiyorum(self):
         self.assertEqual(satirlar("xyzq wvvq"), ["xyzq wvvq", "bilmiyorum"])
@@ -35,6 +49,7 @@ class Gosterim(unittest.TestCase):
         self.assertIn("xyzq = bilmiyorum", s[1])
         self.assertEqual(s[2], "kararlı kök: ev + bilmiyorum")
         self.assertEqual(s[3], "bütün: bilmiyorum")
+        self.assertEqual(s[5], "bilge: görevi anlamadı; tanımlayamadı; bilmediği iş, uygulamaz")
 
     def test_kok_belirsizse_secim_yok_adaylar_yazilir(self):
         self.assertIn("açıklar = bilmiyorum (açık | açıkla)", satirlar("açıklar")[1])
@@ -43,6 +58,7 @@ class Gosterim(unittest.TestCase):
     def test_yuvalarin_durumu(self):
         g = kopru.goster(kopru.yuvalar("Olmaz olmaz"))
         self.assertEqual([v["durum"] for v in g["yuvalar"].values()], ["gecti", "gecti", "gecti", "bilmiyorum"])
+        self.assertEqual(g["bilge"], "görevi anlamadı; tanımlayamadı; bilmediği iş, uygulamaz")
         self.assertEqual(g["yuvalar"]["bütün (RAR: 1 + 1 = 1)"]["deger"], "1 (2 parça)")
 
     def test_uzun_satir_bolunur_kisaltilmaz(self):

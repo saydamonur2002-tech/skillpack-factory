@@ -4,7 +4,7 @@ Kullanım (chain/ içinden): python3 egitim/adim2.py        (~5 dakika)
 Dayanak: Eratalay 2019, s. 37: "Sözcükler, değişmeyen sözcük kökleri ile sınırları belirli eklerin birleşiminden
 oluşmaktadır." Ustanın onayladığı okuma (23 Aralık 2026): kök = adım (ne), ek = ilişki, köklerin sırası = adımların
 sırası. Seçim ölçüsü ustanın ölçüsüdür, ayrışımlara uygulanır: birden çok ayrışım varsa en az eklisi; en az eklide
-eşitlik varsa seçim yapılmaz.
+eşitlik varsa seçim yapılmaz. Tümcenin ilk sözü küçük harfle okunur (adim.ayristir).
 
 Her söz için dört durum:
   tek            en az ekli tek ayrışım var: kök, tür ve ekler bellidir
@@ -52,18 +52,14 @@ def tumce_durumu(adimlar):
 def kos():
     ayir, bellek = zincir.beceri("leibniz-ayir").perform, {}
 
-    def adim_cikar(soz):
-        if soz not in bellek:
-            try:
-                r = ayir({"soz": soz})
-            except (ValueError, OverflowError):
-                r = {}
-            bellek[soz] = sec(r.get("ayrisimlar", []))
-        return dict(bellek[soz], soz=soz)
+    def adim_cikar(soz, ilk):
+        if (soz, ilk) not in bellek:
+            bellek[(soz, ilk)] = sec(adim.ayristir(ayir, soz, ilk))
+        return dict(bellek[(soz, ilk)], soz=soz)
 
     satirlar, ozet = [], {}
     for t in adim.tumceler():
-        adimlar = [adim_cikar(s) for s in adim.sozler(t["tumce"])]
+        adimlar = [adim_cikar(s, n == 0) for n, s in enumerate(adim.sozler(t["tumce"]))]
         durum = tumce_durumu(adimlar)
         satirlar.append({"kademe": t["kademe"], "ders": t["ders"], "kod": t["kod"], "tumce": t["tumce"],
                          "durum": durum, "adimlar": adimlar})

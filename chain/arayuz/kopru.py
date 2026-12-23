@@ -27,7 +27,8 @@ from leibniz import zincir as kok_zinciri     # noqa: E402
 from mlm import zincir as model_zinciri       # noqa: E402
 
 AYAR = BURASI / "ayar.json"
-ORNEK_ARSIV = BURASI.parent / "mlm" / "ornek" / "arsiv.json"
+_BELLEK = {}
+ARSIV = BURASI.parent / "egitim" / "arsiv" / "arsiv.json"   # eğitim adımlarından kurulan arşiv (egitim/arsivle.py)
 
 
 class IletiCokBuyuk(Exception):
@@ -37,7 +38,7 @@ class IletiCokBuyuk(Exception):
 def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
     """Bir tur. Dönüş: {"metin": ileti, "sozler": [söz kaydı], "kararli": [söz kaydı], "butun": bütün | None,
     "model": MLM turu | None}. data: {ad: metin} (model yuvası için; arayüz datayı kendisi çekmez).
-    arsiv verilmezse MLM'in örnek arşivi kullanılır (usta onaylı kayıt değildir)."""
+    arsiv verilmezse eğitim adımlarından kurulan arşiv kullanılır (egitim/arsiv/arsiv.json; usta onaylı değildir)."""
     ayar = ayar or json.loads(AYAR.read_text(encoding="utf-8"))
     if not isinstance(mesaj, str) or not mesaj.strip():
         raise ValueError("mesaj")
@@ -45,11 +46,8 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
         raise IletiCokBuyuk()
     ayir, kokses = kok_zinciri.beceri("leibniz-ayir").perform, kok_zinciri.beceri("kokses-ayir").perform
     sozler, kararli = [], []
-    for soz in adim.sozler(mesaj):
-        try:
-            ayrisimlar = ayir({"soz": soz}).get("ayrisimlar", [])
-        except (ValueError, OverflowError):
-            ayrisimlar = []
+    for n, soz in enumerate(adim.sozler(mesaj)):
+        ayrisimlar = adim.ayristir(ayir, soz, n == 0)   # tümcenin ilk sözü küçük harfle okunur
         en_az = min((len(a["ekler"]) for a in ayrisimlar), default=None)
         secim = adim2.sec(ayrisimlar)
         sozler.append(dict(secim, soz=soz, parcalar=next(
@@ -61,12 +59,51 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
         butunle = adim4.butunle_becerisi()
         butun = dict(butunle({"parcalar": [k["kararli_kok"] for k in kararli]}),
                      degil=butunle({"parcalar": [s["soz"] for s in sozler]})["degil"])
-    arsiv = arsiv or json.loads(ORNEK_ARSIV.read_text(encoding="utf-8"))
-    try:
-        model = model_zinciri.tur(mesaj, data or {}, arsiv, araclar)
+    if arsiv is None:
+        if "arsiv" not in _BELLEK:
+            _BELLEK["arsiv"] = json.loads(ARSIV.read_text(encoding="utf-8"))
+        arsiv = _BELLEK["arsiv"]
+    try:   # komut modele eğitimdeki söz sınırıyla verilir (noktalama atılmış sözler)
+        model = model_zinciri.tur(" ".join(adim.sozler(mesaj)), data or {}, arsiv, araclar)
     except ValueError:
         model = None
     return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model}
+
+
+def model_durumu(model):
+    """MLM turundan: {"anladi", "tanimladi", "uyguladi", "eksik_arac", "eksik_data", "neden"}.
+    anladi: komut parçalandı ve bir anlama bağlandı; tanimladi: o anlam için yöntem bulundu;
+    uyguladi: gereklilik tam karşılandı ve çıktı sınamayı geçti."""
+    d = {"anladi": False, "tanimladi": False, "uyguladi": False, "eksik_arac": [], "eksik_data": [], "neden": None}
+    if not model:
+        return d
+    iz = {i["beceri"]: i["sonuc"] for i in model["iz"]}
+    d["neden"] = model["neden"]
+    d["anladi"] = iz.get("mlm-iliskilendir", {}).get("durum") == "tamam"
+    esle = iz.get("mlm-esle", {})
+    d["tanimladi"] = d["anladi"] and (esle.get("durum") == "tamam" or esle.get("neden") != "yontem-yok")
+    d["uyguladi"] = model["durum"] == "gecti"
+    if esle.get("neden") == "gereklilik-karsilanmadi":
+        for y in iz["mlm-gereklilik"]["yontemler"]:
+            if y["ad"] in esle["yontemler"]:
+                d["eksik_arac"] += [a for a in y["eksik_arac"] if a not in d["eksik_arac"]]
+                d["eksik_data"] += [a for a in y["eksik_data"] if a not in d["eksik_data"]]
+    return d
+
+
+def bilge(model):
+    """Bilge satırı. Dayanak ustanın metni (dil_adim/bilge.SKILL.md, olduğu gibi):
+      "Bilge eşittir görevi anlamak tanımlamak ve dogru ise uygulamaktır."
+      "Dogruluk eşit değildir.yanlıs komutu uygulamak."
+      "Dogruluk bildiğin işi yapmak ve ögrenmektir."
+    Okuma (Claude'un; eski arayüzdeki satırın yeni modele karşılığı): anlamak = komut bir anlama bağlandı;
+    tanımlamak = o anlam için arşivde yöntem var; doğru ise uygulamak = gereklilik tam karşılandıysa model çıktıyı
+    verir, karşılanmadıysa uygulamaz. Bilge işi kendisi yapmaz ve arşive yazmaz; satır modelin durumunun yazısıdır."""
+    d = model_durumu(model)
+    son = ("bildiği iş, uygular" if d["uyguladi"] else
+           "bildiği iş, gereklilik karşılanmadı, uygulamaz" if d["tanimladi"] else "bilmediği iş, uygulamaz")
+    return ("görevi anladı" if d["anladi"] else "görevi anlamadı") + "; " + (
+        "tanımladı" if d["tanimladi"] else "tanımlayamadı") + "; " + son
 
 
 def _soz_yazisi(s):
@@ -102,14 +139,19 @@ def goster(tur, ayar=None):
         for y in ayar["yuvalar"]:
             deger = degerler.get(y["ad"])
             if deger is None and y["ad"] == "model" and model and model["neden"]:
-                deger = "bilmiyorum (" + model["neden"] + ")"
+                d = model_durumu(model)
+                eksik = (["araç yok: " + ", ".join(d["eksik_arac"])] if d["eksik_arac"] else []) + (
+                    ["data yok: " + ", ".join(d["eksik_data"])] if d["eksik_data"] else [])
+                deger = "bilmiyorum (" + ("; ".join(eksik) if eksik else model["neden"]) + ")"
             metinler.append(y["ad"] + ": " + (deger if deger is not None else "bilmiyorum"))
+        metinler.append("bilge: " + bilge(model))
     else:
         metinler.append("bilmiyorum")
     satirlar, sinir = [], ayar["satir_sinir"]
     for metin in metinler:
         satirlar += [metin[i:i + sinir] for i in range(0, len(metin), sinir)]
     return {"baslik": ayar["baslik"], "metin": tur["metin"], "satirlar": satirlar, "tumce": tumce,
+            "bilge": bilge(model) if degerler else None,
             "yuvalar": {y["etiket"]: {"durum": "gecti" if y["ad"] in degerler else "bilmiyorum",
                                       "deger": degerler.get(y["ad"])} for y in ayar["yuvalar"]}}
 

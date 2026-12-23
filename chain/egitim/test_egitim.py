@@ -48,5 +48,63 @@ class Tumce(unittest.TestCase):
         self.assertEqual(t[0]["tumce"], "Evrendeki mükemmel düzene ilişkin akıl yürütebilme")
 
 
+class BuyukHarf(unittest.TestCase):
+    """Usta: "başlangıc büyük harf gerisi küçük"."""
+
+    def setUp(self):
+        from leibniz import zincir
+        self.ayir = zincir.beceri("leibniz-ayir").perform
+        self.kokler = lambda soz, ilk: {a["kok"] for a in adim.ayristir(self.ayir, soz, ilk)}
+
+    def test_ilk_soz_kucuk_okunur(self):
+        self.assertEqual(self.kokler("Bir", True), {"bir"})
+        self.assertIn("Bir", self.kokler("Bir", False))          # tümce içinde yazıldığı gibi: özel ad da aday
+        self.assertEqual(self.kokler("Yazısında", True), {"yazı"})
+
+    def test_kucuk_okunamayan_ilk_soz_yazildigi_gibi(self):
+        self.assertEqual(self.kokler("Türkiye’nin", True), {"Türkiye"})
+        self.assertEqual(self.kokler("Atatürk’ün", True), {"Atatürk"})
+
+    def test_kucuk_karsiligi_olan_ozel_ad_tumce_basinda_kucuk_okunur(self):   # kuralın bedeli
+        self.assertEqual(self.kokler("Güneş", True), {"güneş"})
+        self.assertEqual(self.kokler("Güneş", False), {"güneş", "Güneş"})
+
+
+class Arsiv(unittest.TestCase):
+    """egitim/arsiv/arsiv.json (egitim/arsivle.py ile kurulur). Beklenenler elle yazıldı."""
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        from egitim import arsivle
+        from mlm import zincir
+        cls.arsiv = json.loads(arsivle.ARSIV.read_text(encoding="utf-8"))
+        cls.tur = lambda self, komut, data=None, araclar=None: zincir.tur(arsivle.komut_yaz(komut), data or {}, cls.arsiv, araclar)
+
+    def test_ogrenme_ciktisi_taninir_araci_yoktur(self):
+        t = self.tur("Konuşmasında sınıflandırma yapabilme")
+        self.assertEqual((t["durum"], t["neden"]), ("bilmiyorum", "gereklilik-karsilanmadi"))
+        z = next(i["sonuc"] for i in t["iz"] if i["beceri"] == "mlm-gereklilik")
+        c = next(i["sonuc"] for i in t["iz"] if i["beceri"] == "mlm-esle")
+        self.assertEqual(next(y["eksik_arac"] for y in z["yontemler"] if y["ad"] == c["yontemler"][0]), ["kon", "sın", "yap"])
+
+    def test_araclar_verilirse_adimlar_sirayla_yurur(self):   # test araçları: yalnız sırayı göstermek için
+        iz = []
+        arac = lambda ad: (lambda girdi: iz.append(ad) or (girdi.get("onceki", "") + ">" + ad).lstrip(">"))
+        t = self.tur("Konuşmasında sınıflandırma yapabilme", araclar={k: arac(k) for k in ("kon", "sın", "yap")})
+        self.assertEqual((t["durum"], t["metin"], iz), ("gecti", "kon>sın>yap", ["kon", "sın", "yap"]))
+
+    def test_sira_degisirse_taninmaz(self):
+        self.assertEqual(self.tur("sınıflandırma Konuşmasında yapabilme")["neden"], "bagintisiz-dizi")
+
+    def test_egitimde_gecmeyen_soz(self):
+        self.assertEqual(self.tur("Konuşmasında sınıflandırma okul")["neden"], "tanimsiz-soz")
+
+    def test_gun_sorusu_yeniden_ogretildi(self):
+        t = self.tur("Bugün günlerden ne?", {"gun": "Cuma"})
+        self.assertEqual((t["durum"], t["metin"]), ("gecti", "Bugün Cuma günüdür"))
+        self.assertEqual(self.tur("Bugün günlerden ne?")["neden"], "gereklilik-karsilanmadi")
+
+
 if __name__ == "__main__":
     unittest.main()

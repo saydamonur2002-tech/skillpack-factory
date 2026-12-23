@@ -141,6 +141,53 @@ Tam liste: `sonuc/kararli-kok-dizileri.jsonl`, özet: `sonuc/kararli-kok-ozet.js
 bir bütündür (her parça 1, bağ artı, 1+1=1). 1.255 farklı tümce 1.238 farklı bütüne iniyor; aynı bütüne eşitlenen
 16 küme yalnız eki farklı tümcelerdir. "değil" sözü veride hiç geçmiyor.
 
+## Büyük harf kuralı (usta: "başlangıc büyük harf gerisi küçük")
+
+Tümcenin ilk sözündeki büyük harf yalnız tümce başıdır: söz ilk harfi küçültülerek okunur. Sonraki sözler
+yazıldığı gibi okunur. İlk söz küçük harfle hiç ayrılamıyorsa yazıldığı gibi okunur (`Türkiye’nin`, `Atatürk’ün`);
+bu son kural benim eklememdir. Bedeli: küçük harfli karşılığı olan özel ad tümce başında küçük okunur
+(`Güneş` → `güneş`, `Allah’ın` → `allah`).
+
+Kuraldan sonra adım 2 (yukarıdaki tablo kuraldan önceki koşudur):
+
+| | Tam | Kök dizisi | Bilmiyorum |
+| --- | --- | --- | --- |
+| Kuraldan önce | 30 | 1031 | 720 |
+| Kuraldan sonra | 58 | 1404 | 319 |
+
+Adım 3 ve 4 değişmedi (1670 tam; kararlı kök düzeyinde büyük harf zaten sorun değildi).
+
+## Arşive aktarma (usta: "eğitim adımlarını arşive aktar. gerekirse tekrar ögret.")
+
+`python3 egitim/arsivle.py` (~80 saniye). Adım 3'ün kararlı kök dizileri MLM arşivine yazılır:
+`egitim/arsiv/arsiv.json`.
+
+| Arşive yazılan | Sayı | Nereden |
+| --- | --- | --- |
+| dil: söz → kararlı kök | 2.403 | tümcelerde geçen ve tek kararlı köke inen her söz |
+| bağıntı: kararlı kök dizisi → anlam | 1.239 | tam çıkan her tümcenin dizisi; anlam dizinin kendisidir (`kon+sın+yap`) |
+| yöntem | 1.239 | dizideki her kararlı kök sırasıyla bir araç adımı (kök = adım); her adım bir öncekinin sonucunu alır |
+
+Yeniden öğretilen: örnek gün sorusu aynı kuralla (söz → kararlı kök: `bug + gün + ne`) yeniden yazıldı; yöntemi
+eskisi gibi datayı yere aktarıyor.
+
+Sınama (aynı betik): 1.781 tümcenin her biri komut olarak modele verildi.
+
+| Modelin durduğu yer | Tümce |
+| --- | --- |
+| Yöntemi tanıdı, araçları yok (`gereklilik-karsilanmadi`) | 1.670 |
+| Tanımsız söz (adım 3'te tam çıkmayan tümceler) | 111 |
+| Gün sorusu, data ile | geçti: "Bugün Çarşamba günüdür" |
+
+1.670 tümcenin hepsinde modelin "eksik araç" diye saydığı dizi, tümcenin kararlı kök dizisiyle aynı.
+
+**Bu arşiv ne yapar, ne yapmaz.** Model artık öğrenme çıktısını *tanır* ve yöntemini (adım sırasını) söyler; ama
+*uygulayamaz*: `kon`, `sın`, `yap` adında araçlar (Skillpack) yok. Araç verilirse adımlar sırayla yürür (testte
+gösterildi; test araçları yalnız sırayı gösterir, iş yapmaz). Hangi kararlı kökün hangi gerçek beceri olacağı
+yazılmadı. Model yalnız eğitimde geçen söz biçimlerini tanır: `problemin` eğitimde yoksa "tanımsız söz" der.
+Komut modele eğitimdeki söz sınırıyla verilir (noktalama atılır); MLM becerileri değişmedi.
+Arşiv usta onaylı kayıt değildir.
+
 ## Bu adım neyi öğretmedi
 
 - **Yöntem arşive yazılmadı.** Adım 2 yöntemi tümceden çıkarır ve sayar; MLM arşivine söz, bağıntı ya da
@@ -153,14 +200,13 @@ bir bütündür (her parça 1, bağ artı, 1+1=1). 1.255 farklı tümce 1.238 fa
 
 1. Eski MEB programları için bir depo ya da dosya gösterilirse aynı adım onlarla da koşar.
 2. Anaokulu-4. sınıf, 8. sınıf, lise ve üniversite için kaynak.
-3. **Tümce başı büyük harf.** 418 tümce yalnız bu yüzden düşüyor. Tümcenin ilk sözü küçük harfle de okunsun
-   mu? Okunursa `Bir` → `bir` olur ama `Güneş`, `Allah` gibi gerçek özel adlarla karışır; kuralı ben koymadım.
+3. **Tümce başı büyük harf.** Karar verildi: ilk söz küçük okunur (yukarıda).
 4. **Eşit ekli ayrışımlar.** Kök aynı, ilişki farklı olduğunda (1031 tümce) hangisinin alınacağına dair ölçü yok.
 5. **Kalıplaşmış biçim kökü gizliyor.** Sözlükte `olamaz`, `oldu`, `olsun`, `olur` ayrıca eksiz söz olarak da
    kayıtlı; "en az ekli" ölçüsü bunları `ol` + ek ayrışımına yeğliyor (`leibniz/kaynak/ol-dizisi.md`: 23 yazılışın
    9'unda kök `ol` çıkmıyor). Ölçü böyle mi kalsın, yoksa kökü en kısa olan ayrışım mı alınsın?
 5a. **Kararlı kök hangi köklere uygulansın.** Alıntı sözlerde (`mükemmel` → `mük`) ve ilgisiz köklerin birleşmesinde
    (`kara` / `karar` / `kart` → `kar`) kural anlamsız sonuç veriyor. Türkçe kökenli köklerin listesi gerekiyor.
-5b. **Kök dizisinden MLM yöntemine çeviri** (hangi kök hangi araç ya da adım olur).
+5b. **Kararlı kökten gerçek araca.** Arşivde her kararlı kök bir araç adı; hangi Skillpack'in o araç olacağı yazılmadı.
 6. `kaynak/meb-arsiv/` (GPL-3.0, MEB soruları, yazısı bozuk) depoda kalsın mı. Standart pakete giremez.
 7. `kaynak/tymm/` içindeki MEB metni: depo Apache-2.0 ama kendi bildirimi telifin MEB'de olduğunu söylüyor.
