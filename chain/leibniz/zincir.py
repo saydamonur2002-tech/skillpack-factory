@@ -1,9 +1,10 @@
-"""Leibniz zinciri: söz -> kök ve ek ayrı -> özellikler -> sayı; iki söz ya da bir kalıp ile söz arasında eşleşme.
+"""Zincir: söz -> kök ve ek ayrı -> parça dizisi; kalıbın söze bağlanması; kökün kararlı kökü.
 
-Üç beceriyi sırayla çağırır, karar vermez. Özellikler: kökün kendisi ("kok:ev"), kökün türü ("<N>") ve her ek
-etiketi ("<pl>", "<loc>"). Asal tablosu veriden mekanik kurulur: önce etiketler (ASCII sırası), sonra kökler
-(veri/kokler.tsv'deki ilk geçiş sırası); i'inci özellik i'inci asalı alır. Bu atama düzeni Claude'un seçimidir,
-ustanın ya da kaynağın değil (LEIBNIZ.md).
+Becerileri sırayla çağırır, karar vermez. Bir sözün parçaları: kökün kendisi ("kok:ev"), kökün türü ("<N>") ve
+sırasıyla her ek ("<pl>", "<loc>"). Bağlanma RAR ilkesiyledir (rar/RAR.md): her parça 1, tek bağ yan yana gelme;
+kalıp, parçaları sözün parçaları içinde aynı sırayla geçiyorsa bağlanır.
+Leibniz sayısı (asal çarpımı) ve bölünme sınaması 23 Aralık 2026'da ustanın kararıyla kaldırıldı: bölünme hiçbir
+kararı değiştirmiyordu (LEIBNIZ.md).
 """
 import importlib.util
 import json
@@ -11,7 +12,7 @@ import re
 from pathlib import Path
 
 BURASI = Path(__file__).resolve().parent
-_YUKLU, _TABLO = {}, {}
+_YUKLU, _TABLO = {}, set()
 
 
 def beceri(ad):
@@ -23,71 +24,47 @@ def beceri(ad):
     return _YUKLU[ad]
 
 
-def asallar():
-    """özellik -> asal. Etiketler ekler.json üst dizgilerinden, kökler kokler.tsv'den."""
+def etiketler():
+    """Verideki bütün ek ve tür etiketleri (ör. "<N>", "<pl>"): kalıpta bilinmeyen etiketi ayırt etmek için."""
     if not _TABLO:
         ayir = beceri("leibniz-ayir")
         ek = json.loads((BURASI / "veri" / "ekler.json").read_text(encoding="utf-8"))
-        etiketler, kokler = set(), {}
         for kayitlar in ek["sozlukler"].values():
             for ust, _, _ in kayitlar:
                 for eski, yeni in ayir._DARALT:
                     ust = ust.replace(eski, yeni)
-                etiketler.update(re.findall(r"<[^<>]+>", ust))
-        v = ayir._yukle()
-        for satir in (BURASI / "veri" / "kokler.tsv").read_text(encoding="utf-8").splitlines():
-            ust = satir.split("\t")[0]
-            if "<" in ust or ">" in ust:
-                etiketler.update(re.findall(r"<[^<>]+>", ust))
-                ust = ust[:ust.find("<")] if "<" in ust else ust
-            kokler.setdefault("kok:" + ayir._kok_yaz(v["simgele"](ust)), None)
-            kokler.setdefault("kok:" + ayir._kok_yaz(v["simgele"](ust + "@NCOMP")), None)
-        ozellikler = sorted(etiketler) + list(kokler)
-        elek = bytearray([1]) * 3000000
-        asal, i = [], 2
-        while len(asal) < len(ozellikler):
-            if elek[i]:
-                asal.append(i)
-                elek[i * i::i] = bytes(len(elek[i * i::i]))
-            i += 1
-        _TABLO.update(zip(ozellikler, asal))
+                _TABLO.update(re.findall(r"<[^<>]+>", ust))
     return _TABLO
 
 
-def soz_sayilari(soz):
-    """Söz -> {"durum": "tamam", "ogeler": [{"kok", "tur", "ekler", "parcalar", "sira", "sayi"}]} ya da bilmiyorum.
-    Sözün birden çok ayrışımı varsa her biri ayrı öğedir; biri seçilmez."""
+def soz_ogeleri(soz):
+    """Söz -> {"durum": "tamam", "ogeler": [{"kok", "tur", "ekler", "parcalar", "sira"}]} ya da bilmiyorum.
+    sira: öğenin parçaları, sırasıyla: "kok:ev", "<N>", "<pl>", "<loc>". Her ayrışım ayrı öğedir; biri seçilmez."""
     a = beceri("leibniz-ayir").perform({"soz": soz})
     if a["durum"] != "tamam":
         return a
-    tablo, ogeler = asallar(), []
-    for y in a["ayrisimlar"]:
-        ozellikler = ["kok:" + y["kok"]] + ["<" + e + ">" for e in [y["tur"]] + y["ekler"] if e]
-        s = beceri("leibniz-sayi").perform({"ozellikler": ozellikler, "asallar": {o: tablo[o] for o in ozellikler if o in tablo}})
-        if s["durum"] != "tamam":
-            return s
-        ogeler.append(dict(y, sira=s["sira"], sayi=s["sayi"]))
-    return {"durum": "tamam", "ogeler": ogeler}
-
-
-def kalip_sayisi(ozellikler):
-    """İstenen kalıp (özellik listesi, ör. ["<N>", "<pl>"]) -> {"sira", "sayi"} ya da bilmiyorum."""
-    tablo = asallar()
-    s = beceri("leibniz-sayi").perform({"ozellikler": ozellikler, "asallar": {o: tablo[o] for o in ozellikler if o in tablo}})
-    return {"sira": s["sira"], "sayi": s["sayi"]} if s["durum"] == "tamam" else s
+    return {"durum": "tamam", "ogeler": [
+        dict(y, sira=["kok:" + y["kok"]] + ["<" + e + ">" for e in [y["tur"]] + y["ekler"] if e])
+        for y in a["ayrisimlar"]]}
 
 
 def baglanan(kalip, soz):
-    """Kalıbın bağlandığı ayrışımlar: [{"kok", "tur", "ekler", "parcalar", "sira", "sayi"}]; söz ya da kalıp
-    bilinmiyorsa bilmiyorum sonucu."""
-    istenen, ogeler = kalip_sayisi(kalip), soz_sayilari(soz)
-    if "durum" in istenen:
-        return istenen
+    """Kalıbın (parça listesi, ör. ["<N>", "<pl>"] ya da ["kok:ben", "<dat>"]) bağlandığı ayrışımlar. Bağlanma
+    RAR iledir (rar-baglanir): parçalar aynı sırayla geçiyor mu. Söz ayrılamıyorsa ya da kalıpta veride olmayan bir
+    etiket varsa bilmiyorum sonucu döner."""
+    bilinmeyen = [p for p in kalip if p.startswith("<") and p not in etiketler()]
+    if bilinmeyen:
+        return {"durum": "bilmiyorum", "neden": "bilinmeyen-etiket", "etiketler": bilinmeyen}
+    ogeler = soz_ogeleri(soz)
     if ogeler["durum"] != "tamam":
         return ogeler
-    k = beceri("leibniz-karsilar").perform
-    return [o for o in ogeler["ogeler"]
-            if k({"istenen": istenen, "saglanan": {"sira": o["sira"], "sayi": o["sayi"]}})["karsilar"]]
+    yol = BURASI.parent / "rar" / "beceriler" / "rar-baglanir" / "perform.py"
+    if "rar-baglanir" not in _YUKLU:
+        spec = importlib.util.spec_from_file_location("rar_baglanir", yol)
+        _YUKLU["rar-baglanir"] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_YUKLU["rar-baglanir"])
+    baglanir = _YUKLU["rar-baglanir"].perform
+    return [o for o in ogeler["ogeler"] if baglanir({"istenen": kalip, "saglanan": o["sira"]})["baglanir"]]
 
 
 def kararli(kok):

@@ -43,67 +43,26 @@ class Ayir(unittest.TestCase):
                 B("leibniz-ayir")(girdi)
 
 
-class Sayi(unittest.TestCase):
-    ASAL = {"a": 2, "b": 3, "c": 5}
-
-    def test_carpim_ve_sira(self):
-        self.assertEqual(B("leibniz-sayi")({"ozellikler": ["b", "a", "b"], "asallar": self.ASAL}),
-                         {"durum": "tamam", "sira": ["b", "a", "b"], "sayi": "18"})
-        self.assertEqual(B("leibniz-sayi")({"ozellikler": [], "asallar": self.ASAL}),
-                         {"durum": "tamam", "sira": [], "sayi": "1"})
-
-    def test_asalsiz_ozellik_bilmiyorum(self):
-        self.assertEqual(B("leibniz-sayi")({"ozellikler": ["a", "x"], "asallar": self.ASAL}),
-                         {"durum": "bilmiyorum", "neden": "asalsiz-ozellik", "ozellikler": ["x"]})
-
-    def test_asal_olmayan_ya_da_yinelenen_sayi_gecersiz(self):
-        for asallar in ({"a": 4}, {"a": 2, "b": 2}, {"a": 1}, {"a": "2"}):
-            with self.assertRaises(ValueError):
-                B("leibniz-sayi")({"ozellikler": ["a"], "asallar": asallar})
-
-
-class Karsilar(unittest.TestCase):
-    def k(self, isira, isayi, ssira, ssayi):
-        return B("leibniz-karsilar")({"istenen": {"sira": isira, "sayi": isayi}, "saglanan": {"sira": ssira, "sayi": ssayi}})
-
-    def test_boler_ve_sira_korunur(self):
-        self.assertEqual(self.k(["a", "c"], "10", ["a", "b", "c"], "30"),
-                         {"karsilar": True, "boler": True, "sira_korunur": True})
-
-    def test_boler_ama_sira_bozuk(self):
-        self.assertEqual(self.k(["c", "a"], "10", ["a", "b", "c"], "30"),
-                         {"karsilar": False, "boler": True, "sira_korunur": False})
-
-    def test_bolmez(self):
-        self.assertEqual(self.k(["a", "a"], "4", ["a", "b"], "6"),
-                         {"karsilar": False, "boler": False, "sira_korunur": False})
-
-    def test_gecersiz_sayi(self):
-        for sayi in ("0", "-3", "1.5", "07", ""):
-            with self.assertRaises(ValueError):
-                self.k(["a"], sayi, ["a"], "2")
-
-
 class Zincir(unittest.TestCase):
     def test_kalip_soze_baglanir(self):
         bagli = zincir.baglanan(["<N>", "<pl>", "<loc>"], "evlerde")
         self.assertIn(("ev", ["pl", "loc"]), [(o["kok"], o["ekler"]) for o in bagli])
         self.assertEqual(zincir.baglanan(["<N>", "<loc>", "<pl>"], "evlerde"), [])     # sıra bozuk
-        self.assertEqual(zincir.baglanan(["<N>", "<pl>", "<abl>"], "evlerde"), [])     # bölmez
+        self.assertEqual(zincir.baglanan(["<N>", "<pl>", "<abl>"], "evlerde"), [])     # parça yok
 
-    def test_kok_de_ozelliktir(self):
+    def test_kok_de_parcadir(self):
         self.assertTrue(zincir.baglanan(["kok:ev", "<loc>"], "evlerde"))
         self.assertEqual(zincir.baglanan(["kok:okul", "<loc>"], "evlerde"), [])
 
-    def test_sayi_asallarin_carpimi(self):
-        tablo = zincir.asallar()
-        o = next(o for o in zincir.soz_sayilari("evler")["ogeler"] if o["tur"] == "N" and o["ekler"] == ["pl"])
-        self.assertEqual(int(o["sayi"]), tablo["kok:ev"] * tablo["<N>"] * tablo["<pl>"])
-        self.assertEqual(len(set(tablo.values())), len(tablo))
+    def test_parca_dizisi(self):
+        o = next(o for o in zincir.soz_ogeleri("evler")["ogeler"] if o["tur"] == "N" and o["ekler"] == ["pl"])
+        self.assertEqual(o["sira"], ["kok:ev", "<N>", "<pl>"])
 
     def test_bilinmeyen(self):
-        self.assertEqual(zincir.soz_sayilari("xyzq")["durum"], "bilmiyorum")
-        self.assertEqual(zincir.kalip_sayisi(["<yok>"])["neden"], "asalsiz-ozellik")
+        self.assertEqual(zincir.soz_ogeleri("xyzq")["durum"], "bilmiyorum")
+        self.assertEqual(zincir.baglanan(["<N>"], "xyzq")["durum"], "bilmiyorum")
+        self.assertEqual(zincir.baglanan(["<yok>"], "evlerde"),
+                         {"durum": "bilmiyorum", "neden": "bilinmeyen-etiket", "etiketler": ["<yok>"]})
 
 
 class KokDegistirme(unittest.TestCase):
@@ -130,12 +89,11 @@ class KokDegistirme(unittest.TestCase):
         self.assertEqual(ayrisimlar("biza"), set())
         self.assertEqual(ayrisimlar("siza"), set())
 
-    def test_degisen_ses_anlam_tasimaz(self):  # s. 45: kök aynı kalır, sayıya aynı asal girer
-        tablo = zincir.asallar()
+    def test_degisen_ses_anlam_tasimaz(self):  # s. 45: kök aynı kalır; bana, "ben" parçasıyla bağlanır
         bagli = zincir.baglanan(["kok:ben", "<dat>"], "bana")
         self.assertTrue(any(o["tur"] == "Prn:pers:1s" for o in bagli))
-        o = next(o for o in zincir.soz_sayilari("bana")["ogeler"] if o["tur"] == "Prn:pers:1s" and o["ekler"] == ["dat"])
-        self.assertEqual(int(o["sayi"]), tablo["kok:ben"] * tablo["<Prn:pers:1s>"] * tablo["<dat>"])
+        o = next(o for o in zincir.soz_ogeleri("bana")["ogeler"] if o["tur"] == "Prn:pers:1s" and o["ekler"] == ["dat"])
+        self.assertEqual(o["sira"], ["kok:ben", "<Prn:pers:1s>", "<dat>"])
         self.assertEqual(zincir.baglanan(["kok:sen", "<dat>"], "bana"), [])
 
 

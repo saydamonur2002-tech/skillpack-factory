@@ -31,10 +31,24 @@ korunur. Doğru / yanlış, benzerlik, ağırlık hesaplanmaz.
 | Bütün 1 (tümce 2) | Ölçü birimi tümcedir. Eğitim adımları tümce başına 1 sayar; uzun tümce kısa tümceden fazla sayılmaz. `mlm-puanla` da iş başına 1 sayıyordu. |
 | "Değil" ayırmaz (tümce 4-5) | Olumsuz tümce için doğruluk değeri üretilmez; "değil" bütünün bir parçasıdır. Sistemde olumsuzluğu işleyen bir kural yoktu; RAR bunu parça olarak bırakmayı söylüyor. |
 
-**Leibniz ile ilişkisi.** Leibniz mimarisi parçayı asalla *ayırt eder* (kimlik) ve bağlanmayı bölünmeyle sınar;
-RAR parçaya *değer* verir (hepsi 1). İkisi çatışmıyor: Leibniz'de hiçbir karar sayının büyüklüğüne dayanmaz,
-yalnız bölünme ve sıraya dayanır. Leibniz'i kaldırmadım; "baz al" Leibniz'in yerine geçsin demekse söyleyin.
-Tek fark: Leibniz'de yinelenen özellik asalını bir kez daha çarpar; RAR'da yineleme değeri değiştirmez.
+## Bağlanma: Leibniz'in yerine (usta: "Kaldır, bağlanmayı RAR'a taşı")
+
+`rar-baglanir`: istenen parçalar sağlanan bütünün içinde aynı sırayla geçiyorsa bağlanır; arada başka parça
+olabilir; yinelenen parça o kadar kez geçmelidir. Parça yalnız tam eşitlikle tanınır.
+
+Kaldırılan: `leibniz-sayi` (asal çarpımı), `leibniz-karsilar` (bölünme VE sıra), 125.809 özellikli asal tablosu.
+
+Neden kaldırılabildi (ölçüm, kaldırmadan önce): dört özellikten kurulabilen dört parçaya kadar bütün dizilerin
+116.281 çiftinde ve gerçek sözlerde (`evlerde`, `bana`, `kitabı`, `olmaz`; altı kalıp) Leibniz kararı ile yalnız
+"sıra korunur" kararı arasında tek fark çıkmadı. Sıra korunuyorsa istenenin her parçası sağlananda en az o kadar
+kez geçer, bu yüzden çarpım zaten böler; bölünme hiçbir kararı değiştirmiyordu.
+
+Değişmeyen: bağlanma kararları, kök ve ek ayırma, kararlı kök. Kaybedilen: bir sözü tek sayıyla gösterme
+(hiçbir yerde kullanılmıyordu) ve kalıpta bilinmeyen kökü ayırt etme (bilinmeyen *etiket* hâlâ "bilmiyorum" verir;
+bilinmeyen kök yalnızca bağlanmaz).
+
+RAR parçaları değerle ayırt etmez (hepsi 1); parçayı ayıran, parçanın kendisidir (adı). Leibniz bunu asalla
+yapıyordu.
 
 ## Eğitim verisinde (adım 4)
 

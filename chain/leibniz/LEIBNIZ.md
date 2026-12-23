@@ -1,4 +1,10 @@
-# Leibniz mimarisi — Türkçe, kök ve ek ayrı
+# Kök ve ek mimarisi — Türkçe (Leibniz olarak başladı)
+
+> **23 Aralık 2026 değişikliği.** Leibniz sayısı (asal çarpımı) ve bölünme sınaması ustanın kararıyla kaldırıldı;
+> bağlanma RAR ilkesine taşındı (`rar/RAR.md`). Gerekçe ölçümdür: 116.281 dizi çiftinde ve gerçek sözlerde
+> "böler VE sıra korunur" kararı ile yalnız "sıra korunur" kararı arasında tek fark çıkmadı; sıra korunuyorsa
+> çarpım zaten bölüyor. Kök ve ek ayırma, kararlı kök ve okumalar aynen duruyor. Aşağıda asal ve sayıdan söz
+> eden yerler güncellendi; klasör adı `leibniz/` değiştirilmedi.
 
 Ayrı bir mimaridir: `chain/mlm/` modeline bağlanmadı, arayüze ve `dil_adim` metinlerine dokunulmadı.
 Standart v3.0.0 paketi, usta onayı, imza, anahtar **üretilmedi**.
@@ -15,32 +21,29 @@ Ustanın 23 Aralık 2026 iletileri, olduğu gibi:
 İkinci iletiyi şöyle okudum (okuma benimdir): MLM tasarımındaki açık karar 6 (datanın kaynağı) = GitHub; Leibniz
 için dil şimdilik Türkçe, kök ve ek ayrı tutulur.
 
-Leibniz kuralı, `claude/adoring-babbage-t5q5z7` dalındaki `leibniz.py` başlığında yazılı olan kuraldır:
-"her öğenin sayısı özelliklerinin asallarının çarpımıdır; istenen sayı sağlanan sayıyı tam bölüyorsa VE istenenin
-sırası sağlananın içinde korunuyorsa bağlanır." O dosyadan kod ya da sayı alınmadı; yalnız bu kural alındı.
+Başlangıçta Leibniz kuralı (asal çarpımı böler VE sıra korunur) kurulmuştu; kaldırıldı, bkz. üstteki not.
 
 ## Parçalar
 
 | Dosya | İş (tek) |
 | --- | --- |
 | `beceriler/leibniz-ayir` | Türkçe sözü kök ve eklerine ayırır; bütün ayrışımları verir, seçmez |
-| `beceriler/leibniz-sayi` | özellik dizisinden Leibniz sayısını (asalların çarpımı) verir |
-| `beceriler/leibniz-karsilar` | istenen sağlanana bağlanır mı: tam bölme VE sıra |
+| `../rar/beceriler/rar-baglanir` | kalıp söze bağlanır mı: parçalar aynı sırayla geçiyor mu (RAR) |
 | `beceriler/kokses-ayir` | kökü değinge + köksese ayırır, kararlı kökünü verir (`kaynak/kokses.md`) |
 | `beceriler/kokses-okuma` | değinge ve köksesin Kökses Teorisi kitabındaki okumasını verir (kitabın sözü, sayfası) |
 | `beceriler/ses-turu` | ünlünün kitaptaki türünü verir: sabit ya da uyumlu |
-| `zincir.py` | üçünü sırayla çağırır; asal tablosunu veriden kurar; karar vermez |
+| `zincir.py` | becerileri sırayla çağırır; karar vermez |
 | `kur.py` | (üretimde) GitHub kaynağından `veri/` dosyalarını üretir |
 | `olc.py` | ayırıcıyı kaynağın kendi test dosyalarıyla ölçer |
 | `veri/` | kökler, ekler, kaynak kaydı, lisans |
 
-Bir sözün özellikleri: kökün kendisi (`kok:ev`), kökün türü (`<N>`) ve sırasıyla her ek (`<pl>`, `<loc>`).
+Bir sözün parçaları: kökün kendisi (`kok:ev`), kökün türü (`<N>`) ve sırasıyla her ek (`<pl>`, `<loc>`).
 
 ```
-evlerde  ->  ev + ler + de   ->  [kok:ev, <N>, <pl>, <loc>]  ->  sayı = asal(kok:ev) × asal(<N>) × asal(<pl>) × asal(<loc>)
-kalıp [<N>, <pl>, <loc>]  evlerde'ye bağlanır      (böler, sıra korunur)
-kalıp [<N>, <loc>, <pl>]  bağlanmaz                (böler, sıra bozuk)
-kalıp [<N>, <pl>, <abl>]  bağlanmaz                (bölmez)
+evlerde  ->  ev + ler + de   ->  [kok:ev, <N>, <pl>, <loc>]
+kalıp [<N>, <pl>, <loc>]  evlerde'ye bağlanır      (parçalar aynı sırayla geçiyor)
+kalıp [<N>, <loc>, <pl>]  bağlanmaz                (sıra bozuk)
+kalıp [<N>, <pl>, <abl>]  bağlanmaz                (parça yok)
 ```
 
 ## Veri: GitHub'dan
@@ -77,7 +80,7 @@ Tutmayan 133 satır:
 | 4 | Zamirler: isteğe bağlı ünlü düşmesi (`burda`, `nerden`, `orya`) aktarılmadı; `onlar` kök kaydı bulunamadı. |
 | 5 | Diğer: olumsuz geniş zaman 1. tekil (`okumam`, `gülmem`) ayrılmıyor; `evlerleri`, `odalarları`, `babasıların` yanlış kabul ediliyor. |
 
-Ayrıca 16 birim testi geçiyor: `python3 -m unittest leibniz.test_leibniz -v` (`chain/` içinden).
+Birim testleri: `python3 -m unittest leibniz.test_leibniz -v` (`chain/` içinden).
 
 ## Aktarılmayan kurallar
 
@@ -88,19 +91,16 @@ kaynaktaki 32 düzenli ifadeli sözlük kaydı (`veri/alinmayan.txt`). Bu kurall
 
 ## Yazılan kararlar (uydurulmadı; ustanın bakması gerekenler)
 
-1. **Asal atama düzeni.** Kural "özelliklerinin asalları" der, hangi özelliğe hangi asalın verileceğini demez.
-   Tablo mekanik kurulur: önce etiketler ASCII sırasıyla, sonra kökler veri sırasıyla; i'inci özellik i'inci
-   asalı alır (125.809 özellik). Bu düzen benim seçimimdir. Veri değişirse sayılar değişir.
+1. **Asal atama düzeni.** Artık yok: sayı bölümü kaldırıldı.
 2. **Çok ayrışım.** Bir sözün çoğu zaman birden çok ayrışımı vardır (`kitabı`: belirtme ya da iyelik; ayrıca
    kaynağın sıfır ekli türetmeleri). Hepsi verilir, sıralanmaz, biri seçilmez. Seçim için ölçü yazılmadı.
 3. **"Sadece Türkçe".** Kaynak sözlükte yabancı kişi adları, `tinglish`, yaygın yazım yanlışları ve çocuk dili
    biçimleri de var ve olduğu gibi alındı. Hangi dosyaların çıkarılacağına ben karar vermedim.
 4. **"Bütün kelimeler".** Kaynakta ne varsa o: 76.071 kök kaydı. Kaynakta olmayan söz bilinmez; kök tahmin
    edilmez (kaynağın tahminci bölümü alınmadı).
-5. **Kökün özelliği.** Öğenin özellikleri olarak kökün kendisini, türünü ve ekleri saydım. Kökün başka
+5. **Kökün parçası.** Öğenin parçaları olarak kökün kendisini, türünü ve ekleri saydım. Kökün başka
    özellikleri (anlam, kavram) veride yok; eklenmedi.
-6. **Hız.** İlk çağrıda veri yüklemesi ~1 sn, söz başına 0,05–0,5 sn, asal tablosu ~4 sn. Standardın 10 sn
-   sınırı içinde ama tek sözlük bir beceri için yüksek.
+6. **Hız.** İlk çağrıda veri yüklemesi ~1 sn, söz başına 0,05–0,5 sn. (Asal tablosunun 4 sn'si kalktı.)
 
 ## Eğitim
 

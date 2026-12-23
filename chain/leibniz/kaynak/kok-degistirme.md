@@ -22,13 +22,13 @@ onlardan çıkan sınamalar alındı. Tümceler makaleden, sayfa numarasıyla, o
 
 ## Mimaride karşılığı
 
-| Makalenin tümcesi | Leibniz mimarisinde |
+| Makalenin tümcesi | Mimaride |
 | --- | --- |
 | 1 | Söz = kök + ekler; `leibniz-ayir` bunu ayırır. |
 | 2 | `bana` → kök `ben`, ek `dat`, yazılış `ban` + `a`. `sana` → kök `sen`, ek `dat`, yazılış `san` + `a`. |
 | 3 | `sende`, `bende` zamir olarak ayrılır; `sanda`, `banda` zamir olarak ayrılmaz. `bene`, `sene` de ayrılmaz. |
 | 4 | `bize`, `size` ayrılır (`biz` + `e`); `biza`, `siza` hiç ayrılmaz. |
-| 5 | Değişen ses anlam taşımaz: zamir olarak `bana`nın kökü yine `ben`dir ve sayısına `kok:ben` asalı girer; değişmiş yazılış `ban` zamire ayrı bir asal kazandırmaz. `[kok:ben, <dat>]` kalıbı `bana`ya bağlanır, `[kok:sen, <dat>]` bağlanmaz. |
+| 5 | Değişen ses anlam taşımaz: zamir olarak `bana`nın kökü yine `ben`dir ve parça dizisine `kok:ben` girer; değişmiş yazılış `ban` zamire ayrı bir parça kazandırmaz. `[kok:ben, <dat>]` kalıbı `bana`ya bağlanır, `[kok:sen, <dat>]` bağlanmaz. |
 
 Dikkat: kaynak sözlükte ayrıca `ban` diye bir ad kökü var; bu yüzden `bana` için `ban` + `a` (ad, yönelme)
 ayrışımı da çıkar. Ayırıcı ikisini de verir, birini seçmez; makale yalnız zamir ayrışımını doğrular.

@@ -7,6 +7,18 @@ from egitim import adim4
 B = adim4.butunle_becerisi()
 
 
+def _beceri(ad):
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location(ad.replace("-", "_"), Path(__file__).parent / "beceriler" / ad / "perform.py")
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    return modul.perform
+
+
+BAGLANIR = _beceri("rar-baglanir")
+
+
 class Butunle(unittest.TestCase):
     def test_mavi_kus(self):                       # s. 129: "Mavi" 1, "kuş" 1; "Mavi kuş" 1
         self.assertEqual(B({"parcalar": ["mavi", "kuş"]}),
@@ -30,6 +42,33 @@ class Butunle(unittest.TestCase):
         for girdi in ({"parcalar": []}, {"parcalar": [""]}, {"parcalar": "mavi"}, {}, {"parcalar": ["a"], "agirlik": 2}):
             with self.assertRaises(ValueError):
                 B(girdi)
+
+
+class Baglanir(unittest.TestCase):
+    def b(self, istenen, saglanan):
+        return BAGLANIR({"istenen": istenen, "saglanan": saglanan})
+
+    def test_ayni_sirayla_gecen_baglanir(self):
+        self.assertEqual(self.b(["a", "c"], ["a", "b", "c"]), {"baglanir": True, "eksik": []})
+        self.assertEqual(self.b([], ["a"]), {"baglanir": True, "eksik": []})
+
+    def test_sira_bozuksa_baglanmaz(self):
+        self.assertEqual(self.b(["c", "a"], ["a", "b", "c"]), {"baglanir": False, "eksik": ["a"]})
+
+    def test_olmayan_parca_baglanmaz(self):
+        self.assertEqual(self.b(["a", "d"], ["a", "b", "c"]), {"baglanir": False, "eksik": ["d"]})
+
+    def test_yinelenen_parca_o_kadar_kez_gecmeli(self):
+        self.assertFalse(self.b(["a", "a"], ["a", "b"])["baglanir"])
+        self.assertTrue(self.b(["a", "a"], ["a", "b", "a"])["baglanir"])
+
+    def test_parca_tam_esitlikle_taninir(self):
+        self.assertFalse(self.b(["Ev"], ["ev"])["baglanir"])
+
+    def test_gecersiz_girdi(self):
+        for girdi in ({"istenen": ["a"], "saglanan": []}, {"istenen": "a", "saglanan": ["a"]}, {"istenen": [""], "saglanan": ["a"]}, {}):
+            with self.assertRaises(ValueError):
+                BAGLANIR(girdi)
 
 
 if __name__ == "__main__":
