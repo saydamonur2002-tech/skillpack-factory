@@ -216,6 +216,15 @@ def goster(tur, kural=None):
 
                         "loki: en basit: " + (lk["basit"] or "bilmiyorum") + "; en zor: " + (lk["zor"] or "bilmiyorum")
                         + "; eksik: " + (" | ".join(lk["eksik"]) or "yok"))
+        # Erdem (dil_adim/erdem.SKILL.md; usta: "erdem personası ekle uygulayıcı o"): Loki seçenek sunar, Erdem
+        # gerekliliği tam karşılanan yolu seçer (kod_dil.erdem_yol); yoksa "bilmiyorum". Arayüz işi yapmaz:
+        # seçilen yol yazıdır, mastarla yazılır.
+        if anladi and kurulan:
+            yol = kod_dil.erdem_yol(tur["kod"])
+            pc = {y["ad"]: ((esles.get(y["cikti"]) or {}).get("paket_ciktisi") or {}) for y in yv}
+            sec = None if yol is None else kod_dil.cevir(yol, json.loads(KOD_BAG.read_text(encoding="utf-8")), pc.get("oyun", {}),
+                                                         pc.get("anlam", {}), pc.get("nesne", {}), tur.get("dil", "tr"), secenek=True) if yol else ""
+            metinler.append("erdem: " + ("bilmiyorum" if sec is None else "en mantıklı seçenek: " + sec if sec else "gereklilik karşılanmadı, iş yok"))
     else:
         metinler.append("bilmiyorum")
     satirlar, sinir = [], kural["satir_sinir"]

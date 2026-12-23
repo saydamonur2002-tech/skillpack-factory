@@ -232,6 +232,83 @@ def yollar(deyimler):
     return dizi(deyimler), eksik
 
 
+class Belirsiz(Exception):
+    """Bir gereklilik (koşul) iletideki veriyle karşılanıp karşılanmadığı bilinemiyor."""
+
+
+def erdem_yol(deyimler):
+    """Erdem'in seçtiği yol: gerekliliği (z) tam karşılanan yöntem; yoksa None.
+    Kaynak: erdem.SKILL.md ("İş yapar ve ayırt eder", "en turarlı seçeneği uygular") ve eğitim.SKILL.md ("En mantıklı
+    seçenek = gerekliliği (z) tam karşılanan yöntem. Birden çoksa en az adımlısı. Hiçbiri karşılamıyorsa "bilmiyorum"").
+    Gereklilik: yolun üstündeki koşullar (if, while, for). Karşılanma: koşul iletinin kendi verisiyle (atanan sayılar)
+    doğru çıkar. Verisi iletide olmayan koşul karşılanmış sayılmaz: Belirsiz -> None ("bilmiyorum").
+    Veri belli olduğunda en çok bir yol karşılanır; "birden çoksa en az adımlısı" bu yüzden burada hiç devreye girmez.
+    Döngü gövdesi bir kez alınır (Loki'nin yollarındaki gibi); arayüz kodu çalıştırmaz, döngüyü döndürmez.
+    KOD (Claude'un, onay bekliyor): gerekliliğin koşul sayılması ve karşılanmanın iletideki sayılarla ölçülmesi."""
+    ortam, yol = {}, []
+
+    def deger(k):
+        t = k["tur"]
+        if t == "ad":
+            return int(k["ad"]) if k["ad"].isdigit() else ortam.get(k["ad"])
+        if t == "!":
+            v = deger(k["ic"])
+            return None if v is None else int(not v)
+        if t in ("&&", "||"):
+            a, b = deger(k["sol"]), deger(k["sag"])
+            if t == "&&":
+                return 0 if a == 0 or b == 0 else None if a is None or b is None else 1
+            return 1 if (a not in (None, 0)) or (b not in (None, 0)) else None if a is None or b is None else 0
+        if t in KARSILASTIRMA or t in ISLEM:
+            a, b = deger(k["sol"]), deger(k["sag"])
+            if a is None or b is None or (t == "/" and b == 0):
+                return None
+            return {"==": a == b, "!=": a != b, "<": a < b, ">": a > b, "<=": a <= b, ">=": a >= b,
+                    "+": a + b, "-": a - b, "*": a * b, "/": a // b}[t] + 0
+        return None   # çağrı, dizi öğesi: değeri iletide yok
+
+    def ata(d):
+        if d["tur"] == "=" and d["sol"]["tur"] == "ad":
+            v = deger(d["sag"])
+            ortam.pop(d["sol"]["ad"], None) if v is None else ortam.__setitem__(d["sol"]["ad"], v)
+        elif d["tur"] in ("++", "--") and d["ic"]["tur"] == "ad" and d["ic"]["ad"] in ortam:
+            ortam[d["ic"]["ad"]] += 1 if d["tur"] == "++" else -1
+
+    def gerek(k):
+        v = deger(k)
+        if v is None:
+            raise Belirsiz()
+        return bool(v)
+
+    def isle(d):
+        t = d["tur"]
+        if t == "{}":
+            for x in d["ic"]:
+                isle(x)
+        elif t == "if":
+            if gerek(d["kosul"]):
+                isle(d["govde"])
+            elif "degilse" in d:
+                isle(d["degilse"])
+        elif t == "while":
+            if gerek(d["kosul"]):
+                isle(d["govde"])
+        elif t == "for":
+            ata(d["ilk"])
+            if gerek(d["kosul"]):
+                isle(d["govde"])
+        elif t in ("=", "++", "--"):
+            ata(d)
+        else:
+            yol.append(d)
+    try:
+        for d in deyimler:
+            isle(d)
+    except Belirsiz:
+        return None
+    return yol
+
+
 def loki(deyimler, tablo, oyun, anlam, nesne, dil="tr"):
     """Loki metninin (dil_adim/loki.SKILL.md, ustanın sözü) uygulaması. Her dönüş alanı metnin bir tümcesine bağlıdır:
     "Her zaman en zor ve en basit çözümü önerir" -> basit, zor (kodun en az ve en çok deyimli yolu);
