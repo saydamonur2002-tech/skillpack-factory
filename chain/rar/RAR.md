@@ -79,3 +79,35 @@ farklı bütüne iniyor.
 3. **"Ölü değer".** Kitap değerin söz söylenip bittikten sonra verildiğini söyler (s. 102-105). Sistemde her tümce
    bitmiş metindir; söylenmekte olan söz için bir şey kurulmadı.
 4. **RAR'ın açılımı.** Kitap "RAR" adının neyin kısaltması olduğunu bu sayfalarda yazmıyor.
+
+## Kelime işlemci bağlandı: parçalardan bütün (23 Aralık 2026)
+
+Usta: "kelime işlemci bul => paketle => sonra RAR MİMARİSİNİ bagla"; "parcalardan-bütün olusturması … çıktı anlam …
+kurallar o 9 sayfalaık mantıksal lm"; "kural kalsın paketle".
+
+| Parça | Ne yapar | Nerede |
+| --- | --- | --- |
+| `tr-soz-kur` 0.1.0 (Skillpack) | değinge + kökses + kalan + tür + ek etiketleri → söz | `catalog/tr-soz-kur-0.1.0.zip`; tanım `fabrika/beceriler/tr-soz-kur/` |
+| `rar-butunle` | sözler → bütün (her söz 1, bağ artı, bütün 1) | `rar/beceriler/rar-butunle/` |
+| `rar/zincir.py` `tumce_kur` | ikisini sırayla çağırır; çıktı `anlam` (tümce) | bu dizin |
+
+Dayanılan tümceler (işleyiş metni): "Sembol1 + Sembol2 = Anlam1 / Sembol2 + Sembol1 = Anlam2" (sıra girdideki
+sıradır, zincir değiştirmez); "Ana işlemde (toparlama) ⇒ Birleştirilir"; "Girdi ⇒ Komuttur. → Anlam ⇒ Çıktıdır";
+bilinmeyende iş yapılmaz (`bilmiyorum`: `kok-yok`, `ek-dizisi-yok`, `cok-bicim`, `arac-yok`).
+
+Kelime işlemcinin kaynağı: GitHub'da 90'lardan kalma, bu işi yapan Türkçe kod aramada çıkmadı (PC-KIMMO için
+yalnız lisanssız iki depo; Türkçe iki düzeyli kod olarak 2019 tarihli google-research/turkish-morphology). Kullanılan
+kaynak, o dönemin yöntemiyle (iki düzeyli biçimbilim, lexc/xfst) yazılmış TRmorph'tur (MIT, 2011–2015). Dosyaları
+pakette değiştirilmeden durur; foma burada olmadığı için ses kuralları Python'a aktarılmıştır.
+
+Sınanan: paketin 18 vektörü gerçek Beceri Çalıştırıcısı'ndan geçti (9'unun beklenenleri kaynağın kendi test
+çiftlerinden); paket iki kez kurulunca aynı bayt; `rar/test_zincir.py` 5 sınama. Kaynağın 744 test çiftinin 545'inde
+yazılış aynı; kalan 199'un 167'si kaynağın bu sürümdeki sözlüğünde olmayan eski etiketli testler.
+
+Benim kararlarım (usta onayı bekler): paketin adı ve girdi biçimi; ek adlarının TRmorph etiketleri olması (`pl`,
+`dat`, `cont`); kararlı kök yapısına uymayan kökün (`su`) `kalan`da verilmesi; tümcede ilk harfin büyümesi ve bitiş
+imi; zincirin öge sırası kuralı uygulamaması. Fabrika üreticisi değiştirilmedi; paket `paketle.py` ile kurulur.
+Künyede `usta_onayi: pending`; imza ve anahtar üretilmedi.
+
+Yapılmayan: modelin (MLM) ve arayüzün bu zinciri kendiliğinden kullanması. Zincir şu an parçaları dışarıdan alır;
+hangi parçaların seçileceğine karar veren bir adım yok.
