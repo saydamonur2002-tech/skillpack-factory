@@ -47,6 +47,22 @@ yi düzelt"; Sayfa 2 ve Sayfa 1 için "Bunu da düzelt".
 Dosyada olmayan sınır eklenmedi: söz sayısı sınırı yok. Model komutu tanıyıp yöntemini bulduysa (bildiği iş) cevap
 modelin yolundan gelir; Ulak hafızadan üretmez.
 
+## Eğitim mimarisine göre (usta, 23 Aralık 2026: ANTİ-JEPA iki sayfa, "buda eğitim mimarisi")
+
+| Eğitim metnindeki tümce | Karşılığı |
+| --- | --- |
+| "İşlem dönüşümü → Yapılan işin nasıl yapılacağı basit parçalar ile ayrıştırılıp ADIMA dönüştürülür. … Girdi farklı olsa bile çıktı o adımla işler." | "anlat" işi arşive yöntem olarak öğretildi (`eylem:anlat:hafiza`, iki adım: `hafiza-bagla` ⇒ `tumce-butunle`). Konu ne olursa olsun aynı adımlar işler. |
+| "Her olgunun olası çözümleri sunulmak yerine yöntem verilir." | Cevap arayüzdeki bir yan yoldan değil, modelin seçtiği yöntemden gelir. |
+| "Aktör ⇒ yoktur. Model en mantıklı seçeneği seçer." | Yöntemi model seçer (gerekliliği tam karşılanan; birden çoksa en az adımlısı). Erdem satırı seçimi yazar. |
+| "Yapılandırıcı → Çıktıyı sınayan mimaridir." | Çıktı modelin sınayıcısından (`mlm-sina`) geçer; geçmeyen çıktı verilmez. |
+| "Dilsel ⇒ Leibniz" (usta: Leibniz = RAR oldu) | Bağlama ve bütünleme RAR becerileriyle. |
+| "Data ⇒ ARŞİVDİR" | Hafızadaki arşiv (eğitim tümceleri) datadır. |
+| "Hafıza ⇒ komut zinciri [?]" | Modelin `iz`i: hangi adım ne dedi. `ulak adımları` satırı bu izden yazılır. |
+| "Sınama öncesi yöntem ↳ Araçlar, kullanımı ve çalışma mimarisi öğretilir." | Araçlar ve kullanımları öğretildi. Çalışma mimarisini anlatan tümceler arşive öğretilmedi (aşağıda). |
+
+Akış: komutun bütünü modele verilir; model onu bir anlama bağlayamazsa komut işe (eylem) ve konuya ayrılır (S2
+"Soru ⇒ Gramer"), iş modele komut, konu ve kaynak data olarak verilir.
+
 ## Model sonuç verdiğinde
 
 Modelin sonucu düz yazıysa Ulak onu parçalarından yeniden kurar (**metin**). Bir becerinin yapılı sonucuysa (JSON)
@@ -71,5 +87,7 @@ olduğu gibi verir (**çıktı**). Kuramadığı cevabı yazmaz.
 
 - S4 "Nedensellik mimarisi ile ya da olağan senaryo kalıpları bulunur." ve "Tasarı üzerinde işlem yapılarak üretim
   yapılır.": içerik için nedensellik ve senaryo kalıbı kurulmadı.
+- Eğitim metni "çalışma mimarisi öğretilir" der; modelin kendi çalışmasını anlatan tümceler arşivde yok. Bu yüzden
+  "Çalışma mekaniğini anlat" komutu "bilmiyorum" döner. Öğretilecek tümceleri ustanın vermesi gerekir.
 - S4 "Kişi (kullanıcı) öz tanıtması [?] tutulur.", "Görsel + Metin + Ses": yalnız metin; öz tanıtma tutulmaz.
 - Bölüm 2'deki dokuz eşikli denetim katmanı: usta "sonraya bırakacaz" demiştir; dokunulmadı.

@@ -83,19 +83,33 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None, net=False):
         if "araclar" not in _BELLEK:
             _BELLEK["araclar"] = arac_kaydi.araclar() if arac_kaydi.KAYIT.is_file() else {}
         araclar = _BELLEK["araclar"]
+    araclar = dict(araclar, **YEREL_ARACLAR)
     try:   # komut modele eğitimdeki söz sınırıyla verilir (noktalama atılmış sözler)
         model = model_zinciri.tur(" ".join(adim.sozler(mesaj)), data or {}, arsiv, araclar)
     except ValueError:
         model = None
+    # S2 "Soru ⇒ Gramer. Cevap şekli ⇒ Data aktarılır.": model komutun bütününü bir anlama bağlayamadıysa komut
+    # işe (eylem) ve konuya ayrılır; iş modele komut olarak, konu ve kaynak data olarak verilir. Kaynak o an
+    # verilen datadır; verilmediyse ve net açıksa netten çekilir (S4); o da yoksa boştur (hafızada arşiv kalır).
+    uretilen = None
+    ayrim = is_ve_konu(sozler)
+    if ayrim and not (model and model["durum"] == "gecti") and not model_durumu(model)["tanimladi"]:
+        kaynak, net_durumu = (data or {}).get("kaynak", ""), None
+        if net and not kaynak.strip():
+            net_durumu, metin = net_cek([s for s in sozler if s["soz"] in ayrim[1]])
+            kaynak = metin or ""
+        try:
+            ikinci = model_zinciri.tur(" ".join(ayrim[0]), dict(data or {}, konu=" ".join(ayrim[1]), kaynak=kaynak),
+                                       arsiv, araclar)
+        except ValueError:
+            ikinci = None
+        if ikinci and model_durumu(ikinci)["tanimladi"]:      # model bu işi biliyor: cevap bu yoldan gelir
+            model, uretilen = ikinci, {"net": net_durumu, "is": ayrim[0], "konu": ayrim[1]}
     ulak_kurulan = None     # Ulak cevabı kendi kurar: modelin düz yazı sonucu parçalarından yeniden kurulur
-    if model and model["durum"] == "gecti" and model["metin"] and not _yapili(model["metin"]):
+    if model and model["durum"] == "gecti" and model["metin"] and not _yapili(model["metin"]) and not uretilen:
         ulak_kurulan = kur(model["metin"], _ayir(model["metin"])[0], kokses) or {
             "durum": "bilmiyorum", "neden": "soz-yok", "sira": 0, "bicimler": []}
         ulak_kurulan["kaynak_sozler"] = adim.sozler(model["metin"])
-    uretilen = None        # model sonuç vermediyse Ulak kaynaktan tümce üretir
-    # Model komutu tanıyıp yöntemini bulduysa (bildiği iş) cevap modelin yolundan gelir; Ulak hafızadan üretmez.
-    if not (model and model["durum"] == "gecti" and model["metin"]) and not model_durumu(model)["tanimladi"]:
-        uretilen = uret(sozler, data or {}, ayar, net)
     return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model, "kurulan": kurulan, "uretilen": uretilen,
             "ulak_kurulan": ulak_kurulan,
             "secenekler": secenekler(model, arsiv)}
@@ -165,58 +179,19 @@ def secenekler(model, arsiv):
             for y in arsiv["yontemler"] if y["anlam"] == anlam and y["ad"] in z]
 
 
-def uret(sozler, data, ayar=None, net=False):
-    """Ulak tümce üretir. Kurallar yalnız ustanın dosyasındandır ("Model İşleyiş Tasarımım", 23 Aralık 2026):
-      S9 "Girdi ⇒ Komuttur. → Anlam ⇒ Çıktıdır."
-      S2 "Soru ⇒ Gramer. Cevap şekli [?] ⇒ Data aktarılır."        komutun eylemi iştir, öteki sözleri konudur;
-                                                                   cevap datanın aktarılmasıdır
-      S4 "Data ⇒ Anlık çekilir ⇒ Hafızada kullanılır."             kaynak o an data ile verilir ("kaynak" alanı)
-                                                                   ve hafızada arşivle (eğitim tümceleri) birlikte durur
-      S4 "Girdi: Parça 1 (Data) ... Girdi: Parça α"                data tümcelere, tümceler söze, söz kök ve eke ayrılır
-      S4 "Bilmiyorum = Konu hakkında olmayan datada iş yapılmaz."  konuyu taşımayan tümce alınmaz; hiçbiri taşımıyorsa
-                                                                   ya da data yoksa "bilmiyorum"
-      S1 "X (girdi) ⇒ { Parça 1, 2, ... x } → dağıtık kod → Çıktı" her tümce parçalarından yeniden kurulur
-      S2 "Sıralı mantıkla yapılır." / "Ana işlemde (toparlama) ⇒ Birleştirilir."   datadaki sırayla, arka arkaya
-      S7 "Sembol₁ + Sembol₂ = Anlam₁ / Sembol₂ + Sembol₁ = Anlam₂"  konu sözleri tümcede komuttaki sırayla geçmelidir;
-                                                                   ters sırada geçen tümce başka anlamdır, alınmaz
-      S3 "Öncelik yoktur."                                         tümceler arasında seçme ya da sıralama yapılmaz
-    Dosyada olmayan hiçbir sınır ya da seçim eklenmez: söz sayısı sınırı yok, sıklık yok.
-    Okuma (Claude'un): "konuyu taşımak" = konu sözlerinin kökleri tümcede komuttaki sırayla geçer (arada söz olabilir). Kurulamayan tümce
-    (bir sözü iki yazılış veren ya da ayrılamayan) yazılmaz; sayısı bildirilir.
-    Dönüş: None (komutta konu yok ya da data verilmedi) | {"durum", "neden", "anlam", "bulunan", "kurulan", "yazilan", "konu"}."""
-    eylem = lambda s: bool(s["aday_ayrisimlar"]) and all(a["tur"].split(":")[0] == "V" for a in s["aday_ayrisimlar"])
-    konu = [s for s in sozler if not eylem(s)]
+def hafiza_bagla(girdi):
+    """Araç (K = RAR + Q). girdi {"konu": konu sözleri, "kaynak": o an verilen metin ya da boş} -> JSON metni:
+    {"konu": [...], "hafiza": tümce sayısı, "bulunan": konunun bağlandığı tümce sayısı, "tumceler": [kurulanlar]}.
+    Kurallar ustanın dosyasındandır (arayuz/persona/ulak.md): hafıza = data + arşiv (S4); konu kökleri tümcenin kök
+    dizisine rar-baglanir ile bağlanır (S8, S7: sıra anlamı belirler; S1: temel parça kök); bağlanan tümceler
+    parçalarından kurulur (S1); sıra hafızadaki sıradır (S2), seçme yok (S3). Konusu ayrılamayan girdi ValueError."""
+    konu = _ayir(girdi["konu"])[0]
     if not konu or not all(s["aday_ayrisimlar"] for s in konu):
-        return None      # konu sözü yok ya da ayrılamayan söz var: neyin istendiği belli değil
-    net_durumu = None
-    if net and not (isinstance(data.get("kaynak"), str) and data["kaynak"].strip()):
-        # S4 "[AI SDK] ⇒ Data = Anlık netten çekilir." Başlık: konu sözlerinin kökleri, komuttaki sırayla. Her sözün
-        # kökü belli olmalıdır (adaylar tek kökte birleşmeli); değilse başlık seçilmez, netten çekilmez.
-        adlar = [sorted({a["kok"] for a in s["aday_ayrisimlar"]}) for s in konu]
-        if all(len(a) == 1 for a in adlar):
-            try:
-                metin = net_kaynagi.cek(" ".join(a[0] for a in adlar))
-                net_durumu = "çekildi" if metin else "sayfa yok"
-                if metin:
-                    data = dict(data, kaynak=metin)
-            except net_kaynagi.NetYok:
-                net_durumu = "erişilemedi"
-        else:
-            net_durumu = "başlık belirsiz"
-    # Hafıza: o an verilen data ("kaynak") ve ona bağlı arşiv (eğitim tümceleri; egitim/kaynakca.py). Usta:
-    # "kural ekleme hafıza da arşivi baglasana". Aynı eşleşme ikisinde de çalışır; önce data, sonra arşiv, sırayla.
+        raise ValueError("konu")
     if "kaynakca" not in _BELLEK:
         _BELLEK["kaynakca"] = kaynakca.yukle()
-    hafiza = (kaynakca.metinden(data["kaynak"]) if isinstance(data.get("kaynak"), str) and data["kaynak"].strip()
-              else []) + _BELLEK["kaynakca"]
-    if not hafiza:
-        return None      # hafıza boş: Ulak üretmez; satırında modelin nedeni yazılır
-    sonuc = {"durum": "bilmiyorum", "neden": None, "anlam": None, "bulunan": 0, "kurulan": 0, "yazilan": 0,
-             "konu": [s["soz"] for s in konu], "net": net_durumu}
+    hafiza = (kaynakca.metinden(girdi["kaynak"]) if girdi["kaynak"].strip() else []) + _BELLEK["kaynakca"]
     kokler = [{kaynakca.kucuk(a["kok"]) for a in s["aday_ayrisimlar"]} for s in konu]
-    # S8 "K ⇒ Ne yapmalıyım? ⇒ Leibniz + Q" (usta: "Liebnex=RAR oldu"): K = RAR + Q. Konunun kökleri (Q) tümcenin kök
-    # dizisine RAR ile bağlanır mı (rar-baglanir: parçalar aynı sırayla geçer, arada başka parça olabilir). Bu aynı
-    # zamanda S7'dir: sıra anlamı belirler. Bir sözün birden çok aday kökü varsa her seçenek ayrı sorulur.
     baglanir = soz_zinciri.beceri("rar-baglanir")
 
     def sirayla(k):
@@ -225,31 +200,49 @@ def uret(sozler, data, ayar=None, net=False):
                                       for secenek in itertools.product(*[sorted(kume) for kume in kokler]))
 
     bulunan = [k for k in hafiza if sirayla(k)]
-    yazilan = []
+    tumceler = []
     for k in bulunan:      # aynı tümce hafızada iki kez duruyorsa bir kez yazılır
-        if k["kurulan"] and k["kurulan"] not in yazilan:
-            yazilan.append(k["kurulan"])
-    # S2 "Görevler çeşitli adımlara bölünür. ⇒ Kural dizilimi tanımlanır [Neden-sonuç]. ⇒ Sıralı mantıkla yapılır.
-    #     ⇒ Ana işlemde (toparlama) ⇒ Birleştirilir."  Her adımın sonucu bir sonrakinin nedenidir (girdisidir).
-    # S1 "Temel parçada → sabit bağıntı" / "İlişki parçada": konunun temel parçası köktür, ilişkisi ekleridir.
-    # S8 "V ⇒ Nasıl sıralanacak? ⇒ Q + K = Çıktı": kurulan tümceler hafızadaki sırayla RAR ile bütünlenir
-    # (rar-butunle: her parça 1, bağ artı, bütün 1); çıktı o bütünün yazısıdır.
-    butun = soz_zinciri.beceri("rar-butunle")({"parcalar": yazilan}) if yazilan else None
-    sonuc["butun"] = butun
-    sonuc["adimlar"] = [      # S8: Q ⇒ K ⇒ V; her adımın sonucu sonrakinin nedenidir (S2 "[Neden-sonuç]")
-        {"adim": "Q ne istiyor", "sonuc": "iş: " + (", ".join(s["soz"] for s in sozler if eylem(s)) or "yok") +
-         "; konu: " + " + ".join("/".join(sorted(kume)) for kume in kokler)},
-        {"adim": "K ne yapmalıyım", "sonuc": "RAR + Q: " + ("net " + net_durumu + "; " if net_durumu else "") + str(
-            len(hafiza)) + " tümce hafızada, " + str(len(bulunan)) + " tümceye konu bağlanıyor, " + str(
-            len(yazilan)) + " tümce parçalarından kuruldu"},
-        {"adim": "V nasıl sıralanacak", "sonuc": "Q + K = çıktı: " + (
-            "bütün " + str(butun["deger"]) + " (" + str(butun["parca_sayisi"]) + " parça, hafızadaki sırayla)"
-            if butun else "çıktı yok")}]
-    sonuc.update(bulunan=len(bulunan), kurulan=len(yazilan), yazilan=len(yazilan),
-                 neden=None if yazilan else ("kurulamadi" if bulunan else "konu-hafizada-yok"))
-    if yazilan:
-        sonuc.update(durum="tamam", anlam=" ".join(x["parca"] for x in butun["parcalar"]))
-    return sonuc
+        if k["kurulan"] and k["kurulan"] not in tumceler:
+            tumceler.append(k["kurulan"])
+    return json.dumps({"konu": ["/".join(sorted(kume)) for kume in kokler], "hafiza": len(hafiza),
+                       "bulunan": len(bulunan), "tumceler": tumceler}, ensure_ascii=False)
+
+
+def tumce_butunle(girdi):
+    """Araç (V = Q + K = çıktı). girdi {"tumceler": hafiza_bagla sonucu} -> bütünün yazısı. Kurulan tümceler sırayla
+    rar-butunle ile bütünlenir (her parça 1, bağ artı, bütün 1). Tümce yoksa ValueError (çıktı yok)."""
+    tumceler = json.loads(girdi["tumceler"])["tumceler"]
+    if not tumceler:
+        raise ValueError("tumce yok")
+    return " ".join(x["parca"] for x in soz_zinciri.beceri("rar-butunle")({"parcalar": tumceler})["parcalar"])
+
+
+YEREL_ARACLAR = {"hafiza-bagla": hafiza_bagla, "tumce-butunle": tumce_butunle}
+
+
+def is_ve_konu(sozler):
+    """S2 "Soru ⇒ Gramer.": komutun eylemi iştir, öteki sözleri konudur. Dönüş (iş kökleri, konu sözleri) | None.
+    Eylem: bütün ayrışımları eylem olan ve kökü belli söz. Konu yoksa, iş yoksa ya da ayrılamayan söz varsa None."""
+    eylem = lambda s: bool(s["aday_ayrisimlar"]) and all(a["tur"].split(":")[0] == "V" for a in s["aday_ayrisimlar"])
+    isler = [s for s in sozler if eylem(s)]
+    konu = [s for s in sozler if not eylem(s)]
+    if not isler or not konu or not all(s["aday_ayrisimlar"] for s in konu) or not all(
+            len({a["kok"] for a in s["aday_ayrisimlar"]}) == 1 for s in isler):
+        return None
+    return [s["aday_ayrisimlar"][0]["kok"] for s in isler], [s["soz"] for s in konu]
+
+
+def net_cek(sozler):
+    """S4 "Data = Anlık netten çekilir.": konu başlığı (konu sözlerinin kökleri, sırayla) netten çekilir.
+    Dönüş (durum, metin | None); durum: "çekildi" | "sayfa yok" | "erişilemedi" | "başlık belirsiz"."""
+    adlar = [sorted({a["kok"] for a in s["aday_ayrisimlar"]}) for s in sozler]
+    if not all(len(a) == 1 for a in adlar):
+        return "başlık belirsiz", None
+    try:
+        metin = net_kaynagi.cek(" ".join(a[0] for a in adlar))
+    except net_kaynagi.NetYok:
+        return "erişilemedi", None
+    return ("çekildi", metin) if metin else ("sayfa yok", None)
 
 
 def _yapili(metin):
@@ -271,13 +264,19 @@ def ulak(tur):
     Model sonuç vermediyse Ulak içerik uydurmaz. Dönüş: {"tur": "metin" | "çıktı" | None, "cevap", "satir"}."""
     model = tur["model"]
     u = tur.get("uretilen")
-    if u:      # model sonuç vermedi; Ulak datadan tümce üretti ya da üretemedi
-        if u["durum"] == "tamam":
-            return {"tur": "metin", "cevap": u["anlam"], "satir": "metin: " + u["anlam"] + " (" + ("net: " + u["net"] + "; " if u.get("net") else "") + "hafıza: " + str(
-                u["bulunan"]) + " tümce konuyu taşıyor, " + str(u["kurulan"]) + " kuruldu)"}
-        return {"tur": None, "cevap": None, "satir": "bilmiyorum (" + (
-            "net: " + u["net"] + "; " if u.get("net") else "") + u["neden"] + (
-            ": " + str(u["bulunan"]) + " tümce konuyu taşıyor, hiçbiri kurulamadı" if u["neden"] == "kurulamadi" else "") + ")"}
+    if u:      # iş + konu yolu: cevap modelin "anlat" gibi öğretilmiş bir yönteminden geldi (araçlar kurdu)
+        iz = {i["beceri"]: i["sonuc"] for i in model["iz"]}
+        bag = iz.get("arac:hafiza-bagla", {})
+        b = json.loads(bag["deger"]) if bag.get("durum") == "tamam" else None
+        donut = ("net: " + u["net"] + "; " if u["net"] else "") + (
+            "hafıza: " + str(b["bulunan"]) + " tümce konuyu taşıyor, " + str(len(b["tumceler"])) + " kuruldu" if b else
+            str(model["neden"]))
+        if model["durum"] == "gecti":
+            return {"tur": "metin", "cevap": model["metin"], "satir": "metin: " + model["metin"] + " (" + donut + ")"}
+        neden = (("kurulamadi" if b["bulunan"] else "konu-hafizada-yok") if b else str(model["neden"]))
+        return {"tur": None, "cevap": None, "satir": "bilmiyorum (" + ("net: " + u["net"] + "; " if u["net"] else "") +
+                neden + (": " + str(b["bulunan"]) + " tümce konuyu taşıyor, hiçbiri kurulamadı"
+                         if neden == "kurulamadi" else "") + ")"}
     if not model or model["durum"] != "gecti" or not model["metin"]:
         neden = model["neden"] if model and model["neden"] else None
         return {"tur": None, "cevap": None, "satir": "bilmiyorum" + (" (" + neden + ")" if neden else "")}
@@ -422,9 +421,17 @@ def goster(tur, ayar=None):
                     "; " + " | ".join(kurulan["bicimler"]) if kurulan["bicimler"] else "") + ")"
             metinler.append(y["ad"] + ": " + (deger if deger is not None else "bilmiyorum"))
         metinler.append("ulak: " + haber["satir"])      # Ulak bütün personalardan önce gelir
-        if tur.get("uretilen") and tur["uretilen"].get("adimlar"):      # kural dizilimi: neden ⇒ sonuç
-            metinler.append("ulak adımları: " + " ⇒ ".join(
-                a["adim"] + " (" + a["sonuc"] + ")" for a in tur["uretilen"]["adimlar"]))
+        if tur.get("uretilen"):      # S8 Q ⇒ K ⇒ V; S2 kural dizilimi [neden-sonuç]: modelin izinden yazılır
+            u, iz = tur["uretilen"], {i["beceri"]: i["sonuc"] for i in model["iz"]}
+            bag = iz.get("arac:hafiza-bagla", {})
+            b = json.loads(bag["deger"]) if bag.get("durum") == "tamam" else None
+            metinler.append("ulak adımları: Q ne istiyor (iş: " + ", ".join(u["is"]) + "; konu: " + (
+                " + ".join(b["konu"]) if b else ", ".join(u["konu"])) + ") ⇒ K ne yapmalıyım (RAR + Q: " + (
+                "net " + u["net"] + "; " if u["net"] else "") + (str(b["hafiza"]) + " tümce hafızada, " + str(
+                    b["bulunan"]) + " tümceye konu bağlanıyor, " + str(len(b["tumceler"])) + " tümce parçalarından kuruldu"
+                    if b else "araç çalışmadı") + ") ⇒ V nasıl sıralanacak (Q + K = çıktı: " + (
+                "bütün 1 (" + str(len(b["tumceler"])) + " parça, hafızadaki sırayla); sınama geçti"
+                if model["durum"] == "gecti" else "çıktı yok") + ")")
         metinler.append("bilge: " + bilge(model))
         metinler.append("loki: " + loki(tur))
         metinler.append("erdem: " + erdem(tur))

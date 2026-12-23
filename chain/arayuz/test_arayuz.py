@@ -101,8 +101,9 @@ class Gosterim(unittest.TestCase):
         g = kopru.goster(kopru.yuvalar("say", data={"text": "bir iki üç"}))
         self.assertEqual(g["cevap_turu"], "çıktı")
         self.assertEqual(g["ulak"], "çıktı: " + g["tumce"])
-        g = kopru.goster(kopru.yuvalar("Ali kitabı okudu."))   # iletinin yeniden kurulması cevap sayılmaz
-        self.assertEqual((g["tumce"], g["cevap_turu"], g["ulak"]), (None, None, "bilmiyorum (konu-hafizada-yok)"))
+        g = kopru.goster(kopru.yuvalar("Ali kitabı okudu."))   # iletinin yeniden kurulması cevap sayılmaz; iş "oku"
+        self.assertEqual((g["tumce"], g["cevap_turu"], g["ulak"]),     # bilinen bir iş, ama datası verilmedi
+                         (None, None, "bilmiyorum (gereklilik-karsilanmadi)"))
 
     def test_ulak_kuramadigi_cevabi_yazmaz(self):           # iki yazılış: özel ad Çarşamba, cins ad çarşamba
         g = kopru.goster(kopru.yuvalar("Bugün günlerden ne?", data={"gun": "Çarşamba"}))
@@ -137,7 +138,7 @@ class Gosterim(unittest.TestCase):
                                "(hafıza: 2 tümce konuyu taşıyor, 2 kuruldu)")      # "18." tümce bitirmez
         self.assertEqual(s[7], "ulak adımları: Q ne istiyor (iş: anlat; konu: kant) ⇒ K ne yapmalıyım (RAR + Q: "
                                "1783 tümce hafızada, 2 tümceye konu bağlanıyor, 2 tümce parçalarından kuruldu) ⇒ "
-                               "V nasıl sıralanacak (Q + K = çıktı: bütün 1 (2 parça, hafızadaki sırayla))")
+                               "V nasıl sıralanacak (Q + K = çıktı: bütün 1 (2 parça, hafızadaki sırayla); sınama geçti)")
 
     def test_ulak_datayi_netten_ceker(self):                # dosya S4: "Data = Anlık netten çekilir." (ağ taklit edilir)
         from arayuz import net
@@ -168,6 +169,18 @@ class Gosterim(unittest.TestCase):
         self.assertEqual(net.duz("{{Kutu|a={{b}}}}\n== Baslik ==\n\'\'\'Kant\'\'\' bir [[filozof|filozoftur]].<ref>x</ref>\n"
                                  "* [[Etik]] yazdı.\n[[Kategori:Filozoflar]]\n{| \n| hucre\n|}"),
                          "Kant bir filozoftur.\nEtik yazdı.")
+
+    def test_anlat_modelin_ogretilmis_yontemidir(self):     # ANTİ-JEPA s.1: "İşlem dönüşümü … ADIMA dönüştürülür."
+        tur = kopru.yuvalar("Kant'ı anlat", data={"kaynak": "Kant bir filozoftur."})
+        iz = [i["beceri"] for i in tur["model"]["iz"]]
+        self.assertEqual(iz, ["mlm-parcala", "mlm-iliskilendir", "mlm-gereklilik", "mlm-esle", "arac:hafiza-bagla",
+                              "arac:tumce-butunle", "mlm-topla", "mlm-sina"])       # sınayıcı çıktıyı denetler
+        s = kopru.goster(tur)["satirlar"]
+        self.assertEqual(s[5], "model: Kant bir filozoftur.")
+        self.assertEqual(s[-3:], ["bilge: görevi anladı; tanımladı; bildiği iş, uygular",
+                                  "loki: en basit: hafiza-bagla > tumce-butunle; en zor: hafiza-bagla > tumce-butunle; "
+                                  "eksik: yok",
+                                  "erdem: en mantıklı seçenek: hafiza-bagla > tumce-butunle; uyguladı"])
 
     def test_ulak_hafizadaki_arsivden_uretir(self):         # usta: "kural ekleme hafıza da arşivi baglasana"
         g = kopru.goster(kopru.yuvalar("Nezaketi anlat"))    # data yok; cevap arşivdeki eğitim tümcelerinden

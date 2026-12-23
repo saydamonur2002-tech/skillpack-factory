@@ -94,7 +94,24 @@ def arsive_ekle(arsiv, kayit):
                 "ad": "eylem:" + kok + ":" + ad, "anlam": "eylem:" + kok, "kalip": "{sonuc}",
                 "adimlar": [{"is": "arac", "arac": ad, "yer": "sonuc",
                              "girdi": {alan: {"data": alan} for alan in kayit["beceriler"][ad]["zorunlu"]}}]})
+    for kok, yontemler in YEREL_EYLEMLER.items():      # depodaki becerilerle kurulan işler (işlem dönüşümü)
+        arsiv["dil"][kok] = "eylem:" + kok
+        arsiv["bagintilar"].append({"semboller": ["eylem:" + kok], "anlam": "eylem:" + kok})
+        for y in yontemler:
+            arsiv["yontemler"].append(dict(y, anlam="eylem:" + kok))
     return arsiv
+
+
+# ANTİ-JEPA s.1: "İşlem dönüşümü → Yapılan işin nasıl yapılacağı basit parçalar ile ayrıştırılıp ADIMA dönüştürülür.
+# Bu sayede model o işi yaptığında benzer durumlarda aynı işi yapar. Girdi farklı olsa bile çıktı o adımla işler."
+# "anlat" işi iki adımdır (işleyiş S8): K = RAR + Q (hafiza-bagla: konu hafızadaki tümcelere bağlanır, bağlananlar
+# parçalarından kurulur), V = Q + K = çıktı (tumce-butunle: kurulan tümceler RAR ile bütünlenir).
+# Araçların kendisi arayuz/kopru.py içindedir (yerel_araclar); katalog paketi değildir.
+YEREL_EYLEMLER = {"anlat": [{
+    "ad": "eylem:anlat:hafiza", "kalip": "{cikti}",
+    "adimlar": [{"is": "arac", "arac": "hafiza-bagla", "yer": "baglanan",
+                 "girdi": {"konu": {"data": "konu"}, "kaynak": {"data": "kaynak"}}},
+                {"is": "arac", "arac": "tumce-butunle", "yer": "cikti", "girdi": {"tumceler": {"yer": "baglanan"}}}]}]}
 
 
 def cagirici(p, python):

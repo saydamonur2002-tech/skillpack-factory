@@ -227,3 +227,9 @@ her söz için başlatmak uzun kaynakta dakikalar sürer. "kurulan" yuvası çal
 
 Denendi (23 Aralık 2026, net açık): "Kant'ı anlat" → Vikipedi sayfası çekildi, 66 tümce konuyu taşıyor, 21'i
 kuruldu; "Mantığı anlat" → 87 tümce, 31'i kuruldu. Olmayan başlıkta "bilmiyorum".
+
+**"anlat" modelin öğretilmiş yöntemi** (usta: ANTİ-JEPA sayfaları, "buda eğitim mimarisi"). Ulak'ın tümce üretimi
+arayüzdeki yan yoldan çıkarıldı; arşive `eylem:anlat:hafiza` yöntemi olarak öğretildi (`egitim/araclar.py`
+`YEREL_EYLEMLER`; araçlar `arayuz/kopru.py` `hafiza_bagla`, `tumce_butunle`). Model komutun bütününü bir anlama
+bağlayamazsa komut işe ve konuya ayrılır; iş komut, konu ve kaynak data olur. Çıktı `mlm-sina`dan geçer.
+Arşivi yeniden kurma: `python3 egitim/araclar.py` (eylem yöntemlerini yeniden ekler).
