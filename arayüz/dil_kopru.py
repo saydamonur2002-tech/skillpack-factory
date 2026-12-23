@@ -103,10 +103,30 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
         adimlar = [{"sira": 1, "ad": "genel", "kaynaklar": []}]
         adimlar += [{"sira": n, "ad": yv["ad"], "kaynaklar": ["genel"]} for n, yv in enumerate(e["yuvalar"], 2)]
         tur = {"genel": genel, "metin": metin, "yuvalar": {yv["cikti"]: sonuc[yv["cikti"]] for yv in e["yuvalar"]},
-               "dil": dil, "adimlar": adimlar, "kod": kod}
+               "dil": dil, "adimlar": adimlar, "kod": kod, "ogrenilen": ogrenilen_oku(y.hafiza_klasoru)}
+        # Öğrenme (usta, 23 Ara 2026: "Öğrenmeyi ekle"): iletinin paragrafı kurulduysa işleri kayda girer; bu turun
+        # cevabı tur başındaki kayda (tur["ogrenilen"]) göre verilir, yani iş ikinci görüşte bilinir.
+        if kod and tumce(tur, kural):
+            ogren(y.hafiza_klasoru, tur["ogrenilen"], kod_dil.isler(kod))
         return tur
     finally:
         y.kapat()
+
+
+OGRENME = "dil-ogrenme.kayit"
+
+
+def ogrenilen_oku(hafiza):
+    """Öğrenme kaydı: hafıza klasöründeki dil-ogrenme.kayit; öğrenilmiş işlerin listesi ([eylem, nesne...]). Yoksa []."""
+    p = Path(hafiza) / OGRENME
+    return json.loads(p.read_text(encoding="utf-8"))["isler"] if p.is_file() else []
+
+
+def ogren(hafiza, onceki, yeni):
+    """Tanımlanmış (paragrafı kurulmuş) iletinin işlerini kayda ekler. Küme hafızasına (dil_yuva.json) dokunmaz."""
+    hepsi = onceki + [i for i in yeni if i not in onceki]
+    if hepsi != onceki:
+        (Path(hafiza) / OGRENME).write_text(json.dumps({"isler": hepsi}, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def tumce(tur, kural=None):
@@ -147,18 +167,21 @@ def goster(tur, kural=None):
         # Bilge (dil_adim/bilge.SKILL.md): "görevi anlamak tanımlamak ve dogru ise uygulamaktır"; "Dogruluk bildiğin işi
         # yapmak ve ögrenmektir". anlamak: ileti sembolik dil olarak ayrıştı; tanımlamak: paragraf kuruldu; doğru: bilinen
         # iş (paragrafın her sözcüğü yuvalardan geldi). Arayüz işi yapmaz: "uygular" yalnız hükümdür, yazıdır.
+        # öğrendi / bildiği iş: iletideki her iş tur başındaki öğrenme kaydında var (daha önce tanımlanmış görüldü).
         anladi = bool(tur.get("kod"))
+        isler = kod_dil.isler(tur["kod"]) if anladi else []
+        bildi = bool(isler) and bool(kurulan) and all(i in tur.get("ogrenilen", []) for i in isler)
         metinler.append("bilge: " + ("görevi anladı" if anladi else "görevi anlamadı") + "; "
                         + ("tanımladı" if kurulan else "tanımlayamadı") + "; "
-                        + ("bildiği iş, uygular" if anladi and kurulan else "bilmediği iş, uygulamaz, öğrenir"))
-        # Loki (dil_adim/loki.SKILL.md): "dilsel katmana bakar"; "Ögrenene kadar bekler"; "Ögrendiginde görevini yapar".
-        # öğrendi: dil katmanı iletiyi tanımladı (paragraf kuruldu). Görevi: kod_dil.loki (seçenek sunar, eylem yapmaz).
+                        + ("bildiği iş, uygular" if bildi else "ilk kez gördü, öğrendi, uygulamaz" if anladi and kurulan and isler
+                           else "bilmediği iş, uygulamaz, öğrenemedi"))
         lk = None
-        if anladi and kurulan:
+        if bildi:
             pc = {y["ad"]: ((esles.get(y["cikti"]) or {}).get("paket_ciktisi") or {}) for y in yv}
             lk = kod_dil.loki(tur["kod"], json.loads(KOD_BAG.read_text(encoding="utf-8")), pc.get("oyun", {}),
                               pc.get("anlam", {}), pc.get("nesne", {}), tur.get("dil", "tr"))
-        metinler.append("loki: bekliyor, öğrenmedi" if not lk else
+        metinler.append(("loki: bekliyor, şimdi öğrendi" if anladi and kurulan and isler else "loki: bekliyor, öğrenemedi") if not lk else
+
                         "loki: en basit: " + (lk["basit"] or "bilmiyorum") + "; en zor: " + (lk["zor"] or "bilmiyorum")
                         + "; eksik: " + (" | ".join(lk["eksik"]) or "yok"))
     else:

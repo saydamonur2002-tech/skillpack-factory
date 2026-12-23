@@ -182,6 +182,27 @@ def adlar(deyimler):
     return [x for x in dict.fromkeys(ad + islev) if not x.isdigit()]
 
 
+def isler(deyimler):
+    """Koddaki işler: her çağrı [işlev, argümanlar...] (rol sırasıyla: eylem, nesne), yinelenmeden, sırayla."""
+    bulunan = []
+
+    def gez(d):
+        if isinstance(d, list):
+            for x in d:
+                gez(x)
+        elif isinstance(d, dict):
+            if d.get("tur") == "cagri":
+                i = [d["islev"]] + list(d["arg"])
+                if i not in bulunan:
+                    bulunan.append(i)
+            else:
+                for k, v in d.items():
+                    if k != "tur":
+                        gez(v)
+    gez(deyimler)
+    return bulunan
+
+
 def _kucult(s):
     return ({"İ": "i", "I": "ı"}.get(s[0]) or s[0].lower()) + s[1:] if s else s
 
