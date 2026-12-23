@@ -106,6 +106,9 @@ Tam liste: `sonuc/yontemler.jsonl` (her tümce için adımlar), özet: `sonuc/yo
 3. **Tümce başı büyük harf.** 418 tümce yalnız bu yüzden düşüyor. Tümcenin ilk sözü küçük harfle de okunsun
    mu? Okunursa `Bir` → `bir` olur ama `Güneş`, `Allah` gibi gerçek özel adlarla karışır; kuralı ben koymadım.
 4. **Eşit ekli ayrışımlar.** Kök aynı, ilişki farklı olduğunda (1031 tümce) hangisinin alınacağına dair ölçü yok.
-5. **Kök dizisinden MLM yöntemine çeviri** (hangi kök hangi araç ya da adım olur).
+5. **Kalıplaşmış biçim kökü gizliyor.** Sözlükte `olamaz`, `oldu`, `olsun`, `olur` ayrıca eksiz söz olarak da
+   kayıtlı; "en az ekli" ölçüsü bunları `ol` + ek ayrışımına yeğliyor (`leibniz/kaynak/ol-dizisi.md`: 23 yazılışın
+   9'unda kök `ol` çıkmıyor). Ölçü böyle mi kalsın, yoksa kökü en kısa olan ayrışım mı alınsın?
+5b. **Kök dizisinden MLM yöntemine çeviri** (hangi kök hangi araç ya da adım olur).
 6. `kaynak/meb-arsiv/` (GPL-3.0, MEB soruları, yazısı bozuk) depoda kalsın mı. Standart pakete giremez.
 7. `kaynak/tymm/` içindeki MEB metni: depo Apache-2.0 ama kendi bildirimi telifin MEB'de olduğunu söylüyor.

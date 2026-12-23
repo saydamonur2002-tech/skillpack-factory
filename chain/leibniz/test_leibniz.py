@@ -139,5 +139,22 @@ class KokDegistirme(unittest.TestCase):
         self.assertEqual(zincir.baglanan(["kok:sen", "<dat>"], "bana"), [])
 
 
+class OlDizisi(unittest.TestCase):
+    """Bacanlı 2022, s. 3'teki söz dizisi (leibniz/kaynak/ol-dizisi.md). Beklenen: O ve mu dışındaki her söz ol kökündendir."""
+    SOZLER = ["Ol", "Olmaz", "olmaz", "olsun", "Olur", "Olsun", "olur", "Olmuş", "Olamaz", "Olmamış", "Olabilir", "Oldu",
+              "olmuştur", "olmuş", "Olduysa", "Olmadıysa", "Olmazsa", "olmasın", "Olursa", "olabilir", "olamaz", "Olan",
+              "oldu"]
+
+    def test_hepsinde_ol_koku_bulunur(self):
+        self.assertEqual(len(set(self.SOZLER)), 23)
+        for soz in self.SOZLER:
+            self.assertTrue(any(k == "ol" and t == "V" for k, t, _, _ in ayrisimlar(soz)), soz)
+
+    def test_ek_dizileri(self):
+        self.assertIn(("ol", "V", ("neg", "past", "3s", "cpl:cond"), ("Ol", "ma", "dı", "ysa")), ayrisimlar("Olmadıysa"))
+        self.assertIn(("ol", "V", ("abil", "aor"), ("ol", "abil", "ir")), ayrisimlar("olabilir"))
+        self.assertIn(("ol", "V", ("evid", "3s", "dir"), ("ol", "muş", "tur")), ayrisimlar("olmuştur"))
+
+
 if __name__ == "__main__":
     unittest.main()
