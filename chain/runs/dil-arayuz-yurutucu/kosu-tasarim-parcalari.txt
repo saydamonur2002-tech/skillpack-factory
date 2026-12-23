@@ -1,0 +1,64 @@
+İLETİ: bugün günlerden ne?
+    | tümce: Bugün Çarşamba günüdür
+    | bilge: görevi anlamadı; tanımladı; bilmediği iş, uygulamaz, öğrenemedi
+    | loki: bekliyor, öğrenemedi
+    | puan: iş 1; hata 0; bilmiyorum 0
+İLETİ: bugün hangi gün?
+    | tümce: Bugün Çarşamba günüdür
+    | bilge: görevi anlamadı; tanımladı; bilmediği iş, uygulamaz, öğrenemedi
+    | loki: bekliyor, öğrenemedi
+    | puan: iş 2; hata 0; bilmiyorum 0
+İLETİ: günlerden ne bugün
+    | tümce: Bugün Çarşamba günüdür
+    | bilge: görevi anlamadı; tanımladı; bilmediği iş, uygulamaz, öğrenemedi
+    | loki: bekliyor, öğrenemedi
+    | puan: iş 3; hata 0; bilmiyorum 0
+İLETİ: bugün ne günü?
+    | tümce: Bugün Çarşamba günüdür
+    | bilge: görevi anlamadı; tanımladı; bilmediği iş, uygulamaz, öğrenemedi
+    | loki: bekliyor, öğrenemedi
+    | puan: iş 4; hata 0; bilmiyorum 0
+İLETİ: hangi gündeyiz?
+    | tümce: bilmiyorum
+    | bilge: görevi anlamadı; tanımlayamadı; bilmediği iş, uygulamaz, öğrenemedi
+    | loki: bekliyor, öğrenemedi
+    | puan: iş 5; hata 0; bilmiyorum 1
+İLETİ: dosya nerede?
+    | tümce: bilmiyorum
+    | bilge: görevi anlamadı; tanımlayamadı; bilmediği iş, uygulamaz, öğrenemedi
+    | loki: bekliyor, öğrenemedi
+    | puan: iş 6; hata 0; bilmiyorum 2
+İLETİ: x = 5; if (x < 1) anlat(mekanik); else anlat(dosya);
+    | paragraf: X 5 olur. Ardından eğer x 1 küçükse ise mekaniği anlatıyorum, değilse dosyayı anlatıyorum.
+    | bilge: görevi anladı; tanımladı; ilk kez gördü, öğrendi, uygulamaz
+    | loki: bekliyor, şimdi öğrendi
+    | erdem: en mantıklı seçenek: dosyayı anlatmak
+    | puan: iş 7; hata 0; bilmiyorum 2
+İLETİ: anlat(mekanik);
+    | paragraf: Mekaniği anlatıyorum.
+    | bilge: görevi anladı; tanımladı; bildiği iş, uygular
+    | loki: en basit: mekaniği anlatmak; en zor: mekaniği anlatmak; eksik: yok
+    | erdem: en mantıklı seçenek: mekaniği anlatmak
+    | puan: iş 8; hata 0; bilmiyorum 2
+İLETİ: anlat(dosya);
+    | paragraf: Dosyayı anlatıyorum.
+    | bilge: görevi anladı; tanımladı; bildiği iş, uygular
+    | loki: en basit: dosyayı anlatmak; en zor: dosyayı anlatmak; eksik: yok
+    | erdem: en mantıklı seçenek: dosyayı anlatmak
+    | puan: iş 9; hata 0; bilmiyorum 2
+İLETİ: if (dosya == büyük) anlat(mekanik); else anlat(dosya);
+    | paragraf: Eğer dosya büyük eşitse ise mekaniği anlatıyorum, değilse dosyayı anlatıyorum.
+    | bilge: görevi anladı; tanımladı; bildiği iş, uygular
+    | loki: en basit: mekaniği anlatmak; en zor: dosyayı anlatmak; eksik: yok
+    | erdem: bilmiyorum
+    | puan: iş 10; hata 0; bilmiyorum 2
+=== KAYITLAR
+-- dil-puan.kayit
+{"bilmiyorum": 2, "hata": 0, "is": 10}
+-- dil-ogrenme.kayit
+{"adimlar": [["anlat", 1]], "isler": [["anlat", "mekanik"], ["anlat", "dosya"]]}
+-- dil-data.kayit
+{"ileti": "bugün günlerden ne?", "data": {"tarih": "2026-12-23"}, "cevap": "Bugün Çarşamba günüdür"}
+{"ileti": "bugün hangi gün?", "data": {"tarih": "2026-12-23"}, "cevap": "Bugün Çarşamba günüdür"}
+{"ileti": "günlerden ne bugün", "data": {"tarih": "2026-12-23"}, "cevap": "Bugün Çarşamba günüdür"}
+{"ileti": "bugün ne günü?", "data": {"tarih": "2026-12-23"}, "cevap": "Bugün Çarşamba günüdür"}

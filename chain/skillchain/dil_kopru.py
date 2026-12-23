@@ -115,6 +115,7 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
         # cevabı tur başındaki kayda (tur["ogrenilen"]) göre verilir, yani iş ikinci görüşte bilinir.
         if kod and tumce(tur, kural):
             ogren(y.hafiza_klasoru, tur["ogrenilen"], kod_dil.isler(kod))
+        tur["puan"] = puanla(y.hafiza_klasoru, tur, tumce(tur, kural))
         return tur
     finally:
         y.kapat()
@@ -123,6 +124,19 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
 OGRENME = "dil-ogrenme.kayit"
 DATA = Path(__file__).resolve().parent.parent / "sunucu" / "dil-data.json"
 DATA_KAYIT = "dil-data.kayit"
+PUAN = "dil-puan.kayit"
+
+
+def puanla(hafiza, tur, kurulan):
+    """Yapılan işin puanı (usta, isleyis.SKILL.md sayfa 3: "Dil yerine yapılan işi puanla"; "hata / iş").
+    Her tur bir iştir. hata: genel katmanın ya da bir yuvanın "hata" durumu. bilmiyorum: cevap kurulamadı; hatadan
+    ayrı sayılır. Sayılar hafıza klasöründeki dil-puan.kayit dosyasında birikir. Metindeki "98,9" sınırı uygulanmaz."""
+    p = Path(hafiza) / PUAN
+    k = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {"is": 0, "hata": 0, "bilmiyorum": 0}
+    hata = tur["genel"]["durum"] == "hata" or any(v.get("durum") == "hata" for v in tur["yuvalar"].values())
+    k = {"is": k["is"] + 1, "hata": k["hata"] + int(hata), "bilmiyorum": k["bilmiyorum"] + int(not hata and not kurulan)}
+    p.write_text(json.dumps(k, sort_keys=True) + "\n", encoding="utf-8")
+    return k
 
 
 def data_cevap(tur, pc):
@@ -257,6 +271,9 @@ def goster(tur, kural=None):
             sec = {k: s[len(k) + 2:].strip() for s in satir for k in ("Basit", "Zor") if s.startswith(k + "=>")}
             if len(sec) == 2:
                 metinler.append("loki: en basit: " + sec["Basit"] + "; en zor: " + sec["Zor"])
+    if tur.get("puan"):   # yapılan işin puanı: dil değil iş sayılır
+        metinler.append("puan: iş " + str(tur["puan"]["is"]) + "; hata " + str(tur["puan"]["hata"])
+                        + "; bilmiyorum " + str(tur["puan"]["bilmiyorum"]))
     for metin in metinler:
         satirlar += [metin[i:i + sinir] for i in range(0, len(metin), sinir)]
     return {"baslik": kural["baslik"], "metin": tur["metin"], "satirlar": satirlar, "baglar": secilen, "tumce": kurulan,
