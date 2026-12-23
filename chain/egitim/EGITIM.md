@@ -135,6 +135,12 @@ Yani adım 2 ayrıntılı ama çoğu tümcede kararsız; adım 3 kararlı ama ka
 
 Tam liste: `sonuc/kararli-kok-dizileri.jsonl`, özet: `sonuc/kararli-kok-ozet.json`.
 
+## Adım 4: tümceyi RAR ilkesiyle bütüne eşitleme
+
+`python3 egitim/adim4.py`. Dayanak ve sonuç: `rar/RAR.md`. Adım 3'te tam çıkan 1.670 tümcenin her biri 1 değerinde
+bir bütündür (her parça 1, bağ artı, 1+1=1). 1.255 farklı tümce 1.238 farklı bütüne iniyor; aynı bütüne eşitlenen
+16 küme yalnız eki farklı tümcelerdir. "değil" sözü veride hiç geçmiyor.
+
 ## Bu adım neyi öğretmedi
 
 - **Yöntem arşive yazılmadı.** Adım 2 yöntemi tümceden çıkarır ve sayar; MLM arşivine söz, bağıntı ya da
