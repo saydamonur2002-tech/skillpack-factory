@@ -4,6 +4,8 @@ kurup yazar.").
 
 Her tümce için kayıt: {"kaynak", "kademe", "ders", "kod", "kokler", "kurulan", "ham", "soz_sayisi"}
   kokler   tümcedeki sözlerin kökleri (küçük harf). Bir sözün eşit adayları varsa hepsinin kökü yazılır (seçim yok).
+  dizi     söz sırasıyla her sözün kökleri (sıra anlamı belirler: "Sembol1 + Sembol2 = Anlam1 / Sembol2 + Sembol1 =
+           Anlam2"); konu sözleri tümcede komuttaki sırayla aranır
   kurulan  tümcenin parçalarından yeniden kurulmuş hali (arayuz/kopru.kur ile aynı kural: bir sözün bütün adayları
            aynı sözü veriyorsa söz bellidir) ya da null (kurulamadı). Ulak yalnız kurulabilmiş tümceyi yazar.
 Söz kurma burada tr-soz-kur paketinin kodu süreç içinde çağrılarak yapılır (paketteki tool/main.py ile aynı iki
@@ -120,14 +122,15 @@ def kur(tumceler, kaynak):
             kurulan = _BUYUK.get(ham[0], ham[0]) + ham[1:] + metin[yer:].rstrip()
         kayitlar.append({"kaynak": kaynak, "kademe": str(t["kademe"]), "ders": t["ders"], "kod": t["kod"],
                          "kokler": sorted({k for s in sozler for k in s["kokler"]}), "kurulan": kurulan, "ham": ham,
-                         "soz_sayisi": len(sozler)})
+                         "soz_sayisi": len(sozler), "dizi": [s["kokler"] for s in sozler]})
     return kayitlar
 
 
 def metinden(metin, ad="data"):
-    """Düz yazı -> kaynakça kayıtları. Tümce sınırı: nokta, soru imi, ünlemden sonraki boşluk ve satır sonu."""
+    """Düz yazı -> kaynakça kayıtları. Tümce sınırı: nokta, soru imi, ünlemden sonraki boşluk ve satır sonu;
+    rakamdan sonraki nokta (sıra sayısı: 18. yüzyıl) tümce bitirmez."""
     import re
-    tumceler = [t.strip() for satir in metin.splitlines() for t in re.split(r"(?<=[.!?])\s+", satir) if t.strip()]
+    tumceler = [t.strip() for satir in metin.splitlines() for t in re.split(r"(?<![0-9]\.)(?<=[.!?])\s+", satir) if t.strip()]
     return kur([{"kademe": "", "ders": "", "kod": ad + ":" + str(n), "tumce": t} for n, t in enumerate(tumceler, 1)], ad)
 
 

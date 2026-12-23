@@ -21,19 +21,28 @@ Ulak'ın cevabıdır.
 
 ## Kurallar: yalnız ustanın dosyasından ("Model İşleyiş Tasarımım", 23 Aralık 2026)
 
+Usta sonradan (olduğu gibi): "kural ekleme hafıza da arşivi baglasana"; "şimdi s4 nete bagla."; "neti bitir sayfa 7
+yi düzelt"; Sayfa 2 ve Sayfa 1 için "Bunu da düzelt".
+
 | Dosyadaki tümce | Ulak ne yapar |
 | --- | --- |
 | S9 "Girdi ⇒ Komuttur. → Anlam ⇒ Çıktıdır." | Girdi komuttur; Ulak'ın verdiği cevap anlamdır. |
 | S2 "Soru ⇒ Gramer. Cevap şekli [?] ⇒ Data aktarılır." | Komutun eylemi iştir, öteki sözleri konudur. Cevap, datanın aktarılmasıdır. |
-| S4 "Data ⇒ Anlık çekilir ⇒ Hafızada kullanılır." | Kaynak komutla birlikte, o an data olarak verilir (`kaynak` alanı). Tur boyunca kullanılır, saklanmaz. |
+| S1 "Temel parçada → sabit bağıntı" "İlişki parçada" | Konunun temel parçası köktür (sabit); ekleri ilişkidir. Eşleme kökle yapılır: `Kant'ı`, `Kant'a`, `Kantçı` aynı kökü taşır. |
+| S7 "Sembol₁ + Sembol₂ = Anlam₁ / Sembol₂ + Sembol₁ = Anlam₂" | Konu sözleri tümcede komuttaki sırayla geçmelidir. Ters sırada geçen tümce başka anlamdır, alınmaz. |
+| S4 "Data ⇒ Anlık çekilir ⇒ Hafızada kullanılır." | Hafıza = o an verilen data (`kaynak`) + ona bağlı arşiv (eğitim tümceleri). Data saklanmaz. |
+| S4 "[AI SDK] ⇒ Data = Anlık netten çekilir." | Net açıksa ve data verilmediyse konu başlığı netten çekilir (`arayuz/net.py`, Türkçe Vikipedi). Arama, sıralama yok; başlık konu sözlerinin kökleridir. |
 | S4 "Girdi: Parça 1 (Data) ... Girdi: Parça α ⇒ Sembolik içerik üretilir" | Data tümcelere, tümce sözlere, söz kök ve eklere ayrılır. |
-| S4 "Bilmiyorum = Konu hakkında olmayan datada iş yapılmaz." | Konuyu taşımayan tümce alınmaz. Hiçbiri taşımıyorsa "bilmiyorum (konu-datada-yok)"; data verilmediyse "bilmiyorum" ve modelin nedeni. |
+| S4 "Bilmiyorum = Konu hakkında olmayan datada iş yapılmaz." | Konuyu taşımayan tümce alınmaz. Hiçbiri taşımıyorsa "bilmiyorum (konu-hafizada-yok)". |
 | S1 "X (girdi) ⇒ { Parça 1, 2, ... x } → dağıtık kod → Çıktı" | Her tümce parçalarından yeniden kurulur (kök + ekler → söz, sözler → tümce). |
-| S2 "Sıralı mantıkla yapılır." "Ana işlemde (toparlama) ⇒ Birleştirilir." | Tümceler datadaki sırayla, arka arkaya birleştirilir. |
-| S3 "Öncelik yoktur." | Tümceler arasında seçme, sıralama, puanlama yapılmaz. |
+| S2 "Görevler çeşitli [?] adımlara bölünür." "Kural dizilimi tanımlanır [Neden-sonuç]." | İş beş adımdır: komut ⇒ data ⇒ eşleme ⇒ kurma ⇒ birleştirme. Her adımın sonucu sonrakinin nedenidir; dizi `ulak adımları` satırında yazılır. |
+| S2 "Sıralı mantıkla yapılır." "Ana işlemde (toparlama) ⇒ Birleştirilir." | Tümceler hafızadaki sırayla (önce data, sonra arşiv), arka arkaya birleştirilir. |
+| S7 "… geri yansıtılır. Yansıtma işlemi [?] ve kullanıcının ihtiyacı olan dönütle ve işin yapılması ile yapılır." | Cevapla birlikte dönüt verilir: kaç tümce konuyu taşıyor, kaçı kuruldu, net ne oldu. |
+| S3 "Öncelik yoktur." | Tümceler arasında seçme, puanlama yapılmaz. |
 | S1 "Sıklık yasak X." | Sıklık ve tahmin kullanılmaz. |
 
-Dosyada olmayan sınır eklenmedi: söz sayısı sınırı yok, arşivden okuma yok.
+Dosyada olmayan sınır eklenmedi: söz sayısı sınırı yok. Model komutu tanıyıp yöntemini bulduysa (bildiği iş) cevap
+modelin yolundan gelir; Ulak hafızadan üretmez.
 
 ## Model sonuç verdiğinde
 
@@ -42,15 +51,19 @@ olduğu gibi verir (**çıktı**). Kuramadığı cevabı yazmaz.
 
 ## Okuma (Claude'un; dosyada açık yazmıyor, onay bekler)
 
-- "Konuyu taşımak": konu sözlerinin her birinin kökü tümcede geçer.
+- "Konuyu taşımak": konu sözlerinin kökleri tümcede komuttaki sırayla geçer (arada başka söz olabilir).
 - Eylem: bütün ayrışımları eylem olan söz (`anlat`).
-- Kurulamayan tümce (bir sözü iki yazılış veren ya da ayrılamayan) yazılmaz; sayısı Ulak'ın satırında bildirilir.
-- Sözlerin arasındaki imler (virgül, tırnak) ve kaynaktaki büyük harf, data aktarılırken olduğu gibi kalır.
+- "Neden-sonuç" Sayfa 2'de görevin adımları için yazılmıştır; Ulak onu kendi adım dizisi olarak uygular. Tümcelerin
+  içeriği arasında (Kant şunu dedi, bu yüzden şu oldu) neden-sonuç bağı kurmaz.
+- Kurulamayan tümce (bir sözü iki yazılış veren ya da ayrılamayan) yazılmaz; sayısı dönütte bildirilir.
+- Sözlerin arasındaki imler ve kaynaktaki büyük harf, data aktarılırken olduğu gibi kalır. Rakamdan sonraki nokta
+  ("18. yüzyıl") tümce bitirmez.
+- Net kaynağı olarak Türkçe Vikipedi'yi ben seçtim (ham sayfa adresi buradan erişilebiliyor; içerik CC BY-SA).
+  Sayfa yönlendirmeyse hedefi bir kez izlenir; anlam ayrımı sayfasından seçim yapılmaz.
 
 ## Dosyada olup kurulmayan
 
 - S4 "Nedensellik mimarisi ile ya da olağan senaryo kalıpları bulunur." ve "Tasarı üzerinde işlem yapılarak üretim
-  yapılır.": tanımları dosyada yok; kurulmadı. Ulak tümceler arasında neden-sonuç bağı kurmaz.
-- S4 "[AI SDK] ⇒ Data = Anlık netten çekilir.": data elle verilir; arayüz netten çekmez.
+  yapılır.": içerik için nedensellik ve senaryo kalıbı kurulmadı.
 - S4 "Kişi (kullanıcı) öz tanıtması [?] tutulur.", "Görsel + Metin + Ses": yalnız metin; öz tanıtma tutulmaz.
 - Bölüm 2'deki dokuz eşikli denetim katmanı: usta "sonraya bırakacaz" demiştir; dokunulmadı.

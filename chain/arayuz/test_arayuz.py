@@ -126,6 +126,49 @@ class Gosterim(unittest.TestCase):
         g = kopru.goster(kopru.yuvalar("Kant'ı anlat"))
         self.assertEqual((g["tumce"], g["ulak"]), (None, "bilmiyorum (konu-hafizada-yok)"))   # arşivde Kant yok
 
+    def test_ulak_sira_anlami_belirler(self):               # dosya S7: "Sembol₁ + Sembol₂ = Anlam₁ / Sembol₂ + Sembol₁ = Anlam₂"
+        kaynak = "Etik Kant için ödevdir. Kant etiği ödeve dayanır."
+        g = kopru.goster(kopru.yuvalar("Kant etiğini anlat", data={"kaynak": kaynak}))
+        self.assertEqual(g["tumce"], "Kant etiği ödeve dayanır.")       # ters sırada geçen tümce alınmaz
+
+    def test_ulak_adimlari_neden_sonuc_dizisidir(self):     # dosya S2: "Kural dizilimi tanımlanır [Neden-sonuç]."
+        s = satirlar("Kant'ı anlat", data={"kaynak": "Kant bir filozoftur. Kant 18. yüzyılda yaşadı."})
+        self.assertEqual(s[6], "ulak: metin: Kant bir filozoftur. Kant 18. yüzyılda yaşadı. "
+                               "(hafıza: 2 tümce konuyu taşıyor, 2 kuruldu)")      # "18." tümce bitirmez
+        self.assertEqual(s[7], "ulak adımları: komut (iş: anlat; konu: kant) ⇒ data (1783 tümce hafızada) ⇒ "
+                               "eşleme (2 tümce konuyu taşıyor) ⇒ kurma (2 tümce parçalarından kuruldu) ⇒ "
+                               "birleştirme (1 metin)")
+
+    def test_ulak_datayi_netten_ceker(self):                # dosya S4: "Data = Anlık netten çekilir." (ağ taklit edilir)
+        from arayuz import net
+        asil, istenen = net.cek, []
+        net.cek = lambda baslik: istenen.append(baslik) or "Kant bir filozoftur. Ali kitabı okudu."
+        try:
+            g = kopru.goster(kopru.yuvalar("Kant'ı anlat", net=True))
+            self.assertEqual((istenen, g["tumce"]), (["Kant"], "Kant bir filozoftur."))
+            self.assertIn("(net: çekildi; hafıza: 1 tümce konuyu taşıyor, 1 kuruldu)", g["ulak"])
+            net.cek = lambda baslik: None
+            self.assertEqual(kopru.goster(kopru.yuvalar("Kant'ı anlat", net=True))["ulak"],
+                             "bilmiyorum (net: sayfa yok; konu-hafizada-yok)")
+
+            def erisilemez(baslik):
+                raise net.NetYok("429")
+            net.cek = erisilemez
+            self.assertEqual(kopru.goster(kopru.yuvalar("Kant'ı anlat", net=True))["ulak"],
+                             "bilmiyorum (net: erişilemedi; konu-hafizada-yok)")
+            net.cek = lambda baslik: istenen.append("data varken çağrıldı")
+            kopru.yuvalar("Kant'ı anlat", data={"kaynak": "Kant bir filozoftur."}, net=True)   # data verildiyse net sorulmaz
+            kopru.yuvalar("Kant'ı anlat")                                                      # net kapalıyken sorulmaz
+            self.assertEqual(istenen, ["Kant"])
+        finally:
+            net.cek = asil
+
+    def test_viki_yazimi_duz_yaziya_cevrilir(self):
+        from arayuz import net
+        self.assertEqual(net.duz("{{Kutu|a={{b}}}}\n== Baslik ==\n\'\'\'Kant\'\'\' bir [[filozof|filozoftur]].<ref>x</ref>\n"
+                                 "* [[Etik]] yazdı.\n[[Kategori:Filozoflar]]\n{| \n| hucre\n|}"),
+                         "Kant bir filozoftur.\nEtik yazdı.")
+
     def test_ulak_hafizadaki_arsivden_uretir(self):         # usta: "kural ekleme hafıza da arşivi baglasana"
         g = kopru.goster(kopru.yuvalar("Nezaketi anlat"))    # data yok; cevap arşivdeki eğitim tümcelerinden
         self.assertEqual(g["cevap_turu"], "metin")

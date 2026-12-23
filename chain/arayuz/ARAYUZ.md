@@ -211,3 +211,19 @@ ulak: metin: Kant bir filozoftur. Kantçı etik ödevi savunur. (data: 2 tümce 
 
 Söz kurma burada `tr-soz-kur` paketinin kodu süreç içinde çağrılarak yapılır (`egitim/kaynakca.py`); çalıştırıcıyı
 her söz için başlatmak uzun kaynakta dakikalar sürer. "kurulan" yuvası çalıştırıcıyı kullanmayı sürdürür.
+
+**Hafıza, net ve sıra** (usta: "kural ekleme hafıza da arşivi baglasana"; "şimdi s4 nete bagla."; "neti bitir sayfa
+7 yi düzelt"; "Bunu da düzelt").
+
+- Hafıza = o an verilen `kaynak` datası + arşivdeki eğitim tümceleri (`egitim/arsiv/kaynakca.json`: MEB, 1.781
+  tümce, 701'i kurulabiliyor). Yerelde `egitim/arsiv/yerel/kaynakca-web.json` varsa (felsefe ve mantık sayfaları;
+  depoya konmaz) o da hafızaya girer. Yeniden kurma: `python3 egitim/kaynakca.py meb` / `web <tumceler.jsonl>`.
+- Net: `python3 arayuz/kopru.py "Kant'ı anlat" --net` ya da `yuvalar(mesaj, net=True)`. Kapalıyken hiçbir istek
+  yapılmaz; sunucu yolu (`POST /v1/dil`) neti açmaz. Data verildiyse net sorulmaz. Kaynak Türkçe Vikipedi'nin ham
+  sayfasıdır; çekilen metin saklanmaz. Site istek sınırı (429) verirse söylediği süre kadar beklenip iki kez
+  yeniden denenir.
+- Sıra (S7): konu sözleri tümcede komuttaki sırayla geçmelidir.
+- Adımlar (S2): `ulak adımları` satırı beş adımı neden ⇒ sonuç dizisi olarak yazar.
+
+Denendi (23 Aralık 2026, net açık): "Kant'ı anlat" → Vikipedi sayfası çekildi, 66 tümce konuyu taşıyor, 21'i
+kuruldu; "Mantığı anlat" → 87 tümce, 31'i kuruldu. Olmayan başlıkta "bilmiyorum".

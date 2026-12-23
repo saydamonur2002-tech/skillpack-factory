@@ -176,9 +176,11 @@ def uret(sozler, data, ayar=None, net=False):
                                                                    ya da data yoksa "bilmiyorum"
       S1 "X (girdi) ⇒ { Parça 1, 2, ... x } → dağıtık kod → Çıktı" her tümce parçalarından yeniden kurulur
       S2 "Sıralı mantıkla yapılır." / "Ana işlemde (toparlama) ⇒ Birleştirilir."   datadaki sırayla, arka arkaya
+      S7 "Sembol₁ + Sembol₂ = Anlam₁ / Sembol₂ + Sembol₁ = Anlam₂"  konu sözleri tümcede komuttaki sırayla geçmelidir;
+                                                                   ters sırada geçen tümce başka anlamdır, alınmaz
       S3 "Öncelik yoktur."                                         tümceler arasında seçme ya da sıralama yapılmaz
     Dosyada olmayan hiçbir sınır ya da seçim eklenmez: söz sayısı sınırı yok, sıklık yok.
-    Okuma (Claude'un): "konuyu taşımak" = konu sözlerinin her birinin kökü tümcede geçer. Kurulamayan tümce
+    Okuma (Claude'un): "konuyu taşımak" = konu sözlerinin kökleri tümcede komuttaki sırayla geçer (arada söz olabilir). Kurulamayan tümce
     (bir sözü iki yazılış veren ya da ayrılamayan) yazılmaz; sayısı bildirilir.
     Dönüş: None (komutta konu yok ya da data verilmedi) | {"durum", "neden", "anlam", "bulunan", "kurulan", "yazilan", "konu"}."""
     eylem = lambda s: bool(s["aday_ayrisimlar"]) and all(a["tur"].split(":")[0] == "V" for a in s["aday_ayrisimlar"])
@@ -211,11 +213,32 @@ def uret(sozler, data, ayar=None, net=False):
     sonuc = {"durum": "bilmiyorum", "neden": None, "anlam": None, "bulunan": 0, "kurulan": 0, "yazilan": 0,
              "konu": [s["soz"] for s in konu], "net": net_durumu}
     kokler = [{kaynakca.kucuk(a["kok"]) for a in s["aday_ayrisimlar"]} for s in konu]
-    bulunan = [k for k in hafiza if all(kume & set(k["kokler"]) for kume in kokler)]
+    def sirayla(k):      # S7: sıra anlamı belirler; konu sözlerinin kökleri tümcede komuttaki sırayla geçmelidir
+        yer = 0
+        for kume in kokler:
+            while yer < len(k["dizi"]) and not kume & set(k["dizi"][yer]):
+                yer += 1
+            if yer == len(k["dizi"]):
+                return False
+            yer += 1
+        return True
+
+    bulunan = [k for k in hafiza if sirayla(k)]
     yazilan = []
     for k in bulunan:      # aynı tümce hafızada iki kez duruyorsa bir kez yazılır
         if k["kurulan"] and k["kurulan"] not in yazilan:
             yazilan.append(k["kurulan"])
+    # S2 "Görevler çeşitli adımlara bölünür. ⇒ Kural dizilimi tanımlanır [Neden-sonuç]. ⇒ Sıralı mantıkla yapılır.
+    #     ⇒ Ana işlemde (toparlama) ⇒ Birleştirilir."  Her adımın sonucu bir sonrakinin nedenidir (girdisidir).
+    # S1 "Temel parçada → sabit bağıntı" / "İlişki parçada": konunun temel parçası köktür, ilişkisi ekleridir.
+    sonuc["adimlar"] = [
+        {"adim": "komut", "sonuc": "iş: " + (", ".join(s["soz"] for s in sozler if eylem(s)) or "yok") + "; konu: " + ", ".join(
+            "/".join(sorted(kume)) + (" (" + ", ".join(s["ekler"]) + ")" if s.get("ekler") else "")
+            for s, kume in zip(konu, kokler))},
+        {"adim": "data", "sonuc": ("net: " + net_durumu + "; " if net_durumu else "") + str(len(hafiza)) + " tümce hafızada"},
+        {"adim": "eşleme", "sonuc": str(len(bulunan)) + " tümce konuyu taşıyor"},
+        {"adim": "kurma", "sonuc": str(len(yazilan)) + " tümce parçalarından kuruldu"},
+        {"adim": "birleştirme", "sonuc": "1 metin" if yazilan else "metin yok"}]
     sonuc.update(bulunan=len(bulunan), kurulan=len(yazilan), yazilan=len(yazilan),
                  neden=None if yazilan else ("kurulamadi" if bulunan else "konu-hafizada-yok"))
     if yazilan:
@@ -393,6 +416,9 @@ def goster(tur, ayar=None):
                     "; " + " | ".join(kurulan["bicimler"]) if kurulan["bicimler"] else "") + ")"
             metinler.append(y["ad"] + ": " + (deger if deger is not None else "bilmiyorum"))
         metinler.append("ulak: " + haber["satir"])      # Ulak bütün personalardan önce gelir
+        if tur.get("uretilen") and tur["uretilen"].get("adimlar"):      # kural dizilimi: neden ⇒ sonuç
+            metinler.append("ulak adımları: " + " ⇒ ".join(
+                a["adim"] + " (" + a["sonuc"] + ")" for a in tur["uretilen"]["adimlar"]))
         metinler.append("bilge: " + bilge(model))
         metinler.append("loki: " + loki(tur))
         metinler.append("erdem: " + erdem(tur))
