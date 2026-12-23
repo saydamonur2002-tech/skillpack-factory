@@ -296,3 +296,18 @@ konu ayrımı dört vektörden beslenmez.
 Uygulanan (Claude'un okuması): Wittgenstein tümcenin kavramlarını (kökler) verir; Weisgerber gramer bağlamını (her
 sözün türü ve ekleri); Heidegger nesneyi (dil kümesinin nesne hâli verdiği söz) ve özneyi (eylemin kişi eki); Ponty
 "bilmiyorum" der (öznel kavram ve öneri bilgisi dil kümesinde yok). Öteki tümceler kuralda durur, uygulanmaz.
+
+**Dört vektör cevaba bağlandı; vektör yönerge, seçim Ulak'ın** (usta: "dört vektörü cevaba bağla"; "Ekleme
+yapma=>hafıza zaten küme"; "vektorlerin yönerge olduguny seçimin eşlestirici arayüze<ulaga> ait oldıgunu unutma.").
+
+- Vektörler (`arayuz/dort.py`) yalnız okur ve bildirir; seçim işlevi taşımaz. Seçim `arayuz/kopru.py` içinde
+  Ulak'ındır: `ulak_is_ve_konu` (Q) ve `ulak_secer` (K).
+- Q: iş, Heidegger yönergesinin özne (kişi eki) verdiği eylemdir; konu, Wittgenstein yönergesinin öteki kavramları.
+- K: hafıza kaydına bir şey eklenmez. Kurulan her tümce o anda dil kümesiyle okunur, dört vektör o tümceye
+  uygulanır ve Ulak şu iki yönergeyle seçer: Heidegger (konu o tümcede nesne ya da özne olabilecek yalın ad mı) ve
+  Weisgerber (tümce durum bildiriyor mu: soru, emir, istek değil). Wittgenstein ve Ponty yönergeleriyle tümce
+  seçilemez (doğruluk ve öznel kavram bilgisi yok).
+- Dönüt, Ulak'ın kaç tümceyi hangi yönergeyle almadığını yazar.
+
+Denendi: "Kant'ı anlat" (yerel hafıza) 19 kurulan tümceden 6'sı seçildi; Heidegger yönergesiyle 13 tümce alınmadı
+("Kant'a göre …", "Kant'ın …"). Süre 16 saniye (her tümce o anda okunduğu için); "Mantığı anlat" 54 saniye.

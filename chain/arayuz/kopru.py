@@ -97,7 +97,7 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None, net=False):
     # varsayımları ustanın sözüyle kaldırıldı (arayuz/dort.py); sonuç vermezler, iş ve konu onlardan çıkmaz.
     dort_vektor = dort.vektorler(mesaj, sozler)
     uretilen = None
-    ayrim = is_ve_konu(sozler)
+    ayrim = ulak_is_ve_konu(dort_vektor, sozler)      # Q: vektörler yönerge verir, işi ve konuyu Ulak seçer
     if ayrim and not (model and model["durum"] == "gecti") and not model_durumu(model)["tanimladi"]:
         kaynak, net_durumu = (data or {}).get("kaynak", ""), None
         if net and not kaynak.strip():
@@ -205,12 +205,24 @@ def hafiza_bagla(girdi):
                                       for secenek in itertools.product(*[sorted(kume) for kume in kokler]))
 
     bulunan = [k for k in hafiza if sirayla(k)]
-    tumceler = []
+    kurulan = []
     for k in bulunan:      # aynı tümce hafızada iki kez duruyorsa bir kez yazılır
-        if k["kurulan"] and k["kurulan"] not in tumceler:
-            tumceler.append(k["kurulan"])
+        if k["kurulan"] and k["kurulan"] not in kurulan:
+            kurulan.append(k["kurulan"])
+    # Dört vektör cevaba bağlı (usta: "dört vektörü cevaba bağla"; "Ekleme yapma=>hafıza zaten küme"): hafıza
+    # kaydına bir şey eklenmez; kurulan her tümce o anda dil kümesiyle okunur ve dört vektörden geçirilir
+    # (vektörler yönergedir; seçimi Ulak yapar: ulak_secer). Konu kavramı konunun son sözüdür (tamlamada asıl söz: "Kant felsefesi").
+    konu_kavrami = "/".join(sorted(kokler[-1]))
+    tumceler, kalan = [], {"Heidegger": 0, "Weisgerber": 0}
+    for t in kurulan:
+        gecti, vektor = ulak_secer(dort.vektorler(t, _ayir(t)[0]), t, konu_kavrami)
+        if gecti:
+            tumceler.append(t)
+        else:
+            kalan[vektor] += 1
     return json.dumps({"konu": ["/".join(sorted(kume)) for kume in kokler], "hafiza": len(hafiza),
-                       "bulunan": len(bulunan), "tumceler": tumceler}, ensure_ascii=False)
+                       "bulunan": len(bulunan), "kurulan": len(kurulan), "kalan": kalan, "tumceler": tumceler},
+                      ensure_ascii=False)
 
 
 def tumce_butunle(girdi):
@@ -225,17 +237,39 @@ def tumce_butunle(girdi):
 YEREL_ARACLAR = {"hafiza-bagla": hafiza_bagla, "tumce-butunle": tumce_butunle}
 
 
-def is_ve_konu(sozler):
-    """S2 "Soru ⇒ Gramer.": komutun eylemi iştir, öteki sözleri konudur (Claude'un okuması; dört vektörün kuralı
-    değildir). Eylem: bütün ayrışımları eylem olan ve kökü belli söz. Dönüş ([iş kökü], [konu sözü]) | None; konu
-    yoksa, iş yoksa ya da ayrılamayan söz varsa None."""
-    eylem = lambda s: bool(s["aday_ayrisimlar"]) and all(a["tur"].split(":")[0] == "V" for a in s["aday_ayrisimlar"])
-    isler = [s for s in sozler if eylem(s)]
-    konu = [s for s in sozler if not eylem(s)]
-    if not isler or not konu or not all(s["aday_ayrisimlar"] for s in konu) or not all(
-            len({a["kok"] for a in s["aday_ayrisimlar"]}) == 1 for s in isler):
+def ulak_is_ve_konu(v, sozler):
+    """Ulak'ın seçimi, Q (seçim eşleştirici arayüzündür; vektörler yönergedir): iş ve konu dört vektörün yönergesinden. İş: Heidegger'in özne (kişi eki) verdiği eylem; konu:
+    Wittgenstein'ın öteki kavramları ("Kavram sadece istenen seyi yansıtır"). Dil kümesinin tanımadığı söz varsa,
+    iş ya da konu yoksa, işin kökü belli değilse None. Dönüş ([iş kökü], [konu sözü]) | None."""
+    if not sozler or not all(s["aday_ayrisimlar"] for s in sozler) or v["nesne"]["durum"] != "kesin":
         return None
-    return [s["aday_ayrisimlar"][0]["kok"] for s in isler], [s["soz"] for s in konu]
+    is_sozleri = [o["sozcuk"] for o in v["nesne"]["ozne"]]
+    kokler = [sorted({a["kok"] for a in s["aday_ayrisimlar"]}) for s in sozler if s["soz"] in is_sozleri]
+    konu = [s["soz"] for s in sozler if s["soz"] not in is_sozleri]
+    if not kokler or not konu or not all(len(k) == 1 for k in kokler):
+        return None
+    return [k[0] for k in kokler], konu
+
+
+def ulak_secer(v, tumce, konu_kavrami):
+    """Ulak'ın seçimi, K: hafızadan gelen bir tümceyi Ulak alır mı. v o tümcenin dört vektörüdür (yönerge); kararı
+    Ulak verir. Dönüş (aldı mı, hangi vektörün yönergesiyle almadı | None).
+      Heidegger   "Tümcenşn hitap ettigi nesneyi bilirler." "Özne-nesne ilişkisini belirtir": konu o tümcede nesne
+                  (belirtme hâli) ya da özne olabilecek yalın ad olmalıdır; başka hâlde geçiyorsa (Kant'a göre,
+                  Kant'ın görüşü) tümce konuya hitap etmez.
+      Weisgerber  "Nesnel bir durum bildirme en tutarlı olandır.": tümce durum bildirmelidir; soru (soru imi ya da
+                  soru eki), emir ya da istek kipinde bir sözü olan tümce durum bildirmez.
+      Wittgenstein ve Ponty'nin kuralları tümce elemek için uygulanamaz (doğruluk ve öznel kavram bilgisi yok)."""
+    h = v["nesne"]
+    if h["durum"] != "kesin" or konu_kavrami not in [x["kavram"] for x in h["nesne"] + h["yalin"]]:
+        return False, "Heidegger"
+    if tumce.rstrip().rstrip("\"'”’»)]").endswith("?"):
+        return False, "Weisgerber"
+    for b in v["anlam"]["baglam"]:
+        ekler = [g.split() for g in b["gramer"]]
+        if all(g[0].split(":")[0] == "Q" or "imp" in g or "opt" in g for g in ekler):
+            return False, "Weisgerber"
+    return True, None
 
 
 def net_cek(sozler):
@@ -275,14 +309,18 @@ def ulak(tur):
         bag = iz.get("arac:hafiza-bagla", {})
         b = json.loads(bag["deger"]) if bag.get("durum") == "tamam" else None
         donut = ("net: " + u["net"] + "; " if u["net"] else "") + (
-            "hafıza: " + str(b["bulunan"]) + " tümce konuyu taşıyor, " + str(len(b["tumceler"])) + " kuruldu" if b else
+            "hafıza: " + str(b["bulunan"]) + " tümce konuyu taşıyor, " + str(b["kurulan"]) + " kuruldu, " + str(
+                len(b["tumceler"])) + " tümceyi Ulak seçti" if b else
             str(model["neden"]))
         if model["durum"] == "gecti":
             return {"tur": "metin", "cevap": model["metin"], "satir": "metin: " + model["metin"] + " (" + donut + ")"}
-        neden = (("kurulamadi" if b["bulunan"] else "konu-hafizada-yok") if b else str(model["neden"]))
+        neden = (("ulak-secmedi" if b["kurulan"] else "kurulamadi" if b["bulunan"] else "konu-hafizada-yok")
+                 if b else str(model["neden"]))
         return {"tur": None, "cevap": None, "satir": "bilmiyorum (" + ("net: " + u["net"] + "; " if u["net"] else "") +
                 neden + (": " + str(b["bulunan"]) + " tümce konuyu taşıyor, hiçbiri kurulamadı"
-                         if neden == "kurulamadi" else "") + ")"}
+                         if neden == "kurulamadi" else ": " + str(b["kurulan"]) + " tümce kuruldu; Ulak Heidegger yönergesiyle " + str(
+                             b["kalan"]["Heidegger"]) + ", Weisgerber yönergesiyle " + str(b["kalan"]["Weisgerber"]) + " tümceyi almadı"
+                         if neden == "ulak-secmedi" else "") + ")"}
     if not model or model["durum"] != "gecti" or not model["metin"]:
         neden = model["neden"] if model and model["neden"] else None
         return {"tur": None, "cevap": None, "satir": "bilmiyorum" + (" (" + neden + ")" if neden else "")}
@@ -434,7 +472,8 @@ def goster(tur, ayar=None):
             metinler.append("ulak adımları: Q ne istiyor (iş: " + ", ".join(u["is"]) + "; konu: " + (
                 " + ".join(b["konu"]) if b else ", ".join(u["konu"])) + ") ⇒ K ne yapmalıyım (RAR + Q: " + (
                 "net " + u["net"] + "; " if u["net"] else "") + (str(b["hafiza"]) + " tümce hafızada, " + str(
-                    b["bulunan"]) + " tümceye konu bağlanıyor, " + str(len(b["tumceler"])) + " tümce parçalarından kuruldu"
+                    b["bulunan"]) + " tümceye konu bağlanıyor, " + str(b["kurulan"]) + " tümce parçalarından kuruldu; Ulak Heidegger yönergesiyle " + str(
+                    b["kalan"]["Heidegger"]) + ", Weisgerber yönergesiyle " + str(b["kalan"]["Weisgerber"]) + " tümceyi almadı"
                     if b else "araç çalışmadı") + ") ⇒ V nasıl sıralanacak (Q + K = çıktı: " + (
                 "bütün 1 (" + str(len(b["tumceler"])) + " parça, hafızadaki sırayla); sınama geçti"
                 if model["durum"] == "gecti" else "çıktı yok") + ")")

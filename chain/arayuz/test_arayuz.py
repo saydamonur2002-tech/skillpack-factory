@@ -41,6 +41,22 @@ class Gosterim(unittest.TestCase):
         self.assertEqual(kopru.yuvalar("xyzq wvvq")["dort"]["oyun"]["neden"], "kavram-yok")
         self.assertEqual(sorted(n for n in dir(kopru.dort) if not n.startswith("_")), ["YUVALAR", "vektorler", "yazi"])
 
+    def test_vektor_yonerge_secim_ulakin(self):      # usta: "vektorlerin yönerge olduguny seçimin … <ulaga> ait"
+        kaynak = ("Kant bir filozoftur. Kant'a göre bilgi deneyden doğar. Öğrenciler Kant'ı okur. "
+                  "Kant'ın görüşü ünlüdür. Kant kimdir? Kant'ı anlat.")
+        tur = kopru.yuvalar("Kant'ı anlat", data={"kaynak": kaynak})
+        self.assertEqual(kopru.ulak_is_ve_konu(tur["dort"], tur["sozler"]), (["anlat"], ["Kant'ı"]))   # Q: Ulak seçer
+        g = kopru.goster(tur)
+        self.assertEqual(g["tumce"], "Kant bir filozoftur. Öğrenciler Kant'ı okur.")     # özne, nesne; durum bildirir
+        self.assertIn("6 kuruldu, 2 tümceyi Ulak seçti", g["ulak"])
+        self.assertIn("Ulak Heidegger yönergesiyle 2, Weisgerber yönergesiyle 2 tümceyi almadı",
+                      [s for s in g["satirlar"] if s.startswith("ulak adım")][0])
+        tur = kopru.yuvalar("Kant'ı anlat", data={"kaynak": "Kant'a göre bilgi deneyden doğar."})
+        self.assertEqual(kopru.goster(tur)["ulak"], "bilmiyorum (ulak-secmedi: 1 tümce kuruldu; Ulak Heidegger "
+                                                    "yönergesiyle 1, Weisgerber yönergesiyle 0 tümceyi almadı)")
+        # vektör dosyası seçim işlevi taşımaz
+        self.assertEqual(sorted(n for n in dir(kopru.dort) if not n.startswith("_")), ["YUVALAR", "vektorler", "yazi"])
+
     def test_ilk_satir_iletidir_dort_yuva_ve_bilge_sirayla(self):
         s = satirlar("Konuşmasında sınıflandırma yapabilme")
         self.assertEqual(s[0], "Konuşmasında sınıflandırma yapabilme")
@@ -143,10 +159,11 @@ class Gosterim(unittest.TestCase):
 
     def test_ulak_datadan_tumce_uretir(self):               # dosya S4: "Data ⇒ Anlık çekilir ⇒ Hafızada kullanılır."
         g = kopru.goster(kopru.yuvalar("Kant'ı anlat", data={"kaynak": self.KAYNAK}))
-        self.assertEqual(g["tumce"], "Kant bir filozoftur. Kant'a göre bilgi, akıl ile deneyin birliğinden doğar. "
-                                     "Kantçı etik ödevi savunur. Kant açıklar.")   # sırayla; konu dışı tümce yok
+        # sırayla; konu dışı tümce yok. Ulak, Heidegger yönergesiyle Kant'ın özne ya da nesne olmadığı iki tümceyi
+        # almaz ("Kant'a göre …", "Kantçı etik …").
+        self.assertEqual(g["tumce"], "Kant bir filozoftur. Kant açıklar.")
         self.assertEqual(g["cevap_turu"], "metin")
-        self.assertTrue(g["ulak"].endswith("(hafıza: 4 tümce konuyu taşıyor, 4 kuruldu)"))
+        self.assertTrue(g["ulak"].endswith("(hafıza: 4 tümce konuyu taşıyor, 4 kuruldu, 2 tümceyi Ulak seçti)"))
 
     def test_ulak_konu_disi_datada_is_yapmaz(self):         # dosya S4: "Bilmiyorum = Konu hakkında olmayan datada…"
         g = kopru.goster(kopru.yuvalar("Kant'ı anlat", data={"kaynak": "Ali kitabı okudu. Çocuklar bahçede oynuyor."}))
@@ -162,9 +179,10 @@ class Gosterim(unittest.TestCase):
     def test_ulak_adimlari_q_k_v(self):     # dosya S8: Q ⇒ K (RAR + Q) ⇒ V (Q + K = Çıktı); S2 "[Neden-sonuç]"
         s = satirlar("Kant'ı anlat", data={"kaynak": "Kant bir filozoftur. Kant 18. yüzyılda yaşadı."})
         self.assertEqual(s[6], "ulak: metin: Kant bir filozoftur. Kant 18. yüzyılda yaşadı. "
-                               "(hafıza: 2 tümce konuyu taşıyor, 2 kuruldu)")      # "18." tümce bitirmez
+                               "(hafıza: 2 tümce konuyu taşıyor, 2 kuruldu, 2 tümceyi Ulak seçti)")      # "18." tümce bitirmez
         self.assertEqual(s[7], "ulak adımları: Q ne istiyor (iş: anlat; konu: kant) ⇒ K ne yapmalıyım (RAR + Q: "
-                               "1783 tümce hafızada, 2 tümceye konu bağlanıyor, 2 tümce parçalarından kuruldu) ⇒ "
+                               "1783 tümce hafızada, 2 tümceye konu bağlanıyor, 2 tümce parçalarından kuruldu; Ulak Heidegger "
+                               "yönergesiyle 0, Weisgerber yönergesiyle 0 tümceyi almadı) ⇒ "
                                "V nasıl sıralanacak (Q + K = çıktı: bütün 1 (2 parça, hafızadaki sırayla); sınama geçti)")
 
     def test_ulak_datayi_netten_ceker(self):                # dosya S4: "Data = Anlık netten çekilir." (ağ taklit edilir)
@@ -174,7 +192,7 @@ class Gosterim(unittest.TestCase):
         try:
             g = kopru.goster(kopru.yuvalar("Kant'ı anlat", net=True))
             self.assertEqual((istenen, g["tumce"]), (["Kant"], "Kant bir filozoftur."))
-            self.assertIn("(net: çekildi; hafıza: 1 tümce konuyu taşıyor, 1 kuruldu)", g["ulak"])
+            self.assertIn("(net: çekildi; hafıza: 1 tümce konuyu taşıyor, 1 kuruldu, 1 tümceyi Ulak seçti)", g["ulak"])
             net.cek = lambda baslik: None
             self.assertEqual(kopru.goster(kopru.yuvalar("Kant'ı anlat", net=True))["ulak"],
                              "bilmiyorum (net: sayfa yok; konu-hafizada-yok)")

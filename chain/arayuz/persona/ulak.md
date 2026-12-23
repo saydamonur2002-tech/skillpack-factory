@@ -38,7 +38,7 @@ yi düzelt"; Sayfa 2 ve Sayfa 1 için "Bunu da düzelt".
 | S2 "Görevler çeşitli [?] adımlara bölünür." "Kural dizilimi tanımlanır [Neden-sonuç]." | İş beş adımdır: komut ⇒ data ⇒ eşleme ⇒ kurma ⇒ birleştirme. Her adımın sonucu sonrakinin nedenidir; dizi `ulak adımları` satırında yazılır. |
 | S2 "Sıralı mantıkla yapılır." "Ana işlemde (toparlama) ⇒ Birleştirilir." | Tümceler hafızadaki sırayla (önce data, sonra arşiv), arka arkaya birleştirilir. |
 | S7 "… geri yansıtılır. Yansıtma işlemi [?] ve kullanıcının ihtiyacı olan dönütle ve işin yapılması ile yapılır." | Cevapla birlikte dönüt verilir: kaç tümce konuyu taşıyor, kaçı kuruldu, net ne oldu. |
-| S8 "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri" | Dört vektörün kurallarını usta yazdı (23 Aralık 2026; `arayuz/dort.py`, harfi harfine); sonuçları gösterilir. Q (iş ve konu) dilbilgisinden çıkar: eylem iştir, öteki sözler konudur. |
+| S8 "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri"; S7 "Tek iş = Vektör = Yönerge" | Dört vektör yönergedir: okur ve bildirir, seçmez. Seçim eşleştirici arayüzün, yani Ulak'ındır: işi ve konuyu vektörlerin yönergesinden Ulak seçer; hafızadan gelen her tümceyi dört vektöre okutur ve Heidegger ile Weisgerber yönergesine göre alır ya da almaz. |
 | S8 "K ⇒ Ne yapmalıyım? ⇒ Leibniz + Q" (usta: "Liebnex=RAR oldu") | K = RAR + Q: konunun kökleri tümcenin kök dizisine `rar-baglanir` ile bağlanır mı; bağlanan tümceler kurulur. |
 | S8 "V ⇒ Nasıl sıralanacak? ⇒ Q + K = Çıktı" | V: kurulan tümceler hafızadaki sırayla `rar-butunle` ile bütünlenir; çıktı o bütündür. `ulak adımları` satırı Q ⇒ K ⇒ V diye yazılır. |
 | S3 "Öncelik yoktur." | Tümceler arasında seçme, puanlama yapılmaz. |

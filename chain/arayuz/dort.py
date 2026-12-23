@@ -5,6 +5,10 @@ faxlası deil." / "Tamam kuralı ben yazacam bekle" — ardından aşağıdaki t
 alanları o tümcelerdir, harfi harfine (yazım düzeltilmedi). Önceki 19 Aralık tümceleri ve onlardan çıkarılan her şey
 kaldırıldı. Ustanın dosyası S8: "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri"; S6: "Her parça kendi işini yapar."
 
+Vektör YÖNERGEDİR: okur ve bildirir; seçmez, elemez, karar vermez (usta: "vektorlerin yönerge olduguny seçimin
+eşlestirici arayüze<ulaga> ait oldıgunu unutma."; dosya S7 "Tek iş = Vektör = Yönerge"). Seçim eşleştirici arayüzün,
+yani Ulak'ındır (arayuz/kopru.py ulak_is_ve_konu, ulak_secer).
+
 Vektör yalnız tümcede açıkça yazanı uygular; tablo, liste, eşik, adlandırma eklenmez. Bilgi yalnız bu dalın dil
 kümesinden gelir: her sözün kökü, türü ve ekleri (arayüzün söz kayıtları; en az ekli aday ayrışımlar). Adaylar
 arasında seçim yapılmaz. Tümcenin gerektirdiği bilgi dil kümesinde yoksa vektör "bilmiyorum" der.
@@ -65,15 +69,19 @@ def vektorler(mesaj, sozler):
                 g.append(yazi)
         return g
 
-    nesneler = [s["soz"] for s in bilinen if any("acc" in a["ekler"] for a in s["aday_ayrisimlar"])]
+    nesneler = [{"sozcuk": s["soz"], "kavram": kavram(s)} for s in bilinen
+                if any("acc" in a["ekler"] for a in s["aday_ayrisimlar"])]
+    # özne olabilecek söz: dil kümesinin yalın (eksiz) ad ya da zamir olarak da okuduğu söz
+    yalinlar = [{"sozcuk": s["soz"], "kavram": kavram(s)} for s in bilinen
+                if any(a["tur"].split(":")[0] in ("N", "Prn") and not a["ekler"] for a in s["aday_ayrisimlar"])]
     ozneler = []      # eylemin kişi eki: bütün adaylar eylemse ve aynı kişiyi veriyorsa
     for s in bilinen:
         kisiler = {next((e for e in a["ekler"] if e in _KISI), None) if a["tur"].split(":")[0] == "V" else None
                    for a in s["aday_ayrisimlar"]}
         if len(kisiler) == 1 and None not in kisiler:
             ozneler.append({"sozcuk": s["soz"], "kisi": kisiler.pop()})
-    nesne = {"durum": "kesin", "kural": _KURAL["nesne"], "nesne": nesneler, "ozne": ozneler} if nesneler or ozneler \
-        else _bilmiyorum("nesne", "nesne-yok")
+    nesne = {"durum": "kesin", "kural": _KURAL["nesne"], "nesne": nesneler, "ozne": ozneler, "yalin": yalinlar} \
+        if nesneler or ozneler or yalinlar else _bilmiyorum("nesne", "nesne-yok")
     return {"oyun": {"durum": "kesin", "kural": _KURAL["oyun"], "kavramlar": [kavram(s) for s in bilinen]},
             "anlam": {"durum": "kesin", "kural": _KURAL["anlam"],
                       "baglam": [{"sozcuk": s["soz"], "gramer": gramer(s)} for s in bilinen]},
@@ -89,5 +97,7 @@ def yazi(ad, r):
         return "kavramlar: " + " + ".join(r["kavramlar"])
     if ad == "anlam":
         return "gramer bağlamı: " + " + ".join("[" + " | ".join(b["gramer"]) + "]" for b in r["baglam"])
-    return "; ".join((["nesne: " + ", ".join(r["nesne"])] if r["nesne"] else []) +
-                     (["özne: " + ", ".join(o["kisi"] + " (" + o["sozcuk"] + ")" for o in r["ozne"])] if r["ozne"] else []))
+    return "; ".join((["nesne: " + ", ".join(n["sozcuk"] for n in r["nesne"])] if r["nesne"] else []) +
+                     (["özne: " + ", ".join(o["kisi"] + " (" + o["sozcuk"] + ")" for o in r["ozne"])] if r["ozne"] else []) +
+                     (["yalın: " + ", ".join(y["sozcuk"] for y in r["yalin"])] if r["yalin"] else [])) or "bilmiyorum (nesne-yok)"
+
