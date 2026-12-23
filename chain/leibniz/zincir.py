@@ -88,3 +88,12 @@ def baglanan(kalip, soz):
     k = beceri("leibniz-karsilar").perform
     return [o for o in ogeler["ogeler"]
             if k({"istenen": istenen, "saglanan": {"sira": o["sira"], "sayi": o["sayi"]}})["karsilar"]]
+
+
+def kararli(kok):
+    """Kök -> kararlı kök ve kitaptaki okuması: {"durum", "deginge", "kokses", "kararli_kok", "kalan", "okuma"} ya da
+    bilmiyorum. okuma: kokses-okuma'nın sonucu (kitabın sözleri; yazarın yorumu, doğrulanmış kural değil)."""
+    a = beceri("kokses-ayir").perform({"kok": kok})
+    if a["durum"] != "tamam":
+        return a
+    return dict(a, okuma=beceri("kokses-okuma").perform({"deginge": a["deginge"], "kokses": a["kokses"]}))

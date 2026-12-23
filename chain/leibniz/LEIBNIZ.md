@@ -27,6 +27,8 @@ sırası sağlananın içinde korunuyorsa bağlanır." O dosyadan kod ya da say�
 | `beceriler/leibniz-sayi` | özellik dizisinden Leibniz sayısını (asalların çarpımı) verir |
 | `beceriler/leibniz-karsilar` | istenen sağlanana bağlanır mı: tam bölme VE sıra |
 | `beceriler/kokses-ayir` | kökü değinge + köksese ayırır, kararlı kökünü verir (`kaynak/kokses.md`) |
+| `beceriler/kokses-okuma` | değinge ve köksesin Kökses Teorisi kitabındaki okumasını verir (kitabın sözü, sayfası) |
+| `beceriler/ses-turu` | ünlünün kitaptaki türünü verir: sabit ya da uyumlu |
 | `zincir.py` | üçünü sırayla çağırır; asal tablosunu veriden kurar; karar vermez |
 | `kur.py` | (üretimde) GitHub kaynağından `veri/` dosyalarını üretir |
 | `olc.py` | ayırıcıyı kaynağın kendi test dosyalarıyla ölçer |

@@ -35,10 +35,33 @@ ayrımı sayılmaz. Yapıya uymayan kök için (`su`, `o`, `ve`, `tren`, `Kur’
 
 Kitabın yukarıdaki 23 biçimi testte beklenen olarak kullanıldı (`test_leibniz.py`, `Kokses` sınıfı).
 
-## Bu beceri neyi yapmaz (benim sınırlarım; kitap bunları söylemiyor)
+## Kitabın okumaları (usta: "Almadıklarını da al")
 
-- **Anlam vermez.** Kitap köksese ve değingeye anlam yükler (b' izafiyeti, "ıs" çekimi, sabit ve uyumlu sesler).
-  Bunlar yazarın yorumudur ve sınanabilir bir kural olarak yazılmamıştır; mimariye alınmadı.
+Kitabın değingelere, kökseslere ve seslere verdiği okumalar veri olarak alındı: `veri/kokses-okuma.json`. Her kayıt
+kitabın kendi sözü ve sayfa numarasıdır; söz değiştirilmedi, birleştirilip yeni anlam kurulmadı.
+
+| Alınan | Kayıt |
+| --- | --- |
+| Değinge okuması | 9: b' (s. 26), y' (26), k' (28), g' (28), s' (29), n' (29), ş' (30), ç' (30), c' (30) |
+| Değinge olmayan | r: "r' değinge olarak bulunmaz, istisnası yoktur." (s. 29) |
+| Kökses okuması | 8: -en (s. 19), -ıs (23), -ek (25), -an (29), -er (29), -eş (30), -uç (30), -oğ (48) |
+| Adı geçen, okuması yazılmayan kökses | -ap, -at, -eğ, -in |
+| Ses türü | sabit: a, e (s. 112); uyumlu: ı, i, u, ü (s. 113); o ve ö iki kümenin de dışında |
+
+Beceriler: `kokses-okuma` (değinge ve köksesin kitaptaki okuması), `ses-turu` (ünlü sabit mi uyumlu mu).
+Kitabın okuma yazmadığı her şey için sonuç "bilmiyorum"dur: t', d', m', p' gibi değingeler ve yukarıdaki sekiz
+dışındaki bütün köksesler.
+
+Eğitim verisindeki 380 kararlı kökte kapsam: 21'inde hem değinge hem kökses okuması var (`ben`, `sen`, `yer`,
+`yan`, `kan`, `san`, `yen`, `kıs`, `bek`, `yoğ` …); 158'inde yalnız değinge; 19'unda yalnız kökses; 182'sinde hiçbiri.
+
+Bu okumalar yazarın yorumudur. Beceri onları aktarır; doğru olduklarını göstermez ve hiçbir kararda kullanılmaz.
+
+**Kitabın metni yine alınmadı.** Künye, tanıtım ve kaynak gösterme dışında çoğaltmayı yasaklıyor; 130 sayfayı
+depoya koymak çoğaltmadır. Alıntılar kaynak gösterme sınırında tutuldu.
+
+## Bu beceriler neyi yapmaz (benim sınırlarım; kitap bunları söylemiyor)
+
 - **Türkçe kökenli olanı ayırmaz.** Kitap kararlı kökü Türkçenin yapısı sayar; beceri kuralı her köke aynı
   uygular. `kitap` → `kit`, `mükemmel` → `mük`, `algoritma` → `al` çıkar. Hangi kökün kararlı kök taşıdığını
   söyleyen bir liste kitapta yok.

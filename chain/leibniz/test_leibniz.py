@@ -188,5 +188,36 @@ class Kokses(unittest.TestCase):
             self.assertEqual((a["durum"], a["kararli_kok"]), ("tek", "ol"), soz)
 
 
+class Okuma(unittest.TestCase):
+    """Beklenenler kitabın sayfalarından (leibniz/veri/kokses-okuma.json ile aynı kaynak, elle yazıldı)."""
+
+    def test_kitabin_okudugu_deginge_ve_kokses(self):
+        r = B("kokses-okuma")({"deginge": "b", "kokses": "en"})
+        self.assertEqual((r["deginge"]["durum"], r["deginge"]["sayfa"], r["kokses"]["durum"], r["kokses"]["sayfa"]),
+                         ("tamam", 26, "tamam", 19))
+        self.assertIn("özneyi getirip yerleştirecektir", r["kokses"]["soz"])
+
+    def test_kitabin_okumadigi_icin_bilmiyorum(self):
+        r = B("kokses-okuma")({"deginge": "t", "kokses": "ap"})     # t' ve "-ap" için kitapta okuma yok
+        self.assertEqual(r, {"deginge": {"durum": "bilmiyorum"}, "kokses": {"durum": "bilmiyorum"}})
+        self.assertEqual(B("kokses-okuma")({"deginge": "", "kokses": "ol"})["deginge"], {"durum": "yok"})
+
+    def test_r_deginge_degildir(self):
+        r = B("kokses-okuma")({"deginge": "r", "kokses": "en"})["deginge"]
+        self.assertEqual((r["durum"], r["sayfa"]), ("deginge-degil", 29))
+
+    def test_sabit_ve_uyumlu_sesler(self):
+        tur = lambda s: B("ses-turu")({"ses": s}).get("tur")
+        self.assertEqual([tur(s) for s in "aeıiuü"], ["sabit", "sabit", "uyumlu", "uyumlu", "uyumlu", "uyumlu"])
+        for s in "oökâ":
+            self.assertEqual(B("ses-turu")({"ses": s}), {"durum": "bilmiyorum"}, s)
+
+    def test_zincir(self):
+        r = zincir.kararli("kapı")
+        self.assertEqual((r["kararli_kok"], r["okuma"]["deginge"]["sayfa"], r["okuma"]["kokses"]["durum"]),
+                         ("kap", 28, "bilmiyorum"))
+        self.assertEqual(zincir.kararli("su")["durum"], "bilmiyorum")
+
+
 if __name__ == "__main__":
     unittest.main()
