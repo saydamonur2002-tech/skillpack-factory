@@ -33,6 +33,7 @@ from leibniz import zincir as kok_zinciri     # noqa: E402
 from mlm import zincir as model_zinciri       # noqa: E402
 from rar import zincir as soz_zinciri         # noqa: E402
 
+DORT_SATIR = True      # dört vektörün satırları yazılsın mı (hesap her zaman yapılır)
 AYAR = BURASI / "ayar.json"
 _BELLEK = {}
 ARSIV = BURASI.parent / "egitim" / "arsiv" / "arsiv.json"   # eğitim adımlarından kurulan arşiv (egitim/arsivle.py)
@@ -92,8 +93,14 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None, net=False):
     # S2 "Soru ⇒ Gramer. Cevap şekli ⇒ Data aktarılır.": model komutun bütününü bir anlama bağlayamadıysa komut
     # işe (eylem) ve konuya ayrılır; iş modele komut olarak, konu ve kaynak data olarak verilir. Kaynak o an
     # verilen datadır; verilmediyse ve net açıksa netten çekilir (S4); o da yoksa boştur (hafızada arşiv kalır).
+    # S8 "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri": ustanın filozof adlarıyla tanımladığı dört beceri iletiyi okur; sözcük
+    # bilgisi bu dalın dil kümesindendir. İş ve konu bu vektörlerden çıkar (Wittgenstein: işlev; Heidegger: nesne).
+    dort_vektor = dort.dil_kumesi_vektorleri(mesaj, sozler)
     uretilen = None
-    ayrim = is_ve_konu(sozler)
+    ayrim = dort.is_ve_konu(dort_vektor)
+    if ayrim:      # iş modele kökle verilir ("anlat", "anlatır mısın" değil); kökü belli olmayan iş verilmez
+        is_kokleri = [sorted({a["kok"] for a in s["aday_ayrisimlar"]}) for s in sozler if s["soz"] in ayrim[0]]
+        ayrim = ([k[0] for k in is_kokleri], ayrim[1]) if all(len(k) == 1 for k in is_kokleri) else None
     if ayrim and not (model and model["durum"] == "gecti") and not model_durumu(model)["tanimladi"]:
         kaynak, net_durumu = (data or {}).get("kaynak", ""), None
         if net and not kaynak.strip():
@@ -111,8 +118,6 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None, net=False):
         ulak_kurulan = kur(model["metin"], _ayir(model["metin"])[0], kokses) or {
             "durum": "bilmiyorum", "neden": "soz-yok", "sira": 0, "bicimler": []}
         ulak_kurulan["kaynak_sozler"] = adim.sozler(model["metin"])
-    # S8 "Q ⇒ Ne istiyor? ⇒ 4 vektör-beceri": ustanın filozof adlarıyla tanımladığı dört beceri iletiyi aynı anda okur.
-    dort_vektor = dort.vektorler(mesaj)
     return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model, "kurulan": kurulan, "dort": dort_vektor, "uretilen": uretilen,
             "ulak_kurulan": ulak_kurulan,
             "secenekler": secenekler(model, arsiv)}
@@ -221,18 +226,6 @@ def tumce_butunle(girdi):
 
 
 YEREL_ARACLAR = {"hafiza-bagla": hafiza_bagla, "tumce-butunle": tumce_butunle}
-
-
-def is_ve_konu(sozler):
-    """S2 "Soru ⇒ Gramer.": komutun eylemi iştir, öteki sözleri konudur. Dönüş (iş kökleri, konu sözleri) | None.
-    Eylem: bütün ayrışımları eylem olan ve kökü belli söz. Konu yoksa, iş yoksa ya da ayrılamayan söz varsa None."""
-    eylem = lambda s: bool(s["aday_ayrisimlar"]) and all(a["tur"].split(":")[0] == "V" for a in s["aday_ayrisimlar"])
-    isler = [s for s in sozler if eylem(s)]
-    konu = [s for s in sozler if not eylem(s)]
-    if not isler or not konu or not all(s["aday_ayrisimlar"] for s in konu) or not all(
-            len({a["kok"] for a in s["aday_ayrisimlar"]}) == 1 for s in isler):
-        return None
-    return [s["aday_ayrisimlar"][0]["kok"] for s in isler], [s["soz"] for s in konu]
 
 
 def net_cek(sozler):
@@ -436,7 +429,7 @@ def goster(tur, ayar=None):
                 "bütün 1 (" + str(len(b["tumceler"])) + " parça, hafızadaki sırayla); sınama geçti"
                 if model["durum"] == "gecti" else "çıktı yok") + ")")
         for y in dort.YUVALAR:      # dört vektör-beceri, eski arayüzdeki etiketleriyle
-            if tur.get("dort"):
+            if tur.get("dort") and DORT_SATIR:
                 metinler.append(y["etiket"] + ": " + dort.yazi(y["ad"], tur["dort"][y["ad"]]))
         metinler.append("bilge: " + bilge(model))
         metinler.append("loki: " + loki(tur))

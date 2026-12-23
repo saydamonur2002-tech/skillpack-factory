@@ -244,3 +244,15 @@ Bilge'den önce yazılır. Kuralları ustanın kendi sözleridir (paketlerin SKI
 Bağlanmayan: eski arayüzde bu dört beceriyi eşleştirici ve yürütücü (S1–S9, küme hafızası) çağırıyordu ve
 sonuçlarından paragraf kuruluyordu. Burada dördü doğrudan çağrılır ve sonuçları gösterilir; modelin iş ve konu
 ayrımı henüz bu dört vektörden beslenmiyor. Becerilerin kendi sözlükleri küçük: "Kant'ı", "tasarımını" bilinmeyen.
+
+**Dört vektör dil kümesine ve modele bağlandı** (usta: "Dört vektöre bağla=>dil kümesinede bsğla=>eskiyi boşver.
+devam"). `arayuz/dort.py` `dil_kumesi_vektorleri`: kurallar ve tablolar paketlerden değiştirilmeden okunur (tümce
+türü sırası ve soru sözcükleri, tümce türü x kavram türü → işlev tablosu, belirtme ekli ad = istenen nesne, olumsuz
+emir = karşıt, sözcük → alanlar ve yön, durak sözcükler). Sözcük bilgisi artık paketlerin 72 kavramlık eski kümesinden
+değil, bu dalın dil kümesinden gelir (kök sözlüğü ve ek çözümlemesi). Ponty paketi kendi ifade tablosuyla olduğu
+gibi çağrılır. Seçim yapılmaz: adayları farklı kavram türü veren söz "türü belirsiz" yazılır.
+
+Modelin iş ve konu ayrımı bu vektörlerden çıkar (`dort.is_ve_konu`): iş = Wittgenstein'ın "…-is" işlevi verdiği
+sözler, konu = "…-konu" ve "…-nitelik" verdiği sözler. Bilinmeyen ya da türü belirsiz söz varsa ayrım yapılmaz.
+Örnek: "Kendi tasarımını anlat" → "Kendi" türü belirsiz → Ulak "bilmiyorum" (önceden konu dışı bir tümce yazıyordu).
+Durak sözcükler (ve, ile, bir, için, hakkında …) konuya girmez.
