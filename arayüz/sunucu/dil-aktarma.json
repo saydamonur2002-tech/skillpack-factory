@@ -1,0 +1,141 @@
+{
+  "baslik": "Eşleştir",
+  "ileti_sinir_bayt": 4096,
+  "satir_sinir": 500,
+  "genel": {
+    "paket": "text-normalize",
+    "surum": "0.1.1",
+    "girdi": {
+      "unicode": "NFC",
+      "line_endings": "keep",
+      "tabs_to_spaces": 0,
+      "collapse_spaces": false,
+      "trim_trailing": false,
+      "final_newline": "keep"
+    },
+    "alan": "text"
+  },
+  "eslestirme": {
+    "kume": "dil/yuva",
+    "sorgu": {
+      "girdiler": {
+        "dil": "dil-kodu",
+        "tumce": "tumce",
+        "metin": "metin"
+      },
+      "kabul": "gelistirme",
+      "maks_derinlik": 1,
+      "uygulama": "dil"
+    },
+    "girdi": {
+      "dil": "dil",
+      "tumce": "mesaj",
+      "metin": "mesaj"
+    },
+    "yuvalar": [
+      {
+        "etiket": "Wittgenstein (yapı, dil oyunu)",
+        "cikti": "dil-oyunu-listesi",
+        "ad": "oyun",
+        "yerler": [
+          "konular",
+          "nitelikler",
+          "isler"
+        ]
+      },
+      {
+        "etiket": "Weisgerber (anlam, yön)",
+        "cikti": "anlam-yonu",
+        "ad": "anlam",
+        "yerler": [
+          "alanlar",
+          "sozcuk_sayisi"
+        ]
+      },
+      {
+        "etiket": "Heidegger (istenen nesne)",
+        "cikti": "istenen-nesne",
+        "ad": "nesne",
+        "yerler": [
+          "nesne",
+          "nesne_kavram"
+        ]
+      },
+      {
+        "etiket": "Ponty (öznel durum, öneri)",
+        "cikti": "oznel-oneri",
+        "ad": "öznel",
+        "yerler": [
+          "oneri"
+        ]
+      }
+    ]
+  },
+  "kurallar": [
+    "İletinde ilk göze çarpan şey, ne istediğini açıkça söylemesi.",
+    "Cevap, iletinde geçen sözcüklerden yola çıkar ve onların dışına taşmaz.",
+    "İletinde geçen her sözcük cevapta yerini korur.",
+    "Cevap yalnız o nesne üzerine kurulur ve başka bir nesneye geçmez.",
+    "İletinin yapısına bakınca her sözcüğün tümcede ayrı bir iş gördüğü anlaşılıyor.",
+    "İletinin tümcesi kısa da olsa, içindeki her sözcük cevap için bir ipucu taşır.",
+    "Sözcükler tek tek ele alınır, sonra birlikte okunur.",
+    "Hiçbir sözcüğe iletide taşımadığı bir görev yüklenmez.",
+    "Bir sözcüğün anlamı, tümcede gördüğü iştir; o yüzden her sözcük ayrı bir tanımla değil, iletideki yeriyle okunur.",
+    "Aynı sözcük başka bir tümcede başka bir işe yönelebilir, ama cevapta yalnız senin tümcendeki yeriyle ele alınır.",
+    "Dolayısıyla cevabın biçimini mesajın yapısı belirler.",
+    "Alanlar, sözcüklerin hangi alanlarda kullanıldığını gösterir.",
+    "Bir alan, sözcüğün öteki sözcüklerle kurduğu ilişkiden doğar.",
+    "Sözcüklerin anlamı Türkçenin öz kümesinden alınır; başka bir dilin ölçüsü kullanılmaz.",
+    "Anlam bağlama ve dilbilgisine göre değişir, evrensel bir ölçü yoktur.",
+    "Paragrafın yönünü de alanlar çizer.",
+    "Yön belirlenince paragraf o yönde ilerler; cevap yönün dışına çıkmaz ve yön dışı bir tümceye yer vermez.",
+    "İletinde öznel bir durum olup olmadığına da bakıldı.",
+    "Öznel durum bildiren kavramlar nedensellik dışında tutulur.",
+    "Mesajın olumsuz bir duruma gidiyorsa sağlık önerisi sunulur; olumlu bir duruma gidiyorsa şüpheyle karşıt öneri sunulur.",
+    "Öneri, durumun yönüne göre seçilir; durumun nedeni aranmaz.",
+    "Öznel bir durum yoksa öneri sunulmaz.",
+    "Gelişmede söylenenleri bir araya getirince tablo açık.",
+    "Hepsi ana düşünceyi destekliyor ve aynı nesneye dönüyor.",
+    "Hiçbir parça öbürünün yerine geçmez; her parça yalnız işini görür ve sonuçta birleşir.",
+    "Doldurulamayan bir yere «bilmiyorum» yazılır; tahmin yapılmaz ve yeni bilgi eklenmez.",
+    "Sonuç, gelişmede ulaşılan yeri yeniden söyler ve aynı nesneyi yeniden verir.",
+    "Cevapta yer alan her bilgi mesajın özünden ve eşleşen dört yuvadan gelir.",
+    "Cevap orada biter."
+  ],
+  "yerler": {
+    "nesne": {
+      "cikti": "istenen-nesne",
+      "yol": "sozcuk"
+    },
+    "nesne_kavram": {
+      "cikti": "istenen-nesne",
+      "yol": "kavram"
+    },
+    "konular": {
+      "cikti": "dil-oyunu-listesi",
+      "islev_icerir": "konu",
+      "yol": "sozcuk"
+    },
+    "isler": {
+      "cikti": "dil-oyunu-listesi",
+      "islev_biter": "-is",
+      "yol": "sozcuk"
+    },
+    "alanlar": {
+      "cikti": "anlam-yonu",
+      "yol": "alanlar"
+    },
+    "sozcuk_sayisi": {
+      "cikti": "anlam-yonu",
+      "yol": "sozcuk_sayisi"
+    },
+    "oneri": {
+      "cikti": "oznel-oneri"
+    },
+    "nitelikler": {
+      "cikti": "dil-oyunu-listesi",
+      "islev_icerir": "nitelik",
+      "yol": "sozcuk"
+    }
+  }
+}
