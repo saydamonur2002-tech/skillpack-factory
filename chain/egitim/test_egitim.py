@@ -98,7 +98,12 @@ class Arsiv(unittest.TestCase):
         self.assertEqual(self.tur("sınıflandırma Konuşmasında yapabilme")["neden"], "bagintisiz-dizi")
 
     def test_egitimde_gecmeyen_soz(self):
-        self.assertEqual(self.tur("Konuşmasında sınıflandırma okul")["neden"], "tanimsiz-soz")
+        self.assertEqual(self.tur("Konuşmasında sınıflandırma zxqv")["neden"], "tanimsiz-soz")
+        self.assertEqual(self.tur("Konuşmasında sınıflandırma okul")["neden"], "bagintisiz-dizi")   # söz öğretilmiş, dizi yok
+
+    def test_bilgi_tumcesi_taninir_yontemi_yoktur(self):     # felsefe-mantık notlarından: bağıntı var, yöntem yazılmadı
+        t = self.tur("O halde her insan güvenilirdir.")
+        self.assertEqual((t["durum"], t["neden"]), ("bilmiyorum", "yontem-yok"))
 
     def test_gun_sorusu_yeniden_ogretildi(self):
         t = self.tur("Bugün günlerden ne?", {"gun": "Cuma"})

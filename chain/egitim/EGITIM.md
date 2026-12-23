@@ -216,6 +216,50 @@ Sınırlar: (1) Beceriler eylemin yalın sözüne bağlı; öğrenme çıktısı
 adımlar hâlâ kararlı kök (`kar`), eylem kökü (`karşılaştır`) değil. (2) Yalnız zorunlu alanlar verilir; isteğe bağlı
 alanlar becerinin varsayılanıyla çalışır. (3) Çıktı becerinin sonucunun JSON yazımıdır; tümceye çevrilmez.
 
+## Felsefe ve mantık: liseden üniversite 4'e (usta: "şimdi felsefeye ve mantık alanına git", "üni 1-4 arası")
+
+Betikler: `egitim/web.py` (toplama), `egitim/adimweb.py` (adım 1-4), `egitim/arsivle.py` (arşive ekleme).
+Kaynak listesi: `kaynak/web/kaynaklar.json` (225 kaynak; adres, kademe, ders, metin özeti, tümce sayısı).
+**Sayfaların metni depoda yok**; yalnız türetilmiş kayıt var (söz → kararlı kök, kararlı kök dizileri, sayılar).
+
+| Kaynak | Kademe | Kaynak sayısı |
+| --- | --- | --- |
+| tahtaapp.com konu anlatımları | 9, 10, 11 (felsefe; mantık konuları) | 14 |
+| rehberpanda.com ders notları | TYT, AYT (felsefe; mantık) | 36 |
+| Ankara Üniversitesi Açık Ders Malzemeleri, Felsefe Bölümü ve İlahiyat mantık dersi | üniversite 1-4 | 175 |
+
+Alınmayanlar: `sinavtime.com` (robots dosyası Claude botlarını ve yapay zekâ eğitimini yasaklıyor); İngilizce yürütülen
+PHI dersleri (yabancı dil); psikoloji ve sosyoloji notları (felsefe ve mantık değil). 12. sınıfta felsefe sayfası yok.
+**Yüksek lisans ve doktora metni alınamadı**: denenen açık erişimli tez adresi PDF yerine sayfa döndürdü; usta
+"yeterli" dediği için başka kaynak aranmadı. OGM Materyal ve MEB siteleri buradan erişilemiyor.
+
+Sonuç (23 Aralık 2026), 16158 tümce:
+
+| Kademe | Tümce | Yeni söz | Ayrılan | Bilmiyorum | Adım 2 tam | Adım 2 kök dizisi | Adım 3 tam = bütün |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 9 | 233 | 652 | 624 | 28 | 7 | 88 | 119 |
+| 10 | 1986 | 3675 | 3533 | 142 | 82 | 1004 | 1539 |
+| 11 | 848 | 1208 | 1164 | 44 | 22 | 435 | 626 |
+| tyt | 1011 | 463 | 400 | 63 | 58 | 373 | 733 |
+| ayt | 407 | 376 | 245 | 131 | 13 | 145 | 258 |
+| uni1 | 6018 | 10467 | 8559 | 1908 | 189 | 2381 | 3447 |
+| uni2 | 3328 | 6922 | 5683 | 1239 | 59 | 1402 | 1803 |
+| uni3 | 1369 | 2403 | 2125 | 278 | 28 | 643 | 868 |
+| uni4 | 958 | 1708 | 1470 | 238 | 16 | 399 | 531 |
+| Toplam | 16158 | 27874 | 23803 | 4071 | 474 | 6870 | 9924 |
+
+"Yeni söz", önceki kademelerde (5-7 dahil) görülmemiş sözdür. Farklı bütün sayısı: 8373.
+Bilinmeyen sözler (`sonuc/web-bilmiyorum.json`): filozof adları (Hobbes, Leibniz, Husserl), tireli birleşikler
+(`Kuhn-paradigma`), yabancı terimler (`cogito`, `ataraxia`), mantık simgeleri (`S-P`, `P'dir`) ve PDF'ten bozuk
+çıkan sözler. Üniversite metinlerinde bilinmeyen oranı yüksek (1. sınıfta 10.467 yeni sözün 1.908'i); bunun bir
+bölümü PDF çıkarımının bozduğu sözlerdir, ayıklanmadı.
+
+**Arşive yükleme** (usta: "arşive yükle"). Arşiv şimdi: 26.054 söz, 9.638 bağıntı, 1.307 yöntem.
+Bu tümceler bilgi tümcesidir (ders notu), görev değil; bu yüzden **yöntem yazılmadı**, yalnız söz ve bağıntı eklendi.
+Model böyle bir tümceyi tanır ve "yöntem yok" der. Örneklem sınaması (her 25. tümce, 647 tümce):
+399 tanındı (yöntem yok), 248 tanımsız söz.
+MEB öğrenme çıktılarının sınaması değişmedi (1.670 / 111).
+
 ## Bu adım neyi öğretmedi
 
 - **Yöntem arşive yazılmadı.** Adım 2 yöntemi tümceden çıkarır ve sayar; MLM arşivine söz, bağıntı ya da

@@ -76,6 +76,29 @@ def kur():
     return arsiv, satirlar
 
 
+def web_ekle(arsiv):
+    """Web tümcelerinden türetilen kaydı (arsiv/web-ek.json; egitim/adimweb.py) arşive ekler: söz -> kararlı kök ve
+    kararlı kök dizisi -> anlam. Bu tümceler bilgi tümcesidir (ders notu), görev değil: yöntem YAZILMAZ. Model böyle
+    bir tümceyi tanır (anlama bağlar) ve "yontem-yok" der. Öğrenme çıktılarıyla çelişen söz eklenmez."""
+    yol = ARSIV.parent / "web-ek.json"
+    if not yol.is_file():
+        return {"soz": 0, "dizi": 0, "celisen": 0}
+    ek = json.loads(yol.read_text(encoding="utf-8"))
+    sayim = {"soz": 0, "dizi": 0, "celisen": 0}
+    for soz, kok in ek["dil"].items():
+        if arsiv["dil"].setdefault(soz, kok) != kok:
+            sayim["celisen"] += 1
+        else:
+            sayim["soz"] += 1
+    var = {tuple(b["semboller"]) for b in arsiv["bagintilar"]}
+    for dizi in ek["diziler"]:
+        if tuple(dizi) not in var:
+            arsiv["bagintilar"].append({"semboller": dizi, "anlam": "+".join(dizi)})
+            var.add(tuple(dizi))
+            sayim["dizi"] += 1
+    return sayim
+
+
 def sina(arsiv, satirlar):
     """Her öğrenme çıktısı tümcesini komut olarak modele verir; modelin durduğu yeri sayar."""
     sayim, uyusmayan = {}, []
@@ -102,6 +125,8 @@ def sina(arsiv, satirlar):
 
 if __name__ == "__main__":
     arsiv, satirlar = kur()
+    web_ekle(arsiv)
+    ARSIV.write_text(json.dumps(arsiv, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     from egitim import araclar   # eklenmiş beceriler varsa yeniden kurulan arşive geri eklenir
     if araclar.KAYIT.is_file():
         araclar.arsive_ekle(arsiv, json.loads(araclar.KAYIT.read_text(encoding="utf-8")))

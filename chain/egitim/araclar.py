@@ -84,9 +84,9 @@ def arsive_ekle(arsiv, kayit):
     arsiv["bagintilar"] = [b for b in arsiv["bagintilar"] if not b["anlam"].startswith("eylem:")]
     diziler = {tuple(b["semboller"]) for b in arsiv["bagintilar"]}
     for kok, adlar in kayit["eylemler"].items():
-        sembol = arsiv["dil"].setdefault(kok, "eylem:" + kok)
-        if (sembol,) in diziler:
-            raise SystemExit("eylem sözü başka bir bağıntıyla çakışıyor: " + kok)
+        sembol = arsiv["dil"].get(kok)
+        if sembol is None or (sembol,) in diziler:   # söz yoksa ya da simgesi başka bir eylemce alınmışsa kendi simgesi
+            sembol = arsiv["dil"][kok] = "eylem:" + kok
         diziler.add((sembol,))
         arsiv["bagintilar"].append({"semboller": [sembol], "anlam": "eylem:" + kok})
         for ad in adlar:
