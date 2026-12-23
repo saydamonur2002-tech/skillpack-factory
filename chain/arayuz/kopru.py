@@ -13,6 +13,7 @@ modelin dört adımı durur; hepsi bu depodaki becerilerdir, yürütücü ve kat
   kök ve ek     her söz leibniz-ayir ile ayrılır; ustanın ölçüsüyle (en az ekli; eşitlikte seçim yok) seçilir
   kararlı kök   seçilen köklerin kararlı kökü (kokses-ayir); tümcenin kararlı kök dizisi
   bütün         dizi RAR ile bütünlenir (rar-butunle): her parça 1, bağ artı, bütün 1
+  kurulan       seçilen parçalardan sözler yeniden kurulur (tr-soz-kur paketi) ve RAR ile tümceye bütünlenir
   model         ileti komut olarak MLM zincirine verilir (arşiv ve data ile): yöntem seçilirse çıktı metni
 Arayüz karar vermez ve işi yapmaz; becerilerin sonucunu taşır ve yazar.
 """
@@ -26,6 +27,7 @@ from egitim import adim, adim2, adim3, adim4  # noqa: E402
 from egitim import araclar as arac_kaydi      # noqa: E402
 from leibniz import zincir as kok_zinciri     # noqa: E402
 from mlm import zincir as model_zinciri       # noqa: E402
+from rar import zincir as soz_zinciri         # noqa: E402
 
 AYAR = BURASI / "ayar.json"
 _BELLEK = {}
@@ -53,13 +55,16 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
         secim = adim2.sec(ayrisimlar)
         sozler.append(dict(secim, soz=soz, parcalar=next(
             (a["parcalar"] for a in ayrisimlar if secim["durum"] == "tek" and len(a["ekler"]) == en_az), None),
-            adaylar=sorted({a["kok"] for a in ayrisimlar if len(a["ekler"]) == en_az})))
+            adaylar=sorted({a["kok"] for a in ayrisimlar if len(a["ekler"]) == en_az}),
+            aday_ayrisimlar=[{"kok": a["kok"], "tur": a["tur"], "ekler": a["ekler"]} for a in ayrisimlar
+                             if len(a["ekler"]) == en_az]))
         kararli.append(adim3.soz_adimi(soz, ayrisimlar, kokses))
     butun = None
     if kararli and all(k["durum"] == "tek" for k in kararli):
         butunle = adim4.butunle_becerisi()
         butun = dict(butunle({"parcalar": [k["kararli_kok"] for k in kararli]}),
                      degil=butunle({"parcalar": [s["soz"] for s in sozler]})["degil"])
+    kurulan = kur(mesaj, sozler, kokses)
     if arsiv is None:
         if "arsiv" not in _BELLEK:
             _BELLEK["arsiv"] = json.loads(ARSIV.read_text(encoding="utf-8"))
@@ -72,8 +77,52 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
         model = model_zinciri.tur(" ".join(adim.sozler(mesaj)), data or {}, arsiv, araclar)
     except ValueError:
         model = None
-    return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model,
+    return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model, "kurulan": kurulan,
             "secenekler": secenekler(model, arsiv)}
+
+
+ADAY_SINIRI = 8      # bir söz için denenecek en çok aday ayrışım (her biri bir çalıştırıcı çağrısıdır)
+
+
+def kur(mesaj, sozler, kokses):
+    """Parçalardan bütün (usta: "kelime işlemci … paketle … RAR MİMARİSİNİ bagla"; "Modele bağla"): her sözün
+    ayrışımı (kök, tür, ekler) kökses-ayir ile değinge + kökses + kalan'a ayrılır, tr-soz-kur paketi sözü yeniden
+    kurar, rar-butunle sözleri tümceye bütünler (rar/zincir.py).
+    Seçim yapılmaz: söz tek ayrışımlıysa o kurulur; kök belli, ek belirsizse en az ekli adayların HEPSİ kurulur ve
+    yalnız hepsi aynı sözü veriyorsa söz belli sayılır (hangi aday seçilirse seçilsin sonuç aynıdır). Kökü belirsiz
+    söz, adayları farklı söz veren söz ya da aday sayısı sınırı aşan söz kurulmaz; o zaman tümce de kurulmaz.
+    Dönüş: {"durum": "tamam", "anlam", "butun", "sozler"} | {"durum": "bilmiyorum", "neden", "sira", "bicimler"}."""
+    def bilmiyorum(neden, sira, bicimler=()):
+        return {"durum": "bilmiyorum", "neden": neden, "sira": sira, "bicimler": list(bicimler)}
+
+    if not sozler:
+        return None
+    kurulanlar = []
+    for sira, s in enumerate(sozler, 1):
+        if s["durum"] not in ("tek", "kok-belli") or not 1 <= len(s["aday_ayrisimlar"]) <= ADAY_SINIRI:
+            return bilmiyorum("secim-yok", sira)
+        sonuclar = []
+        for a in s["aday_ayrisimlar"]:
+            kok = a["kok"].replace("I", "ı").replace("İ", "i").lower()
+            k = kokses({"kok": kok})
+            parca = dict({"deginge": k["deginge"], "kokses": k["kokses"], "kalan": k["kalan"]}
+                         if k["durum"] == "tamam" else {"deginge": "", "kokses": "", "kalan": kok},
+                         tur=a["tur"], ekler=a["ekler"])
+            try:
+                r = soz_zinciri.soz_kur(parca)
+            except ValueError:      # kök harfleri ya da yapısı paketin girdi biçimine uymuyor
+                return bilmiyorum("parca-uymuyor", sira)
+            if r is None:
+                return bilmiyorum("arac-yok", 0)
+            if r["durum"] != "tamam":
+                return bilmiyorum(r["neden"], sira, r["bicimler"])
+            sonuclar.append(r)
+        yazilislar = sorted({r["soz"] for r in sonuclar})
+        if len(yazilislar) > 1:
+            return bilmiyorum("cok-bicim", sira, yazilislar)
+        kurulanlar.append(sonuclar[0] if len(sonuclar) == 1 else dict(sonuclar[0], parcalar=[sonuclar[0]["soz"]]))
+    bitis = mesaj.rstrip()[-1] if mesaj.rstrip()[-1] in ".?!" else ""
+    return soz_zinciri.butunle(kurulanlar, bitis)
 
 
 def _yol(yontem):
@@ -204,6 +253,9 @@ def goster(tur, ayar=None):
     if tur["butun"]:
         degerler["bütün"] = str(tur["butun"]["deger"]) + " (" + str(tur["butun"]["parca_sayisi"]) + " parça" + (
             "; değil" if tur["butun"]["degil"] else "") + ")"
+    kurulan = tur.get("kurulan")
+    if kurulan and kurulan["durum"] == "tamam":
+        degerler["kurulan"] = kurulan["anlam"]
     model = tur["model"]
     tumce = model["metin"] if model and model["durum"] == "gecti" else None
     if tumce:
@@ -217,6 +269,10 @@ def goster(tur, ayar=None):
                 eksik = (["araç yok: " + ", ".join(d["eksik_arac"])] if d["eksik_arac"] else []) + (
                     ["data yok: " + ", ".join(d["eksik_data"])] if d["eksik_data"] else [])
                 deger = "bilmiyorum (" + ("; ".join(eksik) if eksik else model["neden"]) + ")"
+            if deger is None and y["ad"] == "kurulan" and kurulan:
+                deger = "bilmiyorum (" + kurulan["neden"] + (
+                    ": " + tur["sozler"][kurulan["sira"] - 1]["soz"] if kurulan["sira"] else "") + (
+                    "; " + " | ".join(kurulan["bicimler"]) if kurulan["bicimler"] else "") + ")"
             metinler.append(y["ad"] + ": " + (deger if deger is not None else "bilmiyorum"))
         metinler.append("bilge: " + bilge(model))
         metinler.append("loki: " + loki(tur))

@@ -25,6 +25,7 @@ from egitim import araclar   # noqa: E402
 
 _BUYUK = dict(zip("abcçdefgğhıijklmnoöprsştuüvyzîûâ", "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZÎÛÂ"))
 _BELLEK = {}
+_SOZ_BELLEK = {}
 
 
 def _butunle():
@@ -45,23 +46,38 @@ def _soz_kur():
     return _BELLEK["soz"]
 
 
-def tumce_kur(parcalar, bitis="."):
-    if bitis not in ("", ".", "?", "!") or not isinstance(parcalar, list) or not parcalar:
-        raise ValueError("istek")
+def soz_kur(parca):
+    """Bir parça kaydı -> tr-soz-kur sonucu; araç yoksa None. Biçim hatası ValueError."""
     kur = _soz_kur()
     if kur is None:
-        return {"durum": "bilmiyorum", "neden": "arac-yok", "sira": 0, "bicimler": []}
-    sozler = []
-    for sira, p in enumerate(parcalar, 1):
-        girdi = {a: (json.dumps(p[a], ensure_ascii=False) if a == "ekler" else p[a]) for a in
-                 ("deginge", "kokses", "kalan", "tur", "ekler")}
-        try:
-            s = json.loads(kur(girdi))
-        except ValueError:
-            raise ValueError("parca %d" % sira)
-        if s["durum"] != "tamam":
-            return {"durum": "bilmiyorum", "neden": s["neden"], "sira": sira, "bicimler": s["bicimler"]}
-        sozler.append(s)
+        return None
+    girdi = {a: (json.dumps(parca[a], ensure_ascii=False) if a == "ekler" else parca[a]) for a in
+             ("deginge", "kokses", "kalan", "tur", "ekler")}
+    anahtar = json.dumps(girdi, ensure_ascii=False, sort_keys=True)
+    if anahtar not in _SOZ_BELLEK:      # aynı parçalar aynı sözü verir; çalıştırıcı bir kez çağrılır
+        _SOZ_BELLEK[anahtar] = json.loads(kur(girdi))
+    return _SOZ_BELLEK[anahtar]
+
+
+def butunle(sozler, bitis="."):
+    """Kurulmuş sözler (tr-soz-kur sonuçları) -> {"durum": "tamam", "anlam", "butun", "sozler"}."""
     butun = _butunle()({"parcalar": [s["soz"] for s in sozler]})
     yazi = " ".join(p["parca"] for p in butun["parcalar"])
     return {"durum": "tamam", "anlam": _BUYUK.get(yazi[0], yazi[0]) + yazi[1:] + bitis, "butun": butun, "sozler": sozler}
+
+
+def tumce_kur(parcalar, bitis="."):
+    if bitis not in ("", ".", "?", "!") or not isinstance(parcalar, list) or not parcalar:
+        raise ValueError("istek")
+    sozler = []
+    for sira, p in enumerate(parcalar, 1):
+        try:
+            s = soz_kur(p)
+        except ValueError:
+            raise ValueError("parca %d" % sira)
+        if s is None:
+            return {"durum": "bilmiyorum", "neden": "arac-yok", "sira": 0, "bicimler": []}
+        if s["durum"] != "tamam":
+            return {"durum": "bilmiyorum", "neden": s["neden"], "sira": sira, "bicimler": s["bicimler"]}
+        sozler.append(s)
+    return butunle(sozler, bitis)
