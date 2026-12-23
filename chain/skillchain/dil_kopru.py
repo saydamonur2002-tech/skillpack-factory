@@ -105,6 +105,7 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None):
         adimlar += [{"sira": n, "ad": yv["ad"], "kaynaklar": ["genel"]} for n, yv in enumerate(e["yuvalar"], 2)]
         tur = {"genel": genel, "metin": metin, "yuvalar": {yv["cikti"]: sonuc[yv["cikti"]] for yv in e["yuvalar"]},
                "dil": dil, "adimlar": adimlar, "kod": kod, "ogrenilen": ogrenilen_oku(y.hafiza_klasoru),
+               "ogrenilen_adim": adimlar_oku(y.hafiza_klasoru),
                "data": {"tarih": datetime.date.today().isoformat()}}   # data: cihazın tarihi, turun kaydında
         _pc = {yv["ad"]: ((tur["yuvalar"].get(yv["cikti"]) or {}).get("paket_ciktisi") or {}) for yv in e["yuvalar"]}
         if not kod and data_cevap(tur, _pc) and tumce(tur, kural) == data_cevap(tur, _pc):   # kullanılan data hafıza klasörüne de yazılır (dil-data.kayit)
@@ -146,11 +147,25 @@ def ogrenilen_oku(hafiza):
     return json.loads(p.read_text(encoding="utf-8"))["isler"] if p.is_file() else []
 
 
+def adimlar_oku(hafiza):
+    """Öğrenilmiş adımlar: [eylem, girdi sayısı]. Adım işin girdisinden ayrılmış parçasıdır (eğitim.SKILL.md sayfa 1:
+    "Yapılan işin nasıl yapılacağı basit parçalar ile ayrıştırılıp ADIMA dönüştürülür ... Girdi farklı olsa bile
+    çıktı o adımla işler"). Kayıt yoksa ya da eski biçimdeyse (yalnız "isler") işlerden türetilir."""
+    p = Path(hafiza) / OGRENME
+    if not p.is_file():
+        return []
+    k = json.loads(p.read_text(encoding="utf-8"))
+    return k.get("adimlar") or [list(a) for a in dict.fromkeys((i[0], len(i) - 1) for i in k["isler"])]
+
+
 def ogren(hafiza, onceki, yeni):
-    """Tanımlanmış (paragrafı kurulmuş) iletinin işlerini kayda ekler. Küme hafızasına (dil_yuva.json) dokunmaz."""
+    """Tanımlanmış (paragrafı kurulmuş) iletinin işlerini ve adımlarını kayda ekler. Küme hafızasına dokunmaz."""
     hepsi = onceki + [i for i in yeni if i not in onceki]
-    if hepsi != onceki:
-        (Path(hafiza) / OGRENME).write_text(json.dumps({"isler": hepsi}, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    eski = adimlar_oku(hafiza)
+    adim = eski + [a for a in dict.fromkeys((i[0], len(i) - 1) for i in yeni) if list(a) not in eski]
+    adim = [list(a) for a in adim]
+    if hepsi != onceki or adim != eski:
+        (Path(hafiza) / OGRENME).write_text(json.dumps({"isler": hepsi, "adimlar": adim}, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def tumce(tur, kural=None):
@@ -202,10 +217,12 @@ def goster(tur, kural=None):
         # öğrendi / bildiği iş: iletideki her iş tur başındaki öğrenme kaydında var (daha önce tanımlanmış görüldü).
         anladi = bool(tur.get("kod"))
         isler = kod_dil.isler(tur["kod"]) if anladi else []
-        bildi = bool(isler) and bool(kurulan) and all(i in tur.get("ogrenilen", []) for i in isler)
+        # Adım: işin girdisinden ayrılmış parçası [eylem, girdi sayısı]. Adım öğrenildiyse girdi farklı olsa da bilinir.
+        ayni = bool(isler) and all(i in tur.get("ogrenilen", []) for i in isler)
+        bildi = bool(isler) and bool(kurulan) and all([i[0], len(i) - 1] in tur.get("ogrenilen_adim", []) for i in isler)
         metinler.append("bilge: " + ("görevi anladı" if anladi else "görevi anlamadı") + "; "
                         + ("tanımladı" if kurulan else "tanımlayamadı") + "; "
-                        + ("bildiği iş, uygular" if bildi else "ilk kez gördü, öğrendi, uygulamaz" if anladi and kurulan and isler
+                        + (("bildiği iş, uygular" if ayni else "bildiği adım, yeni girdi, uygular") if bildi else "ilk kez gördü, öğrendi, uygulamaz" if anladi and kurulan and isler
                            else "bilmediği iş, uygulamaz, öğrenemedi"))
         lk = None
         if bildi:
