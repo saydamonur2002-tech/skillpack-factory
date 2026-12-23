@@ -26,6 +26,7 @@ sys.path.insert(0, str(BURASI.parent))
 from egitim import adim, adim2, adim3, adim4  # noqa: E402
 from egitim import araclar as arac_kaydi      # noqa: E402
 from egitim import kaynakca                   # noqa: E402
+from arayuz import net as net_kaynagi         # noqa: E402
 from leibniz import zincir as kok_zinciri     # noqa: E402
 from mlm import zincir as model_zinciri       # noqa: E402
 from rar import zincir as soz_zinciri         # noqa: E402
@@ -56,7 +57,7 @@ def _ayir(metin):
     return sozler, kararli
 
 
-def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
+def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None, net=False):
     """Bir tur. Dönüş: {"metin": ileti, "sozler": [söz kaydı], "kararli": [söz kaydı], "butun": bütün | None,
     "model": MLM turu | None}. data: {ad: metin} (model yuvası için; arayüz datayı kendisi çekmez).
     arsiv verilmezse eğitim adımlarından kurulan arşiv kullanılır (egitim/arsiv/arsiv.json; usta onaylı değildir)."""
@@ -91,8 +92,9 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
             "durum": "bilmiyorum", "neden": "soz-yok", "sira": 0, "bicimler": []}
         ulak_kurulan["kaynak_sozler"] = adim.sozler(model["metin"])
     uretilen = None        # model sonuç vermediyse Ulak kaynaktan tümce üretir
-    if not (model and model["durum"] == "gecti" and model["metin"]):
-        uretilen = uret(sozler, data or {}, ayar)
+    # Model komutu tanıyıp yöntemini bulduysa (bildiği iş) cevap modelin yolundan gelir; Ulak hafızadan üretmez.
+    if not (model and model["durum"] == "gecti" and model["metin"]) and not model_durumu(model)["tanimladi"]:
+        uretilen = uret(sozler, data or {}, ayar, net)
     return {"metin": mesaj, "sozler": sozler, "kararli": kararli, "butun": butun, "model": model, "kurulan": kurulan, "uretilen": uretilen,
             "ulak_kurulan": ulak_kurulan,
             "secenekler": secenekler(model, arsiv)}
@@ -162,20 +164,20 @@ def secenekler(model, arsiv):
             for y in arsiv["yontemler"] if y["anlam"] == anlam and y["ad"] in z]
 
 
-def uret(sozler, data, ayar=None):
+def uret(sozler, data, ayar=None, net=False):
     """Ulak tümce üretir. Kurallar yalnız ustanın dosyasındandır ("Model İşleyiş Tasarımım", 23 Aralık 2026):
       S9 "Girdi ⇒ Komuttur. → Anlam ⇒ Çıktıdır."
       S2 "Soru ⇒ Gramer. Cevap şekli [?] ⇒ Data aktarılır."        komutun eylemi iştir, öteki sözleri konudur;
                                                                    cevap datanın aktarılmasıdır
-      S4 "Data ⇒ Anlık çekilir ⇒ Hafızada kullanılır."             kaynak o an data ile verilir ("kaynak" alanı),
-                                                                   tur boyunca kullanılır, saklanmaz
+      S4 "Data ⇒ Anlık çekilir ⇒ Hafızada kullanılır."             kaynak o an data ile verilir ("kaynak" alanı)
+                                                                   ve hafızada arşivle (eğitim tümceleri) birlikte durur
       S4 "Girdi: Parça 1 (Data) ... Girdi: Parça α"                data tümcelere, tümceler söze, söz kök ve eke ayrılır
       S4 "Bilmiyorum = Konu hakkında olmayan datada iş yapılmaz."  konuyu taşımayan tümce alınmaz; hiçbiri taşımıyorsa
                                                                    ya da data yoksa "bilmiyorum"
       S1 "X (girdi) ⇒ { Parça 1, 2, ... x } → dağıtık kod → Çıktı" her tümce parçalarından yeniden kurulur
       S2 "Sıralı mantıkla yapılır." / "Ana işlemde (toparlama) ⇒ Birleştirilir."   datadaki sırayla, arka arkaya
       S3 "Öncelik yoktur."                                         tümceler arasında seçme ya da sıralama yapılmaz
-    Dosyada olmayan hiçbir sınır ya da seçim eklenmez: söz sayısı sınırı yok, arşivden okuma yok, sıklık yok.
+    Dosyada olmayan hiçbir sınır ya da seçim eklenmez: söz sayısı sınırı yok, sıklık yok.
     Okuma (Claude'un): "konuyu taşımak" = konu sözlerinin her birinin kökü tümcede geçer. Kurulamayan tümce
     (bir sözü iki yazılış veren ya da ayrılamayan) yazılmaz; sayısı bildirilir.
     Dönüş: None (komutta konu yok ya da data verilmedi) | {"durum", "neden", "anlam", "bulunan", "kurulan", "yazilan", "konu"}."""
@@ -183,15 +185,39 @@ def uret(sozler, data, ayar=None):
     konu = [s for s in sozler if not eylem(s)]
     if not konu or not all(s["aday_ayrisimlar"] for s in konu):
         return None      # konu sözü yok ya da ayrılamayan söz var: neyin istendiği belli değil
-    if not (isinstance(data.get("kaynak"), str) and data["kaynak"].strip()):
-        return None      # data verilmedi: Ulak üretmez; satırında modelin nedeni yazılır
+    net_durumu = None
+    if net and not (isinstance(data.get("kaynak"), str) and data["kaynak"].strip()):
+        # S4 "[AI SDK] ⇒ Data = Anlık netten çekilir." Başlık: konu sözlerinin kökleri, komuttaki sırayla. Her sözün
+        # kökü belli olmalıdır (adaylar tek kökte birleşmeli); değilse başlık seçilmez, netten çekilmez.
+        adlar = [sorted({a["kok"] for a in s["aday_ayrisimlar"]}) for s in konu]
+        if all(len(a) == 1 for a in adlar):
+            try:
+                metin = net_kaynagi.cek(" ".join(a[0] for a in adlar))
+                net_durumu = "çekildi" if metin else "sayfa yok"
+                if metin:
+                    data = dict(data, kaynak=metin)
+            except net_kaynagi.NetYok:
+                net_durumu = "erişilemedi"
+        else:
+            net_durumu = "başlık belirsiz"
+    # Hafıza: o an verilen data ("kaynak") ve ona bağlı arşiv (eğitim tümceleri; egitim/kaynakca.py). Usta:
+    # "kural ekleme hafıza da arşivi baglasana". Aynı eşleşme ikisinde de çalışır; önce data, sonra arşiv, sırayla.
+    if "kaynakca" not in _BELLEK:
+        _BELLEK["kaynakca"] = kaynakca.yukle()
+    hafiza = (kaynakca.metinden(data["kaynak"]) if isinstance(data.get("kaynak"), str) and data["kaynak"].strip()
+              else []) + _BELLEK["kaynakca"]
+    if not hafiza:
+        return None      # hafıza boş: Ulak üretmez; satırında modelin nedeni yazılır
     sonuc = {"durum": "bilmiyorum", "neden": None, "anlam": None, "bulunan": 0, "kurulan": 0, "yazilan": 0,
-             "konu": [s["soz"] for s in konu]}
+             "konu": [s["soz"] for s in konu], "net": net_durumu}
     kokler = [{kaynakca.kucuk(a["kok"]) for a in s["aday_ayrisimlar"]} for s in konu]
-    bulunan = [k for k in kaynakca.metinden(data["kaynak"]) if all(kume & set(k["kokler"]) for kume in kokler)]
-    yazilan = [k["kurulan"] for k in bulunan if k["kurulan"]]
+    bulunan = [k for k in hafiza if all(kume & set(k["kokler"]) for kume in kokler)]
+    yazilan = []
+    for k in bulunan:      # aynı tümce hafızada iki kez duruyorsa bir kez yazılır
+        if k["kurulan"] and k["kurulan"] not in yazilan:
+            yazilan.append(k["kurulan"])
     sonuc.update(bulunan=len(bulunan), kurulan=len(yazilan), yazilan=len(yazilan),
-                 neden=None if yazilan else ("kurulamadi" if bulunan else "konu-datada-yok"))
+                 neden=None if yazilan else ("kurulamadi" if bulunan else "konu-hafizada-yok"))
     if yazilan:
         sonuc.update(durum="tamam", anlam=" ".join(yazilan))
     return sonuc
@@ -218,9 +244,10 @@ def ulak(tur):
     u = tur.get("uretilen")
     if u:      # model sonuç vermedi; Ulak datadan tümce üretti ya da üretemedi
         if u["durum"] == "tamam":
-            return {"tur": "metin", "cevap": u["anlam"], "satir": "metin: " + u["anlam"] + " (data: " + str(
+            return {"tur": "metin", "cevap": u["anlam"], "satir": "metin: " + u["anlam"] + " (" + ("net: " + u["net"] + "; " if u.get("net") else "") + "hafıza: " + str(
                 u["bulunan"]) + " tümce konuyu taşıyor, " + str(u["kurulan"]) + " kuruldu)"}
-        return {"tur": None, "cevap": None, "satir": "bilmiyorum (" + u["neden"] + (
+        return {"tur": None, "cevap": None, "satir": "bilmiyorum (" + (
+            "net: " + u["net"] + "; " if u.get("net") else "") + u["neden"] + (
             ": " + str(u["bulunan"]) + " tümce konuyu taşıyor, hiçbiri kurulamadı" if u["neden"] == "kurulamadi" else "") + ")"}
     if not model or model["durum"] != "gecti" or not model["metin"]:
         neden = model["neden"] if model and model["neden"] else None
@@ -383,6 +410,6 @@ def goster(tur, ayar=None):
 
 
 if __name__ == "__main__":
-    data = dict(a.split("=", 1) for a in sys.argv[2:])
-    for satir in goster(yuvalar(sys.argv[1], data))["satirlar"]:
+    data = dict(a.split("=", 1) for a in sys.argv[2:] if a != "--net")
+    for satir in goster(yuvalar(sys.argv[1], data, net="--net" in sys.argv))["satirlar"]:
         print(satir)

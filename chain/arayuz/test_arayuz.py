@@ -10,6 +10,10 @@ def satirlar(mesaj, **k):
 
 
 class Gosterim(unittest.TestCase):
+    def setUp(self):      # sınamalar depodaki arşivle çalışır; yerel (depoya konmayan) web kaynakçası kullanılmaz
+        from egitim import kaynakca
+        kopru._BELLEK["kaynakca"] = kaynakca.yukle(yerel=False)
+
     def test_ilk_satir_iletidir_dort_yuva_ve_bilge_sirayla(self):
         s = satirlar("Konuşmasında sınıflandırma yapabilme")
         self.assertEqual(s[0], "Konuşmasında sınıflandırma yapabilme")
@@ -98,7 +102,7 @@ class Gosterim(unittest.TestCase):
         self.assertEqual(g["cevap_turu"], "çıktı")
         self.assertEqual(g["ulak"], "çıktı: " + g["tumce"])
         g = kopru.goster(kopru.yuvalar("Ali kitabı okudu."))   # iletinin yeniden kurulması cevap sayılmaz
-        self.assertEqual((g["tumce"], g["cevap_turu"], g["ulak"]), (None, None, "bilmiyorum (tanimsiz-soz)"))
+        self.assertEqual((g["tumce"], g["cevap_turu"], g["ulak"]), (None, None, "bilmiyorum (konu-hafizada-yok)"))
 
     def test_ulak_kuramadigi_cevabi_yazmaz(self):           # iki yazılış: özel ad Çarşamba, cins ad çarşamba
         g = kopru.goster(kopru.yuvalar("Bugün günlerden ne?", data={"gun": "Çarşamba"}))
@@ -114,13 +118,19 @@ class Gosterim(unittest.TestCase):
         self.assertEqual(g["tumce"], "Kant bir filozoftur. Kant'a göre bilgi, akıl ile deneyin birliğinden doğar. "
                                      "Kantçı etik ödevi savunur. Kant açıklar.")   # sırayla; konu dışı tümce yok
         self.assertEqual(g["cevap_turu"], "metin")
-        self.assertTrue(g["ulak"].endswith("(data: 4 tümce konuyu taşıyor, 4 kuruldu)"))
+        self.assertTrue(g["ulak"].endswith("(hafıza: 4 tümce konuyu taşıyor, 4 kuruldu)"))
 
     def test_ulak_konu_disi_datada_is_yapmaz(self):         # dosya S4: "Bilmiyorum = Konu hakkında olmayan datada…"
         g = kopru.goster(kopru.yuvalar("Kant'ı anlat", data={"kaynak": "Ali kitabı okudu. Çocuklar bahçede oynuyor."}))
-        self.assertEqual((g["tumce"], g["ulak"]), (None, "bilmiyorum (konu-datada-yok)"))
+        self.assertEqual((g["tumce"], g["ulak"]), (None, "bilmiyorum (konu-hafizada-yok)"))
         g = kopru.goster(kopru.yuvalar("Kant'ı anlat"))
-        self.assertEqual((g["tumce"], g["ulak"]), (None, "bilmiyorum (tanimsiz-soz)"))      # data verilmedi
+        self.assertEqual((g["tumce"], g["ulak"]), (None, "bilmiyorum (konu-hafizada-yok)"))   # arşivde Kant yok
+
+    def test_ulak_hafizadaki_arsivden_uretir(self):         # usta: "kural ekleme hafıza da arşivi baglasana"
+        g = kopru.goster(kopru.yuvalar("Nezaketi anlat"))    # data yok; cevap arşivdeki eğitim tümcelerinden
+        self.assertEqual(g["cevap_turu"], "metin")
+        self.assertIn("Adap ve nezaket kurallarını sınıflandırır.", g["tumce"])
+        self.assertIn("hafıza: ", g["ulak"])
 
     def test_ulak_kuramadigi_tumceyi_yazmaz(self):          # "sınıflandırma" iki yazılış verir
         g = kopru.goster(kopru.yuvalar("Kant'ı anlat", data={"kaynak": "Kant sınıflandırma yapar."}))

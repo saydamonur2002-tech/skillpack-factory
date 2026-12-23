@@ -138,6 +138,15 @@ def yaz(yol, kayitlar, aciklama):
     print(yol.name, len(kayitlar), "tümce;", sum(1 for k in kayitlar if k["kurulan"]), "kurulabildi")
 
 
+def yukle(yerel=True):
+    """Hafızaya bağlı arşiv kaynakçası: MEB kayıtları ve (yerel=True ise, varsa) yerel web kayıtları, bu sırayla."""
+    kayitlar = []
+    for yol in (MEB, WEB) if yerel else (MEB,):
+        if yol.is_file():
+            kayitlar += json.loads(yol.read_text(encoding="utf-8"))["tumceler"]
+    return kayitlar
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "meb":
         yaz(MEB, kur(adim.tumceler(), "meb"), "MEB öğretim programı tümceleri (kaynak/tymm). Usta onaylı kayıt değildir.")
