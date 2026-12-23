@@ -11,12 +11,12 @@ Kullanım (chain klasöründen): PYTHONPATH=. python isleyis/isleyis.py <hafıza
 import sys
 from pathlib import Path
 
-from skillchain import dil_kopru
+from skillchain import kural_yazici
 
 
 def calistir(komut, hafiza, python="/usr/local/bin/python3.13"):
-    tur = dil_kopru.yuvalar(None, komut, python, hafiza)        # Q (ve içinde K)
-    return dil_kopru.goster(tur)["satirlar"]                     # V: çıktı
+    # İşi dil modeli yapar (Q, K, V); adaptif kural yazıcı kuralı yazar ve aynı komutta kendi başına eşleştirir.
+    return kural_yazici.cevap(komut, hafiza, python)
 
 
 if __name__ == "__main__":
