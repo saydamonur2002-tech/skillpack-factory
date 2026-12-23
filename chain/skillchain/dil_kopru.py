@@ -143,6 +143,24 @@ def goster(tur, kural=None):
                      for ad, parca in degerler.items()]
         # Sembolik dilin çevirisi paragraf metnidir (deyimler sırayla, tablonun bağlarıyla bağlı tümceler).
         metinler.append(("paragraf: " if tur.get("kod") else "tümce: ") + (kurulan or "bilmiyorum"))
+        # Metinlerin uygulaması (usta, 23 Ara 2026: "Metni uygulat"). Hangi tümcenin neye bağlandığı Claude'un okumasıdır.
+        # Bilge (dil_adim/bilge.SKILL.md): "görevi anlamak tanımlamak ve dogru ise uygulamaktır"; "Dogruluk bildiğin işi
+        # yapmak ve ögrenmektir". anlamak: ileti sembolik dil olarak ayrıştı; tanımlamak: paragraf kuruldu; doğru: bilinen
+        # iş (paragrafın her sözcüğü yuvalardan geldi). Arayüz işi yapmaz: "uygular" yalnız hükümdür, yazıdır.
+        anladi = bool(tur.get("kod"))
+        metinler.append("bilge: " + ("görevi anladı" if anladi else "görevi anlamadı") + "; "
+                        + ("tanımladı" if kurulan else "tanımlayamadı") + "; "
+                        + ("bildiği iş, uygular" if anladi and kurulan else "bilmediği iş, uygulamaz, öğrenir"))
+        # Loki (dil_adim/loki.SKILL.md): "dilsel katmana bakar"; "Ögrenene kadar bekler"; "Ögrendiginde görevini yapar".
+        # öğrendi: dil katmanı iletiyi tanımladı (paragraf kuruldu). Görevi: kod_dil.loki (seçenek sunar, eylem yapmaz).
+        lk = None
+        if anladi and kurulan:
+            pc = {y["ad"]: ((esles.get(y["cikti"]) or {}).get("paket_ciktisi") or {}) for y in yv}
+            lk = kod_dil.loki(tur["kod"], json.loads(KOD_BAG.read_text(encoding="utf-8")), pc.get("oyun", {}),
+                              pc.get("anlam", {}), pc.get("nesne", {}), tur.get("dil", "tr"))
+        metinler.append("loki: bekliyor, öğrenmedi" if not lk else
+                        "loki: en basit: " + (lk["basit"] or "bilmiyorum") + "; en zor: " + (lk["zor"] or "bilmiyorum")
+                        + "; eksik: " + (" | ".join(lk["eksik"]) or "yok"))
     else:
         metinler.append("bilmiyorum")
     satirlar, sinir = [], kural["satir_sinir"]
