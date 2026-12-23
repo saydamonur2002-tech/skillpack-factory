@@ -132,7 +132,7 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None, _ic=False):
             ogren(y.hafiza_klasoru, tur["ogrenilen"], kod_dil.isler(kod))
         # Erdem uygular (usta, 23 Ara 2026: "Erdem uygular"): seçilen yoldaki her iş, onu karşılayan paket katalogda
         # varsa Runner üzerinden çalıştırılır ve gerçek çıktısı kayda girer; yoksa "bilmiyorum" (uygulanmış sayılmaz).
-        # Karşılama (Claude'un ölçüsü, onay bekliyor): eylemin adı paketin adının son parçasıdır. Yalnız genel katmanın
+        # Karşılama: Leibniz (istenen | sağlanan; sayılar dil-leibniz.json "paketler", deney verisi). Yalnız genel katmanın
         # paketi (dil-aktarma.json "genel": metni okur, hesaplar; dosya yazmaz, silmez, ağa çıkmaz) çalıştırılır; girdisi
         # o kayıttaki girdi ve işin argümanlarıdır. Başka paket çalıştırılmaz.
         # Puanda Erdem'in "bilmiyorum"u (seçemedi ya da uygulayamadı) da bilmiyorum sayılır.
@@ -143,7 +143,10 @@ def yuvalar(katalog, mesaj, python, hafiza, dil="tr", kural=None, _ic=False):
             for d in yol:
                 if d["tur"] != "cagri":
                     continue
-                pk = paket if paket and d["islev"] == g["paket"].split("-")[-1] else None
+                # Leibniz'e bağlı: işin istediği sayı (eylemin özelliği) paketin sağladığı sayıyı bölüyorsa paket seçilir.
+                lz = leibniz.veri()
+                ister = leibniz.sayi([d["islev"]], lz) if d["islev"] in lz["ozellikler"] else None
+                pk = paket if paket and ister and leibniz.karsilar(ister, leibniz.sayi(lz["paketler"].get(g["paket"], []), lz)) else None
                 if pk is None:
                     tur["erdem"].append({"is": [d["islev"]] + list(d["arg"]), "durum": "bilmiyorum", "cikti": None})
                     continue
@@ -184,8 +187,13 @@ def data_cevap(tur, pc):
     oyun, anlam = pc.get("oyun", {}), pc.get("anlam", {})
     konu = [o.get("kavram") for o in oyun.get("oyun", []) if o.get("islev") == "sorulan-konu"]
     tablo = json.loads(DATA.read_text(encoding="utf-8"))
+    # Leibniz'e bağlı: turun sağladığı sayı (soru türü, sorulan konular, yön alanları) kalıbın istediği sayıya
+    # tam bölünüyorsa kalıp seçilir (leibniz.karsilar; sayılar sunucu/dil-leibniz.json).
+    lz = leibniz.veri()
+    var = [o for o in ([oyun.get("tur")] + konu + list((anlam.get("yon") or {}).get("alanlar", []))) if o in lz["ozellikler"]]
+    saglanan = leibniz.sayi(list(dict.fromkeys(var)), lz)
     for k in tablo["kaliplar"]:
-        if oyun.get("tur") == k["tur"] and k["sorulan_konu"] in konu and k["alan"] in (anlam.get("yon") or {}).get("alanlar", []):
+        if leibniz.karsilar(leibniz.sayi(lz["kaliplar"][k["leibniz"]], lz), saglanan):
             tarih = (tur.get("data") or {}).get("tarih")
             if k["data"] == "cihaz-tarihi-gun" and tarih:
                 return k["kalip"].replace("{x}", tablo["gunler"][datetime.date.fromisoformat(tarih).weekday()])
