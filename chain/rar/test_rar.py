@@ -71,5 +71,36 @@ class Baglanir(unittest.TestCase):
                 BAGLANIR(girdi)
 
 
+class LeibnizIleAyniKarar(unittest.TestCase):
+    """Doğruluk: rar-baglanir, kaldırılan Leibniz kuralıyla aynı kararı verir. Leibniz kuralı burada bağımsız
+    olarak yeniden yazıldı (asal çarpımı böler VE sıra korunur); karşılaştırma bütün dizilerde tek tek yapılır."""
+    ASAL = {"a": 2, "b": 3, "c": 5, "d": 7}
+
+    @classmethod
+    def leibniz(cls, istenen, saglanan):
+        carp = lambda d: __import__("math").prod(cls.ASAL[x] for x in d)
+        kalan = iter(saglanan)
+        return carp(saglanan) % carp(istenen) == 0 and all(x in kalan for x in istenen)
+
+    def test_butun_diziler(self):
+        import itertools
+        diziler = [list(x) for n in range(0, 5) for x in itertools.product("abcd", repeat=n)]
+        sayi = baglanan = 0
+        for istenen in diziler:
+            for saglanan in diziler[1:]:
+                beklenen = self.leibniz(istenen, saglanan)
+                self.assertEqual(BAGLANIR({"istenen": istenen, "saglanan": saglanan})["baglanir"], beklenen,
+                                 (istenen, saglanan))
+                sayi += 1
+                baglanan += beklenen
+        self.assertEqual(sayi, 341 * 340)          # 115.940 çift
+        self.assertGreater(baglanan, 0)
+        self.assertLess(baglanan, sayi)
+
+    def test_boler_ama_sira_bozuk_baglanmaz(self):   # bölünmenin tek başına yetmediği durum
+        self.assertTrue(2 * 3 % (3 * 2) == 0)
+        self.assertFalse(BAGLANIR({"istenen": ["b", "a"], "saglanan": ["a", "b"]})["baglanir"])
+
+
 if __name__ == "__main__":
     unittest.main()
