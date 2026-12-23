@@ -1,0 +1,91 @@
+TÜMCE: mekaniği anlat
+  beklenen: anlat(mekanik);
+  çıkan:    anlat(mekanik);
+  sonuç:    doğru
+    leibniz: mekaniği -> cagri (3 | 6; oyun yuvası)
+    leibniz: anlat -> cagri (2 | 6; oyun yuvası)
+TÜMCE: mekaniği anlat, ardından dosyayı anlat
+  beklenen: anlat(mekanik); anlat(dosya);
+  çıkan:    anlat(mekanik); anlat(dosya);
+  sonuç:    doğru
+    leibniz: mekaniği -> cagri (3 | 6; oyun yuvası)
+    leibniz: anlat -> cagri (2 | 6; oyun yuvası)
+    leibniz: dosyayı -> cagri (3 | 6; oyun yuvası)
+    leibniz: anlat -> cagri (2 | 6; oyun yuvası)
+TÜMCE: dosya büyük ise mekaniği anlat
+  beklenen: if (dosya == büyük) anlat(mekanik);
+  çıkan:    if (dosya == büyük) anlat(mekanik);
+  sonuç:    doğru
+    leibniz: dosya -> esit (3 | 15; oyun yuvası)
+    leibniz: büyük -> esit (5 | 15; anlam yuvası)
+    leibniz: mekaniği -> cagri (3 | 6; oyun yuvası)
+    leibniz: anlat -> cagri (2 | 6; oyun yuvası)
+TÜMCE: dosya büyükse mekaniği anlat, değilse dosyayı anlat
+  beklenen: if (dosya == büyük) anlat(mekanik); else anlat(dosya);
+  çıkan:    bilmiyorum: dosya büyükse
+  sonuç:    bilmiyorum
+TÜMCE: dosya büyük ve mekanik küçük ise dosyayı anlat
+  beklenen: if (dosya == büyük && mekanik == küçük) anlat(dosya);
+  çıkan:    if (dosya == büyük && mekanik == küçük) anlat(dosya);
+  sonuç:    doğru
+    leibniz: dosya -> esit (3 | 15; oyun yuvası)
+    leibniz: büyük -> esit (5 | 15; anlam yuvası)
+    leibniz: mekanik -> esit (3 | 15; oyun yuvası)
+    leibniz: küçük -> esit (5 | 15; anlam yuvası)
+    leibniz: dosyayı -> cagri (3 | 6; oyun yuvası)
+    leibniz: anlat -> cagri (2 | 6; oyun yuvası)
+TÜMCE: dosya büyük ya da mekanik büyük ise mekaniği anlat
+  beklenen: if (dosya == büyük || mekanik == büyük) anlat(mekanik);
+  çıkan:    if (dosya == büyük || mekanik == büyük) anlat(mekanik);
+  sonuç:    doğru
+    leibniz: dosya -> esit (3 | 15; oyun yuvası)
+    leibniz: büyük -> esit (5 | 15; anlam yuvası)
+    leibniz: mekanik -> esit (3 | 15; oyun yuvası)
+    leibniz: büyük -> esit (5 | 15; anlam yuvası)
+    leibniz: mekaniği -> cagri (3 | 6; oyun yuvası)
+    leibniz: anlat -> cagri (2 | 6; oyun yuvası)
+TÜMCE: dosya büyük değil ise dosyayı anlat
+  beklenen: if (!(dosya == büyük)) anlat(dosya);
+  çıkan:    if (!(dosya == büyük)) anlat(dosya);
+  sonuç:    doğru
+    leibniz: değil -> ! (43 | 43; tablo)
+    leibniz: dosya -> esit (3 | 15; oyun yuvası)
+    leibniz: büyük -> esit (5 | 15; anlam yuvası)
+    leibniz: dosyayı -> cagri (3 | 6; oyun yuvası)
+    leibniz: anlat -> cagri (2 | 6; oyun yuvası)
+TÜMCE: x 5 olur
+  beklenen: x = 5;
+  çıkan:    x = 5;
+  sonuç:    doğru
+    leibniz: x -> atama (11 | 1001; tek harf)
+    leibniz: 5 -> atama (7 | 1001; rakam)
+    leibniz: olur -> atama (13 | 1001; tablo)
+TÜMCE: x 0 olur, ardından x 1 küçükse mekaniği anlat, değilse dosyayı anlat
+  beklenen: x = 0; if (x < 1) anlat(mekanik); else anlat(dosya);
+  çıkan:    x = 0; if (x < 1) anlat(mekanik); else anlat(dosya);
+  sonuç:    doğru
+    leibniz: x -> atama (11 | 1001; tek harf)
+    leibniz: 0 -> atama (7 | 1001; rakam)
+    leibniz: olur -> atama (13 | 1001; tablo)
+    leibniz: x -> kucuk (11 | 1463; tek harf)
+    leibniz: 1 -> kucuk (7 | 1463; rakam)
+    leibniz: küçükse -> kucuk (19 | 1463; tablo)
+    leibniz: mekaniği -> cagri (3 | 6; oyun yuvası)
+    leibniz: anlat -> cagri (2 | 6; oyun yuvası)
+    leibniz: dosyayı -> cagri (3 | 6; oyun yuvası)
+    leibniz: anlat -> cagri (2 | 6; oyun yuvası)
+TÜMCE: dosyayı zımbala
+  beklenen: bilmiyorum: zımbala
+  çıkan:    bilmiyorum: zımbala
+  sonuç:    doğru
+TÜMCE: bitti değil olduğu sürece mekaniği anlat
+  beklenen: while (!bitti) anlat(mekanik);
+  çıkan:    bilmiyorum: bitti
+  sonuç:    bilmiyorum
+    leibniz: değil -> ! (43 | 43; tablo)
+TÜMCE: sonuç olarak dosya
+  beklenen: return dosya;
+  çıkan:    return dosya;
+  sonuç:    doğru
+    leibniz: dosya -> tek-nesne (3 | 3; oyun yuvası)
+TOPLAM: {'doğru': 10, 'yanlış': 0, 'bilmiyorum': 2}
