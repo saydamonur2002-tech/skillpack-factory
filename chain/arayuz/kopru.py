@@ -145,6 +145,24 @@ def secenekler(model, arsiv):
             for y in arsiv["yontemler"] if y["anlam"] == anlam and y["ad"] in z]
 
 
+def ulak(tur):
+    """Ulak satırı ve cevabı. Dayanak ustanın sözü (arayuz/persona/ulak.md, olduğu gibi):
+      "yeni persona yaz=>bu persona hepsinden öncelikli=>ulak=>görevi komuta uygun cevap vermek.metin veya çıktı"
+    Okuma (Claude'un): cevap modelin komut için verdiği sonuçtur; düz yazıysa "metin", bir becerinin yapılı sonucuysa
+    (JSON nesnesi ya da listesi) "çıktı". Model sonuç vermediyse Ulak cevap uydurmaz. Ulak taşır; seçmez, uygulamaz.
+    Dönüş: {"tur": "metin" | "çıktı" | None, "cevap": metin | None, "satir": yazı}."""
+    model = tur["model"]
+    if not model or model["durum"] != "gecti" or not model["metin"]:
+        neden = model["neden"] if model and model["neden"] else None
+        return {"tur": None, "cevap": None, "satir": "bilmiyorum" + (" (" + neden + ")" if neden else "")}
+    try:
+        yapili = isinstance(json.loads(model["metin"]), (dict, list))
+    except ValueError:
+        yapili = False
+    tur_adi = "çıktı" if yapili else "metin"
+    return {"tur": tur_adi, "cevap": model["metin"], "satir": tur_adi + ": " + model["metin"]}
+
+
 def loki(tur):
     """Loki satırı. Dayanak ustanın metni (dil_adim/loki.SKILL.md, olduğu gibi):
       "Her zaman en zor ve en basit çözümü önerir" / "Basitligi sever."
@@ -257,7 +275,8 @@ def goster(tur, ayar=None):
     if kurulan and kurulan["durum"] == "tamam":
         degerler["kurulan"] = kurulan["anlam"]
     model = tur["model"]
-    tumce = model["metin"] if model and model["durum"] == "gecti" else None
+    haber = ulak(tur)
+    tumce = haber["cevap"]      # arayüzün cevabı Ulak'ın verdiği cevaptır
     if tumce:
         degerler["model"] = tumce
     metinler = [tur["metin"]]
@@ -274,6 +293,7 @@ def goster(tur, ayar=None):
                     ": " + tur["sozler"][kurulan["sira"] - 1]["soz"] if kurulan["sira"] else "") + (
                     "; " + " | ".join(kurulan["bicimler"]) if kurulan["bicimler"] else "") + ")"
             metinler.append(y["ad"] + ": " + (deger if deger is not None else "bilmiyorum"))
+        metinler.append("ulak: " + haber["satir"])      # Ulak bütün personalardan önce gelir
         metinler.append("bilge: " + bilge(model))
         metinler.append("loki: " + loki(tur))
         metinler.append("erdem: " + erdem(tur))
@@ -283,6 +303,7 @@ def goster(tur, ayar=None):
     for metin in metinler:
         satirlar += [metin[i:i + sinir] for i in range(0, len(metin), sinir)]
     return {"baslik": ayar["baslik"], "metin": tur["metin"], "satirlar": satirlar, "tumce": tumce,
+            "ulak": haber["satir"] if degerler else None, "cevap_turu": haber["tur"],
             "bilge": bilge(model) if degerler else None, "loki": loki(tur) if degerler else None,
             "erdem": erdem(tur) if degerler else None,
             "yuvalar": {y["etiket"]: {"durum": "gecti" if y["ad"] in degerler else "bilmiyorum",

@@ -160,3 +160,29 @@ tanır, adımlarının araçları olmadığı için "araç yok: …" der.
   çünkü MLM'de söz yazıldığı gibi aranır.
 - **Tümce başı büyük harf.** İlk söz küçük harfle okunur (usta kararı; EGITIM.md).
 - **Hız.** İlk ileti ~1 sn (veri yüklemesi), sonrakiler söz başına 0,05-0,5 sn.
+
+## Kurulan satırı ve Ulak (23 Aralık 2026)
+
+Usta: "Modele bağla"; "yeni persona yaz=>bu persona hepsinden öncelikli=>ulak=>görevi komuta uygun cevap
+vermek.metin veya çıktı".
+
+- **kurulan**: iletinin sözleri ayrıldıktan sonra parçalarından yeniden kurulur (`tr-soz-kur` paketi, gerçek
+  çalıştırıcı) ve RAR ile tümceye bütünlenir (`rar/zincir.py`). Seçim yapılmaz: ek belirsizse eşit adayların hepsi
+  kurulur, yalnız hepsi aynı sözü verirse söz belli sayılır. Kökü belirsiz söz, bilinmeyen söz ya da iki yazılış
+  veren söz tümceyi durdurur (`secim-yok`, `cok-bicim`, `kok-yok`, `ek-dizisi-yok`).
+- **ulak**: persona satırlarının ilki; arayüzün cevabı (`tumce`) Ulak'ın taşıdığı cevaptır. Metni
+  `arayuz/persona/ulak.md`. Modelin sonucu düz yazıysa `metin`, bir becerinin yapılı sonucuysa `çıktı`; sonuç yoksa
+  `bilmiyorum` ve modelin nedeni. `goster` sonucuna `ulak` ve `cevap_turu` alanları eklendi.
+
+```
+Bugün günlerden ne?
+…
+kurulan: Bugün günlerden ne?
+model: Bugün Çarşamba günüdür
+ulak: metin: Bugün Çarşamba günüdür
+bilge: görevi anladı; tanımladı; bildiği iş, uygular
+```
+
+Bağlanmayan: model, cevabını bu zincirle kendisi kurmuyor. Modelin cevabı hâlâ arşivdeki sabit metin ya da bir
+becerinin sonucudur; "kurulan" yalnız iletiyi geri kurar. Modelin yeni tümce kurması için hangi parçaların
+seçileceğini söyleyen bir kural gerekir; 9 sayfada yok.
