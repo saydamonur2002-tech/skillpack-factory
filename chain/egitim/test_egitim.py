@@ -106,5 +106,48 @@ class Arsiv(unittest.TestCase):
         self.assertEqual(self.tur("Bugün günlerden ne?")["neden"], "gereklilik-karsilanmadi")
 
 
+class Araclar(unittest.TestCase):
+    """Eklenen beceriler (egitim/araclar.py). Beklenenler elle yazıldı; çağrılar gerçek Beceri Çalıştırıcısıyla."""
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        from egitim import araclar, arsivle
+        from mlm import zincir
+        if not araclar.isci_python():
+            raise unittest.SkipTest("işçi Python'u yok")
+        cls.arsiv = json.loads(arsivle.ARSIV.read_text(encoding="utf-8"))
+        arac = araclar.araclar()
+        cls.tur = lambda self, komut, data: zincir.tur(komut, data, cls.arsiv, arac)
+        cls.json = json
+
+    def test_tek_becerili_eylem(self):                       # say -> text-stats
+        t = self.tur("say", {"text": "bir iki üç"})
+        self.assertEqual((t["durum"], self.json.loads(t["metin"])["words"]), ("gecti", 3))
+
+    def test_olcu_gerekliligi_karsilanan_beceriyi_secer(self):   # karşılaştır: üç beceri, yalnız birinin datası var
+        t = self.tur("karşılaştır", {"old": "a\nb", "new": "a\nc"})
+        self.assertEqual(t["durum"], "gecti")
+        self.assertEqual(next(i["sonuc"]["yontem"] for i in t["iz"] if i["beceri"] == "mlm-esle"),
+                         "eylem:karşılaştır:text-diff-lines")
+
+    def test_birden_cok_karsilanirsa_secim_yok(self):        # belirle: altı beceriden dördü yalnız "text" ister
+        t = self.tur("belirle", {"text": "12.03.2024 tarihinde"})
+        self.assertEqual((t["durum"], t["neden"]), ("bilmiyorum", "esit-adimli-yontemler"))
+
+    def test_data_yoksa_uygulanmaz(self):
+        self.assertEqual(self.tur("say", {})["neden"], "gereklilik-karsilanmadi")
+
+    def test_beceri_reddederse_sonuc_uydurulmaz(self):       # karşılaştır/percent-change: bozuk tablo
+        t = self.tur("çöz", {"table": "bozuk", "variables": "[]", "constant_column": "c", "decimals": "2", "rounding": "half_up"})
+        self.assertEqual((t["durum"], t["metin"], t["neden"]), ("kaldi", None, "arac-hatasi"))
+
+    def test_her_beceri_kendi_vektoruyle(self):              # sinama-araclar.json: 68 çiftin sonucu
+        rapor = self.json.loads((__import__("pathlib").Path(__file__).parent / "arsiv" / "sinama-araclar.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(rapor), 68)
+        self.assertEqual({r["sonuc"] for r in rapor}, {"gecti", "secim-yok"})
+        self.assertEqual(sum(r["sonuc"] == "gecti" for r in rapor), 56)
+
+
 if __name__ == "__main__":
     unittest.main()

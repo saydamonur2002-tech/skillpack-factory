@@ -101,6 +101,11 @@ def sina(arsiv, satirlar):
 
 
 if __name__ == "__main__":
-    rapor = sina(*kur())
+    arsiv, satirlar = kur()
+    from egitim import araclar   # eklenmiş beceriler varsa yeniden kurulan arşive geri eklenir
+    if araclar.KAYIT.is_file():
+        araclar.arsive_ekle(arsiv, json.loads(araclar.KAYIT.read_text(encoding="utf-8")))
+        ARSIV.write_text(json.dumps(arsiv, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    rapor = sina(arsiv, satirlar)
     print(json.dumps({k: v for k, v in rapor.items() if k != "uyusmayan"}, ensure_ascii=False), "| uyuşmayan:", len(rapor["uyusmayan"]))
     sys.exit(1 if rapor["uyusmayan"] else 0)

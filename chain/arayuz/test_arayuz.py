@@ -31,6 +31,19 @@ class Gosterim(unittest.TestCase):
         self.assertEqual(g["baslik"], "Eşleştir")
         self.assertEqual(satirlar("Bugün günlerden ne?")[-2], "model: bilmiyorum (data yok: gun)")
 
+    def test_eklenen_beceri_gercekten_calisir(self):        # "say" -> text-stats, Beceri Çalıştırıcısı ile
+        from egitim import araclar
+        if not araclar.isci_python():
+            self.skipTest("işçi Python'u yok")
+        g = kopru.goster(kopru.yuvalar("say", data={"text": "bir iki üç"}))
+        self.assertEqual(__import__("json").loads(g["tumce"])["words"], 3)
+        self.assertEqual(g["bilge"], "görevi anladı; tanımladı; bildiği iş, uygular")
+
+    def test_eklenen_beceri_datasi_yoksa_uygulanmaz(self):
+        s = satirlar("say")
+        self.assertEqual(s[-2:], ["model: bilmiyorum (data yok: text)",
+                                  "bilge: görevi anladı; tanımladı; bildiği iş, gereklilik karşılanmadı, uygulamaz"])
+
     def test_bilmedigi_is(self):
         s = satirlar("ev okul")
         self.assertEqual(s[-1], "bilge: görevi anlamadı; tanımlayamadı; bilmediği iş, uygulamaz")

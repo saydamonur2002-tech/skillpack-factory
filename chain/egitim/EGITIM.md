@@ -188,6 +188,34 @@ yazılmadı. Model yalnız eğitimde geçen söz biçimlerini tanır: `problemin
 Komut modele eğitimdeki söz sınırıyla verilir (noktalama atılır); MLM becerileri değişmedi.
 Arşiv usta onaylı kayıt değildir.
 
+## Becerilerin eklenmesi (usta: "önce o becerilerin hepsini ekle.")
+
+`python3 egitim/araclar.py` (~40 saniye). Öneri listesindeki (`arsiv/ONERI.md`) bütün aday beceriler modele araç
+olarak eklendi: **26 eylem, 38 beceri, 68 yöntem**. Kayıt: `arsiv/araclar.json` (her becerinin sürümü, arşiv özeti,
+zorunlu alanları).
+
+- Komut eylemin yalın sözüdür (`say`, `karşılaştır`, `kaydet`). Data, becerinin zorunlu alanlarının adıyla verilir.
+- Bir eylemin birden çok becerisi varsa seçim ustanın ölçüsüyledir: zorunlu alanlarının hepsi datada olan beceri;
+  birden çoğu karşılanıyorsa seçim yapılmaz.
+- Beceri, Evrensel Beceri Çalıştırıcısı ile gerçekten çalıştırılır (ad + sürüm + arşiv özeti, şema denetimi,
+  yalıtılmış işçi). İşçi ortamı yoksa model "araç yok" der.
+
+Sınama: 68 (eylem, beceri) çiftinin her biri becerinin kendi test vektörüyle modelden geçirildi
+(`arsiv/sinama-araclar.json`).
+
+| Sonuç | Çift |
+| --- | --- |
+| Geçti; çıktı paketin beklenen sonucuna eşit | 56 |
+| Seçim yok: aynı datayla birden çok beceri karşılanıyor | 12 |
+| Hata | 0 |
+
+Seçim çıkmayan 12 çift: `belirle` (altı beceriden dördü yalnız `text` ister), `çıkar` (iki beceri yalnız `text`),
+`sun` ve `göster` (çubuk ve çizgi grafik aynı alanları ister). Bunlarda hangisinin seçileceğine dair ölçü yok.
+
+Sınırlar: (1) Beceriler eylemin yalın sözüne bağlı; öğrenme çıktısı tümcelerinin adımlarına **bağlanmadı**, çünkü o
+adımlar hâlâ kararlı kök (`kar`), eylem kökü (`karşılaştır`) değil. (2) Yalnız zorunlu alanlar verilir; isteğe bağlı
+alanlar becerinin varsayılanıyla çalışır. (3) Çıktı becerinin sonucunun JSON yazımıdır; tümceye çevrilmez.
+
 ## Bu adım neyi öğretmedi
 
 - **Yöntem arşive yazılmadı.** Adım 2 yöntemi tümceden çıkarır ve sayar; MLM arşivine söz, bağıntı ya da

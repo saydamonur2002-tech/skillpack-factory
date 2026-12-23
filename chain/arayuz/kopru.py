@@ -23,6 +23,7 @@ from pathlib import Path
 BURASI = Path(__file__).resolve().parent
 sys.path.insert(0, str(BURASI.parent))
 from egitim import adim, adim2, adim3, adim4  # noqa: E402
+from egitim import araclar as arac_kaydi      # noqa: E402
 from leibniz import zincir as kok_zinciri     # noqa: E402
 from mlm import zincir as model_zinciri       # noqa: E402
 
@@ -63,6 +64,10 @@ def yuvalar(mesaj, data=None, arsiv=None, araclar=None, ayar=None):
         if "arsiv" not in _BELLEK:
             _BELLEK["arsiv"] = json.loads(ARSIV.read_text(encoding="utf-8"))
         arsiv = _BELLEK["arsiv"]
+    if araclar is None:   # eklenmiş beceriler (egitim/araclar.py); işçi ortamı yoksa boş kalır
+        if "araclar" not in _BELLEK:
+            _BELLEK["araclar"] = arac_kaydi.araclar() if arac_kaydi.KAYIT.is_file() else {}
+        araclar = _BELLEK["araclar"]
     try:   # komut modele eğitimdeki söz sınırıyla verilir (noktalama atılmış sözler)
         model = model_zinciri.tur(" ".join(adim.sozler(mesaj)), data or {}, arsiv, araclar)
     except ValueError:
