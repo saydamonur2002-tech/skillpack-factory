@@ -1,0 +1,65 @@
+"""Arayüz testleri. Çalıştırma (chain/ içinden): python3 -m unittest arayuz.test_arayuz -v
+Beklenenler elle yazıldı; gösterim kuralları eski arayüzün kurallarıdır (arayuz/ARAYUZ.md)."""
+import unittest
+
+from arayuz import kopru
+
+
+def satirlar(mesaj, **k):
+    return kopru.goster(kopru.yuvalar(mesaj, **k))["satirlar"]
+
+
+class Gosterim(unittest.TestCase):
+    def test_ilk_satir_iletidir_ve_dort_yuva_sirayla(self):
+        s = satirlar("Konuşmasında sınıflandırma yapabilme")
+        self.assertEqual(s[0], "Konuşmasında sınıflandırma yapabilme")
+        self.assertEqual([x.split(":")[0] for x in s[1:]], ["kök ve ek", "kararlı kök", "bütün", "model"])
+        self.assertEqual(s[2], "kararlı kök: kon + sın + yap")
+        self.assertEqual(s[3], "bütün: 1 (3 parça)")
+        self.assertEqual(s[4], "model: bilmiyorum (tanimsiz-soz)")
+        self.assertIn("yapabilme = yap + abil + me (yap; abil, vn:inf, N)", s[1])
+
+    def test_model_yuvasi_data_ile_cevap_verir(self):
+        g = kopru.goster(kopru.yuvalar("Bugün günlerden ne?", data={"gun": "Çarşamba"}))
+        self.assertEqual(g["tumce"], "Bugün Çarşamba günüdür")
+        self.assertEqual(g["satirlar"][-1], "model: Bugün Çarşamba günüdür")
+        self.assertEqual(g["baslik"], "Eşleştir")
+        self.assertEqual(satirlar("Bugün günlerden ne?")[-1], "model: bilmiyorum (gereklilik-karsilanmadi)")
+
+    def test_hicbir_yuva_vermediyse_yalniz_bilmiyorum(self):
+        self.assertEqual(satirlar("xyzq wvvq"), ["xyzq wvvq", "bilmiyorum"])
+
+    def test_bos_yere_bilmiyorum_yazilir(self):
+        s = satirlar("ev xyzq")
+        self.assertEqual(s[0], "ev xyzq")
+        self.assertIn("xyzq = bilmiyorum", s[1])
+        self.assertEqual(s[2], "kararlı kök: ev + bilmiyorum")
+        self.assertEqual(s[3], "bütün: bilmiyorum")
+
+    def test_kok_belirsizse_secim_yok_adaylar_yazilir(self):
+        self.assertIn("açıklar = bilmiyorum (açık | açıkla)", satirlar("açıklar")[1])
+        self.assertEqual(satirlar("açıklar")[2], "kararlı kök: aç")
+
+    def test_yuvalarin_durumu(self):
+        g = kopru.goster(kopru.yuvalar("Olmaz olmaz"))
+        self.assertEqual([v["durum"] for v in g["yuvalar"].values()], ["gecti", "gecti", "gecti", "bilmiyorum"])
+        self.assertEqual(g["yuvalar"]["bütün (RAR: 1 + 1 = 1)"]["deger"], "1 (2 parça)")
+
+    def test_uzun_satir_bolunur_kisaltilmaz(self):
+        ileti = " ".join(["evlerde"] * 40)
+        s = satirlar(ileti)
+        self.assertTrue(all(len(x) <= 500 for x in s))
+        self.assertGreater(len(s), 5)
+        self.assertEqual("".join(s)[:len(ileti)], ileti)
+
+    def test_siniri_asan_ileti_baslamaz(self):
+        with self.assertRaises(kopru.IletiCokBuyuk):
+            kopru.yuvalar("a" * 4097)
+        kopru.yuvalar("a" * 4096)
+        for bos in ("", "   "):
+            with self.assertRaises(ValueError):
+                kopru.yuvalar(bos)
+
+
+if __name__ == "__main__":
+    unittest.main()
