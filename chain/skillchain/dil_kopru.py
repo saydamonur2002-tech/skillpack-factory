@@ -141,13 +141,15 @@ def goster(tur, kural=None):
     if kurulan or any(d is not None for parca in degerler.values() for d in parca):
         metinler += [ad + ": " + "; ".join(d if d is not None else "bilmiyorum" for d in parca)
                      for ad, parca in degerler.items()]
-        metinler.append("tümce: " + (kurulan or "bilmiyorum"))
+        # Sembolik dilin çevirisi paragraf metnidir (deyimler sırayla, tablonun bağlarıyla bağlı tümceler).
+        metinler.append(("paragraf: " if tur.get("kod") else "tümce: ") + (kurulan or "bilmiyorum"))
     else:
         metinler.append("bilmiyorum")
     satirlar, sinir = [], kural["satir_sinir"]
     for metin in metinler:
         satirlar += [metin[i:i + sinir] for i in range(0, len(metin), sinir)]
     return {"baslik": kural["baslik"], "metin": tur["metin"], "satirlar": satirlar, "baglar": secilen, "tumce": kurulan,
+            "paragraf": kurulan if tur.get("kod") else None,
             "yuvalar": {y["etiket"]: {a: (esles.get(y["cikti"]) or {}).get(a) for a in ("durum", "paket", "deger")}
                         for y in yv}}
 
