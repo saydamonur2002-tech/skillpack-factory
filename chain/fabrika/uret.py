@@ -125,7 +125,9 @@ def denetle_tanim(t, girdi, cikti, vekt):
             assert gecerli_mi(girdi, v["input"]), f"{v['id']}: girdi şemaya uymuyor"
     for kimlik in kimlikler:
         assert any(kimlik in v["covers"] for v in vekt), f"{kimlik}: vektör yok"
-    if getattr(t, "UPSTREAM", None) is None:  # §7.2.3: özgün işlevde en az bir bağımsız başarı vektörü
+    if getattr(t, "TASINAN", None):   # taşınan kitaplıkla kurulan çıktı: beklenen, kitaplığı doğrudan çağıran ayrı betikten
+        assert any(v["oracle"]["kind"] == "upstream" for v in vekt), "kaynak kıyası yok"
+    elif getattr(t, "UPSTREAM", None) is None:  # §7.2.3: özgün işlevde en az bir bağımsız başarı vektörü
         assert any(v["oracle"]["kind"] == "independent" and v["expected_exit"] == 0 for v in vekt), "bağımsız başarı yok"
     else:
         assert any(v["oracle"]["kind"] == "upstream" for v in vekt), "kaynak kıyası yok"
@@ -213,6 +215,34 @@ def files(ad):
             + "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n"
         ).encode("utf-8")
         out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
+    tasinan = getattr(t, "TASINAN", [])
+    if tasinan:
+        # Paketin içinde taşınan kitaplık (usta, 24 Ara 2026: openpyxl paketlerin içine konur; ortama kurulmaz).
+        # Dosyalar fabrika/kaynaklar altındaki değiştirilmemiş kopyadan vendor/<dizin>/ altına alınır; dağıtımın adı,
+        # sürümü ve SHA-256'sı künyede, tam lisans metinleri licenses/ altında durur (standart §3, §4.4–§4.6).
+        satirlar = []
+        for b in tasinan:
+            kok = HERE / b["kok"] / b["dizin"]
+            for yol in sorted(p for p in kok.rglob("*") if p.is_file() and "__pycache__" not in p.parts):
+                out[f"vendor/{b['dizin']}/{yol.relative_to(kok).as_posix()}"] = yol.read_bytes()
+            metinler = []
+            for l in b["lisans_dosyalari"]:
+                out[f"licenses/{l}"] = (HERE / "lisanslar" / l).read_bytes()
+                metinler.append(f"licenses/{l}")
+            # Künyenin runtime.dependencies listesine YAZILMAZ: o liste ortamda kurulu olması gereken dağıtımlardır ve
+            # Runner her birini işçi ortamında arar. Taşınan kitaplık paketin kendi dosyasıdır (files_sha256 içinde);
+            # kimliği lisans bileşeninde (ad, sürüm, dağıtım özeti NOTICE ve SOURCE.md'de) durur.
+            manifest["license"]["components"].append({
+                "declared_expression": b["spdx"], "effective_spdx": b["etkin_spdx"], "id": b["ad"],
+                "paths": [f"vendor/{b['dizin']}"], "scope": "skill", "texts": metinler})
+            satirlar.append(f"{b['ad']} {b['surum']} ({b['spdx']}), {b['hak_sahibi']}: pakete kopyalandı (vendor/{b['dizin']}), "
+                            f"değiştirilmedi; kaynak dağıtım {b['dagitim']} (SHA-256 {b['sha256']}); lisans metni "
+                            f"{', '.join(metinler)}.\n")
+        manifest["license"]["components"].sort(key=lambda c: c["id"])
+        out["NOTICE"] = ("Skillpack contributors · MIT\n" + "".join(satirlar)
+                         + "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n").encode("utf-8")
+        out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
+        out["references/upstream-oracle.py"] = t.ORACLE_BETIK.encode("utf-8")
     manifest.update({
         "name": t.AD, "version": t.SURUM, "input_partitions": sorted(t.BOLUMLER), "boundaries": sorted(t.SINIRLAR),
         "known_edge_cases": sorted(t.UCLAR), "truth_level": t.DOGRULUK, "source": None, "usta_onayi": "pending",

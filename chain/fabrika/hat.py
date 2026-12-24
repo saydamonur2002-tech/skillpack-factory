@@ -36,8 +36,18 @@ def kilitle(ad, kaynak):
 
 
 def _perform(ad):
-    kod = (HERE / "tablo.py").read_text(encoding="utf-8") + "\n" + \
-        (HERE / "beceriler" / ad / "perform.py").read_text(encoding="utf-8")
+    kod = (HERE / "tablo.py").read_text(encoding="utf-8") + "\n"
+    # Tanımın gömdüğü öteki ortak dosyalar (ör. xlsx_ortak.py) ve paketin içinde taşınan kitaplık (TASINAN) da yüklenir.
+    spec = importlib.util.spec_from_file_location("tanim_g", HERE / "beceriler" / ad / "tanim.py")
+    tg = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tg)
+    for g in getattr(tg, "GOMULU", []):
+        if g != "tablo.py":
+            kod += (HERE / g).read_text(encoding="utf-8") + "\n"
+    for b in getattr(tg, "TASINAN", []):
+        if str(HERE / b["kok"]) not in sys.path:
+            sys.path.insert(0, str(HERE / b["kok"]))
+    kod += (HERE / "beceriler" / ad / "perform.py").read_text(encoding="utf-8")
     alan = {}
     exec(compile(kod, f"{ad}/perform.py", "exec"), alan)
     return alan["perform"]

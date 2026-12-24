@@ -1,0 +1,44 @@
+== 1. gerçek komut satırı, not + koşullu biçim + doğrulama + formül + ikinci sayfa içeren dosya (grafiksiz)
+çıkış: 0 | yanıt başı: {"ok":true,"result":{"xlsx_base64":"UEsDBBQAAAAIAAAAIQBGx01I | çıktı 9288 karakter (girdi 9264 )
+ayrı okuyucu: A1 hiza center True | B1 hiza center | A2 hiza (dokunulmadı) None
+değerler: [['ay', 'tutar', None], ['Oca', 10, '=B2*2'], ['Şub', 25, None], ['Mar', 40, None]]
+korunanlar: not: başlık notu | koşullu biçim aralıkları: ['B2:B4'] | doğrulama: [('whole', 'B2:B4')] | formül C2: =B2*2 | öteki sayfa: dokunulmaz
+== 2. aynı girdi ikinci koşu: bayt bayt aynı mı
+aynı: True | sha256 7bb9e2f23bb0e91e 7bb9e2f23bb0e91e
+== 3. grafik içeren dosya (openpyxl grafiği taşıyor mu?)
+girdi parçaları: ['xl/drawings/drawing1.xml', 'xl/drawings/_rels/drawing1.xml.rels', 'xl/drawings/commentsDrawing1.vml', 'xl/charts/chart1.xml']
+çıkış: 0 | yanıt: {"ok":true,"result":{"xlsx_base64":"UEsDBBQAAAAIAAAAIQBGx01IlQAAAM0AAAAQAAAAZG9jUHJvcHMvYXBwLnhtbE3PTQvCMAwG4L
+çıktı parçaları: ['xl/drawings/drawing1.xml', 'xl/drawings/_rels/drawing1.xml.rels', 'xl/drawings/commentsDrawing1.vml', 'xl/charts/chart1.xml']
+== 4. table-xlsx-write 0.3.0 çıktısı üstünde (inline metinli, biçemsiz dosya)
+plan denetimi excel-hizala: GEÇERLİ
+{"run_id": "run-20261224T184948Z-ff3f7968", "status": "stopped", "stopped_at": "hizala", "problems": 0, "workers": 4}
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+    print(open('/tmp/claude-0/s/787988688035/scratchpad/o-h/csv.json',encoding='utf-8').read()[:200])
+          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-0/s/787988688035/scratchpad/o-h/csv.json'
+[('oku', 'basarili', None), ('topla', 'basarili', None), ('sirala', 'basarili', None), ('yaz', 'basarili', None), ('hizala', 'basarisiz', 'prepare_failed')]
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    s=openpyxl.load_workbook('/tmp/claude-0/s/787988688035/scratchpad/o-h/toplam.xlsx')['Toplam']; print('ayrı okuyucu: A1', s['A1'].value, s['A1'].alignment.horizontal, '| B1', s['B1'].alignment.horizontal, '| A2', s['A2'].value, s['A2'].alignment.horizontal, '| B2', s['B2'].value)
+      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/openpyxl/reader/excel.py", line 346, in load_workbook
+    reader = ExcelReader(filename, read_only, keep_vba,
+                         data_only, keep_links, rich_text)
+  File "/usr/local/lib/python3.13/site-packages/openpyxl/reader/excel.py", line 123, in __init__
+    self.archive = _validate_archive(fn)
+                   ~~~~~~~~~~~~~~~~~^^^^
+  File "/usr/local/lib/python3.13/site-packages/openpyxl/reader/excel.py", line 95, in _validate_archive
+    archive = ZipFile(filename, 'r')
+  File "/usr/local/lib/python3.13/zipfile/__init__.py", line 1414, in __init__
+    self.fp = io.open(file, filemode)
+              ~~~~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-0/s/787988688035/scratchpad/o-h/toplam.xlsx'
+arşiv boyutu: 1104396 bayt
+== 4 (yeniden). zincir: csv -> topla -> sırala -> xlsx yaz -> hizala -> csv, yürütücü
+plan denetimi excel-hizala: GEÇERLİ
+{"run_id": "run-20261224T185037Z-3089cbb1", "status": "completed", "stopped_at": null, "problems": 0, "workers": 6}
+[('oku', 'basarili', None), ('topla', 'basarili', None), ('sirala', 'basarili', None), ('yaz', 'basarili', None), ('hizala', 'basarili', None), ('aktar', 'basarili', None)]
+"musteri,tutar\r\nİç Anadolu Tekstil,14040\r\nAnadolu Kırtasiye Ltd.,6887.8\r\nEge Ofis A.Ş.,6744.23\r\nKaradeniz Lojistik,4899.99\r\nMarmara Yayın,4565.3\r\nÇukurova Gıda,1275\r\nGüneydoğu Tarım,402.6\r\n"
+
+ayrı okuyucu: A1 musteri center | B1 center | A2 İç Anadolu Tekstil None | B2 14040
