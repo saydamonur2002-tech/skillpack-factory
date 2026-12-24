@@ -311,3 +311,23 @@ yapma=>hafıza zaten küme"; "vektorlerin yönerge olduguny seçimin eşlestiric
 
 Denendi: "Kant'ı anlat" (yerel hafıza) 19 kurulan tümceden 6'sı seçildi; Heidegger yönergesiyle 13 tümce alınmadı
 ("Kant'a göre …", "Kant'ın …"). Süre 16 saniye (her tümce o anda okunduğu için); "Mantığı anlat" 54 saniye.
+
+**Birincil kaynak ve data arşivi** (usta, 24 Aralık 2026: "Anti-JEPA eğitimi birincil kaynaktan yapılmalı. Ve
+gündelik durumlar için açık kitaplar gerekli."; "Masal/efsane/hiakayw/mit/tiyatro/felsefe de/şiir/musiki ....";
+"Benim repomda=>geniş data arşivi yap.=>oradan datayı alabilsin kayıtlarda"; "arşive iktisat/ekonomi kat.").
+
+- Hafıza = MEB tümceleri + depodaki data arşivi (`egitim/arsiv/data/`, tür başına bir kayıt dosyası; kaynak ve
+  lisans `egitim/arsiv/data/KAYNAK.md`). Üçüncül web sayfaları hafızadan çıkarıldı.
+- Kaynak Türkçe Vikikaynak'tır (`egitim/birincil.py`). İlk tur: tür başına en çok 150 yapıt, 653 yapıt indirildi:
+  felsefe 150 (3.223 tümce), masal 30 (1.327), efsane 8 (150), hikâye 150 (21.780), mit ve destan 11 (560),
+  tiyatro 4 (113), musiki 150 (2.663), şiir 150. Listede bulunup henüz indirilmeyen: musiki 2.547, şiir 791,
+  felsefe 55, hikâye 35 yapıt (`egitim/kaynak/birincil/kaynaklar.json`).
+- Ustanın kendi tümceleri (`egitim/usta_data.py`, `00-usta-<bölüm>.json`): harfi harfine ve yalnız yazımı
+  düzeltilmiş halde durur. Konu bir bölümün ana cümlesine bağlanıyorsa ana cümle bütün olarak, sırasıyla ve en başta
+  verilir; Ulak'ın seçiminden geçirilmez. İktisat bölümünün kuralı ("çelişki durumu bakıs açısı ve zamansal
+  koşullar ili değişmektedir.") kayıtta durur; çelişkiyi bulan ya da bakış açısına göre ayıran bir adım kurulmadı.
+- Satır sonu tek başına tümce bitirmez (`kaynakca.tumcelere_bol`).
+
+Bilinen durum: Vikikaynak'ın felsefe kategorisi büyük ölçüde tek bir kitaptır ("Sağduyu Tanrısızlığın İlmihali",
+192 bölüm); Platon, Kant ya da nous üzerine metin yok. "Kant'ı anlat" bu yüzden "bilmiyorum (konu-hafizada-yok)"
+döner. Hafıza büyüdüğü için yaygın bir kökü soran komut (ruh, akıl) bir dakikaya yakın sürer.

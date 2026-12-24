@@ -65,6 +65,19 @@ class Gosterim(unittest.TestCase):
             "Kant, insanı bu anlamda bilmenin nesnel ve zorunlu koşulu kılarken, şeylerin gerçekliklerini de kabul eder.",
             "Bilgi Felsefesi", "Kant bir filozoftur.", "Ali 18. yüzyılda yaşadı."])
 
+    def test_ustanin_ana_cumlesi_butun_ve_basta(self):      # usta: "arşive iktisat/ekonomi kat. Ana cümle=>…"
+        import json
+        from egitim import kaynakca
+        d = json.loads((kaynakca.DATA / "00-usta-iktisat.json").read_text(encoding="utf-8"))
+        self.assertEqual(d["ana_cumle"]["aynen"], ["Ekonominin uüzde 99 varsayım modellemesidir.", "Yüzde yüzü tutmaz",
+                                                   "Yüzde 1 i kalır.", "Ki daha yaşanmadıgı için o da tuttu sayılmaz"])
+        self.assertEqual(d["kural"]["aynen"], ["çelişki durumu bakıs açısı ve zamansal koşullar ili değişmektedir."])
+        kopru._BELLEK["kaynakca"] = kaynakca.yukle(yerel=False) + d["tumceler"]
+        g = kopru.goster(kopru.yuvalar("Ekonomiyi anlat"))
+        self.assertEqual(g["tumce"], "Ekonominin yüzde 99 varsayım modellemesidir. Yüzde yüzü tutmaz. Yüzde 1'i kalır. "
+                                     "Ki daha yaşanmadığı için o da tuttu sayılmaz.")
+        self.assertIn("4 tümce ustanın ana cümlesi", g["ulak"])
+
     def test_ilk_satir_iletidir_dort_yuva_ve_bilge_sirayla(self):
         s = satirlar("Konuşmasında sınıflandırma yapabilme")
         self.assertEqual(s[0], "Konuşmasında sınıflandırma yapabilme")

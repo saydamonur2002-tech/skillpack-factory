@@ -39,7 +39,9 @@ SITE = "https://tr.wikisource.org/wiki/"
 BEKLE = 3
 # ustanın saydığı türler -> Vikikaynak kategorileri (24 Aralık 2026'da var olduğu görülenler)
 TURLER = {"felsefe": ["Felsefe"], "masal": ["Masallar"], "efsane": ["Efsaneler"], "hikâye": ["Hikâyeler"],
-          "mit": ["Mitoloji", "Destanlar"], "tiyatro": ["Tiyatro"], "musiki": ["Türküler"], "şiir": ["Şiirler"]}
+          "mit": ["Mitoloji", "Destanlar"], "tiyatro": ["Tiyatro"], "musiki": ["Türküler"], "şiir": ["Şiirler"],
+          # usta (24 Aralık 2026): "arşive iktisat/ekonomi kat … iktşsat metinlerini ekle"
+          "iktisat": ["Ekonomi", "İktisat", "Ekonomiden bahseden eserler"]}
 DERINLIK = 2      # alt kategorilere en çok bu kadar inilir
 
 
@@ -135,13 +137,15 @@ def indir(en_cok=None):
     print("indirilen:", sayac, flush=True)
 
 
-def kur():
-    """İndirilen metinlerden data arşivini kurar: tür başına bir kayıt dosyası, depoda (egitim/arsiv/data/<tür>.json).
+def kur(yalniz=None):
+    """İndirilen metinlerden data arşivini kurar (yalniz verilirse yalnız o tür): tür başına bir kayıt dosyası, depoda (egitim/arsiv/data/<tür>.json).
     Usta (24 Aralık 2026): "Benim repomda=>geniş data arşivi yap.=>oradan datayı alabilsin kayıtlarda". Kayıt biçimi
     kaynakça kaydıdır (egitim/kaynakca.py); her kayıt yapıtın başlığını ve adresini de taşır."""
     kayitlar = json.loads(LISTE.read_text(encoding="utf-8"))
     DATA.mkdir(parents=True, exist_ok=True)
     for tur in TURLER:
+        if yalniz and tur != yalniz:
+            continue
         tumceler, kunye = [], {}
         for n, k in enumerate(kayitlar, 1):
             yol = YEREL / k["tur"] / (hashlib.sha256(k["baslik"].encode("utf-8")).hexdigest()[:16] + ".txt")
@@ -164,4 +168,4 @@ if __name__ == "__main__":
     elif sys.argv[1] == "indir":
         indir(int(sys.argv[2]) if len(sys.argv) > 2 else None)
     else:
-        kur()
+        kur(sys.argv[2] if len(sys.argv) > 2 else None)

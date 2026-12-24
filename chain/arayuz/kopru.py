@@ -205,6 +205,16 @@ def hafiza_bagla(girdi):
                                       for secenek in itertools.product(*[sorted(kume) for kume in kokler]))
 
     bulunan = [k for k in hafiza if sirayla(k)]
+    # Ustanın ana cümlesi (data arşivinde kaynağı "usta" olan kayıtlar; egitim/usta_data.py): konu bir bölümün ana
+    # cümlesindeki bir tümceye bağlanıyorsa o bölümün ana cümlesi bütün olarak, sırasıyla ve en başta verilir. Ustanın
+    # tümcesi Ulak'ın seçiminden geçirilmez; elenmez, bölünmez.
+    bolumler = []
+    for k in bulunan:
+        if k.get("kaynak") == "usta" and k["ders"] not in bolumler:
+            bolumler.append(k["ders"])
+    ana = [k["kurulan"] for b in bolumler for k in hafiza if k.get("kaynak") == "usta" and k["ders"] == b]
+    bulunan_usta = sum(1 for k in bulunan if k.get("kaynak") == "usta")
+    bulunan = [k for k in bulunan if k.get("kaynak") != "usta"]
     kurulan = []
     for k in bulunan:      # aynı tümce hafızada iki kez duruyorsa bir kez yazılır
         if k["kurulan"] and k["kurulan"] not in kurulan:
@@ -221,7 +231,8 @@ def hafiza_bagla(girdi):
         else:
             kalan[vektor] += 1
     return json.dumps({"konu": ["/".join(sorted(kume)) for kume in kokler], "hafiza": len(hafiza),
-                       "bulunan": len(bulunan), "kurulan": len(kurulan), "kalan": kalan, "tumceler": tumceler},
+                       "bulunan": len(bulunan) + bulunan_usta, "kurulan": len(kurulan) + len(ana), "kalan": kalan,
+                       "ana_cumle": len(ana), "tumceler": ana + [t for t in tumceler if t not in ana]},
                       ensure_ascii=False)
 
 
@@ -310,7 +321,8 @@ def ulak(tur):
         b = json.loads(bag["deger"]) if bag.get("durum") == "tamam" else None
         donut = ("net: " + u["net"] + "; " if u["net"] else "") + (
             "hafıza: " + str(b["bulunan"]) + " tümce konuyu taşıyor, " + str(b["kurulan"]) + " kuruldu, " + str(
-                len(b["tumceler"])) + " tümceyi Ulak seçti" if b else
+                len(b["tumceler"])) + " tümceyi Ulak seçti" + (
+                "; " + str(b["ana_cumle"]) + " tümce ustanın ana cümlesi" if b.get("ana_cumle") else "") if b else
             str(model["neden"]))
         if model["durum"] == "gecti":
             return {"tur": "metin", "cevap": model["metin"], "satir": "metin: " + model["metin"] + " (" + donut + ")"}
