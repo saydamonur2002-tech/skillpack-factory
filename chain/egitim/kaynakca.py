@@ -156,16 +156,17 @@ def yaz(yol, kayitlar, aciklama):
     print(yol.name, len(kayitlar), "tümce;", sum(1 for k in kayitlar if k["kurulan"]), "kurulabildi")
 
 
-BIRINCIL = BURASI / "arsiv" / "yerel" / "kaynakca-birincil.json"      # egitim/birincil.py kurar; depoya konmaz
+DATA = BURASI / "arsiv" / "data"      # depodaki data arşivi (egitim/birincil.py kurar): tür başına bir kayıt dosyası
 
 
 def yukle(yerel=True):
-    """Hafızaya bağlı arşiv kaynakçası: MEB kayıtları ve (yerel=True ise, varsa) birincil kaynak kayıtları, bu sırayla.
-    Usta (24 Aralık 2026): "Anti-JEPA eğitimi birincil kaynaktan yapılmalı." Üçüncül web sayfalarından kurulan yerel
-    kaynakça (kaynakca-web.json) artık hafızaya yüklenmez; dosya silinmez, kullanılmaz."""
-    kayitlar = []
-    for yol in (MEB, BIRINCIL) if yerel else (MEB,):
-        if yol.is_file():
+    """Hafızaya bağlı arşiv: MEB kayıtları, sonra data arşivindeki kayıtlar (dosya adı sırasıyla).
+    Usta (24 Aralık 2026): "Anti-JEPA eğitimi birincil kaynaktan yapılmalı." / "Benim repomda=>geniş data arşivi
+    yap.=>oradan datayı alabilsin kayıtlarda". Üçüncül web sayfalarından kurulan yerel kaynakça (kaynakca-web.json)
+    hafızaya yüklenmez. yerel=False yalnız MEB kayıtlarını verir (sınamalar için sabit hafıza)."""
+    kayitlar = json.loads(MEB.read_text(encoding="utf-8"))["tumceler"] if MEB.is_file() else []
+    if yerel and DATA.is_dir():
+        for yol in sorted(DATA.glob("*.json")):
             kayitlar += json.loads(yol.read_text(encoding="utf-8"))["tumceler"]
     return kayitlar
 

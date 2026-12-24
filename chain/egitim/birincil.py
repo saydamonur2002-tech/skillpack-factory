@@ -9,12 +9,13 @@ Kaynak: Türkçe Vikikaynak (tr.wikisource.org): yapıtların kendi metinleri (b
     python3 egitim/birincil.py indir [n]      listedeki sayfaların ham metnini indirir (tür başına en çok n; yoksa hepsi)
                                               -> egitim/arsiv/yerel/birincil/<tür>/<özet>.txt  (DEPOYA KONMAZ)
                                               ve kaynaklar.json içine her sayfanın sha256 özeti ile tümce sayısını yazar
-    python3 egitim/birincil.py kur            indirilen metinlerden hafıza kaynakçasını kurar
-                                              -> egitim/arsiv/yerel/kaynakca-birincil.json  (DEPOYA KONMAZ)
+    python3 egitim/birincil.py kur            indirilen metinlerden data arşivini kurar (kayıt halinde, depoda)
+                                              -> egitim/arsiv/data/<tür>.json
 
 Kurallar: istekler arasında en az 3 saniye; site 429 (çok istek) derse söylediği süre kadar beklenir (arayuz/net.py);
 başlık kategori listesinde yazdığı gibi sorulur; metin değiştirilmez, yalnız viki yazım imleri atılır (net.duz).
-Depoya metin konmaz; adres listesi ve özetler konur, metin oradan yeniden indirilebilir.
+Ham sayfa metni depoya konmaz (yerelde durur); depoya kayıtlar (data arşivi), adres listesi ve özetler konur.
+Vikikaynak metinleri kamu malı ya da CC BY-SA olduğu için kayıt olarak depoda tutulabilir (arsiv/data/KAYNAK.md).
 """
 import hashlib
 import html
@@ -33,7 +34,7 @@ from egitim import kaynakca     # noqa: E402
 
 LISTE = BURASI / "kaynak" / "birincil" / "kaynaklar.json"
 YEREL = BURASI / "arsiv" / "yerel" / "birincil"
-KAYNAKCA = BURASI / "arsiv" / "yerel" / "kaynakca-birincil.json"
+DATA = BURASI / "arsiv" / "data"      # depodaki data arşivi: tür başına bir kayıt dosyası
 SITE = "https://tr.wikisource.org/wiki/"
 BEKLE = 3
 # ustanın saydığı türler -> Vikikaynak kategorileri (24 Aralık 2026'da var olduğu görülenler)
@@ -135,15 +136,26 @@ def indir(en_cok=None):
 
 
 def kur():
+    """İndirilen metinlerden data arşivini kurar: tür başına bir kayıt dosyası, depoda (egitim/arsiv/data/<tür>.json).
+    Usta (24 Aralık 2026): "Benim repomda=>geniş data arşivi yap.=>oradan datayı alabilsin kayıtlarda". Kayıt biçimi
+    kaynakça kaydıdır (egitim/kaynakca.py); her kayıt yapıtın başlığını ve adresini de taşır."""
     kayitlar = json.loads(LISTE.read_text(encoding="utf-8"))
-    tumceler = []
-    for n, k in enumerate(kayitlar, 1):
-        yol = YEREL / k["tur"] / (hashlib.sha256(k["baslik"].encode("utf-8")).hexdigest()[:16] + ".txt")
-        if yol.is_file():
-            for m, t in enumerate(kaynakca.tumcelere_bol(yol.read_text(encoding="utf-8")), 1):
-                tumceler.append({"kademe": "", "ders": k["tur"], "kod": "vikikaynak:%d.%d" % (n, m), "tumce": t})
-    kaynakca.yaz(KAYNAKCA, kaynakca.kur(tumceler, "birincil"),
-                 "Birincil kaynak ve açık kitap tümceleri (Vikikaynak; kaynak/birincil/kaynaklar.json). Depoya konmaz.")
+    DATA.mkdir(parents=True, exist_ok=True)
+    for tur in TURLER:
+        tumceler, kunye = [], {}
+        for n, k in enumerate(kayitlar, 1):
+            yol = YEREL / k["tur"] / (hashlib.sha256(k["baslik"].encode("utf-8")).hexdigest()[:16] + ".txt")
+            if k["tur"] == tur and yol.is_file():
+                kunye[str(n)] = {"baslik": k["baslik"], "adres": k["adres"]}
+                for m, t in enumerate(kaynakca.tumcelere_bol(yol.read_text(encoding="utf-8")), 1):
+                    tumceler.append({"kademe": "", "ders": tur, "kod": "vikikaynak:%d.%d" % (n, m), "tumce": t})
+        if not tumceler:
+            continue
+        veri = kaynakca.kur(tumceler, "birincil")
+        (DATA / (tur + ".json")).write_text(json.dumps({
+            "aciklama": "Birincil kaynak: Türkçe Vikikaynak yapıtları, tür: " + tur + ". Lisans ve kaynak: KAYNAK.md.",
+            "yapitlar": kunye, "tumceler": veri}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(tur, len(kunye), "yapıt;", len(veri), "tümce;", sum(1 for v in veri if v["kurulan"]), "kurulabildi", flush=True)
 
 
 if __name__ == "__main__":
