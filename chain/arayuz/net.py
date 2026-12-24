@@ -25,10 +25,10 @@ class NetYok(Exception):
     """Nete ya da siteye erişilemedi (bağlantı yok, site reddetti)."""
 
 
-def _ham(baslik):
+def _ham(baslik, adres=ADRES):
     """Sayfanın viki yazımı | None (sayfa yok) ; erişilemezse NetYok. 429 (çok istek) yanıtında sitenin söylediği
     süre kadar (en çok 30 sn) beklenip en çok iki kez yeniden denenir."""
-    istek = urllib.request.Request(ADRES.format(urllib.parse.quote(baslik.replace(" ", "_"), safe="")),
+    istek = urllib.request.Request(adres.format(urllib.parse.quote(baslik.replace(" ", "_"), safe="")),
                                    headers={"User-Agent": "arayuz-ulak/0.1 (generic client)"})
     for deneme in range(3):
         try:
@@ -89,13 +89,14 @@ def duz(viki):
     return "\n".join(s for s in satirlar if s)
 
 
-def cek(baslik):
-    viki = _ham(baslik)
+def cek(baslik, adres=ADRES):
+    """adres: ham sayfa adresi kalıbı (varsayılan Vikipedi; birincil kaynaklar için Vikikaynak)."""
+    viki = _ham(baslik, adres)
     if viki is None:
         return None
     y = re.match(r"\s*#\s*(?:YÖNLENDİRME|YÖNLENDİR|REDIRECT)\s*:?\s*\[\[([^\]|#]+)", viki, flags=re.I)
     if y:
-        viki = _ham(y.group(1).strip())
+        viki = _ham(y.group(1).strip(), adres)
         if viki is None:
             return None
     if re.search(r"\{\{\s*(?:anlam ayrımı|anlam ayrim|disambig)", viki, flags=re.I):

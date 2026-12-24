@@ -126,12 +126,27 @@ def kur(tumceler, kaynak):
     return kayitlar
 
 
-def metinden(metin, ad="data"):
-    """Düz yazı -> kaynakça kayıtları. Tümce sınırı: nokta, soru imi, ünlemden sonraki boşluk ve satır sonu;
-    rakamdan sonraki nokta (sıra sayısı: 18. yüzyıl) tümce bitirmez."""
+def tumcelere_bol(metin):
+    """Düz yazı -> tümceler. Tümce sınırı: nokta, soru imi, ünlemden sonraki boşluk; rakamdan sonraki nokta (sıra
+    sayısı: 18. yüzyıl) tümce bitirmez. Satır sonu tek başına tümce bitirmez: bir satır tümce bitiren imle (. ? ! : ;)
+    bitmiyorsa ve sonraki satır küçük harfle başlıyorsa iki satır aynı tümcedir, birleştirilir (kitap ve ders notu
+    sayfalarında tümce satır sonunda bölünür). Büyük harfle ya da imle başlayan satır yeni tümcedir (başlık, madde)."""
     import re
-    tumceler = [t.strip() for satir in metin.splitlines() for t in re.split(r"(?<![0-9]\.)(?<=[.!?])\s+", satir) if t.strip()]
-    return kur([{"kademe": "", "ders": "", "kod": ad + ":" + str(n), "tumce": t} for n, t in enumerate(tumceler, 1)], ad)
+    satirlar = []
+    for satir in (s.strip() for s in metin.splitlines()):
+        if not satir:
+            satirlar.append("")
+        elif satirlar and satirlar[-1] and satirlar[-1][-1] not in ".?!:;" and satir[0].islower():
+            satirlar[-1] += " " + satir
+        else:
+            satirlar.append(satir)
+    return [t.strip() for satir in satirlar for t in re.split(r"(?<![0-9]\.)(?<=[.!?])\s+", satir) if t.strip()]
+
+
+def metinden(metin, ad="data"):
+    """Düz yazı -> kaynakça kayıtları (tümcelere_bol ile)."""
+    return kur([{"kademe": "", "ders": "", "kod": ad + ":" + str(n), "tumce": t}
+                for n, t in enumerate(tumcelere_bol(metin), 1)], ad)
 
 
 def yaz(yol, kayitlar, aciklama):

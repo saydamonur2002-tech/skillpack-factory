@@ -57,6 +57,14 @@ class Gosterim(unittest.TestCase):
         # vektör dosyası seçim işlevi taşımaz
         self.assertEqual(sorted(n for n in dir(kopru.dort) if not n.startswith("_")), ["YUVALAR", "vektorler", "yazi"])
 
+    def test_satir_sonu_tumce_bitirmez(self):      # usta: "Satır bölme hatasını da düzelt"
+        from egitim import kaynakca
+        metin = ("Kant, insanı bu anlamda bilmenin nesnel ve zorunlu koşulu kılarken,\n"
+                 "şeylerin gerçekliklerini de kabul eder.\nBilgi Felsefesi\nKant bir filozoftur. Ali 18. yüzyılda\nyaşadı.")
+        self.assertEqual(kaynakca.tumcelere_bol(metin), [
+            "Kant, insanı bu anlamda bilmenin nesnel ve zorunlu koşulu kılarken, şeylerin gerçekliklerini de kabul eder.",
+            "Bilgi Felsefesi", "Kant bir filozoftur.", "Ali 18. yüzyılda yaşadı."])
+
     def test_ilk_satir_iletidir_dort_yuva_ve_bilge_sirayla(self):
         s = satirlar("Konuşmasında sınıflandırma yapabilme")
         self.assertEqual(s[0], "Konuşmasında sınıflandırma yapabilme")
