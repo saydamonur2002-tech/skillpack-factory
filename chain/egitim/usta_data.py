@@ -48,5 +48,46 @@ def kur():
             print("   ", v["kurulan"], "|", v["kokler"])
 
 
+def metin_ekle(dosya, bolum, kaynak_adi):
+    """Ustanın kendi uzun metnini arşive öğretir (usta, 24 Aralık 2026: "Ona drive de yazan felsefi ve sosyolojik
+    metinlerimi ögret ve sor"). dosya: metnin düz yazı hali (Drive'dan okunan belge); "# n. başlık" satırları parça
+    ayırır. Metin değiştirilmez: yalnız belge biçim imleri (ters bölü, #, *, liste imi) atılır ve tümcelere bölünür.
+    Kayıtların kaynağı "usta-metin"dir: bunlar ana cümle değildir, konu sorulunca Ulak öteki kayıtlar gibi seçer.
+    Parçalarından kurulamayan tümce atılmaz; ustanın yazdığı gibi durur ("kurulamadi": true).
+    -> egitim/arsiv/data/01-usta-<bolum>.json"""
+    import re
+    ham = Path(dosya).read_text(encoding="utf-8")
+    parcalar, simdi = [], None
+    for satir in ham.splitlines():
+        m = re.match(r"^# (\d+)\\?\. (.*)$", satir)
+        if m:
+            simdi = {"no": int(m.group(1)), "baslik": m.group(2).strip(), "satirlar": []}
+            parcalar.append(simdi)
+        elif simdi is not None:
+            s = re.sub(r"\\([^A-Za-z0-9\s])", r"\1", satir)                 # belge kaçış imi: \. \- \~ ...
+            s = re.sub(r"^\s*(?:#+|[*\-•]|\d+[.)])\s+", "", s).replace("**", "").replace("__", "").strip()
+            simdi["satirlar"].append(s)
+    tumceler, kunye = [], {}
+    for pr in parcalar:
+        kunye[str(pr["no"])] = pr["baslik"]
+        for n, t in enumerate(kaynakca.tumcelere_bol("\n".join(pr["satirlar"])), 1):
+            tumceler.append({"kademe": "", "ders": bolum, "kod": "usta:%s.%d.%d" % (bolum, pr["no"], n), "tumce": t})
+    veri = kaynakca.kur(tumceler, "usta-metin")
+    kurulan = sum(1 for v in veri if v["kurulan"])
+    for v, t in zip(veri, tumceler):
+        if not v["kurulan"]:
+            v.update(kurulan=t["tumce"], ham=t["tumce"], kurulamadi=True)
+    yol = kaynakca.DATA / ("01-usta-" + bolum + ".json")
+    yol.write_text(json.dumps({
+        "aciklama": "Ustanın kendi metni: " + kaynak_adi + ". Metin değiştirilmedi; yalnız belge biçim imleri atıldı. "
+                    "Kayıtların kaynağı 'usta-metin'dir (ana cümle değil; Ulak seçer).",
+        "parcalar": kunye, "tumceler": veri}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(yol.name, len(parcalar), "parça;", len(veri), "tümce;", kurulan, "parçalarından kuruldu,", len(veri) - kurulan,
+          "yazıldığı gibi duruyor")
+
+
 if __name__ == "__main__":
-    kur()
+    if len(sys.argv) > 1 and sys.argv[1] == "metin":
+        metin_ekle(sys.argv[2], sys.argv[3], sys.argv[4])
+    else:
+        kur()
