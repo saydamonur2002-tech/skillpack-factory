@@ -248,18 +248,31 @@ def tumce_butunle(girdi):
 YEREL_ARACLAR = {"hafiza-bagla": hafiza_bagla, "tumce-butunle": tumce_butunle}
 
 
+SORU_ISI = "anlat"      # sorunun cevabı konunun anlatılmasıdır; modelin bu iş için öğretilmiş yöntemi kullanılır
+
+
 def ulak_is_ve_konu(v, sozler):
-    """Ulak'ın seçimi, Q (seçim eşleştirici arayüzündür; vektörler yönergedir): iş ve konu dört vektörün yönergesinden. İş: Heidegger'in özne (kişi eki) verdiği eylem; konu:
-    Wittgenstein'ın öteki kavramları ("Kavram sadece istenen seyi yansıtır"). Dil kümesinin tanımadığı söz varsa,
-    iş ya da konu yoksa, işin kökü belli değilse None. Dönüş ([iş kökü], [konu sözü]) | None."""
+    """Ulak'ın seçimi, Q (seçim eşleştirici arayüzündür; vektörler yönergedir): iş ve konu dört vektörün yönergesinden.
+    İş: Heidegger'in özne (kişi eki) verdiği eylem; konu: Wittgenstein'ın öteki kavramları ("Kavram sadece istenen seyi
+    yansıtır"). Dil kümesinin tanımadığı söz varsa, konu yoksa, işin kökü belli değilse None.
+    Soru (usta, 24 Aralık 2026: "Sor=>ulak cevaplayacak"; dosya S2 "Soru ⇒ Gramer. Cevap şekli ⇒ Data aktarılır."):
+    tümcede eylem yoksa ama soru sözü varsa ("nedir", "ne", "kimdir" …: dil kümesinin soru türü verdiği söz) cevabı
+    Ulak verir: iş "anlat" olur, soru sözü konuya girmez. Soru sözü: bütün adayları soru türünde olan söz, ya da
+    adaylarından biri soru türünde olan son söz. Dönüş ([iş kökü], [konu sözü]) | None."""
     if not sozler or not all(s["aday_ayrisimlar"] for s in sozler) or v["nesne"]["durum"] != "kesin":
         return None
     is_sozleri = [o["sozcuk"] for o in v["nesne"]["ozne"]]
-    kokler = [sorted({a["kok"] for a in s["aday_ayrisimlar"]}) for s in sozler if s["soz"] in is_sozleri]
-    konu = [s["soz"] for s in sozler if s["soz"] not in is_sozleri]
-    if not kokler or not konu or not all(len(k) == 1 for k in kokler):
-        return None
-    return [k[0] for k in kokler], konu
+    if is_sozleri:
+        kokler = [sorted({a["kok"] for a in s["aday_ayrisimlar"]}) for s in sozler if s["soz"] in is_sozleri]
+        konu = [s["soz"] for s in sozler if s["soz"] not in is_sozleri]
+        if not konu or not all(len(k) == 1 for k in kokler):
+            return None
+        return [k[0] for k in kokler], konu
+    soru = lambda a: "qst" in a["tur"].split(":")
+    soru_sozleri = [s["soz"] for n, s in enumerate(sozler) if all(soru(a) for a in s["aday_ayrisimlar"]) or (
+        n == len(sozler) - 1 and any(soru(a) for a in s["aday_ayrisimlar"]))]
+    konu = [s["soz"] for s in sozler if s["soz"] not in soru_sozleri]
+    return ([SORU_ISI], konu) if soru_sozleri and konu else None
 
 
 def ulak_secer(v, tumce, konu_kavrami):

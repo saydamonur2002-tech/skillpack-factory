@@ -78,6 +78,14 @@ class Gosterim(unittest.TestCase):
                                      "Ki daha yaşanmadığı için o da tuttu sayılmaz.")
         self.assertIn("4 tümce ustanın ana cümlesi", g["ulak"])
 
+    def test_ulak_soruyu_cevaplar(self):      # usta: "Sor=>ulak cevaplayacak"; soru sözü konuya girmez, iş "anlat"
+        kaynak = "Kant bir filozoftur. Kant'a göre bilgi deneyden doğar."
+        tur = kopru.yuvalar("Kant nedir?", data={"kaynak": kaynak})
+        self.assertEqual(kopru.ulak_is_ve_konu(tur["dort"], tur["sozler"]), (["anlat"], ["Kant"]))
+        self.assertEqual(kopru.goster(tur)["tumce"], "Kant bir filozoftur.")
+        self.assertEqual(kopru.goster(kopru.yuvalar("Kant kimdir", data={"kaynak": kaynak}))["tumce"], "Kant bir filozoftur.")
+        self.assertIsNone(kopru.goster(kopru.yuvalar("Zzqxw nedir?", data={"kaynak": kaynak}))["tumce"])   # tanınmayan söz
+
     def test_ilk_satir_iletidir_dort_yuva_ve_bilge_sirayla(self):
         s = satirlar("Konuşmasında sınıflandırma yapabilme")
         self.assertEqual(s[0], "Konuşmasında sınıflandırma yapabilme")

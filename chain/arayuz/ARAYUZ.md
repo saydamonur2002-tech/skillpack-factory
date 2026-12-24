@@ -331,3 +331,8 @@ gündelik durumlar için açık kitaplar gerekli."; "Masal/efsane/hiakayw/mit/ti
 Bilinen durum: Vikikaynak'ın felsefe kategorisi büyük ölçüde tek bir kitaptır ("Sağduyu Tanrısızlığın İlmihali",
 192 bölüm); Platon, Kant ya da nous üzerine metin yok. "Kant'ı anlat" bu yüzden "bilmiyorum (konu-hafizada-yok)"
 döner. Hafıza büyüdüğü için yaygın bir kökü soran komut (ruh, akıl) bir dakikaya yakın sürer.
+
+**Ulak soruyu cevaplar** (usta, 24 Aralık 2026: "Sor=>ulak cevaplayacak"). Tümcede eylem yoksa ama soru sözü varsa
+("nedir", "kimdir", "ne": dil kümesinin soru türü verdiği söz) Ulak işi "anlat" olarak seçer; soru sözü konuya
+girmez (`kopru.ulak_is_ve_konu`). Cevap yine hafızadan, Ulak'ın seçimiyle gelir. Ustanın Drive'daki felsefe ve
+sosyoloji metni arşive öğretildi (`egitim/usta_data.py metin`, `01-usta-felsefe-sosyoloji.json`, 3.491 tümce).
