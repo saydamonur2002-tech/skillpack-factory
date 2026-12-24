@@ -18,3 +18,17 @@ ofis-d (işçi /home/py312/bin/python):
 {"status": "rejected", "stopped_at": null, "problems": 2, "workers": 0}
 
 ofis-b: plan yazılmadı; docx-create-document, docx-append-paragraph, docx-append-table depoda yok.
+
+--- İkinci tur (usta: "Evet sınırla tanımla"; "Bitince pdf ye geç") ---
+table-xlsx-write 0.2.0 (çıktı en çok 65.500 karakter; aşan tablo INVALID_INPUT) ile:
+
+ofis-a-020 (5 adım, işçi /home/py312/bin/python): plan GEÇERLİ
+{"status": "completed", "stopped_at": null, "problems": 0, "workers": 5}
+adımlar: oku, topla, sirala, yaz, aktar: hepsi basarili. Çıktı: ofis-a-020.csv.json
+
+ofis-c (pdf-metin-cikar 0.1.1 + table-xlsx-write 0.1.0) ve ofis-c-020 (+ 0.2.0), pypdf 6.17.0 /home/py312 ortamına kurulduktan sonra:
+{"status": "completed", "stopped_at": null, "problems": 0, "workers": 2}   (ikisinde de)
+adımlar: cikar basarili, yaz basarili. Çıktı: ofis-c-020.metin.xlsx (2504 bayt); ayrı okuyucuyla (openpyxl) okundu:
+sayfa "Metin": [['page', 'text'], ['1', 'Merhaba']]
+
+Paket vektörleri, gerçek komut satırıyla: pdf-metin-cikar 0.1.1: 35 / 35; table-xlsx-write 0.2.0: 17 / 17.

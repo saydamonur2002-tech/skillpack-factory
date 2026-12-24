@@ -5,7 +5,7 @@ import zlib
 from fabrika.sema import SUTUN_ADI, TABLO
 
 AD = "table-xlsx-write"
-SURUM = "0.1.0"
+SURUM = "0.2.0"
 GOMULU = ["tablo.py"]
 DOGRULUK = "bagimsiz"
 ACIKLAMA = ("Write the shared table to a new one-sheet XLSX workbook and return it as Base64. Use it as the last "
@@ -20,7 +20,9 @@ GOVDE = (
     "Sayfa adı 1–31 karakter, `[ ] : * ? / \\` içermez ve kesme işaretiyle başlayıp bitmez. XML'de yazılamayan "
     "denetim karakterleri (sekme, LF, CR dışındaki U+0000–U+001F) geçersizdir.\n\n"
     "Belirlenimlilik: ZIP üyeleri sabit sırada, sıkıştırmasız (stored), tarih 1980-01-01 ve sistem alanı Unix "
-    "yazılır. Aynı girdi her işletim sisteminde bayt bayt aynı dosyayı verir. Stil, biçim ve formül yazılmaz.")
+    "yazılır. Aynı girdi her işletim sisteminde bayt bayt aynı dosyayı verir. Stil, biçim ve formül yazılmaz.\n\n"
+    "Çıktı sınırı (0.2.0): `xlsx_base64` en çok 65.500 karakterdir, çünkü bir sonraki paketin isteği 65.536 baytı "
+    "geçemez. Daha büyük çalışma kitabı kesilmez ve verilmez; girdi `INVALID_INPUT` ile reddedilir.")
 GIRDI_SEMASI = {
     "type": "object", "additionalProperties": False, "required": ["table", "sheet_name"],
     "description": "Tablo, sayfa adı ve isteğe bağlı sayı sütunları.",
@@ -31,9 +33,10 @@ GIRDI_SEMASI = {
     },
 }
 SONUC_SEMASI = {"type": "object", "additionalProperties": False, "required": ["xlsx_base64"],
-                "properties": {"xlsx_base64": {"type": "string", "pattern": "^[A-Za-z0-9+/]*={0,2}$"}}}
+                "properties": {"xlsx_base64": {"type": "string", "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                                               "minLength": 4, "maxLength": 65500}}}
 BOLUMLER = ["number-columns", "text-cells"]
-SINIRLAR = ["no-rows", "sheet-name-max", "significant-digits-max"]
+SINIRLAR = ["no-rows", "output-size", "sheet-name-max", "significant-digits-max"]
 UCLAR = ["column-letters", "xml-escape"]
 KAPSAM = {
     "text-cells": "Bütün hücreler metin.",
@@ -41,6 +44,7 @@ KAPSAM = {
     "no-rows": "Satırsız tablo: yalnız başlık satırı yazılır.",
     "sheet-name-max": "31 karakterlik sayfa adı geçerli; 32 karakter INVALID_INPUT.",
     "significant-digits-max": "15 anlamlı basamaklı sayı geçerli; 16 basamak INVALID_INPUT.",
+    "output-size": "Base64 çıktısı 65.500 karakteri aşan tablo INVALID_INPUT.",
     "column-letters": "27. sütunun hücre adresi `AA` harfleriyle yazılır.",
     "xml-escape": "`&`, `<`, `>` metinde, `&` sayfa adında kaçışlanır; baştaki boşluk korunur.",
 }
@@ -187,6 +191,10 @@ VEKTORLER = [
      "input": {"table": T(["a"], [["x\u0001"]]), "sheet_name": "S"}},
     {"id": "unknown-number-column", "case": "invalid", "oracle": "sozlesme",
      "input": {"table": T(["a"], []), "sheet_name": "S", "number_columns": ["b"]}},
+    # 0.2.0: 700 satırlık tek sütunlu tablo; sayfa XML'i satır başına en az 80 bayt, toplam 56.000 baytı geçer,
+    # Base64'ü 65.500 karakteri aşar (56.000 * 4 / 3 = 74.666). Beklenen sözleşmeden: INVALID_INPUT.
+    {"id": "output-size-over", "case": "invalid", "covers": ["output-size"], "oracle": "sozlesme",
+     "input": {"table": T(["a"], [["x"]] * 700), "sheet_name": "S"}},
     {"id": "missing", "case": "invalid", "oracle": "sozlesme", "input": {}},
     {"id": "extra-field", "case": "invalid", "oracle": "sozlesme",
      "input": {"table": T(["a"], []), "sheet_name": "S", "style": "bold"}},

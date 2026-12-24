@@ -79,4 +79,8 @@ def perform(request):
             bilgi.create_system = 3
             bilgi.external_attr = 0o100644 << 16
             arsiv.writestr(bilgi, metin.encode("utf-8"))
-    return {"xlsx_base64": base64.b64encode(hedef.getvalue()).decode("ascii")}
+    metin = base64.b64encode(hedef.getvalue()).decode("ascii")
+    if len(metin) > 65500:
+        # Bir sonraki paketin isteği 65.536 baytı geçemez; daha büyük çalışma kitabı sessizce verilmez, reddedilir.
+        raise ValueError("cikti siniri")
+    return {"xlsx_base64": metin}

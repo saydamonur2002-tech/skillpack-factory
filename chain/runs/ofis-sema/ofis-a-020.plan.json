@@ -1,0 +1,107 @@
+{
+ "plan_format": "skillchain-plan/0.1",
+ "name": "ofis-a-020",
+ "version": "0.1.0",
+ "description": "Zincir a: CSV oku, müşteriye göre tutar topla, tutara göre azalan sırala, XLSX yaz, XLSX'i CSV'ye aktar. table-xlsx-write 0.2.0 ile.",
+ "inputs": {
+  "csv_text": {
+   "description": "UTF-8 CSV metni.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "steps": [
+  {
+   "id": "oku",
+   "skill": {
+    "name": "csv-table-read",
+    "version": "0.1.0",
+    "archive_sha256": "8f88a9d994577fd9b8f5924e5bd9e4346d5989a1c3b279e09dc6876eef062696"
+   },
+   "params": {
+    "delimiter": ";"
+   },
+   "bind": {
+    "csv_text": "inputs.csv_text"
+   }
+  },
+  {
+   "id": "topla",
+   "skill": {
+    "name": "table-group-sum",
+    "version": "0.1.0",
+    "archive_sha256": "66687fbcff3c276a439b7221fa852fdece4e6d47cf16ae3d683fccffc7687512"
+   },
+   "params": {
+    "keys": [
+     "musteri"
+    ],
+    "sum_columns": [
+     "tutar"
+    ]
+   },
+   "bind": {
+    "table": "steps.oku.result.table"
+   }
+  },
+  {
+   "id": "sirala",
+   "skill": {
+    "name": "table-sort-rows",
+    "version": "0.1.0",
+    "archive_sha256": "ae8379f2229d418bed35bbcbb9511ba820675aa1e14030e1289cbea069f2cdb8"
+   },
+   "params": {
+    "keys": [
+     {
+      "column": "tutar",
+      "order": "desc",
+      "type": "decimal"
+     }
+    ]
+   },
+   "bind": {
+    "table": "steps.topla.result.table"
+   }
+  },
+  {
+   "id": "yaz",
+   "skill": {
+    "name": "table-xlsx-write",
+    "version": "0.2.0",
+    "archive_sha256": "c58ccdd084d62eb0e24abbdd158b0a39a0583545b09afd991b4e38790c342d2f"
+   },
+   "params": {
+    "sheet_name": "Toplam",
+    "number_columns": [
+     "tutar"
+    ]
+   },
+   "bind": {
+    "table": "steps.sirala.result.table"
+   }
+  },
+  {
+   "id": "aktar",
+   "skill": {
+    "name": "xlsx-export-csv",
+    "version": "0.1.0",
+    "archive_sha256": "44b147fe8ba5baa2d2ae64ad31c1a98ede4d635cd152fedc43dc71a8f89187b3"
+   },
+   "params": {
+    "sheet": "Toplam",
+    "range": "A1:B50"
+   },
+   "bind": {
+    "xlsx_base64": "steps.yaz.result.xlsx_base64"
+   }
+  }
+ ],
+ "outputs": {
+  "csv": {
+   "from": "steps.aktar.result.csv",
+   "encoding": "json"
+  }
+ }
+}
