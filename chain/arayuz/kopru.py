@@ -278,15 +278,12 @@ def ulak_is_ve_konu(v, sozler):
 def ulak_secer(v, tumce, konu_kavrami):
     """Ulak'ın seçimi, K: hafızadan gelen bir tümceyi Ulak alır mı. v o tümcenin dört vektörüdür (yönerge); kararı
     Ulak verir. Dönüş (aldı mı, hangi vektörün yönergesiyle almadı | None).
-      Heidegger   "Tümcenşn hitap ettigi nesneyi bilirler." "Özne-nesne ilişkisini belirtir": konu o tümcede nesne
-                  (belirtme hâli) ya da özne olabilecek yalın ad olmalıdır; başka hâlde geçiyorsa (Kant'a göre,
-                  Kant'ın görüşü) tümce konuya hitap etmez.
+      Heidegger   "Tümcenşn hitap ettigi nesneyi bilirler." "Özne-nesne ilişkisini belirtir": yönergesi gösterilir ama
+                  tümce elemez. Önceki okuma (konu o tümcede nesne ya da yalın ad olmalı) Claude'undu ve cevabı
+                  boğuyordu; usta gevşetti (24 Aralık 2026: "Gevşet"). Konu tümcede hangi hâlde geçerse geçsin alınır.
       Weisgerber  "Nesnel bir durum bildirme en tutarlı olandır.": tümce durum bildirmelidir; soru (soru imi ya da
                   soru eki), emir ya da istek kipinde bir sözü olan tümce durum bildirmez.
       Wittgenstein ve Ponty'nin kuralları tümce elemek için uygulanamaz (doğruluk ve öznel kavram bilgisi yok)."""
-    h = v["nesne"]
-    if h["durum"] != "kesin" or konu_kavrami not in [x["kavram"] for x in h["nesne"] + h["yalin"]]:
-        return False, "Heidegger"
     if tumce.rstrip().rstrip("\"'”’»)]").endswith("?"):
         return False, "Weisgerber"
     for b in v["anlam"]["baglam"]:

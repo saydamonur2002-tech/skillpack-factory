@@ -32,9 +32,10 @@ def kur():
         tumceler = [{"kademe": "", "ders": bolum, "kod": "usta:%s.%d" % (bolum, n), "tumce": t}
                     for n, t in enumerate(b["yazim"], 1)]
         veri = kaynakca.kur(tumceler, "usta")
-        for v, t in zip(veri, b["yazim"]):      # ustanın tümcesi atılmaz: parçalarından kurulamıyorsa olduğu gibi durur
+        yazi = {t["kod"]: t["tumce"] for t in tumceler}      # kod ile eşlenir (sıra ile değil)
+        for v in veri:      # ustanın tümcesi atılmaz: parçalarından kurulamıyorsa olduğu gibi durur
             if not v["kurulan"]:
-                v.update(kurulan=t, ham=t, kurulamadi=True)
+                v.update(kurulan=yazi[v["kod"]], ham=yazi[v["kod"]], kurulamadi=True)
         yol = kaynakca.DATA / ("00-usta-" + bolum + ".json")
         yol.parent.mkdir(parents=True, exist_ok=True)
         yol.write_text(json.dumps({
@@ -74,9 +75,10 @@ def metin_ekle(dosya, bolum, kaynak_adi):
             tumceler.append({"kademe": "", "ders": bolum, "kod": "usta:%s.%d.%d" % (bolum, pr["no"], n), "tumce": t})
     veri = kaynakca.kur(tumceler, "usta-metin")
     kurulan = sum(1 for v in veri if v["kurulan"])
-    for v, t in zip(veri, tumceler):
+    yazi = {t["kod"]: t["tumce"] for t in tumceler}      # kayıt ile tümce KOD ile eşlenir: sözü olmayan satır kayıt
+    for v in veri:                                          # üretmez, sıra ile eşlemek yazıları kaydırır
         if not v["kurulan"]:
-            v.update(kurulan=t["tumce"], ham=t["tumce"], kurulamadi=True)
+            v.update(kurulan=yazi[v["kod"]], ham=yazi[v["kod"]], kurulamadi=True)
     yol = kaynakca.DATA / ("01-usta-" + bolum + ".json")
     yol.write_text(json.dumps({
         "aciklama": "Ustanın kendi metni: " + kaynak_adi + ". Metin değiştirilmedi; yalnız belge biçim imleri atıldı. "
