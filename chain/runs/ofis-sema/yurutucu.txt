@@ -1,0 +1,20 @@
+Yürütücü koşuları (24 Aralık 2026). Katalog: chain/catalog + excel-app-0.44.0.zip içindeki xlsx-export-csv ve
+xlsx-import-csv 0.1.0 (geçici klasörde). Girdi: demo/veri/erp-faturalar-2026q1.csv; PDF: pdf-metin-cikar "ornek-merhaba" vektörü.
+
+ofis-a (5 adım, işçi /home/py312/bin/python):
+{"status": "rejected", "stopped_at": null, "problems": 2, "workers": 0}
+
+ofis-a-xlsx (ilk 4 adım, işçi /home/py312/bin/python):
+{"status": "completed", "stopped_at": null, "problems": 0, "workers": 4}
+adımlar: oku basarili, topla basarili, sirala basarili, yaz basarili
+çıktılar: ofis-a-xlsx.tablo.json, ofis-a-xlsx.musteri-toplam.xlsx (3246 bayt)
+
+ofis-c (pdf-metin-cikar 0.1.1 -> table-xlsx-write), plan GEÇERLİ; yürütücü:
+işçi /home/py312/bin/python:      {"status": "stopped", "stopped_at": "cikar", "problems": 0, "workers": 0}  neden: prepare_failed
+işçi /usr/local/bin/python3.13:   {"status": "stopped", "stopped_at": "cikar", "problems": 0, "workers": 0}  neden: prepare_failed
+(py312 ortamında pypdf yok; python3.13 ortamında rfc8785 yok. Paket kurulmadı.)
+
+ofis-d (işçi /home/py312/bin/python):
+{"status": "rejected", "stopped_at": null, "problems": 2, "workers": 0}
+
+ofis-b: plan yazılmadı; docx-create-document, docx-append-paragraph, docx-append-table depoda yok.

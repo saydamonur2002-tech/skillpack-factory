@@ -13,7 +13,7 @@ import hashlib
 import zlib
 
 AD = "pdf-metin-cikar"
-SURUM = "0.1.0"
+SURUM = "0.1.1"
 GOMULU = []
 EK_BAGIMLILIK = [{"ad": "pypdf", "surum": "6.17.0", "dagitim": "pypdf-6.17.0-py3-none-any.whl",
                   "sha256": "5bd827266a21553b74d910e350131a6227b72f2ab4209bf372814b8195fa11c5",
@@ -56,7 +56,10 @@ SONUC_SEMASI = {
             "columns": {"const": ["page", "text"]},
             "rows": {"type": "array", "minItems": 1, "items": {
                 "type": "array", "minItems": 2, "maxItems": 2,
-                "prefixItems": [{"type": "string", "pattern": "^[1-9][0-9]*$"}, {"type": "string"}]}},
+                "prefixItems": [{"type": "string", "pattern": "^[1-9][0-9]*$"}, {"type": "string"}],
+                # 0.1.1: öğe türü açıkça bildirilir (iki öğe de metin). Çıktı değişmedi; yalnız bildirim. Plan denetimi
+                # tablo tüketen pakete (ör. table-xlsx-write) bağlarken dizi öğesinin türünü arar.
+                "items": {"type": "string"}}},
         }}},
 }
 BOLUMLER = ["multi-page", "single-page"]

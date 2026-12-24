@@ -1,0 +1,50 @@
+{
+ "plan_format": "skillchain-plan/0.1",
+ "name": "ofis-d",
+ "version": "0.1.0",
+ "description": "Zincir d: CSV'yi XLSX'e al, XLSX'i CSV'ye aktar.",
+ "inputs": {
+  "csv": {
+   "description": "CSV metni.",
+   "schema": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 16000
+   }
+  }
+ },
+ "steps": [
+  {
+   "id": "al",
+   "skill": {
+    "name": "xlsx-import-csv",
+    "version": "0.1.0",
+    "archive_sha256": "ece4127a40806d19fb1da5788359ca8280f8161ce60df8e92bf87ad11a8f14aa"
+   },
+   "bind": {
+    "csv": "inputs.csv"
+   }
+  },
+  {
+   "id": "aktar",
+   "skill": {
+    "name": "xlsx-export-csv",
+    "version": "0.1.0",
+    "archive_sha256": "44b147fe8ba5baa2d2ae64ad31c1a98ede4d635cd152fedc43dc71a8f89187b3"
+   },
+   "params": {
+    "sheet": "Sheet1",
+    "range": "A1:G30"
+   },
+   "bind": {
+    "xlsx_base64": "steps.al.result.xlsx_base64"
+   }
+  }
+ ],
+ "outputs": {
+  "csv": {
+   "from": "steps.aktar.result.csv",
+   "encoding": "json"
+  }
+ }
+}
