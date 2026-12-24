@@ -5,7 +5,7 @@ import zlib
 from fabrika.sema import SUTUN_ADI, TABLO
 
 AD = "table-xlsx-write"
-SURUM = "0.2.0"
+SURUM = "0.3.0"
 GOMULU = ["tablo.py"]
 DOGRULUK = "bagimsiz"
 ACIKLAMA = ("Write the shared table to a new one-sheet XLSX workbook and return it as Base64. Use it as the last "
@@ -22,7 +22,11 @@ GOVDE = (
     "Belirlenimlilik: ZIP üyeleri sabit sırada, sıkıştırmasız (stored), tarih 1980-01-01 ve sistem alanı Unix "
     "yazılır. Aynı girdi her işletim sisteminde bayt bayt aynı dosyayı verir. Stil, biçim ve formül yazılmaz.\n\n"
     "Çıktı sınırı (0.2.0): `xlsx_base64` en çok 65.500 karakterdir, çünkü bir sonraki paketin isteği 65.536 baytı "
-    "geçemez. Daha büyük çalışma kitabı kesilmez ve verilmez; girdi `INVALID_INPUT` ile reddedilir.")
+    "geçemez. Daha büyük çalışma kitabı kesilmez ve verilmez; girdi `INVALID_INPUT` ile reddedilir.\n\n"
+    "Sıkıştırma (0.3.0): `compression` verilmezse ya da `stored` ise üyeler sıkıştırmasız yazılır (yukarıdaki bayt bayt "
+    "aynılık bu kip içindir). `deflate` ise üyeler zlib ile (Deflate, düzey 9) sıkıştırılır; dosya küçülür ve sınıra "
+    "daha büyük tablolar sığar. Bu kipte baytlar zlib sürümüne bağlıdır: aynı zlib sürümünde aynı girdi aynı dosyayı "
+    "verir, farklı sürümde içerik aynı kalır ama baytlar değişebilir.")
 GIRDI_SEMASI = {
     "type": "object", "additionalProperties": False, "required": ["table", "sheet_name"],
     "description": "Tablo, sayfa adı ve isteğe bağlı sayı sütunları.",
@@ -30,17 +34,19 @@ GIRDI_SEMASI = {
         "table": TABLO,
         "sheet_name": {"type": "string", "pattern": "^[^\\[\\]:*?/\\\\'](?:[^\\[\\]:*?/\\\\]{0,29}[^\\[\\]:*?/\\\\'])?$"},
         "number_columns": {"type": "array", "uniqueItems": True, "items": SUTUN_ADI},
+        "compression": {"enum": ["stored", "deflate"]},
     },
 }
 SONUC_SEMASI = {"type": "object", "additionalProperties": False, "required": ["xlsx_base64"],
                 "properties": {"xlsx_base64": {"type": "string", "pattern": "^[A-Za-z0-9+/]*={0,2}$",
                                                "minLength": 4, "maxLength": 65500}}}
-BOLUMLER = ["number-columns", "text-cells"]
+BOLUMLER = ["deflate", "number-columns", "text-cells"]
 SINIRLAR = ["no-rows", "output-size", "sheet-name-max", "significant-digits-max"]
 UCLAR = ["column-letters", "xml-escape"]
 KAPSAM = {
     "text-cells": "Bütün hücreler metin.",
     "number-columns": "Seçilen sütunlar sayı hücresi, eksi ve kesirli değerlerle.",
+    "deflate": "`compression: deflate`: üyeler sıkıştırılır; sıkıştırmasız kipte sınırı aşan 700 satırlık tablo sığar.",
     "no-rows": "Satırsız tablo: yalnız başlık satırı yazılır.",
     "sheet-name-max": "31 karakterlik sayfa adı geçerli; 32 karakter INVALID_INPUT.",
     "significant-digits-max": "15 anlamlı basamaklı sayı geçerli; 16 basamak INVALID_INPUT.",
@@ -107,31 +113,39 @@ BEKLENEN_XML = {
                                '<row r="2"><c r="A2"><v>123456789012345</v></c></row>'),
     "column-letters": ("S", '<row r="1">' + "".join(METIN.format(r=f"{h}1", m=f"c{i}")
                                                      for i, h in enumerate(HARFLER, 1)) + '</row>'),
+    # 0.3.0: 700 satırlık tek sütunlu tablo; başlık "a", her satır "x". Satırlar 2..701.
+    "deflate-700": ("S", '<row r="1">' + METIN.format(r="A1", m="a") + '</row>'
+                    + "".join(f'<row r="{n}">' + METIN.format(r=f"A{n}", m="x") + '</row>' for n in range(2, 702))),
     "xml-escape": ("Ar&amp;Ge",
                    '<row r="1">' + METIN.format(r="A1", m="not") + '</row>'
                    '<row r="2">' + METIN.format(r="A2", m=' A &amp; B &lt;x&gt; "q"') + '</row>'),
 }
 
 
-def bagimsiz_zip(parcalar):
-    """PKWARE APPNOTE 4.3: stored üyeler, DOS tarih 1980-01-01 00:00 (saat 0, tarih 33), sürüm 2.0, Unix sistem."""
+def bagimsiz_zip(parcalar, sikistir=False):
+    """PKWARE APPNOTE 4.3: DOS tarih 1980-01-01 00:00 (saat 0, tarih 33), sürüm 2.0, Unix sistem. Üyeler stored
+    (yöntem 0) ya da sikistir ise ham Deflate (yöntem 8; zlib düzey 9, pencere 15, başlıksız)."""
     yerel, merkez = b"", b""
     for ad, veri in parcalar:
         adb = ad.encode("ascii")
         crc = zlib.crc32(veri) & 0xFFFFFFFF
         ofset = len(yerel)
-        yerel += struct.pack("<4sBBHHHHLLLHH", b"PK\x03\x04", 20, 0, 0, 0, 0, 33, crc, len(veri), len(veri),
-                             len(adb), 0) + adb + veri
-        merkez += struct.pack("<4sBBBBHHHHLLLHHHHHLL", b"PK\x01\x02", 20, 3, 20, 0, 0, 0, 0, 33, crc, len(veri),
+        govde, yontem = veri, 0
+        if sikistir:
+            c = zlib.compressobj(9, zlib.DEFLATED, -15)
+            govde, yontem = c.compress(veri) + c.flush(), 8
+        yerel += struct.pack("<4sBBHHHHLLLHH", b"PK\x03\x04", 20, 0, 0, yontem, 0, 33, crc, len(govde), len(veri),
+                             len(adb), 0) + adb + govde
+        merkez += struct.pack("<4sBBBBHHHHLLLHHHHHLL", b"PK\x01\x02", 20, 3, 20, 0, 0, yontem, 0, 33, crc, len(govde),
                               len(veri), len(adb), 0, 0, 0, 0, 0o100644 << 16, ofset) + adb
     son = struct.pack("<4sHHHHLLH", b"PK\x05\x06", 0, 0, len(parcalar), len(parcalar), len(merkez), len(yerel), 0)
     return yerel + merkez + son
 
 
-def beklenen(kimlik):
+def beklenen(kimlik, sikistir=False):
     ad, satirlar = BEKLENEN_XML[kimlik]
     metin = {**SABIT, "xl/workbook.xml": KITAP.format(ad=ad), "xl/worksheets/sheet1.xml": SAYFA.format(satirlar=satirlar)}
-    veri = bagimsiz_zip([(yol, metin[yol].encode("utf-8")) for yol in SIRA])
+    veri = bagimsiz_zip([(yol, metin[yol].encode("utf-8")) for yol in SIRA], sikistir)
     return {"xlsx_base64": base64.b64encode(veri).decode("ascii")}
 
 
@@ -163,6 +177,19 @@ VEKTORLER = [
      "input": {"table": T(["hat", "oee"], [["H1", "72.92"], ["H2", "-0.5"]]), "sheet_name": "OEE",
                "number_columns": ["oee"]},
      "expected": beklenen("number-columns")},
+    # 0.3.0 sıkıştırma: beklenen baytlar aynı elle yazılmış XML'den, ayrı ZIP yazıcının Deflate koluyla kurulur.
+    # Paket zipfile ile, beklenen struct + zlib.compressobj ile yazar; ikisi de aynı zlib'i kullanır (bağımsızlık kısmi).
+    {"id": "deflate-cells", "case": "typical", "covers": ["deflate"], "oracle": "text-cells",
+     "input": {"table": T(["hat", "durum"], [["H1", "calisiyor"]]), "sheet_name": "Rapor", "compression": "deflate"},
+     "expected": beklenen("text-cells", True)},
+    {"id": "deflate-700", "case": "typical", "covers": ["deflate", "output-size"], "oracle": "deflate-700",
+     "input": {"table": T(["a"], [["x"]] * 700), "sheet_name": "S", "compression": "deflate"},
+     "expected": beklenen("deflate-700", True)},
+    {"id": "stored-explicit", "case": "typical", "covers": ["text-cells"], "oracle": "text-cells",
+     "input": {"table": T(["hat", "durum"], [["H1", "calisiyor"]]), "sheet_name": "Rapor", "compression": "stored"},
+     "expected": beklenen("text-cells")},
+    {"id": "bad-compression", "case": "invalid", "oracle": "sozlesme",
+     "input": {"table": T(["a"], []), "sheet_name": "S", "compression": "gzip"}},
     {"id": "no-rows", "case": "boundary", "covers": ["no-rows"], "oracle": "no-rows",
      "input": {"table": T(["a"], []), "sheet_name": "S"}, "expected": beklenen("no-rows")},
     {"id": "sheet-name-max", "case": "boundary", "covers": ["sheet-name-max"], "oracle": "sheet-name-max",

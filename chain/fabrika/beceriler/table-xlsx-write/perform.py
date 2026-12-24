@@ -77,8 +77,10 @@ def perform(request):
         for ad, metin in parcalar:
             bilgi = zipfile.ZipInfo(ad, date_time=(1980, 1, 1, 0, 0, 0))
             bilgi.create_system = 3
+            if request.get("compression") == "deflate":   # 0.3.0: istenirse üyeler sıkıştırılır (zlib, düzey 9)
+                bilgi.compress_type = zipfile.ZIP_DEFLATED
             bilgi.external_attr = 0o100644 << 16
-            arsiv.writestr(bilgi, metin.encode("utf-8"))
+            arsiv.writestr(bilgi, metin.encode("utf-8"), compresslevel=9)
     metin = base64.b64encode(hedef.getvalue()).decode("ascii")
     if len(metin) > 65500:
         # Bir sonraki paketin isteği 65.536 baytı geçemez; daha büyük çalışma kitabı sessizce verilmez, reddedilir.

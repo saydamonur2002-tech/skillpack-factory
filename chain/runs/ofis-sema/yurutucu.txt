@@ -32,3 +32,30 @@ adımlar: cikar basarili, yaz basarili. Çıktı: ofis-c-020.metin.xlsx (2504 ba
 sayfa "Metin": [['page', 'text'], ['1', 'Merhaba']]
 
 Paket vektörleri, gerçek komut satırıyla: pdf-metin-cikar 0.1.1: 35 / 35; table-xlsx-write 0.2.0: 17 / 17.
+== ofis-a-030, girdi: fatura
+{"run_id": "run-20261224T182751Z-df41d31e", "status": "stopped", "stopped_at": "aktar", "problems": 0, "workers": 5}
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+    c=json.load(open('/tmp/claude-0/s/787988688035/scratchpad/o-fatura/csv.json')); L=[x for x in c.split('\r\n') if x.strip(',')]; print(len(L),'dolu satır; ilk 3:',L[:3],'son:',L[-1])
+                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-0/s/787988688035/scratchpad/o-fatura/csv.json'
+[('oku', 'basarili', None), ('topla', 'basarili', None), ('sirala', 'basarili', None), ('yaz', 'basarili', None), ('aktar', 'basarisiz', 'skill_error')]
+== ofis-a-030, girdi: buyuk
+{"run_id": "run-20261224T182753Z-e638c830", "status": "stopped", "stopped_at": "aktar", "problems": 0, "workers": 5}
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+    c=json.load(open('/tmp/claude-0/s/787988688035/scratchpad/o-buyuk/csv.json')); L=[x for x in c.split('\r\n') if x.strip(',')]; print(len(L),'dolu satır; ilk 3:',L[:3],'son:',L[-1])
+                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-0/s/787988688035/scratchpad/o-buyuk/csv.json'
+[('oku', 'basarili', None), ('topla', 'basarili', None), ('sirala', 'basarili', None), ('yaz', 'basarili', None), ('aktar', 'basarisiz', 'skill_error')]
+== ofis-a-030 (0.3.0, deflate), girdi: fatura
+{"run_id": "run-20261224T182831Z-44cfd69a", "status": "completed", "stopped_at": null, "problems": 0, "workers": 5}
+[('oku', 'basarili', None), ('topla', 'basarili', None), ('sirala', 'basarili', None), ('yaz', 'basarili', None), ('aktar', 'basarili', None)]
+8 dolu satır; ilk 3: ['musteri,tutar', 'İç Anadolu Tekstil,14040.00', 'Anadolu Kırtasiye Ltd.,6887.80'] son: Güneydoğu Tarım,402.60
+== ofis-a-030 (0.3.0, deflate), girdi: buyuk
+{"run_id": "run-20261224T182833Z-b5895ad5", "status": "completed", "stopped_at": null, "problems": 0, "workers": 5}
+[('oku', 'basarili', None), ('topla', 'basarili', None), ('sirala', 'basarili', None), ('yaz', 'basarili', None), ('aktar', 'basarili', None)]
+128 dolu satır; ilk 3: ['musteri,tutar', 'Musteri 0127,127.50', 'Musteri 0126,126.50'] son: Musteri 0001,1.50
+== aynı büyük girdi, sıkıştırmasız (0.2.0)
+{"run_id": "run-20261224T182836Z-446f14b4", "status": "completed", "stopped_at": null, "problems": 0, "workers": 5}
+[('oku', 'basarili', None), ('topla', 'basarili', None), ('sirala', 'basarili', None), ('yaz', 'basarili', None), ('aktar', 'basarili', None)]
