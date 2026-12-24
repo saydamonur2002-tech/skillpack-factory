@@ -1,0 +1,510 @@
+{
+ "aciklama": "Öneri listesi (Claude'un önerisi; usta onaylı değil; arşive ya da arayüze bağlanmadı). durum: aday = katalogda belirlenimli bir karşılık var ama öğrenme çıktısındaki anlamı dar karşılar; yok = karşılık yok.",
+ "oneriler": [
+  {
+   "kok": "karşılaştır",
+   "tumce_sayisi": 67,
+   "durum": "aday",
+   "beceriler": [
+    "text-diff-lines",
+    "percent-change",
+    "fuzzy-match-levenshtein"
+   ],
+   "not": "iki metni satır satır, iki sayıyı yüzdeyle, iki sözü harf uzaklığıyla karşılaştırma",
+   "ornek": "Kütle ve ağırlık kavramlarını karşılaştırabilme"
+  },
+  {
+   "kok": "oku",
+   "tumce_sayisi": 43,
+   "durum": "aday",
+   "beceriler": [
+    "csv-table-read",
+    "json-table-read",
+    "sentence-split"
+   ],
+   "not": "yapılı veriyi okuma, metni tümcelere ayırma; anlamaya dönük okuma değil",
+   "ornek": "İhlas suresini ve bu surenin anlamını okuyarak yorumlayabilme"
+  },
+  {
+   "kok": "kaydet",
+   "tumce_sayisi": 40,
+   "durum": "aday",
+   "beceriler": [
+    "table-csv-write",
+    "table-json-write",
+    "table-markdown-write"
+   ],
+   "not": "tabloyu dosya biçimine yazma",
+   "ornek": "Namazın kılınışı hakkında topladığı bilgileri sınıflandırır ve kaydeder."
+  },
+  {
+   "kok": "sun",
+   "tumce_sayisi": 25,
+   "durum": "aday",
+   "beceriler": [
+    "data-to-text",
+    "table-svg-bar-chart",
+    "table-svg-line-chart",
+    "table-markdown-write"
+   ],
+   "not": "veriyi yazıya, çubuk ya da çizgi grafiğe, tabloya dökme",
+   "ornek": "Varsayımı ile ilgili ulaştığı sonuca yönelik matematiksel önermeleri sözel ya da sembolik temsil ile sunar."
+  },
+  {
+   "kok": "dönüş",
+   "tumce_sayisi": 20,
+   "durum": "aday",
+   "beceriler": [
+    "number-base-convert",
+    "table-json-write",
+    "table-csv-write",
+    "date-format-localize"
+   ],
+   "not": "bir gösterimi başka gösterime çevirme (sayı tabanı, tablo biçimi, tarih yazımı)",
+   "ornek": "Problem bağlamıyla ilişkili verilenleri uygun matematiksel temsillere dönüştürür."
+  },
+  {
+   "kok": "çöz",
+   "tumce_sayisi": 15,
+   "durum": "aday",
+   "beceriler": [
+    "linear-system-solve",
+    "quadratic-solve",
+    "expression-evaluate"
+   ],
+   "not": "denklem ve işlem çözme; sözlü problemi kurmaz",
+   "ornek": "Doğal sayılar ve işlemler içeren gerçek yaşam problemlerini çözebilme"
+  },
+  {
+   "kok": "topla",
+   "tumce_sayisi": 17,
+   "durum": "aday",
+   "beceriler": [
+    "monthly-totals-table",
+    "text-search-bm25",
+    "keyword-in-context"
+   ],
+   "not": "sayı toplama var; 'bilgi toplar' anlamı için yalnız arama ve bağlam gösterme",
+   "ornek": "Kur’an-ı Kerim’in temel özellikleri hakkında bilgi toplayabilme"
+  },
+  {
+   "kok": "bul",
+   "tumce_sayisi": 21,
+   "durum": "aday",
+   "beceriler": [
+    "text-search-bm25",
+    "keyword-in-context",
+    "faq-match"
+   ],
+   "not": "metinde arama; 'tahminde bulunur' anlamı için karşılık yok",
+   "ornek": "Evrendeki mükemmel düzenle ilgili örüntüler bulur."
+  },
+  {
+   "kok": "bulun",
+   "tumce_sayisi": 61,
+   "durum": "aday",
+   "beceriler": [
+    "text-search-bm25",
+    "keyword-in-context"
+   ],
+   "not": "çoğu tümcede 'tahminde / çıkarımda bulunur' kalıbında geçer; o anlam için karşılık yok",
+   "ornek": "Gözlemlenmemiş duruma ilişkin tahminde bulunur."
+  },
+  {
+   "kok": "araştır",
+   "tumce_sayisi": 8,
+   "durum": "aday",
+   "beceriler": [
+    "text-search-bm25",
+    "keyword-in-context"
+   ],
+   "not": "verilen metinlerde arama; ağda araştırma yok",
+   "ornek": "Kur’an-ı Kerim’in temel özellikleri konusunu araştırır."
+  },
+  {
+   "kok": "belirle",
+   "tumce_sayisi": 153,
+   "durum": "aday",
+   "beceriler": [
+    "text-extract-dates",
+    "text-extract-amounts",
+    "text-extract-emails",
+    "text-extract-urls",
+    "keyword-in-context",
+    "lexicon-label"
+   ],
+   "not": "yalnız kalıpla belirlenebilen şeyler (tarih, tutar, adres, sözlükteki etiket)",
+   "ornek": "Evrendeki mükemmel düzenden hareketle Allah’ın (cc) varlığı ve birliğiyle ilgili merak ettiği konuları belirler."
+  },
+  {
+   "kok": "ölç",
+   "tumce_sayisi": 25,
+   "durum": "aday",
+   "beceriler": [
+    "text-stats",
+    "expression-evaluate"
+   ],
+   "not": "metin ölçüleri ve hesap; fiziksel ölçme yok",
+   "ornek": "Deney ile ilgili ölçme ve veri analizi yapar."
+  },
+  {
+   "kok": "say",
+   "tumce_sayisi": 2,
+   "durum": "aday",
+   "beceriler": [
+    "text-stats"
+   ],
+   "not": "söz, tümce, karakter sayma",
+   "ornek": "Dikdörtgenler prizmasının hacmini belirlemek için prizmaların içine yerleştirilen birim küpleri sayar."
+  },
+  {
+   "kok": "seç",
+   "tumce_sayisi": 5,
+   "durum": "aday",
+   "beceriler": [
+    "csv-select-columns",
+    "keyword-route",
+    "weighted-priority-sort"
+   ],
+   "not": "sütun seçme, anahtar söze göre yönlendirme, ağırlıklı sıralama",
+   "ornek": "Gerçek yaşam durumlarında karşılaşılan kesirlerin farklı gösterimlerini ilişkilendirmek için farklı modelleri (yüzlük kart, somut modeller, sayı doğrusu gibi) seçer."
+  },
+  {
+   "kok": "düzenle",
+   "tumce_sayisi": 5,
+   "durum": "aday",
+   "beceriler": [
+    "text-normalize",
+    "text-dedupe-lines",
+    "json-pretty-format"
+   ],
+   "not": "biçim düzenleme; içerik düzenleme değil",
+   "ornek": "Denetleyici ve düzenleyici sistemlerin sağlığı için yapılması gerekenlerle ilgili bilgi toplayabilme"
+  },
+  {
+   "kok": "yaz",
+   "tumce_sayisi": 6,
+   "durum": "aday",
+   "beceriler": [
+    "template-fill",
+    "data-to-text"
+   ],
+   "not": "kalıbı doldurma, veriden tümce; özgün yazı değil",
+   "ornek": "Sayıların bölükleri ile okunuşları arasındaki örüntüler üzerinden basamak sayısı altıdan çok olan sayıların okunuş ve yazılışları hakkında önermelerde bulunur."
+  },
+  {
+   "kok": "çık",
+   "tumce_sayisi": 8,
+   "durum": "aday",
+   "beceriler": [
+    "rule-forward-chain",
+    "truth-table"
+   ],
+   "not": "'çıkarım' için: verilen kurallardan ileri zincirleme, doğruluk tablosu",
+   "ornek": "Günlük hayattaki farklı bağlamlardan yola çıkarak altıdan çok basamaklı sayılar hakkında bilgi toplar."
+  },
+  {
+   "kok": "çıkar",
+   "tumce_sayisi": 2,
+   "durum": "aday",
+   "beceriler": [
+    "rule-forward-chain",
+    "text-extract-dates",
+    "text-extract-amounts"
+   ],
+   "not": "kuraldan çıkarım ya da metinden kalıpla çıkarma",
+   "ornek": "Maddenin ısı etkisiyle hâl değiştirebileceğini temellendirebilmek için gözlem verilerinden sonuç çıkarır."
+  },
+  {
+   "kok": "ayrış",
+   "tumce_sayisi": 16,
+   "durum": "aday",
+   "beceriler": [
+    "prime-factorize",
+    "sentence-split"
+   ],
+   "not": "sayıyı çarpanlara, metni tümcelere ayırma",
+   "ornek": "Camilerin bölümlerini ayrıştırır."
+  },
+  {
+   "kok": "ayır",
+   "tumce_sayisi": 2,
+   "durum": "aday",
+   "beceriler": [
+    "sentence-split",
+    "prime-factorize"
+   ],
+   "not": "aynı",
+   "ornek": "Karışımları ayırmak için çeşitli deney yapabilme"
+  },
+  {
+   "kok": "kur",
+   "tumce_sayisi": 7,
+   "durum": "aday",
+   "beceriler": [
+    "table-sql-create",
+    "template-fill"
+   ],
+   "not": "tablo tanımı kurma, kalıp kurma",
+   "ornek": "Allah’ın (cc) güzel isimleri arasında ilişki kurar."
+  },
+  {
+   "kok": "aktar",
+   "tumce_sayisi": 1,
+   "durum": "aday",
+   "beceriler": [
+    "table-json-write",
+    "table-csv-write"
+   ],
+   "not": "veriyi biçim değiştirerek aktarma",
+   "ornek": "Namaz ibadetinin önemini kendi cümleleri ile aktarır."
+  },
+  {
+   "kok": "göster",
+   "tumce_sayisi": 2,
+   "durum": "aday",
+   "beceriler": [
+    "table-svg-bar-chart",
+    "table-svg-line-chart",
+    "table-markdown-write"
+   ],
+   "not": "grafik ya da tablo olarak gösterme",
+   "ornek": "Elde ettiği genellemelerin varsayımını karşılayıp karşılamadığını sayı doğrusu, şekil gibi temsiller üzerinde gösterir."
+  },
+  {
+   "kok": "ver",
+   "tumce_sayisi": 13,
+   "durum": "aday",
+   "beceriler": [
+    "data-to-text",
+    "template-fill"
+   ],
+   "not": "'örnek verir', 'karar verir' anlamları için karşılık yok",
+   "ornek": "Ayetlerle ilgili yaptığı çıkarımlara günlük hayatla ilişkili durumlarda yer verir."
+  },
+  {
+   "kok": "değiş",
+   "tumce_sayisi": 30,
+   "durum": "aday",
+   "beceriler": [
+    "percent-change",
+    "text-diff-lines"
+   ],
+   "not": "değişimi ölçme; değiştirme değil",
+   "ornek": "İhlas suresinin anlamını değiştirmeyecek şekilde özetler."
+  },
+  {
+   "kok": "uygula",
+   "tumce_sayisi": 30,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "zincirin kendisi; ayrı beceri değil",
+   "ornek": "Belirlenen strateji veya stratejileri çözüm için uygular."
+  },
+  {
+   "kok": "yürüt",
+   "tumce_sayisi": 16,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "zincirin kendisi",
+   "ornek": "Evrendeki mükemmel düzene ilişkin akıl yürütebilme"
+  },
+  {
+   "kok": "yap",
+   "tumce_sayisi": 269,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "genel eylem; hangi iş olduğu yanındaki addan anlaşılır ('gözlem yapar', 'sınıflandırma yapabilme')",
+   "ornek": "Evrendeki mükemmel düzene ilişkin gözlem yapar."
+  },
+  {
+   "kok": "ol",
+   "tumce_sayisi": 113,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "genel eylem",
+   "ornek": "Allah’ın (cc) güzel isimlerini kendi hayatında bağlamına uygun olarak kullanır."
+  },
+  {
+   "kok": "et",
+   "tumce_sayisi": 49,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "yardımcı eylem ('ifade eder', 'elde eder')",
+   "ornek": "Evrendeki mükemmel düzenden hareketle Allah’ın (cc) varlığı ve birliğini müşahede edebilme"
+  },
+  {
+   "kok": "değerlendir",
+   "tumce_sayisi": 102,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "yargı ister; belirlenimli karşılığı yok",
+   "ornek": "Ay’ın özellikleri, dönme ve dolanma hareketleri ile ilgili verileri yorumlar ve değerlendirir."
+  },
+  {
+   "kok": "yansı",
+   "tumce_sayisi": 72,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "'yansıtır': öz değerlendirme; karşılığı yok",
+   "ornek": "Namaz ile bu ibadetin insan hayatına yansımalarını ilişkilendirir."
+  },
+  {
+   "kok": "incele",
+   "tumce_sayisi": 68,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "açık uçlu; karşılığı yok",
+   "ornek": "Evrendeki mükemmel düzenden hareketle Allah’ın (cc) varlığı ve birliğiyle ilgili merak ettiği konuları inceler."
+  },
+  {
+   "kok": "öner",
+   "tumce_sayisi": 54,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "öneri üretme; katalogda 'yapılamaz' kategorisinde",
+   "ornek": "Ay’ın evrelerini temsil eden bir model önerir."
+  },
+  {
+   "kok": "uyarla",
+   "tumce_sayisi": 48,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "yargı ister",
+   "ornek": "Dinleme/izleme sürecine yönelik öz yansıtma yapabilme/kendini uyarlayabilme"
+  },
+  {
+   "kok": "yönet",
+   "tumce_sayisi": 109,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "'süreci yönetir': karşılığı yok",
+   "ornek": "İhtiyaç ve isteklerini karşılamak için gerekli bütçe kaynaklarını yönetebilme"
+  },
+  {
+   "kok": "dinle",
+   "tumce_sayisi": 39,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "ses; karşılığı yok",
+   "ornek": "Dinlemede/izlemede materyal seçimini yönetebilme"
+  },
+  {
+   "kok": "izle",
+   "tumce_sayisi": 24,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "görüntü; karşılığı yok",
+   "ornek": "Dinlemede/izlemede materyal seçimini yönetebilme"
+  },
+  {
+   "kok": "tartış",
+   "tumce_sayisi": 13,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "karşılığı yok",
+   "ornek": "Akıl yürütme ile ulaştığı çıkarımları tartışır."
+  },
+  {
+   "kok": "eleştir",
+   "tumce_sayisi": 4,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "karşılığı yok",
+   "ornek": "Dinlediğini/izlediğini eleştirebilme"
+  },
+  {
+   "kok": "düşün",
+   "tumce_sayisi": 4,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "karşılığı yok",
+   "ornek": "Namazın insana kazandırdıkları konusunda analitik düşünebilme"
+  },
+  {
+   "kok": "açıkla",
+   "tumce_sayisi": 5,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "açıklama üretme; karşılığı yok",
+   "ornek": "Bir cisme etki eden aynı doğrultudaki kuvvetler arasındaki ilişkileri açıklayarak bileşke kuvveti yapılandırabilme"
+  },
+  {
+   "kok": "paylaş",
+   "tumce_sayisi": 8,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "dış paylaşım; beceri ağa çıkmaz",
+   "ornek": "Yaşadığı ildeki ortak miras ögelerine ilişkin oluşturduğu ürünü paylaşabilme"
+  },
+  {
+   "kok": "gönder",
+   "tumce_sayisi": 4,
+   "durum": "yok",
+   "beceriler": [],
+   "not": "dış gönderim; beceri ağa çıkmaz",
+   "ornek": "Peygamberlerin insanlara rehber olarak gönderilmesi hakkında bilgi toplayabilme"
+  },
+  {
+   "kok": "sor",
+   "tumce_sayisi": 11,
+   "durum": "aday",
+   "beceriler": [
+    "faq-match"
+   ],
+   "not": "hazır soru-cevap eşleme; soru üretme yok",
+   "ornek": "Evrendeki mükemmel düzenden hareketle Allah’ın (cc) varlığı ve birliğiyle ilgili belirlediği konular hakkında sorular sorar."
+  }
+ ],
+ "oneri_yazilmayan": [
+  "kullan",
+  "oluş",
+  "geliş",
+  "geçir",
+  "ulaş",
+  "üre",
+  "getir",
+  "gel",
+  "karşıla",
+  "al",
+  "dayan",
+  "sür",
+  "çözün",
+  "kalkın",
+  "dolan",
+  "çürü",
+  "duy",
+  "görün",
+  "ısın",
+  "sürtün",
+  "kesiş",
+  "çalış",
+  "gerek",
+  "belirt",
+  "koş",
+  "kır",
+  "karşılaş",
+  "karış",
+  "kapsa",
+  "tanı",
+  "bil",
+  "sev",
+  "dene",
+  "genleş",
+  "don",
+  "kayna",
+  "ilet",
+  "katıl",
+  "öğren",
+  "kıl",
+  "başvur",
+  "birleş",
+  "dağıl",
+  "sağla",
+  "savun",
+  "anla",
+  "başla",
+  "dol",
+  "sap"
+ ]
+}
