@@ -156,10 +156,15 @@ def yaz(yol, kayitlar, aciklama):
     print(yol.name, len(kayitlar), "tümce;", sum(1 for k in kayitlar if k["kurulan"]), "kurulabildi")
 
 
+BIRINCIL = BURASI / "arsiv" / "yerel" / "kaynakca-birincil.json"      # egitim/birincil.py kurar; depoya konmaz
+
+
 def yukle(yerel=True):
-    """Hafızaya bağlı arşiv kaynakçası: MEB kayıtları ve (yerel=True ise, varsa) yerel web kayıtları, bu sırayla."""
+    """Hafızaya bağlı arşiv kaynakçası: MEB kayıtları ve (yerel=True ise, varsa) birincil kaynak kayıtları, bu sırayla.
+    Usta (24 Aralık 2026): "Anti-JEPA eğitimi birincil kaynaktan yapılmalı." Üçüncül web sayfalarından kurulan yerel
+    kaynakça (kaynakca-web.json) artık hafızaya yüklenmez; dosya silinmez, kullanılmaz."""
     kayitlar = []
-    for yol in (MEB, WEB) if yerel else (MEB,):
+    for yol in (MEB, BIRINCIL) if yerel else (MEB,):
         if yol.is_file():
             kayitlar += json.loads(yol.read_text(encoding="utf-8"))["tumceler"]
     return kayitlar

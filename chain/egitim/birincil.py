@@ -37,8 +37,8 @@ KAYNAKCA = BURASI / "arsiv" / "yerel" / "kaynakca-birincil.json"
 SITE = "https://tr.wikisource.org/wiki/"
 BEKLE = 3
 # ustanın saydığı türler -> Vikikaynak kategorileri (24 Aralık 2026'da var olduğu görülenler)
-TURLER = {"masal": ["Masallar"], "efsane": ["Efsaneler"], "hikâye": ["Hikâyeler"], "mit": ["Mitoloji", "Destanlar"],
-          "tiyatro": ["Tiyatro"], "felsefe": ["Felsefe"], "şiir": ["Şiirler"], "musiki": ["Türküler"]}
+TURLER = {"felsefe": ["Felsefe"], "masal": ["Masallar"], "efsane": ["Efsaneler"], "hikâye": ["Hikâyeler"],
+          "mit": ["Mitoloji", "Destanlar"], "tiyatro": ["Tiyatro"], "musiki": ["Türküler"], "şiir": ["Şiirler"]}
 DERINLIK = 2      # alt kategorilere en çok bu kadar inilir
 
 
@@ -71,8 +71,14 @@ def _uyeler(kategori):
 
 
 def liste():
-    kayitlar, gorulen = [], set()
+    """Tür tür toplar; her tür bitince dosyaya yazar. Dosyada zaten bulunan tür yeniden taranmaz (kaldığı yerden sürer)."""
+    kayitlar = json.loads(LISTE.read_text(encoding="utf-8")) if LISTE.is_file() else []
+    gorulen = {k["baslik"] for k in kayitlar}
+    LISTE.parent.mkdir(parents=True, exist_ok=True)
     for tur, kategoriler in TURLER.items():
+        if any(k["tur"] == tur for k in kayitlar):
+            print(tur, "listede var, atlandı", flush=True)
+            continue
         sira = [(k, 0) for k in kategoriler]
         bakilan = set()
         while sira:
@@ -83,7 +89,7 @@ def liste():
             time.sleep(BEKLE)
             sayfalar, alt = _uyeler(kategori)
             if sayfalar is None:
-                print("  okunamadı:", kategori)
+                print("  okunamadı:", kategori, flush=True)
                 continue
             for baslik in sayfalar:
                 if baslik not in gorulen:
@@ -92,10 +98,9 @@ def liste():
                                      "adres": SITE + urllib.parse.quote(baslik.replace(" ", "_"), safe="")})
             if d < DERINLIK:
                 sira += [(a, d + 1) for a in alt]
-        print(tur, sum(1 for k in kayitlar if k["tur"] == tur), "yapıt;", len(bakilan), "kategori")
-    LISTE.parent.mkdir(parents=True, exist_ok=True)
-    LISTE.write_text(json.dumps(kayitlar, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print("toplam", len(kayitlar), "->", LISTE.name)
+        LISTE.write_text(json.dumps(kayitlar, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(tur, sum(1 for k in kayitlar if k["tur"] == tur), "yapıt;", len(bakilan), "kategori", flush=True)
+    print("toplam", len(kayitlar), "->", LISTE.name, flush=True)
 
 
 def indir(en_cok=None):
@@ -122,8 +127,11 @@ def indir(en_cok=None):
         k.update(durum="indirildi", sha256=hashlib.sha256(metin.encode("utf-8")).hexdigest(),
                  tumce=len(kaynakca.tumcelere_bol(metin)))
         sayac[k["tur"]] = sayac.get(k["tur"], 0) + 1
+        if sum(sayac.values()) % 25 == 0:      # ara ara yaz: işlem kesilirse indirilenlerin kaydı kalır
+            LISTE.write_text(json.dumps(kayitlar, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            print("  ...", sayac, flush=True)
     LISTE.write_text(json.dumps(kayitlar, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print("indirilen:", sayac)
+    print("indirilen:", sayac, flush=True)
 
 
 def kur():
