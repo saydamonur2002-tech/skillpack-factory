@@ -1,0 +1,175 @@
+== grist-char 0.1.0 | 174205 bayt | sha256 9c65c240d68bd4fba97107754e598605a3501c8d8d54cddbfa965185229a6da1 | runtime bağımlılığı 0
+ornek-1 | girdi {"table_number":65} | Runner {"ok":true,"result":{"value":"A"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"table_number":33} | Runner {"ok":true,"result":{"value":"!"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"table_number":65} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-code 0.1.0 | 174560 bayt | sha256 317b135ad991e0d0e612f88f53ad3b6531b1c18fde8b859c2cd4bd1c3e2449b6 | runtime bağımlılığı 0
+ornek-1 | girdi {"string":"A"} | Runner {"ok":true,"result":{"value":65}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"string":"!"} | Runner {"ok":true,"result":{"value":33}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"string":"!A"} | Runner {"ok":true,"result":{"value":33}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"string":"A"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-concatenate 0.1.0 | 177848 bayt | sha256 c2103b0836f8812d3b241a7d273dd3c3da3855432f2a9c3ffa336476efa191a7 | runtime bağımlılığı 0
+ornek-1 | girdi {"more_strings":["trout"," ","species"," is ",32,"/mile."],"string":"Stream population for "} | Runner {"ok":true,"result":{"value":"Stream population for trout species is 32/mile."}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"string":"abc"} | Runner {"ok":true,"result":{"value":"abc"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"more_strings":["abc"],"string":0} | Runner {"ok":true,"result":{"value":"0abc"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"more_strings":["trout"," ","species"," is ",32,"/mile."],"string":"Stream population for "} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-concat 0.1.0 | 177750 bayt | sha256 ddc1c66763ff3ff82696cfcac798f1135e62ecedc9c0e4603ee6f61fc9be4bf6 | runtime bağımlılığı 0
+ornek-1 | girdi {"more_strings":["trout"," ","species"," is ",32,"/mile."],"string":"Stream population for "} | Runner {"ok":true,"result":{"value":"Stream population for trout species is 32/mile."}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"string":"abc"} | Runner {"ok":true,"result":{"value":"abc"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"more_strings":["abc"],"string":0} | Runner {"ok":true,"result":{"value":"0abc"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"more_strings":["trout"," ","species"," is ",32,"/mile."],"string":"Stream population for "} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-dollar 0.1.0 | 196845 bayt | sha256 b1ff7c0eab59e042ed04e256077d70fdd9ff41eac834d426cccfb4cb5472bba8 | runtime bağımlılığı 0
+ornek-1 | girdi {"number":1234.567} | Runner {"ok":true,"result":{"value":"$1,234.57"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"decimals":-2,"number":1234.567} | Runner {"ok":true,"result":{"value":"$1,200"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"decimals":-2,"number":-1234.567} | Runner {"ok":true,"result":{"value":"($1,200)"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"decimals":4,"number":-0.123} | Runner {"ok":true,"result":{"value":"($0.1230)"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-5 | girdi {"number":99.888} | Runner {"ok":true,"result":{"value":"$99.89"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-6 | girdi {"number":0} | Runner {"ok":true,"result":{"value":"$0.00"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-7 | girdi {"decimals":0,"number":10} | Runner {"ok":true,"result":{"value":"$10"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"number":1234.567} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-exact 0.1.0 | 175105 bayt | sha256 79d4f91c9e9949a01fa9783dd610e7474753166fc500ed44ac88aaee7b054bdd | runtime bağımlılığı 0
+ornek-1 | girdi {"string1":"word","string2":"word"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"string1":"Word","string2":"word"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"string1":"w ord","string2":"word"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"string1":"word","string2":"word"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-find 0.1.0 | 178182 bayt | sha256 49ec5bc95050f3e92936742be3cfed33bb64d0a09ec282d36b438488cae03188 | runtime bağımlılığı 0
+ornek-1 | girdi {"find_text":"M","within_text":"Miriam McGovern"} | Runner {"ok":true,"result":{"value":1}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"find_text":"m","within_text":"Miriam McGovern"} | Runner {"ok":true,"result":{"value":6}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"find_text":"M","start_num":3,"within_text":"Miriam McGovern"} | Runner {"ok":true,"result":{"value":8}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"find_text":" #","within_text":"Hello world # Test"} | Runner {"ok":true,"result":{"value":12}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-5 | girdi {"find_text":"gle","start_num":1,"within_text":"Google"} | Runner {"ok":true,"result":{"value":4}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-7 | girdi {"find_text":"page","within_text":"homepage"} | Runner {"ok":true,"result":{"value":5}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"find_text":"M","within_text":"Miriam McGovern"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-fixed 0.1.0 | 197760 bayt | sha256 3cbe01a9331cf8d065d906ae178a659e19d909b92fdd3b1c1d0ec06ca61a819e | runtime bağımlılığı 0
+ornek-1 | girdi {"decimals":1,"number":1234.567} | Runner {"ok":true,"result":{"value":"1,234.6"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"decimals":-1,"number":1234.567} | Runner {"ok":true,"result":{"value":"1,230"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"decimals":-1,"no_commas":true,"number":-1234.567} | Runner {"ok":true,"result":{"value":"-1230"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"number":44.332} | Runner {"ok":true,"result":{"value":"44.33"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-5 | girdi {"decimals":2,"no_commas":false,"number":3521.478} | Runner {"ok":true,"result":{"value":"3,521.48"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-6 | girdi {"decimals":1,"no_commas":true,"number":-3521.478} | Runner {"ok":true,"result":{"value":"-3521.5"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-7 | girdi {"decimals":0,"no_commas":true,"number":3521.478} | Runner {"ok":true,"result":{"value":"3521"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-8 | girdi {"decimals":-2,"no_commas":true,"number":3521.478} | Runner {"ok":true,"result":{"value":"3500"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"decimals":1,"number":1234.567} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-left 0.1.0 | 175214 bayt | sha256 28a70bcc72774654db6f72f13499dc31d1b76306cf28d14a3c8b989dd691069b | runtime bağımlılığı 0
+ornek-1 | girdi {"num_chars":4,"string":"Sale Price"} | Runner {"ok":true,"result":{"value":"Sale"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"string":"Swededn"} | Runner {"ok":true,"result":{"value":"S"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"num_chars":4,"string":"Sale Price"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-len 0.1.0 | 174942 bayt | sha256 3c38c0a656e912f85d9d6abca7c9733f7a0e648e377baff88b915f80b74f888d | runtime bağımlılığı 0
+ornek-1 | girdi {"text":"Phoenix, AZ"} | Runner {"ok":true,"result":{"value":11}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"text":""} | Runner {"ok":true,"result":{"value":0}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"text":"     One   "} | Runner {"ok":true,"result":{"value":11}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"text":"Phoenix, AZ"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-lower 0.1.0 | 174294 bayt | sha256 e4905e7994a9f11bc73110877250c33e8e4e74ea8d189bc1da9915584d4fb884 | runtime bağımlılığı 0
+ornek-1 | girdi {"text":"E. E. Cummings"} | Runner {"ok":true,"result":{"value":"e. e. cummings"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"text":"Apt. 2B"} | Runner {"ok":true,"result":{"value":"apt. 2b"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"text":"E. E. Cummings"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-mid 0.1.0 | 175830 bayt | sha256 4fbd84f853d0878998158db2cd4d52296d0c297e921ee8bd17d3a92cb3a5df46 | runtime bağımlılığı 0
+ornek-1 | girdi {"num_chars":5,"start_num":1,"text":"Fluid Flow"} | Runner {"ok":true,"result":{"value":"Fluid"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"num_chars":20,"start_num":7,"text":"Fluid Flow"} | Runner {"ok":true,"result":{"value":"Flow"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"num_chars":5,"start_num":20,"text":"Fluid Flow"} | Runner {"ok":true,"result":{"value":""}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"num_chars":5,"start_num":1,"text":"Fluid Flow"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-proper 0.1.0 | 175184 bayt | sha256 c77ac78fbf6e1a77f49649d30284e6cfd457e5b27348e249596b3260d5f76291 | runtime bağımlılığı 0
+ornek-1 | girdi {"text":"this is a TITLE"} | Runner {"ok":true,"result":{"value":"This Is A Title"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"text":"2-way street"} | Runner {"ok":true,"result":{"value":"2-Way Street"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"text":"76BudGet"} | Runner {"ok":true,"result":{"value":"76Budget"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"text":"this is a TITLE"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-regexextract 0.1.0 | 176942 bayt | sha256 1375af7c3ac44b5d919e9ebd7f20d0d0a4f18d6f4b01c2eb88e46312175b60be | runtime bağımlılığı 0
+ornek-1 | girdi {"regular_expression":"[0-9]+","text":"Google Doc 101"} | Runner {"ok":true,"result":{"value":"101"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"regular_expression":"[0-9]*\\.[0-9]+[0-9]+","text":"The price today is $826.25"} | Runner {"ok":true,"result":{"value":"826.25"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"regular_expression":"\\(([A-Za-z]+)\\)","text":"(Content) between brackets"} | Runner {"ok":true,"result":{"value":"Content"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"regular_expression":"[0-9]+","text":"Google Doc 101"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-regexmatch 0.1.0 | 177076 bayt | sha256 5be49fa13b13e99775ce8310074f40a54ed9888085b06111b276bb9607372e88 | runtime bağımlılığı 0
+ornek-1 | girdi {"regular_expression":"[0-9]+","text":"Google Doc 101"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"regular_expression":"[0-9]+","text":"Google Doc"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"regular_expression":"[0-9]*\\.[0-9]+[0-9]+","text":"The price today is $826.25"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"regular_expression":"\\(([A-Za-z]+)\\)","text":"(Content) between brackets"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-5 | girdi {"regular_expression":"Bar","text":"Foo"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"regular_expression":"[0-9]+","text":"Google Doc 101"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-regexreplace 0.1.0 | 178178 bayt | sha256 f67d7e3d1ff83e0d1d6ac1ec3286b962c7594aadde6e11706f150688d783b982 | runtime bağımlılığı 0
+ornek-1 | girdi {"regular_expression":"[0-9]+","replacement":"777","text":"Google Doc 101"} | Runner {"ok":true,"result":{"value":"Google Doc 777"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"regular_expression":"[0-9]+","replacement":"777","text":"Google Doc"} | Runner {"ok":true,"result":{"value":"Google Doc"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"regular_expression":"[0-9]*\\.[0-9]+[0-9]+","replacement":"315.75","text":"The price is $826.25"} | Runner {"ok":true,"result":{"value":"The price is $315.75"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"regular_expression":"\\(([A-Za-z]+)\\)","replacement":"Word","text":"(Content) between brackets"} | Runner {"ok":true,"result":{"value":"Word between brackets"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-5 | girdi {"regular_expression":"Bar","replacement":"Baz","text":"Foo"} | Runner {"ok":true,"result":{"value":"Foo"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"regular_expression":"[0-9]+","replacement":"777","text":"Google Doc 101"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-replace 0.1.0 | 177094 bayt | sha256 3adc7983681e1cc3d223d98a4c8b8e1468e5075b800fff0f15f1623941a8fcc5 | runtime bağımlılığı 0
+ornek-1 | girdi {"length":5,"new_text":"*","position":6,"text":"abcdefghijk"} | Runner {"ok":true,"result":{"value":"abcde*k"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"length":2,"new_text":"10","position":3,"text":"2009"} | Runner {"ok":true,"result":{"value":"2010"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"length":3,"new_text":"@","position":1,"text":"123456"} | Runner {"ok":true,"result":{"value":"@456"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"length":0,"new_text":"bar","position":1,"text":"foo"} | Runner {"ok":true,"result":{"value":"barfoo"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"length":5,"new_text":"*","position":6,"text":"abcdefghijk"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-rept 0.1.0 | 175986 bayt | sha256 fb7a5e2f93e4f2e8211bda49582e33e29152c87ad43a634b21afca51fa0928a1 | runtime bağımlılığı 0
+ornek-1 | girdi {"number_times":3,"text":"*-"} | Runner {"ok":true,"result":{"value":"*-*-*-"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"number_times":10,"text":"-"} | Runner {"ok":true,"result":{"value":"----------"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"number_times":0,"text":"-"} | Runner {"ok":true,"result":{"value":""}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"number_times":3,"text":"*-"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-right 0.1.0 | 176304 bayt | sha256 b683612ac7ebed69716205e23bd4511c8fbfce4b550b946715f20d666f9f1328 | runtime bağımlılığı 0
+ornek-1 | girdi {"num_chars":5,"string":"Sale Price"} | Runner {"ok":true,"result":{"value":"Price"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"string":"Stock Number"} | Runner {"ok":true,"result":{"value":"r"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"num_chars":100,"string":"Text"} | Runner {"ok":true,"result":{"value":"Text"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"num_chars":0,"string":"Text"} | Runner {"ok":true,"result":{"value":""}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"num_chars":5,"string":"Sale Price"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-search 0.1.0 | 177940 bayt | sha256 c9b0bdba4f08e183d3bb677df0eb222104df937d02f5e654540e8be5e778f044 | runtime bağımlılığı 0
+ornek-1 | girdi {"find_text":"e","start_num":6,"within_text":"Statements"} | Runner {"ok":true,"result":{"value":7}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"find_text":"margin","within_text":"Profit Margin"} | Runner {"ok":true,"result":{"value":8}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"find_text":" ","within_text":"Profit Margin"} | Runner {"ok":true,"result":{"value":7}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"find_text":"\"","within_text":"The \"boss\" is here."} | Runner {"ok":true,"result":{"value":5}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-5 | girdi {"find_text":"gle","within_text":"Google"} | Runner {"ok":true,"result":{"value":4}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-6 | girdi {"find_text":"GLE","within_text":"Google"} | Runner {"ok":true,"result":{"value":4}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"find_text":"e","start_num":6,"within_text":"Statements"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-substitute 0.1.0 | 186830 bayt | sha256 80f4e9917fa83326e6939a56f145c6e61bfa01a138a129f3e560f80b35cbdcbf | runtime bağımlılığı 0
+ornek-1 | girdi {"new_text":"Cost","old_text":"Sales","text":"Sales Data"} | Runner {"ok":true,"result":{"value":"Cost Data"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"instance_num":1,"new_text":"2","old_text":"1","text":"Quarter 1, 2008"} | Runner {"ok":true,"result":{"value":"Quarter 2, 2008"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"instance_num":3,"new_text":"2","old_text":"1","text":"Quarter 1, 2011"} | Runner {"ok":true,"result":{"value":"Quarter 1, 2012"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"new_text":"-","old_text":"","text":"Hello world"} | Runner {"ok":true,"result":{"value":"Hello world"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-5 | girdi {"new_text":"-","old_text":" ","text":"Hello world"} | Runner {"ok":true,"result":{"value":"Hello-world"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-6 | girdi {"new_text":12.1,"old_text":" ","text":"Hello world"} | Runner {"ok":true,"result":{"value":"Hello12.1world"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-7 | girdi {"new_text":12.1,"old_text":" ","text":"Hello world"} | Runner {"ok":true,"result":{"value":"Hello12.1world"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-8 | girdi {"new_text":"","old_text":"world","text":"Hello world"} | Runner {"ok":true,"result":{"value":"Hello "}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-9 | girdi {"new_text":"","old_text":"world","text":"Hello"} | Runner {"ok":true,"result":{"value":"Hello"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-10 | girdi {"new_text":"xxxx","old_text":"abab","text":"abababab"} | Runner {"ok":true,"result":{"value":"xxxxxxxx"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-11 | girdi {"instance_num":1,"new_text":"xxxx","old_text":"abab","text":"abababab"} | Runner {"ok":true,"result":{"value":"xxxxabab"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-12 | girdi {"instance_num":2,"new_text":"xxxx","old_text":"abab","text":"abababab"} | Runner {"ok":true,"result":{"value":"abxxxxab"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-13 | girdi {"instance_num":3,"new_text":"xxxx","old_text":"abab","text":"abababab"} | Runner {"ok":true,"result":{"value":"ababxxxx"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-14 | girdi {"instance_num":4,"new_text":"xxxx","old_text":"abab","text":"abababab"} | Runner {"ok":true,"result":{"value":"abababab"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-16 | girdi {"new_text":"e","old_text":"è","text":"crème"} | Runner {"ok":true,"result":{"value":"creme"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-17 | girdi {"new_text":"e","old_text":"è","text":"crème"} | Runner {"ok":true,"result":{"value":"creme"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-18 | girdi {"new_text":"e","old_text":"è","text":"crème"} | Runner {"ok":true,"result":{"value":"creme"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-19 | girdi {"new_text":"e","old_text":"è","text":"crème"} | Runner {"ok":true,"result":{"value":"creme"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"new_text":"Cost","old_text":"Sales","text":"Sales Data"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-tasteme 0.1.0 | 175096 bayt | sha256 de158be2a83b9ad580505c72199eb5d79f13104e19704c56a929af56ad0709d0 | runtime bağımlılığı 0
+ornek-1 | girdi {"food":"Banana"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"food":"Garlic"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"food":"Banana"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-trim 0.1.0 | 174733 bayt | sha256 375896735ec5436ec72f2479a8c5e96b3353dda9d7263f582784f64a8396f711 | runtime bağımlılığı 0
+ornek-1 | girdi {"text":" First Quarter\n    Earnings     "} | Runner {"ok":true,"result":{"value":"First Quarter\n Earnings"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"text":""} | Runner {"ok":true,"result":{"value":""}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"text":" First Quarter\n    Earnings     "} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-upper 0.1.0 | 174294 bayt | sha256 a4bd9944cd6afed6c0138aa2c2e248647945882a6bf271172f5b89318fa233f5 | runtime bağımlılığı 0
+ornek-1 | girdi {"text":"e. e. cummings"} | Runner {"ok":true,"result":{"value":"E. E. CUMMINGS"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"text":"Apt. 2B"} | Runner {"ok":true,"result":{"value":"APT. 2B"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"text":"e. e. cummings"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ÖZET {"paket": 24, "gecen": 24, "kalan": [], "runtime_bagimlilik": 0, "bayt": 4278192, "vektor": 150}

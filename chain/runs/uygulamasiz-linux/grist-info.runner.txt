@@ -1,0 +1,117 @@
+== grist-iserr 0.1.0 | 178742 bayt | sha256 f1865bf0c2ed5afeaf0d32cb3bb0ed8c216895991e9edf7b68c5b2d9723fed06 | runtime bağımlılığı 0
+ornek-1 | girdi {"value":"Hello"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"value":"Hello"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-islogical 0.1.0 | 178380 bayt | sha256 ca249aca8b7b2b77069b8f3bed4ae098bbf25c24f7f308fddb8de7188745b933 | runtime bağımlılığı 0
+ornek-1 | girdi {"value":true} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"value":false} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"value":0} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"value":null} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-5 | girdi {"value":"Test"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"value":true} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-isna 0.1.0 | 176992 bayt | sha256 e55b1c69fcbca58837a780f7ea0d934aabcc1c723af47670e35700e703d07bd9 | runtime bağımlılığı 0
+ornek-2 | girdi {"value":0} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"value":"text"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"value":0} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-isnumber 0.1.0 | 179428 bayt | sha256 7028e5dd0a866e5e32667873bcd7062330ddc67380d2f230da4bca3277be99b5 | runtime bağımlılığı 0
+ornek-1 | girdi {"value":17} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"value":-123.123423} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"value":false} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-6 | girdi {"value":"17"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-7 | girdi {"value":null} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-10 | girdi {"value":""} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"value":17} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-isemail 0.1.0 | 208854 bayt | sha256 0733314996ac8142a1b438c1d5efadccbe8c4b9c0b33e9a47d07fa175e4bc99b | runtime bağımlılığı 0
+ornek-1 | girdi {"value":"Abc.123@example.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"value":"Bob_O-Reilly+tag@example.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"value":"John Doe"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"value":"john@aol...com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-5 | girdi {"value":"Abc@example.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-6 | girdi {"value":"Abc.123@example.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-7 | girdi {"value":"foo@bar.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-8 | girdi {"value":"asdf@com.zt"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-9 | girdi {"value":"Bob_O-Reilly+tag@example.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-10 | girdi {"value":"john@server.department.company.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-11 | girdi {"value":"asdf@mail.ru"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-12 | girdi {"value":"fabio@foo.qwer.COM"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-13 | girdi {"value":"user+mailbox/department=shipping@example.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-14 | girdi {"value":"user+mailbox/department=shipping@example.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-15 | girdi {"value":"customer/department=shipping@example.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-16 | girdi {"value":"Bob_O'Reilly+tag@example.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-17 | girdi {"value":"marie@isola.corsica"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-18 | girdi {"value":"fabio@disapproved.solutions"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-19 | girdi {"value":"фыва@mail.ru"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-20 | girdi {"value":"my@baddash.-.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-21 | girdi {"value":"my@baddash.-a.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-22 | girdi {"value":"my@baddash.b-.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-23 | girdi {"value":"john@-.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-24 | girdi {"value":"!def!xyz%abc@example.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-25 | girdi {"value":"!#$%&'*+-/=?^_`.{|}~@example.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-26 | girdi {"value":"伊昭傑@郵件.商務"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-27 | girdi {"value":"राम@मोहन.ईन्फो"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-28 | girdi {"value":"юзер@екзампл.ком"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-29 | girdi {"value":"θσερ@εχαμπλε.ψομ"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-30 | girdi {"value":"葉士豪@臺網中心.tw"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-31 | girdi {"value":"jeff@臺網中心.tw"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-32 | girdi {"value":"葉士豪@臺網中心.台灣"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-33 | girdi {"value":"jeff葉@臺網中心.tw"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-34 | girdi {"value":"my．name@domain.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-35 | girdi {"value":"my.name@domain．com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-36 | girdi {"value":"my@.leadingdot.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-37 | girdi {"value":"my@．．leadingfwdot.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-38 | girdi {"value":"my@..twodots.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-39 | girdi {"value":"my@twodots..com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-40 | girdi {"value":".leadingdot@domain.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-41 | girdi {"value":"..twodots@domain.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-42 | girdi {"value":"twodots..here@domain.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-43 | girdi {"value":"me@⒈wouldbeinvalid.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-44 | girdi {"value":"Foo Bar <a+2asdf@qwer.bar.com>"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-45 | girdi {"value":"Abc\\@def@example.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-46 | girdi {"value":"foo@bar@google.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-47 | girdi {"value":"john@aol...com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-48 | girdi {"value":"x@ทีเอชนิค.ไทย"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-49 | girdi {"value":"asdf@mail"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-50 | girdi {"value":"example@良好Mail.中国"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"value":"Abc.123@example.com"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-isurl 0.1.0 | 194393 bayt | sha256 e34d9f16e1ab63c7ea67d436e3d00966cdfd5405420333c811c39176291dc73d | runtime bağımlılığı 0
+ornek-1 | girdi {"value":"http://www.getgrist.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"value":"https://foo.com/test_(wikipedia)#cite-1"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"value":"mailto://user@example.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"value":"http:///a"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-5 | girdi {"value":"http://www.google.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-6 | girdi {"value":"www.google.com/"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-7 | girdi {"value":"google.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-8 | girdi {"value":"http://a.b-c.de"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-9 | girdi {"value":"a.b-c.de"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-10 | girdi {"value":"http://j.mp/---"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-11 | girdi {"value":"ftp://foo.bar/baz"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-12 | girdi {"value":"https://foo.com/blah_(wikipedia)#cite-1"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-13 | girdi {"value":"mailto://user@google.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-14 | girdi {"value":"http://user@www.google.com"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-15 | girdi {"value":"http://foo.com/!#$%25&'()*+,-./=?@_~"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-16 | girdi {"value":"http://collectivite.isla.corsica"} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-17 | girdi {"value":"http://../"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-18 | girdi {"value":"http://??/"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-19 | girdi {"value":"a.-b.cd"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-20 | girdi {"value":"http://foo.bar?q=Spaces should be encoded "} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-21 | girdi {"value":"//"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-22 | girdi {"value":"///a"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-23 | girdi {"value":"http:///a"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-24 | girdi {"value":"bar://www.google.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-25 | girdi {"value":"http:// shouldfail.com"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-26 | girdi {"value":"ftps://foo.bar/"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-27 | girdi {"value":"http://-error-.invalid/"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-28 | girdi {"value":"http://0.0.0.0"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-29 | girdi {"value":"http://.www.foo.bar/"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-30 | girdi {"value":"http://.www.foo.bar./"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-31 | girdi {"value":"example.com/file[/].html"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-32 | girdi {"value":"http://example.com/file[/].html"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-33 | girdi {"value":"http://mw1.google.com/kml-samples/gp/seattle/gigapxl/$[level]/r$[y]_c$[x].jpg"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-34 | girdi {"value":"http://foo.com/>"} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"value":"http://www.getgrist.com"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ÖZET {"paket": 6, "gecen": 6, "kalan": [], "runtime_bagimlilik": 0, "bayt": 1116789, "vektor": 110}

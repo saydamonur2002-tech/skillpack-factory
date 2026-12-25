@@ -1,0 +1,37 @@
+== grist-and 0.1.0 | 158195 bayt | sha256 1acf9d9fab383ec053ac4395f42162e549efe83cc77fee9b02e12b32e8470142 | runtime bağımlılığı 0
+ornek-1 | girdi {"logical_expression":1} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"logical_expression":0} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"logical_expression":1,"logical_expressions":[1]} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"logical_expression":1,"logical_expressions":[2,3,4]} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-5 | girdi {"logical_expression":1,"logical_expressions":[2,3,4,0]} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"logical_expression":1} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-false 0.1.0 | 155500 bayt | sha256 69e4bb032b47937cad6a14d8bdc159c601c918416f0435bf507c10089abf5f9d | runtime bağımlılığı 0
+ornek-1 | girdi {} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-if 0.1.0 | 160212 bayt | sha256 280b2b2bed0a61bdc8370a4f9befca1af069d1cb9ae79a7e1d5ae0d496c7b132 | runtime bağımlılığı 0
+ornek-1 | girdi {"logical_expression":12,"value_if_false":"No","value_if_true":"Yes"} | Runner {"ok":true,"result":{"value":"Yes"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"logical_expression":null,"value_if_false":"No","value_if_true":"Yes"} | Runner {"ok":true,"result":{"value":"No"}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"logical_expression":true,"value_if_false":0,"value_if_true":0.85} | Runner {"ok":true,"result":{"value":0.85}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"logical_expression":false,"value_if_false":0,"value_if_true":0.85} | Runner {"ok":true,"result":{"value":0}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"logical_expression":12,"value_if_false":"No","value_if_true":"Yes"} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-not 0.1.0 | 156407 bayt | sha256 542845ce28653181463aa955b19dfe4af9de741471c0f9c116e96705c01cd3f2 | runtime bağımlılığı 0
+ornek-1 | girdi {"logical_expression":123} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"logical_expression":0} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"logical_expression":123} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-or 0.1.0 | 159064 bayt | sha256 aafaed79e0495cc22caed68a7ce75276e669582a8437cc216e229e377b98cbf9 | runtime bağımlılığı 0
+ornek-1 | girdi {"logical_expression":1} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-2 | girdi {"logical_expression":0} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-3 | girdi {"logical_expression":1,"logical_expressions":[1]} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-4 | girdi {"logical_expression":0,"logical_expressions":[1]} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-5 | girdi {"logical_expression":0,"logical_expressions":[0]} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-6 | girdi {"logical_expression":0,"logical_expressions":[false,0,"",null]} | Runner {"ok":true,"result":{"value":false}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ornek-7 | girdi {"logical_expression":0,"logical_expressions":[null,3,0]} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1,"logical_expression":1} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+missing | girdi {} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+== grist-true 0.1.0 | 155405 bayt | sha256 2acaf8e2fdf23dafdf8316cd599e4cd36f7a97d562d3f456c7d8055edc7c5cc0 | runtime bağımlılığı 0
+ornek-1 | girdi {} | Runner {"ok":true,"result":{"value":true}} [çıkış 0] | beklenenle aynı: evet | ikinci koşu aynı: evet
+extra-field | girdi {"bildirilmemis_alan":1} | Runner {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenenle aynı: evet | ikinci koşu aynı: evet
+ÖZET {"paket": 6, "gecen": 6, "kalan": [], "runtime_bagimlilik": 0, "bayt": 944783, "vektor": 30}
