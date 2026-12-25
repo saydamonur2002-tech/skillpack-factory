@@ -1,4 +1,4 @@
-# Bağlama: Marp Core (https://github.com/marp-team/marp-core commit 75ecf54b90775cd7fdf487bcfe8f62256fc94f2f, @marp-team/marp-core 4.0.0) ayrı kurulu
+# Bağlama: Marp Core (https://github.com/marp-team/marp-core commit fb41436e1db5b43a9f93d288ed361b2550408a0b, @marp-team/marp-core 4.4.0) ayrı kurulu
 # bağımlılıktan (marp-core-js) JavaScript olarak yüklenir ve QuickJS içinde çalışır. Bu dosyada kaynak kodu yoktur.
 import json
 from pathlib import Path

@@ -1,4 +1,4 @@
-# Bağlama: Marp'ın çekirdeği Marpit (https://github.com/marp-team/marpit commit c481ff8687527169dcf5e87eedf06c9960759b00, @marp-team/marpit 3.0.0) ayrı kurulu
+# Bağlama: Marp'ın çekirdeği Marpit (https://github.com/marp-team/marpit commit 0d4ad4ef3074abb3fba80957908c8bff31e724bd, @marp-team/marpit 3.2.3) ayrı kurulu
 # bağımlılıktan (marpit-js) JavaScript olarak yüklenir ve QuickJS içinde çalışır. Bu dosyada kaynak kodu yoktur.
 import json
 from pathlib import Path

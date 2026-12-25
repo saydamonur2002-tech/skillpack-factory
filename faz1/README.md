@@ -6,7 +6,7 @@ klasöründen, özeti kilitli dosyalardan kurulur.
 
 | # | Aplikasyon | Durum | Sonuç |
 | --- | --- | --- | --- |
-| 1 | Marp | 2 beceri | `marp-marpit-render` (Markdown → slayt HTML ve CSS, Marpit 3.0.0): hakem PASS 5/5, Runner iki koşu 6/6 ve aynı. `marp-core-render` (Marp Core 4.0.0, varsayılan tema, emoji, HTML izin listesi): hakem PASS 9/9, Runner iki koşu 10/10 ve aynı. marp-cli'nin kilitlediği yeni sürümler (Marpit 3.2.3) MIT-0 lisanslı dört paket taşıdığı için MIT-0 girmeden önceki sürümler kullanıldı. PDF ve sunum dosyası üretimi tarayıcı ister; açık. |
+| 1 | Marp | 2 beceri | `marp-marpit-render` 1.1.0 (Markdown → slayt HTML ve CSS, Marpit 3.2.3): hakem PASS 5/5. `marp-core-render` 1.1.0 (Marp Core 4.4.0; varsayılan tema, emoji, HTML izin listesi): hakem PASS 9/9. Runner iki koşu 16/16 ve aynı. Sürümler marp-cli'nin kilit dosyasındakilerdir; içlerindeki dört CSS paketi MIT-0 lisanslıdır (kullanıcı kararıyla kabul edildi) ve künyede, NOTICE'ta adıyla yazılıdır. **Kapı bu iki paketi reddediyor** (`kanit/kapi-mit0.txt`): MIT-0 izin listesinde yok. PDF ve sunum dosyası üretimi tarayıcı ister; açık. |
 | 2 | Slidev | 1 beceri | `slidev-parse` (sunum metnini slaytlara ayırma): hakem PASS 9/9, Runner iki koşu 10/10 ve aynı. Sunumu görüntüye çevirme tarayıcı ve sunucu ister; açık. Ayrıştırıcının öteki işlevlerinin kaynakta örneği yok. |
 | 3 | PDF.js | açık | Köprüye yüklenirken `Blob is not defined` hatasıyla durdu; tarayıcı arabirimleri (Blob, işçi, zamanlayıcı) ister ve bunları sağlamak ek kod gerektirir. |
 | 4 | SILE | açık | Lua ile yazılı, ama yardımcı modülleri bile yüklenirken C ve Rust modülleri ister (`lua-utf8`, `rusile`, ICU); `lupa` bunları sağlamaz. |
@@ -22,15 +22,15 @@ klasöründen, özeti kilitli dosyalardan kurulur.
 "Açık" = bu yolla (kaynak kendi dilinde ve değişmeden, hazır köprü kitaplığıyla, ağ ve dış süreç olmadan) henüz paketlenemedi.
 
 Köprü notu: bağlamalar quickjs'in `Context.module` ve `Context.get` arabirimini kullanır. `Context.eval` adı kapıda yasak çağrı sayılır;
-`quickjs.Function` ise iş parçacığı açtığı için kafesin süreç sınırına takılır (Runner `RESOURCE_LIMIT`). Bu iki denemenin arşivleri `denemeler/` altındadır.
+`quickjs.Function` ise iş parçacığı açtığı için kafesin süreç sınırına takılır (Runner `RESOURCE_LIMIT`). Bu iki denemenin ve Marp'ın eski sürümlerle (Marpit 3.0.0, Marp Core 4.0.0) kurulan ilk paketlerinin arşivleri `denemeler/` altındadır.
 
 ## Bağımlılık klasörü
 
 - `quickjs-1.19.4` (MIT): Python içinde JavaScript çalıştırır.
 - `slidev_parser_js-53.5.2`: npm'deki değiştirilmemiş `@slidev/parser 53.5.2` ve iki bağımlılığı (`@antfu/utils` MIT, `yaml` ISC).
-- `marpit_js-3.0.0`: npm'deki değiştirilmemiş `@marp-team/marpit 3.0.0` ve bağımlılıkları (14 paket; MIT, BSD-2-Clause, ISC).
-- `marp_core_js-4.0.0`: npm'deki değiştirilmemiş `@marp-team/marp-core 4.0.0`, Marpit 3.0.0 ve bağımlılıkları (23 paket; MIT,
-  BSD-2-Clause, BSD-3-Clause, ISC, Apache-2.0).
+- `marpit_js-3.2.3`: npm'deki değiştirilmemiş `@marp-team/marpit 3.2.3` ve bağımlılıkları (20 paket; MIT, BSD-2-Clause, ISC, dördü MIT-0).
+- `marp_core_js-4.4.0`: npm'deki değiştirilmemiş `@marp-team/marp-core 4.4.0`, Marpit 3.2.3 ve bağımlılıkları (27 paket; MIT,
+  BSD-2-Clause, BSD-3-Clause, ISC, Apache-2.0, dördü MIT-0).
 
 JavaScript paketleri esbuild 0.28.2 ile tek dosyaya toplandı; yapım girdileri her birinin `yapim/` dizininde, lisans metinleri
 `LICENSES.txt` içinde. Klasör 12 MB (en büyüğü Marp Core'un 6 MB'lık dosyası).
