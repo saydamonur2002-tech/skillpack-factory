@@ -1,0 +1,17 @@
+# grist-isna öğretim kaydı
+
+Kural sürümü: 1.0.0
+
+## Uygulanan kurallar
+
+| Kural | Açıklama | Vektör |
+| --- | --- | --- |
+| K1 | Sonuç, kaynak `ISNA` işlevinin aynı argümanlarla döndürdüğü değerdir. | `ornek-1`, `ornek-2` |
+| K2 | İşlevin reddettiği girdi `INVALID_INPUT` alır. | kaynakta örneği yok |
+| K3 | Yalnız girdi şemasındaki alanlar ve türler kabul edilir. | `gecersiz-fazla-alan`, `gecersiz-eksik-alan`, `gecersiz-yanlis-tur` |
+
+## Sınırlar
+
+- K1 ve K2 kaynak işlevin davranışıdır; `ornek-…` girdileri kaynak dosyadaki örneklerdir.
+- K3 çağrı sözleşmesinden gelir; `gecersiz-…` girdileri kaynaktan gelmez, girdi şemasından türetilmiştir.
+- Kabul edilen türler kaynak örneklerinde görülenlerle sınırlıdır.
