@@ -98,3 +98,9 @@ paketin çıktısının bununla bayt bayt aynı olduğunu doğrular.
 - `kanit/yazim/`: iş tarifleri (`is*.py`), yazım aracı (`yaz.py`, `kur.sh`) ve kaynak testlerinin doğrulamalarını yeniden çalıştıran betikler.
   Bunlar fabrikanın parçası değildir; tanım dosyalarının nasıl yazıldığının kaydıdır.
 - `kanit/sample-md.odt`: Markdown becerisinin ürettiği belge.
+
+## Runner
+
+`kanit/runner-1.txt`, `runner-2.txt`: 21 paketin her vektörü ve birer bozuk JSON, Runner'ın kendi komut satırıyla
+(`python -m skillchain.runner run <ad> <sürüm> <sha256>`). İki koşuda da 141/141; her yanıt beklenen zarfla ve doğrudan
+`tool/main.py` çağrısıyla aynı, çıkış kodları beklenenle aynı. İki koşunun çıktısı bayt bayt aynı.
