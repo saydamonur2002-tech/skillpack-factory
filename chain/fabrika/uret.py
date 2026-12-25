@@ -20,6 +20,9 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
+import subprocess
+import tempfile
 import sys
 import zipfile
 from pathlib import Path
@@ -28,8 +31,11 @@ HERE = Path(__file__).resolve().parent
 CHAIN = HERE.parent
 sys.path.insert(0, str(CHAIN))
 from skillchain.sozlesme import gecerli_mi, jcs  # noqa: E402
+from skillchain import vendor  # noqa: E402
+from bagimlilik import kilidi_denetle, wheel_al  # noqa: E402
 
 URETICI_SURUMU = "0.2.0"
+VENDOR_URETICI_SURUMU = "0.3.0"
 BASE = CHAIN / "catalog" / "sales-csv-read-0.1.1.zip"
 CATALOG = CHAIN / "catalog"
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
@@ -158,8 +164,8 @@ def skill_md(t, vekt):
     ).encode("utf-8")
 
 
-def files(ad):
-    t = tanim_yukle(ad)
+def files(ad, *, vendor_dir=None, offline=False, tanim=None):
+    t = tanim if tanim is not None else tanim_yukle(ad)
     assert t.AD == ad
     kaynak = HERE / "beceriler" / ad
     beklenen = t.BEKLENEN_MD.encode("utf-8")
@@ -199,24 +205,33 @@ def files(ad):
             metin = (HERE / "lisanslar" / b["lisans_dosyasi"]).read_bytes()
             yol = f"licenses/{b['lisans_dosyasi']}"
             out[yol] = metin
-            manifest["runtime"]["dependencies"].append({
+            dependency = {
                 "component_id": b["ad"], "distribution": b["dagitim"], "name": b["ad"], "path": None,
-                "scope": "runtime", "sha256": b["sha256"], "version": b["surum"]})
+                "scope": "runtime", "sha256": b["sha256"], "version": b["surum"]}
+            if vendor_dir is not None:
+                if b["spdx"] not in vendor.ALLOWED_LICENSES:
+                    raise ValueError(f"izin dışı lisans: {b['spdx']}")
+                dependency["path"] = f"vendor/{b['dagitim']}"
+                out[dependency["path"]] = wheel_al(dependency, vendor_dir, offline=offline)
+            manifest["runtime"]["dependencies"].append(dependency)
             manifest["license"]["components"].append({
                 "declared_expression": b["spdx"], "effective_spdx": [b["spdx"]], "id": b["ad"], "paths": [],
                 "scope": "skill", "texts": [yol]})
+            if dependency["path"] is not None:
+                manifest["license"]["components"][-1]["paths"] = [dependency["path"]]
         manifest["runtime"]["dependencies"].sort(key=lambda d: d["name"])
         manifest["license"]["components"].sort(key=lambda c: c["id"])
         out["NOTICE"] = ("Skillpack contributors · MIT\n" + "".join(
-            f"{b['ad']} {b['surum']} ({b['spdx']}), {b['hak_sahibi']}: çalışma zamanı bağımlılığı, pakete kopyalanmadı; "
-            f"lisans metni licenses/{b['lisans_dosyasi']}. Değiştirilmedi.\n" for b in ek)
+            f"{b['ad']} {b['surum']} ({b['spdx']}), {b['hak_sahibi']}: çalışma zamanı bağımlılığı, "
+            + ("vendor/ altında sabit wheel; " if vendor_dir is not None else "pakete kopyalanmadı; ")
+            + f"lisans metni licenses/{b['lisans_dosyasi']}. Değiştirilmedi.\n" for b in ek)
             + "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n"
         ).encode("utf-8")
         out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
     manifest.update({
         "name": t.AD, "version": t.SURUM, "input_partitions": sorted(t.BOLUMLER), "boundaries": sorted(t.SINIRLAR),
         "known_edge_cases": sorted(t.UCLAR), "truth_level": t.DOGRULUK, "source": None, "usta_onayi": "pending",
-        "denetim": {"producer_version": URETICI_SURUMU, "validator_version": manifest["denetim"]["validator_version"]},
+        "denetim": {"producer_version": VENDOR_URETICI_SURUMU if ek and vendor_dir is not None else URETICI_SURUMU, "validator_version": manifest["denetim"]["validator_version"]},
         "files_sha256": None})
     up = getattr(t, "UPSTREAM", None)
     if up is not None:
@@ -244,6 +259,8 @@ def files(ad):
             "Yeniden çalıştırma: `python references/upstream-oracle.py` (pypdf kurulu ortamda).\n\n"
             f"{t.KAYNAK}\n").encode("utf-8")
     manifest["files_sha256"] = {k: hashlib.sha256(v).hexdigest() for k, v in sorted(out.items())}
+    if vendor_dir is not None:
+        kilidi_denetle(manifest, out)
     out["manifest.json"] = jfile(manifest)
     return t, {f"{t.AD}/{k}": v for k, v in out.items()}
 
@@ -251,21 +268,75 @@ def files(ad):
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--denetle", action="store_true")
+    ap.add_argument("--vendor-dir", type=Path, help="EK_BAGIMLILIK wheel önbelleği; eksik wheel üretimde indirilir")
+    ap.add_argument("--offline", action="store_true", help="wheel yalnız belirtilen önbellekten alınır")
+    ap.add_argument("--cikti", type=Path, default=CATALOG, help="aday arşiv dizini")
     ap.add_argument("adlar", nargs="+")
     args = ap.parse_args(argv)
     sonuc = 0
     for ad in args.adlar:
-        t, uyeler = files(ad)
-        veri = write_archive(uyeler)
-        hedef = CATALOG / f"{t.AD}-{t.SURUM}.zip"
-        if args.denetle:
-            ayni = hedef.exists() and hedef.read_bytes() == veri
-            print(hedef.name, "ayni" if ayni else "FARKLI", hashlib.sha256(veri).hexdigest())
-            sonuc |= 0 if ayni else 1
-        else:
-            hedef.write_bytes(veri)
-            print(hedef.name, hashlib.sha256(veri).hexdigest())
+        try:
+            sonuc |= produce_one(ad, args)
+        except (ValueError, OSError, KeyError, AssertionError, zipfile.BadZipFile, subprocess.CalledProcessError) as exc:
+            print(f"{ad}: {exc}", file=sys.stderr)
+            sonuc = 1
     return sonuc
+
+
+def produce_one(ad, args):
+    t = tanim_yukle(ad)
+    hedef = args.cikti / f"{t.AD}-{t.SURUM}.zip"
+    vendor_dir = args.vendor_dir
+    if args.denetle and not hedef.exists():
+        print(f"{hedef.name}: arşiv bulunamadı", file=sys.stderr)
+        return 1
+    # Yeni sürümlerde özel bağımlılıklar paket içinde taşınır. Mevcut
+    # arşivlerin kimliği ve önceki üretim biçimi korunur.
+    if vendor_dir is None and getattr(t, "EK_BAGIMLILIK", []):
+        if not hedef.exists():
+            vendor_dir = HERE / ".wheelhouse"
+        else:
+            eski = read_archive(hedef)
+            manifest = json.loads(eski[f"{t.AD}/manifest.json"])
+            if any(d.get("path") for d in manifest["runtime"]["dependencies"]):
+                vendor_dir = HERE / ".wheelhouse"
+                vendor_dir.mkdir(parents=True, exist_ok=True)
+                for d in manifest["runtime"]["dependencies"]:
+                    if d.get("path"):
+                        data = eski[f"{t.AD}/{d['path']}"]
+                        vendor.wheel_files(data, d)
+                        cache = vendor_dir / d["distribution"]
+                        if not cache.exists():
+                            cache.write_bytes(data)
+    t, uyeler = files(ad, vendor_dir=vendor_dir, offline=args.offline, tanim=t)
+    veri = write_archive(uyeler)
+    hedef = args.cikti / f"{t.AD}-{t.SURUM}.zip"
+    if args.denetle:
+        ayni = hedef.exists() and hedef.read_bytes() == veri
+        print(hedef.name, "ayni" if ayni else "FARKLI", hashlib.sha256(veri).hexdigest())
+        return 0 if ayni else 1
+    else:
+        if vendor_dir is not None and hedef.exists() and hedef.read_bytes() != veri:
+            print(f"{hedef.name}: farklı arşiv zaten var; yeni beceri sürümü gerekli", file=sys.stderr)
+            return 1
+        hedef.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=hedef.parent, prefix=".candidate-", delete=False) as tmp:
+            tmp.write(veri)
+            temp_path = Path(tmp.name)
+        try:
+            temp_path.chmod(0o644)
+            if vendor_dir is None:
+                os.replace(temp_path, hedef)
+            else:
+                try:
+                    os.link(temp_path, hedef)
+                except FileExistsError:
+                    if hedef.read_bytes() != veri:
+                        raise ValueError("aynı kimlikte farklı arşiv zaten var; yeni sürüm gerekli")
+        finally:
+            temp_path.unlink(missing_ok=True)
+        print(hedef.name, hashlib.sha256(veri).hexdigest())
+        return 0
 
 
 if __name__ == "__main__":

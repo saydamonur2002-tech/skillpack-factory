@@ -23,6 +23,7 @@ import platform
 import struct
 
 from .errors import RunnerError
+from . import vendor
 
 ELF_ENTRY = "tool/main"
 NATIVE_FORMAT = "elf64-x86_64-static"
@@ -41,12 +42,19 @@ class PythonAdapter:
         runtime = manifest.get("runtime") or {}
         if not isinstance(runtime.get("python"), str) or self.entry not in files:
             raise RunnerError("PACKAGE_REJECTED")
+        try:
+            vendor.dependencies(manifest, files)
+        except (KeyError, TypeError, ValueError):
+            raise RunnerError("PACKAGE_REJECTED") from None
 
     def check_environment(self, environment, package):
         return environment.check(package)
 
     def ready_copy(self, root, package):
-        pass
+        try:
+            vendor.install(root, package.manifest)
+        except (OSError, ValueError, KeyError, vendor.zipfile.BadZipFile):
+            raise RunnerError("PACKAGE_REJECTED") from None
 
     def command(self, environment, package, root=None):
         # Çalışma dizini paket köküdür (kafeste salt okunur /beceri); komut §5.3 adım 4 ile aynı.

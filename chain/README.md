@@ -254,3 +254,49 @@ runner ve yürütücü değişmedi.
 
 F11 sınırları: DEMO.md "Desteklenen sınırlar". Temiz kurulum denemesi aynı bulut makinesinde, yeni dizine
 yeni klon ve önbelleksiz yeni Python ortamıyla yapıldı; farklı bir dağıtımda ya da cgroup v2'de denenmedi.
+
+## Fabrika — Paket içi Python bağımlılıkları
+
+Yeni beceri sürümlerinde `tanim.py` içindeki `EK_BAGIMLILIK` kayıtları otomatik olarak `vendor/` altına alınır.
+Kayıt, dağıtımın kesin wheel adı, sürümü, SHA-256 özeti, SPDX lisansı ve `fabrika/lisanslar/` altındaki tam
+lisans metnini içerir. Doğrudan ve geçişli bağımlılıklar aynı kilitte yer alır. Üretici wheel metadata'sındaki
+`Requires-Dist` ile kilidi kıyaslar. Bir gereksinim eksikse adı ve sürüm koşulu bildirilir.
+
+`python fabrika/bagimlilik.py kesfet paket==sürüm` doğrudan ve geçişli wheel adaylarını tek komutta
+çözer, önbelleğe alır ve sürüm, SHA-256, lisans metadata ve metin yollarını JSON olarak listeler.
+Bu aday listesinin kaynak/lisans doğrulamasından sonra `EK_BAGIMLILIK` kayıtları doldurulur.
+
+Üretim için Python 3.12 ortamında pip de bulunmalıdır. `bagimlilik.py ortam` temel künyedeki çalışma
+ve test bağımlılıklarını sabit özetle aynı ortama kurar; `--offline` ile yalnız önbellekten kurar.
+
+```sh
+uv venv --seed --python python3.12 /yol/fabrika-ortami
+/yol/fabrika-ortami/bin/python fabrika/bagimlilik.py ortam
+```
+
+```sh
+# Yeni beceri sürümü: gerektiğinde wheel'i indir, özeti doğrula, vendor/ içine koy.
+python fabrika/uret.py <beceri-adi>
+
+# Önceden sağlanmış wheel deposuyla, ağ olmadan aday oluştur.
+python fabrika/uret.py --vendor-dir /yol/wheels --offline --cikti /yol/adaylar <beceri-adi>
+
+# Aynı arşivi tekrar üret ve SHA-256 eşitliğini denetle.
+python fabrika/uret.py --vendor-dir /yol/wheels --offline --cikti /yol/adaylar --denetle <beceri-adi>
+```
+
+Varsayılan yerel wheel önbelleği `fabrika/.wheelhouse/` dizinidir. Üretim ağ erişimi gerektirebilir;
+Runner ağ erişimi açmaz ve yükleme sırasında pip çalıştırmaz. Wheel'i çalışan becerinin geçici çalışma
+kopyasına açar, özel import yolunu işçiye verir ve çalışma kopyasını salt okunur yapar. `path: null`
+olan mevcut ortam bağımlılıkları eski kurallarına göre denetlenir. Kaynak dağıtım derleme, wheel `.pth`
+başlangıç betikleri ve `.data` altında `purelib`/`platlib` dışındaki kurulumlar desteklenmez.
+
+Önceden üretilmiş paketler eski üretim biçimiyle yeniden üretilebilir. Gömülü bağımlılık kullanımına
+geçerken beceri sürümünü artırın; mevcut katalogda aynı kimlikle farklı ZIP yazımı reddedilir.
+Künye, lisans ve özetler otomatik bağlanır. Dış denetim, bağımsız kaynak ve usta/yayın onayı standarda göre sürer.
+
+`python fabrika/hat.py hakem <beceri-adi> [/yol/wheels]` aynı üretim yolunu kullanır.
+Gömülü wheel adaylarında vektörler gerçek Runner ile, paket pytest testi ayrı kafeste sınanır.
+Kafes veya test ortamı yoksa hakem `UNDETERMINED` kaydeder.
+`python tests/test_vendor.py -v` yeni çalışma yolunun regresyonlarını sınar. Linux root ve çalışan kafes olan
+ortamda `SKILLCHAIN_VENDOR_CAGE_TEST=1` aynı yapay beceriyi gerçek izole Runner üzerinden de çağırır.

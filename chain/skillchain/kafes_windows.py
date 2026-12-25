@@ -295,7 +295,7 @@ class WinKafes:
         yeni_env = {"SystemRoot": sistem, "WINDIR": sistem, "PATH": os.path.join(sistem, "System32"),
                     "TEMP": gecici, "TMP": gecici, "TMPDIR": gecici, "HOME": ev, "USERPROFILE": ev,
                     "APPDATA": ev, "LOCALAPPDATA": yerel, "PYTHONNOUSERSITE": "1"}
-        for anahtar in ("LANG", "LC_ALL", "PYTHONHASHSEED", "PYTHONDONTWRITEBYTECODE", "TZ"):
+        for anahtar in ("LANG", "LC_ALL", "PYTHONHASHSEED", "PYTHONDONTWRITEBYTECODE", "PYTHONPATH", "TZ"):
             if anahtar in env:
                 yeni_env[anahtar] = env[anahtar]
         if self.python_yolu:
