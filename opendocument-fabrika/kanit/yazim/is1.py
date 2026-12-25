@@ -1,0 +1,40 @@
+from yaz import *
+KORPUS = ["odt-minimal.odt", "odt-footnotes.odt", "odt-citations.odt", "odt-crossrefs.odt", "odt-math.odt"]
+ISLER = [
+ {"ad": "opendocument-extract-text", "betik": "extract_text", "tur": "json",
+  "aciklama": "Open Document Skills extract_text betiğiyle bir ODT yazı belgesinin metnini bloklar halinde (başlık, paragraf, liste, tablo) çıkarır. Bir ODT belgesinin içeriğinin yapısıyla birlikte okunması gerektiğinde seçilir.",
+  "gorev": "Bir ODT belgesinin metni Open Document Skills'in `extract_text.py` betiğiyle bloklar halinde çıkarılır.",
+  "kaynak_aciklama": "Extract text from an ODT file.",
+  "islev": "`odt_base64` belgenin Base64 metnidir. Sonuç, betiğin `--json` çıktısıdır: belge sırasındaki blokların dizisi.",
+  "cagri": "girdi.odt --json", "dosyalar": '{"girdi.odt": base64.b64decode(girdi["odt_base64"])}', "argumanlar": '[str(dizin / "girdi.odt"), "--json"]',
+  "girdi": {"type": "object", "additionalProperties": False, "required": ["odt_base64"], "properties": {"odt_base64": ODT}},
+  "sonuc": {"type": "array", "items": {"type": "object"}},
+  "bolumler": ["duz-belge", "dipnotlu-belge", "atifli-belge", "capraz-basvurulu-belge", "formullu-belge"],
+  "kapsam": {"duz-belge": "Başlık, paragraf, liste ve tablo içeren belge (odt-minimal).", "dipnotlu-belge": "Dipnot içeren belge (odt-footnotes).",
+             "atifli-belge": "Kaynakça atıfı içeren belge (odt-citations).", "capraz-basvurulu-belge": "Yer imi ve çapraz başvuru içeren belge (odt-crossrefs).",
+             "formullu-belge": "Matematik nesnesi içeren belge (odt-math)."},
+  "ornekler": [{"id": k[:-4], "case": "typical", "covers": [c], "input": {"odt_base64": fixture("corpus/" + k)}}
+               for k, c in zip(KORPUS, ["duz-belge", "dipnotlu-belge", "atifli-belge", "capraz-basvurulu-belge", "formullu-belge"])],
+  "testler": ["tests/test_corpus.py"], "veriler": ["tests/fixtures/corpus/" + k for k in KORPUS],
+  "ornek_yeri": "`test_odt_edits`, `tests/fixtures/corpus/` altındaki beş ODT belgesi",
+  "ogreti": "Sonuç, kaynak betiğin aynı belge için `--json` ile yazdığı blok listesidir."},
+ {"ad": "opendocument-add-footnote", "betik": "add_footnote", "tur": "odt",
+  "aciklama": "Open Document Skills add_footnote betiğiyle bir ODT belgesinin verilen paragrafına dipnot ekler ve yeni belgeyi verir. Var olan bir ODT belgesine dipnot eklenmesi gerektiğinde seçilir.",
+  "gorev": "Bir ODT belgesinin verilen sıradaki paragrafına Open Document Skills'in `add_footnote.py` betiğiyle dipnot eklenir.",
+  "kaynak_aciklama": "Add a footnote or endnote to an ODT file.",
+  "islev": "`odt_base64` belgenin Base64 metni, `paragraph` dipnotun ekleneceği paragrafın 1'den başlayan sırası, `body` dipnot metnidir. Sonuç dipnot eklenmiş belgedir (`odt_base64`).",
+  "cagri": "girdi.odt --paragraph <paragraph> --body <body> -o cikti.odt", "dosyalar": '{"girdi.odt": base64.b64decode(girdi["odt_base64"])}',
+  "argumanlar": '[str(dizin / "girdi.odt"), "--paragraph", str(girdi["paragraph"]), "--body", girdi["body"], "-o", str(dizin / "cikti.odt")]',
+  "girdi": {"type": "object", "additionalProperties": False, "required": ["odt_base64", "paragraph", "body"],
+            "properties": {"odt_base64": ODT, "paragraph": {"type": "integer", "minimum": 1}, "body": {"type": "string", "minLength": 1}}},
+  "bolumler": ["ilk-paragrafa-dipnot"],
+  "kapsam": {"ilk-paragrafa-dipnot": "Belgenin ilk paragrafının sonuna dipnot eklenir (kaynağın korpus testindeki çağrı)."},
+  "ornekler": [{"id": k[:-4], "case": "typical", "covers": ["ilk-paragrafa-dipnot"],
+                "input": {"odt_base64": fixture("corpus/" + k), "paragraph": 1, "body": "corpus note"}} for k in KORPUS],
+  "testler": ["tests/test_corpus.py"], "veriler": ["tests/fixtures/corpus/" + k for k in KORPUS],
+  "ornek_yeri": "`test_odt_edits`: beş korpus belgesine `--paragraph 1 --body \"corpus note\"`",
+  "sinirlar": "- Bu pakette yalnız paragraf sırasıyla ekleme vardır; betiğin `--anchor`, `--class`, `--id` seçenekleri alınmadı.\n",
+  "ogreti": "Sonuç, kaynak betiğin aynı belgeye aynı paragraf ve metinle eklediği dipnotu taşıyan belgedir."},
+]
+if __name__ == "__main__":
+    for i in ISLER: print(yaz(i))
