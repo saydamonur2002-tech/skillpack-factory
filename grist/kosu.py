@@ -21,9 +21,10 @@ p = argparse.ArgumentParser()
 p.add_argument("ad")
 p.add_argument("surum")
 p.add_argument("--isci", required=True)
+p.add_argument("--katalog", type=Path, default=BURASI / "catalog")
 a = p.parse_args()
 
-arsiv = BURASI / "catalog" / f"{a.ad}-{a.surum}.zip"
+arsiv = a.katalog / f"{a.ad}-{a.surum}.zip"
 sha = hashlib.sha256(arsiv.read_bytes()).hexdigest()
 print(f"paket={a.ad} surum={a.surum} sha256={sha} isci={a.isci}")
 with zipfile.ZipFile(arsiv) as z, tempfile.TemporaryDirectory() as acik:
@@ -32,7 +33,7 @@ with zipfile.ZipFile(arsiv) as z, tempfile.TemporaryDirectory() as acik:
     vektorler = json.loads((kok / "tests/vectors.json").read_bytes())
     girdiler = [(v["id"], json.dumps(v["input"], separators=(",", ":")).encode(), v["expected_exit"]) for v in vektorler]
     girdiler.append(("bozuk-json", b"{", 2))
-    with Runner(Catalog(BURASI / "catalog"), Environment(a.isci)) as runner:
+    with Runner(Catalog(a.katalog), Environment(a.isci)) as runner:
         for kimlik, ham, beklenen_cikis in girdiler:
             once = runner.workers_started
             cikis, govde = runner.call(a.ad, a.surum, sha, ham)
