@@ -30,7 +30,8 @@ CHAIN = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CHAIN / "kalite"))
 import kapi  # noqa: E402
 
-TAKIMLAR = ["test_chain", "test_f6", "test_f7", "test_sozlesme", "test_f8", "test_f9", "test_f10", "test_kapi", "test_f11", "test_f0"]
+TAKIMLAR = ["test_chain", "test_f6", "test_f7", "test_sozlesme", "test_f8", "test_f9", "test_f10", "test_kapi", "test_f11", "test_f0",
+            "test_fabrika"]
 ZAMAN_ASIMI_S = 1800
 # Karşılaştırmada yok sayılan alanlar: süreler ve çalışma kopyasının dal adı (temiz kopya ayrık HEAD olabilir).
 ZAMANA_BAGLI = {"sure_s", "baslangic", "bitis", "sure_toplam_s", "dal"}
