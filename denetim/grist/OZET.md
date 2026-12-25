@@ -149,7 +149,7 @@ Kapı durumu yalnız §8 tablosundaki "PASS için gerekli kanıt"a göre verildi
 | SP03 | `grist-isemail` ve `grist-isurl`: belge ve vektörlerde e-posta adresleri var; hepsi kaynak dosyadaki örnek sabitleriyle harfi harfine aynı, upstream test verisi sayıldı. | 0 | 2 |
 | SP06 | Tek alanlı girdide anahtar sırası değiştirilemez; o varyasyon yalnız boşluk/biçim farkını sınadı. | 13 | 18 |
 
-Ayrıca kapı dışı iki not: (1) çalışma zamanında kullanılan `fastjsonschema` ve `rfc8785`, `runtime.dependencies` içinde değil; `vendor/` altında açık kaynak dosyaları olarak taşınıyor ve `license.components` ile `files_sha256` içinde kayıtlı. §2 `vendor/`yi "bağımlılık arşivleri" diye tanımlıyor; bu kullanımın standarda uyup uymadığı metinden kesin çıkmıyor. Dosyaların baytları PyPI dağıtımı ve NOTICE'taki git commit'leriyle aynı. (2) `fastjsonschema` Draft 2020-12 üretecine sahip değil; paketler girdiyi daha eski taslak anlamıyla doğruluyor. Bu şemalarda ölçülen bütün girdilerde Runner'ın Draft 2020-12 doğrulamasıyla aynı sonucu verdi.
+Ayrıca kapı dışı iki not: (1) çalışma zamanında kullanılan `fastjsonschema` ve `rfc8785`, `runtime.dependencies` içinde değil; `vendor/` altında açık kaynak dosyaları olarak taşınıyor ve `license.components` ile `files_sha256` içinde kayıtlı. §2 `vendor/`yi "bağımlılık arşivleri" diye tanımlıyor; bu kullanımın standarda uyup uymadığı metinden kesin çıkmıyor. Dosyaların baytları PyPI dağıtımı ve NOTICE'taki git commit'leriyle aynı. (2) `fastjsonschema` Draft 2020-12 üretecine sahip değil; `$schema` 2020-12 olan şemada Draft 2019-09 üretecini seçiyor. Bu şemalarda ölçülen bütün girdilerde Runner'ın Draft 2020-12 doğrulamasıyla aynı sonucu verdi.
 
 ## Ne yapıldı, ne yapılmadı
 
