@@ -1,11 +1,14 @@
-# Yalın sarmalayıcı: yalnız Python'un kendisi (standart kütüphane). Kitaplık yok.
-# Usta, 25 Aralık 2026: "ana paket haricinde gerisi gerekli değl.onun dısında standarta uy.başka çözüm bulurum sonra".
-# Kitaplıkların yaptığı iki iş burada YOKTUR ve yerine başka çözüm yazılmamıştır:
-#   - girdinin schema/input.schema.json ile doğrulanması (jsonschema yapıyordu),
-#   - yanıtın RFC 8785 kanonik JSON olarak yazılması (rfc8785 yapıyordu).
-# Yanıt Python'un json modülüyle yazılır: anahtarlar sıralı, boşluksuz, UTF-8.
-import json
+# Bağlama satırları (usta, 25 Aralık 2026: "tekrar githuba bak. dogru kodu al"; kod eklemesi yok).
+# Kanonik yazım: paketin içindeki rfc8785 (vendor/rfc8785). Girdi denetimi: paketin içindeki fastjsonschema
+# (vendor/fastjsonschema). Katı okuma: yukarıdaki json_coz. Hiçbiri değiştirilmedi; burada yalnız çağrılır.
 import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "vendor"))
+
+import fastjsonschema  # noqa: E402
+import rfc8785  # noqa: E402
 
 MESSAGES = {
     "INPUT_TOO_LARGE": "Girdi boyut sınırını aştı.",
@@ -16,8 +19,7 @@ MESSAGES = {
 
 
 def respond(result, code):
-    sys.stdout.buffer.write(json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
-                                       allow_nan=False).encode("utf-8") + b"\n")
+    sys.stdout.buffer.write(rfc8785.dumps(result) + b"\n")
     return code
 
 
@@ -30,11 +32,15 @@ def main():
     if len(raw) > 65536:
         return error("INPUT_TOO_LARGE")
     try:
-        request = json.loads(raw.decode("utf-8"))
-    except ValueError:
+        request = json_coz(raw.decode("utf-8"))
+        rfc8785.dumps(request)
+    except (ValueError, OverflowError):
         return error("INVALID_JSON")
+    schema = json.loads((ROOT / "schema/input.schema.json").read_text(encoding="utf-8"))
     try:
+        fastjsonschema.validate(schema, request)
         result = perform(request)
+        rfc8785.dumps(result)
     except ValueError:
         return error("INVALID_INPUT")
     except Exception:

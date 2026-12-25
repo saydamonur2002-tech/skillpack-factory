@@ -3,7 +3,7 @@ import doctest
 from pathlib import Path
 
 AD = "grist-sum"
-SURUM = "0.2.0"
+SURUM = "0.3.0"
 GOMULU = []
 YALIN = True   # usta, 25 Ara 2026: yalnız ana paket; çalışma zamanı kitaplığı yok
 DOGRULUK = "sozlesme"
@@ -45,10 +45,10 @@ GOVDE = (
     "değer ya da değerler dizisidir. Yanıt: `value`, toplam.\n\n"
     "Davranış kaynağın kendisidir, pakette ek kural yoktur: sayı olmayan değerler (metin, null) 0 sayılır; mantıksal "
     "değerler sayıya çevrilir (true 1, false 0).\n\n"
-    "Paket yalnız Python'un kendisiyle çalışır; çalışma zamanı kitaplığı yoktur (0.2.0). Bu yüzden iki iş pakette "
-    "yapılmaz: girdi `schema/input.schema.json` ile doğrulanmaz (Runner çağrıdan önce doğrular; doğrudan komut satırında "
-    "şemaya uymayan girdi reddedilmez) ve yanıt RFC 8785 kanonik biçimine çevrilmez (Python'un json modülüyle yazılır; "
-    "ondalıklı toplam `52.0` gibi yazılabilir).")
+    "Paket yalnız Python'un kendisiyle çalışır; kurulacak çalışma zamanı kitaplığı yoktur. Girdi denetimi ve kanonik "
+    "yazım paketin içinde taşınan, değiştirilmemiş iki açık kaynak kodla yapılır: fastjsonschema 2.22.3 (BSD-3-Clause) "
+    "ve rfc8785 0.1.4 (Apache-2.0); ikisi de vendor/ altındadır.\n\n"
+    "JSON notu: JSON tam sayı ile ondalığı ayırmaz; kaynaktaki `52.0` sonucu yanıtta `52` olarak yazılır (değer aynıdır).")
 _DEGER = {"type": ["number", "string", "boolean", "null"]}
 _ARGUMAN = {"anyOf": [_DEGER, {"type": "array", "items": _DEGER}]}
 GIRDI_SEMASI = {

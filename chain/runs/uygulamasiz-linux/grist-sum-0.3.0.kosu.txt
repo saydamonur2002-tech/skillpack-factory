@@ -1,0 +1,24 @@
+grist-sum 0.3.0 | arşiv sha256 77324a20333223191adc5eb8272a5f47fa5efff34c1b9750ccdad97f8c889cd5 | boyut 199517 bayt
+Runner: python -m skillchain.runner run grist-sum 0.3.0 <sha256>; her girdi iki kez
+ornek-1 | girdi: {"value1": [5, 15, 30]} | Runner: {"ok":true,"result":{"value":50}} [çıkış 0] | ikinci koşu aynı: evet
+ornek-2 | girdi: {"more_values": [2], "value1": [5, 15, 30]} | Runner: {"ok":true,"result":{"value":52}} [çıkış 0] | ikinci koşu aynı: evet
+ornek-3 | girdi: {"more_values": [15, [30], [2]], "value1": 5} | Runner: {"ok":true,"result":{"value":52}} [çıkış 0] | ikinci koşu aynı: evet
+ornek-4 | girdi: {"value1": [10.25, null, "", false, "other", 20.5]} | Runner: {"ok":true,"result":{"value":30.75}} [çıkış 0] | ikinci koşu aynı: evet
+ornek-5 | girdi: {"more_values": [true], "value1": [true, "3", 4]} | Runner: {"ok":true,"result":{"value":6}} [çıkış 0] | ikinci koşu aynı: evet
+missing | girdi: {} | Runner: {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | ikinci koşu aynı: evet
+extra-field | girdi: {"value1": 1, "values": [2]} | Runner: {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | ikinci koşu aynı: evet
+object-argument | girdi: {"value1": {"a": 1}} | Runner: {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | ikinci koşu aynı: evet
+ondalik-girdi | girdi: {"more_values": [2], "value1": [5.0, 15, 30]} | Runner: {"ok":true,"result":{"value":52}} [çıkış 0] | ikinci koşu aynı: evet
+--- doğrudan komut satırı (Runner'sız), /usr/bin/python3 -I -B (kitaplıksız yorumlayıcı)
+{"value1": [5, 15, 30]} -> {"ok":true,"result":{"value":50}} [çıkış 0] 
+{"more_values": [2], "value1": [5.0, 15, 30]} -> {"ok":true,"result":{"value":52}} [çıkış 0] 
+{"value1": [10.25, null, "", false, "other", 20.5]} -> {"ok":true,"result":{"value":30.75}} [çıkış 0] 
+{} -> {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] 
+{"value1": 1, "values": [2]} -> {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] 
+{"value1": {"a": 1}} -> {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] 
+{"value1": [{"a": 1}]} -> {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] 
+{"value1": 1, "value1": 2} -> {"error":{"code":"INVALID_JSON","message":"Girdi geçerli JSON değil."},"ok":false} [çıkış 2] 
+[1] -> {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] 
+{"value1": 1e400} -> {"error":{"code":"INVALID_JSON","message":"Girdi geçerli JSON değil."},"ok":false} [çıkış 2] 
+grist-sum-0.3.0.zip ayni 77324a20333223191adc5eb8272a5f47fa5efff34c1b9750ccdad97f8c889cd5
+0

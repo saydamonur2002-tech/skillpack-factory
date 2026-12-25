@@ -110,6 +110,28 @@ def vektorler(t, ref, ref_sha):
     return sonuc
 
 
+# Yalın paketlerin içinde taşınan iki kitaplık (usta, 25 Ara 2026): GitHub'dan, etiketli commit'ten, değiştirilmeden.
+YALIN_TASINAN = [
+    {"ad": "rfc8785", "surum": "0.1.4", "depo": "https://github.com/trailofbits/rfc8785.py",
+     "commit": "4d9b161f6054301d98d0566e813d020fb019ee10", "spdx": "Apache-2.0", "etkin_spdx": ["Apache-2.0"],
+     "hak_sahibi": "Trail of Bits", "lisans_dosyalari": ["rfc8785-0.1.4-LICENSE"],
+     "kok": "kaynaklar/rfc8785-4d9b161f6054301d98d0566e813d020fb019ee10", "dizin": "rfc8785"},
+    {"ad": "fastjsonschema", "surum": "2.22.3", "depo": "https://github.com/horejsek/python-fastjsonschema",
+     "commit": "9d3f5ee74d0749ef4abf695f370437aca5f9d56c", "spdx": "BSD-3-Clause", "etkin_spdx": ["BSD-3-Clause"],
+     "hak_sahibi": "Copyright (c) 2018, Michal Horejsek", "lisans_dosyalari": ["fastjsonschema-2.22.3-LICENSE",
+                                                                              "fastjsonschema-2.22.3-AUTHORS"],
+     "kok": "kaynaklar/fastjsonschema-9d3f5ee74d0749ef4abf695f370437aca5f9d56c", "dizin": "fastjsonschema"},
+]
+
+
+def _json_coz_metni():
+    """skillchain/sozlesme.py'nin json_coz bölümü, olduğu gibi (başından `def jcs` satırına kadar; jsonschema içe aktarımı hariç)."""
+    metin = (CHAIN / "skillchain" / "sozlesme.py").read_text(encoding="utf-8")
+    bolum = metin[:metin.index("def jcs(")]
+    assert bolum.count("import jsonschema\n") == 1
+    return bolum.replace("import jsonschema\n", "")
+
+
 def denetle_tanim(t, girdi, cikti, vekt):
     kimlikler = t.BOLUMLER + t.SINIRLAR + t.UCLAR
     assert len(set(kimlikler)) == len(kimlikler), "kapsam kimliği birden çok listede"
@@ -173,7 +195,7 @@ def files(ad):
     parcalar = [(HERE / g).read_text(encoding="utf-8") for g in t.GOMULU]
     yalin = getattr(t, "YALIN", False)   # yalnız Python'un kendisiyle çalışan paket: kitaplıksız sarmalayıcı
     parcalar += [(kaynak / "perform.py").read_text(encoding="utf-8")]
-    parcalar += ([(CHAIN / "sarmalayici" / "yalin.py").read_text(encoding="utf-8")] if yalin else
+    parcalar += ([_json_coz_metni(), (CHAIN / "sarmalayici" / "yalin.py").read_text(encoding="utf-8")] if yalin else
                  [(CHAIN / "skillchain" / "sozlesme.py").read_text(encoding="utf-8"),
                   (CHAIN / "sarmalayici" / "ana.py").read_text(encoding="utf-8")])
     base = read_archive(BASE)
@@ -201,7 +223,6 @@ def files(ad):
         manifest["runtime"]["dependencies"] = [d for d in manifest["runtime"]["dependencies"] if d["scope"] != "runtime"]
         manifest["license"]["components"] = [c for c in manifest["license"]["components"] if c["id"] not in cikan]
         out["tests/test_contract.py"] = (CHAIN / "sarmalayici" / "yalin_test.py").read_bytes()
-        out["NOTICE"] = ("Skillpack contributors · MIT\nPakette üçüncü taraf malzeme yok.\n").encode("utf-8")
     ek = getattr(t, "EK_BAGIMLILIK", [])
     if ek:
         # Ek çalışma profili: işlevi sağlayan üçüncü taraf dağıtım (ör. pypdf). Bileşen kapsamı `skill`;
@@ -224,7 +245,7 @@ def files(ad):
             + "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n"
         ).encode("utf-8")
         out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
-    tasinan = getattr(t, "TASINAN", [])
+    tasinan = getattr(t, "TASINAN", []) + (YALIN_TASINAN if yalin else [])
     if tasinan:
         # Paketin içinde taşınan kitaplık (usta, 24 Ara 2026: openpyxl paketlerin içine konur; ortama kurulmaz).
         # Dosyalar fabrika/kaynaklar altındaki değiştirilmemiş kopyadan vendor/<dizin>/ altına alınır; dağıtımın adı,
@@ -245,11 +266,13 @@ def files(ad):
                 "declared_expression": b["spdx"], "effective_spdx": b["etkin_spdx"], "id": b["ad"],
                 "paths": [f"vendor/{b['dizin']}"], "scope": "skill", "texts": metinler})
             satirlar.append(f"{b['ad']} {b['surum']} ({b['spdx']}), {b['hak_sahibi']}: pakete kopyalandı (vendor/{b['dizin']}), "
-                            f"değiştirilmedi; kaynak dağıtım {b['dagitim']} (SHA-256 {b['sha256']}); lisans metni "
+                            f"değiştirilmedi; kaynak " + (f"{b['depo']} commit {b['commit']}" if b.get("commit") else
+                                                         f"dağıtım {b['dagitim']} (SHA-256 {b['sha256']})") + "; lisans metni "
                             f"{', '.join(metinler)}.\n")
         manifest["license"]["components"].sort(key=lambda c: c["id"])
         out["NOTICE"] = ("Skillpack contributors · MIT\n" + "".join(satirlar)
-                         + "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n").encode("utf-8")
+                         + ("" if yalin else "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin "
+                            "license.components alanında.\n")).encode("utf-8")
         out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
         out["references/upstream-oracle.py"] = t.ORACLE_BETIK.encode("utf-8")
     manifest.update({
@@ -282,12 +305,12 @@ def files(ad):
                 "declared_expression": l["spdx"], "effective_spdx": [l["spdx"]], "id": l["ad"],
                 "paths": ["tool/main.py"] + kodlar, "scope": "skill", "texts": metinler})
             manifest["license"]["components"].sort(key=lambda c: c["id"])
-            out["NOTICE"] = ("Skillpack contributors · MIT\n"
+            out["NOTICE"] = (("".join(satirlar) if tasinan else "").join(["Skillpack contributors · MIT\n", ""]).encode("utf-8") + (
                              f"{l['ad']} ({l['spdx']}), {l['hak_sahibi']}: commit {up['commit']}; {l['kullanim']} "
                              f"Lisans ve bildirim metinleri: {', '.join(metinler)}.\n"
                              + l.get("bildirim", "")
                              + ("" if yalin else "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin "
-                                "license.components alanında.\n")).encode("utf-8")
+                                "license.components alanında.\n")).encode("utf-8"))
             out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
         out["SOURCE.md"] = (up["kaynak_md"] + "\n\n" + t.KAYNAK + "\n").encode("utf-8") if up.get("kaynak_md") else (
             f"# Kaynak\n\nUyarlanmış Skillpack uygulaması (`upstream_adapted`). Çalışan sembol: perform, tool/main.py. "
