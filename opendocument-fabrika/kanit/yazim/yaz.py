@@ -128,13 +128,34 @@ def yaz(i):
     vekt.append({"id": "gecersiz-eksik-alan", "case": "invalid", "oracle": "sozlesme", "input": {k: v for k, v in ilk.items() if k != gerekli[0]}})
     vekt.append({"id": "gecersiz-tur", "case": "invalid", "oracle": "sozlesme", "input": {**ilk, gerekli[0]: 1}})
     kod = bagimliliklar(betik)
+    donus = {"odt": ('kaynak, hedef = zipfile.ZipFile(dizin / "cikti.odt"), io.BytesIO()\n'
+                     '        with zipfile.ZipFile(hedef, "w") as arsiv:  # arşiv girdilerinin tarihi sabit 1980-01-01 yazılır\n'
+                     '            for uye in kaynak.infolist():\n'
+                     '                arsiv.writestr(zipfile.ZipInfo(uye.filename, (1980, 1, 1, 0, 0, 0)), kaynak.read(uye),\n'
+                     '                               compress_type=uye.compress_type)\n'
+                     '        return {"odt_base64": base64.b64encode(hedef.getvalue()).decode("ascii")}'),
+             "json": "return json.loads(yazilan.getvalue())", "metin": "return yazilan.getvalue()"}[tur]
     (hedef / "perform.py").write_text(
-        f"# Bağlama: https://github.com/leiverkus/open-document-skills commit {C}\n"
-        f"# skills/odt/scripts/{betik}.py betiği değiştirilmeden paketin references/upstream/ dizininden yüklenir; ortak bağlama\n"
-        "# (odt_baglama.py, bu dosyadan önce gömülür) betiğin main() işlevini çağırır. Bu dosya yalnız girdi-çıktı uyarlamasıdır.\n"
-        + ("import json\n" if tur == "json" or i.get("json_gerek") else "") +
-        "\n\ndef perform(girdi):\n    return " + perform_ifade % {"betik": betik, "dosyalar": i["dosyalar"], "argumanlar": i["argumanlar"]} + "\n",
-        encoding="utf-8")
+        f"# Bağlama: Open Document Skills (https://github.com/leiverkus/open-document-skills commit {C}) kaynağı ayrı kurulu\n"
+        f"# bağımlılıktan (open-document-skills-odt 1.15.0) yüklenir ve skills/odt/scripts/{betik}.py betiğinin main() işlevi çağrılır.\n"
+        "# Bu dosyada kaynak kodu yoktur; yalnız girdi-çıktı uyarlamasıdır.\n"
+        "import base64\nimport contextlib\nimport io\nimport json\nimport sys\nimport tempfile\nimport zipfile\nfrom pathlib import Path\n\n"
+        "import open_document_skills_odt\n\n\n"
+        "def perform(girdi):\n"
+        '    sys.path.insert(0, str(Path(list(open_document_skills_odt.__path__)[0]) / "skills" / "odt" / "scripts"))\n'
+        f"    import {betik} as betik\n"
+        "    with tempfile.TemporaryDirectory() as gecici:\n"
+        "        dizin = Path(gecici)\n"
+        f"        for dosya, veri in ({i['dosyalar']}).items():\n"
+        "            (dizin / dosya).write_bytes(veri)\n"
+        f"        yazilan, sys.argv = io.StringIO(), [{betik + '.py'!r}] + {i['argumanlar']}\n"
+        "        try:\n"
+        "            with contextlib.redirect_stdout(yazilan), contextlib.redirect_stderr(io.StringIO()):\n"
+        "                betik.main()\n"
+        "        except SystemExit as cikis:  # betiğin girdiyi reddi INVALID_INPUT olur\n"
+        "            if cikis.code not in (None, 0):\n"
+        "                raise ValueError(str(cikis.code)) from None\n"
+        f"        {donus}\n", encoding="utf-8")
     sonuc_sema = {"odt": {"type": "object", "additionalProperties": False, "required": ["odt_base64"], "properties": {"odt_base64": ODT}},
                   "metin": {"type": "string"}}.get(tur) or i["sonuc"]
     testler = i["testler"]
@@ -148,18 +169,21 @@ Kaynak betiğin açıklaması: {i['kaynak_aciklama']}
 
 ## İşlev
 
-{i['islev']} Kaynağın komut satırındaki karşılığı: `{cagri}`. Kaynak dosyalar değiştirilmeden paketin `references/upstream/`
-dizininden çalışır.
+{i['islev']} Kaynağın komut satırındaki karşılığı: `{cagri}`. Kaynak kod pakette değil, ayrı kurulan
+`open-document-skills-odt 1.15.0` bağımlılığındadır.
 
 ## Sınırlar
 
 - Girdi en çok 65.536 bayttır (Base64 ile yaklaşık 48 KB'lık belge). Şemada olmayan alan ve tür kabul edilmez.
-{i.get('sinirlar', '')}{'''- Kaynaktan kasıtlı fark (standart §6 için): belgeye oluşturma ya da değiştirme zamanı yazılmaz ve arşiv girdilerinin tarihi
-  sabit 1980-01-01'dir; belgenin öteki bütün baytları kaynağın ürettiğiyle aynıdır.
+{i.get('sinirlar', '')}{'''- Kaynaktan kasıtlı fark (standart §6 için): bağımlılıktaki kaynaktan saati yazan beş satır çıkarılmıştır; belgeye oluşturma ya da
+  değiştirme zamanı yazılmaz. Arşiv girdilerinin tarihi sabit 1980-01-01 yazılır. Belgenin öteki baytları kaynağın ürettiğiyle aynıdır.
 ''' if tur == 'odt' else ''}- Betiğin reddettiği girdi (bulunamayan metin, geçersiz değer vb.) `INVALID_INPUT` verir."""
     t = {
-        "COMMIT": C, "AD": ad, "SURUM": i.get("surum", "1.0.0"), "ACIKLAMA": i["aciklama"], "GOVDE": govde,
-        "GIRDI_SEMASI": i["girdi"], "SONUC_SEMASI": sonuc_sema, "GOMULU": ["odt_baglama.py"],
+        "COMMIT": C, "AD": ad, "SURUM": i.get("surum", "1.1.0"), "ACIKLAMA": i["aciklama"], "GOVDE": govde,
+        "GIRDI_SEMASI": i["girdi"], "SONUC_SEMASI": sonuc_sema, "GOMULU": [],
+        "EK_BAGIMLILIK": [{"ad": "open-document-skills-odt", "surum": "1.15.0", "dagitim": "open_document_skills_odt-1.15.0-py3-none-any.whl",
+                           "sha256": "2d66837faf63aadbf93b5c4ba8c4a39b677fe9a8457b4a0b8282a5ca28db4084", "spdx": "MIT",
+                           "hak_sahibi": "Patrick Leiverkus", "lisans_dosyasi": "open-document-skills-LICENSE"}],
         "BOLUMLER": i["bolumler"], "SINIRLAR": i.get("sinir_kimlikleri", []), "UCLAR": i.get("uclar", []), "KAPSAM": i["kapsam"],
         "BOS_GEREKCE": {k: v for k, v in (("boundaries", "kaynağın testleri bu iş için sınır değeri örneği vermez."),
                                             ("known_edge_cases", "kaynağın testlerindeki örnekler girdi sınıfı olarak kapsanır."))
@@ -170,24 +194,23 @@ dizininden çalışır.
                         "betiğinin ayrı süreçteki koşusundan, beceri koşusundan önce alınmıştır (references/upstream-oracle.py)"
                         + ("; üretilen belgeden yalnız saat çıkarılmıştır (oluşturma ve değiştirme zamanı, arşiv tarihleri)" if tur == "odt" else "")
                         + ". Kıyas betiği iki ayrı koşuda aynı çıktıyı verdi. `gecersiz-…` girdileri girdi şemasına dayanır.\n"),
-        "KAYNAK": ("Kaynak dosyalar değiştirilmeden references/upstream/ altındadır ve oradan çalışır (sürüm 1.15.0); ortak kitaplık "
-                   "odf_lib de oradadır. Saatle ilgili kayıtlı farklar ortak bağlamadadır (tool/main.py başı): `build_meta` "
-                   "(create_minimal_odt.py 194-195. satırlar çıkarıldı), `update_meta_for_edit` (odf_common.py 315-317. satırlar "
-                   "çıkarıldı) ve çıktı arşivinin sabit 1980-01-01 tarihiyle yeniden yazılması."),
+        "KAYNAK": ("Çalışan kod pakette değildir: `open-document-skills-odt 1.15.0` bağımlılığı, aynı commit'teki `odf_lib` ve "
+                   "`skills/odt/scripts` dosyalarıdır; yalnız saati yazan beş satır çıkarılmıştır (create_minimal_odt.py 194-195, "
+                   "odf_lib/odf_common.py 315-317). references/upstream/ altındaki betik, commit'teki değişmemiş haliyle kanıttır."),
         "OGRETI": i["ogreti"],
         "UPSTREAM": {
             "yerel_kok": f"kaynaklar/open-document-skills-{C}", "repository": "https://github.com/leiverkus/open-document-skills",
             "commit": C, "entry_path": f"skills/odt/scripts/{betik}.py", "symbol": "main",
-            "calisma_yolu": ("kaynak dosyalar paketin references/upstream/ dizininden değiştirilmeden yüklenir; saatle ilgili "
-                             "uyarlanmış iki tanım ve bağlama tool/main.py içindedir. Ayrı kurulum yoktur."),
+            "calisma_yolu": ("kaynak, saati yazan beş satırı çıkarılmış olarak, `open-document-skills-odt 1.15.0` dağıtımından "
+                             "çalışma zamanı bağımlılığı olarak kurulur; pakete kopyalanmaz."),
             "kiyas_ortami": "Python 3.12 standart kitaplığıyla; argüman olarak commit çıkarımının kökü verilir",
-            "kopya_yollari": ["tool/main.py"],
+            "kopya_yollari": [],
             "esleme": (f"perform, girdiyi geçici dosyalara yazar ve `{betik}.main()` işlevini `{i['cagri']}` argümanlarıyla çağırır; "
                        + {"odt": "üretilen ODT dosyasını Base64 olarak verir. ", "json": "standart çıktıdaki JSON'u ayrıştırıp verir. ",
                           "metin": "standart çıktıyı metin olarak verir. "}[tur]
-                       + "Kaynağa göre değişiklikler: belgeye saat yazan satırlar çıkarıldı (`build_meta` 194-195, `update_meta_for_edit` "
-                         "315-317) ve çıktı arşivi sabit tarihle yeniden yazılır. Betiğin `SystemExit` ile reddi `INVALID_INPUT` olur."),
-            "files": [{"upstream_path": y, "role": "code"} for y in kod]
+                       + "Kaynağa göre değişiklikler: bağımlılıktaki kaynaktan belgeye saat yazan beş satır çıkarıldı; bağlama çıktı "
+                         "arşivini sabit tarihle yeniden yazar. Betiğin `SystemExit` ile reddi `INVALID_INPUT` olur."),
+            "files": [{"upstream_path": y, "role": "code"} for y in kod[:1]]
                      + [{"upstream_path": y, "role": "test"} for y in testler]
                      + [{"upstream_path": y, "role": "data"} for y in veriler]
                      + [{"upstream_path": "LICENSE", "role": "license", "package_path": "licenses/open-document-skills-LICENSE"}],
@@ -195,8 +218,8 @@ dizininden çalışır.
             "bildirim": ("Skillpack contributors · MIT\n"
                          "Bu pakette üçüncü taraf malzeme vardır: Open Document Skills (https://github.com/leiverkus/open-document-skills "
                          f"commit {C}, MIT).\nCopyright (c) 2026 Patrick Leiverkus\n"
-                         "Kaynak dosyalar değiştirilmeden references/upstream/ altındadır; saat çıktıya girmesin diye iki tanımın "
-                         "uyarlanmış kopyası tool/main.py içindedir (değişiklik kaydı SOURCE.md). Lisans metni "
+                         "Kaynak pakete kopyalanmadı; çalışma zamanı bağımlılığı open-document-skills-odt 1.15.0 olarak kurulur. Bu dağıtımda "
+                         "saati yazan beş satır çıkarılmıştır (değişiklik kaydı SOURCE.md). Lisans metni "
                          "licenses/open-document-skills-LICENSE içindedir.\n"
                          "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n"),
         },

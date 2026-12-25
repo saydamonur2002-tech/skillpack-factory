@@ -1,0 +1,23 @@
+--- chain/fabrika/kaynaklar/open-document-skills-5c9986b360e1e318fd8eff5d3538509dfad62a3b/skills/odt/scripts/create_minimal_odt.py	2026-12-25 15:02:28.195963868 +0000
++++ opendocument-fabrika/bagimlilik/kaynak/open_document_skills_odt/skills/odt/scripts/create_minimal_odt.py	2026-12-25 15:33:32.916893153 +0000
+@@ -191,8 +191,6 @@
+     if title:
+         title_el = ET.SubElement(meta, q("dc", "title"))
+         title_el.text = title
+-    created = ET.SubElement(meta, q("meta", "creation-date"))
+-    created.text = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+     return root
+ 
+ 
+--- chain/fabrika/kaynaklar/open-document-skills-5c9986b360e1e318fd8eff5d3538509dfad62a3b/odf_lib/odf_common.py	2026-12-25 15:02:28.103963862 +0000
++++ opendocument-fabrika/bagimlilik/kaynak/open_document_skills_odt/odf_lib/odf_common.py	2026-12-25 15:33:32.922039566 +0000
+@@ -312,9 +312,6 @@
+             el = ET.SubElement(meta_el, tag)
+         return el
+ 
+-    mod_tag: str = q_fn("meta", "modification-date")
+-    mod_el: ET.Element = _find_or_create(mod_tag)
+-    mod_el.text = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+ 
+     gen_tag: str = q_fn("meta", "generator")
+     gen_el: ET.Element = _find_or_create(gen_tag)
