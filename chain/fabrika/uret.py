@@ -231,6 +231,15 @@ def files(ad):
             kayitlar.append({"package_path": paket_yolu, "role": f["role"], "sha256": hashlib.sha256(veri).hexdigest(),
                              "upstream_path": f["upstream_path"]})
         out["references/upstream-oracle.py"] = t.ORACLE_BETIK.encode("utf-8")
+        if up.get("bildirim"):
+            # Pakete kopyalanan üçüncü taraf kaynak: ana lisansa ek olarak onun lisansı da belirtilir (standart §4.5, §4.6).
+            out["NOTICE"] = up["bildirim"].encode("utf-8")
+            out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
+            manifest["license"]["components"].append({
+                "declared_expression": up["spdx"], "effective_spdx": [up["spdx"]], "id": up["bilesen"], "scope": "skill",
+                "paths": sorted(k["package_path"] for k in kayitlar if k["role"] == "code"),
+                "texts": sorted(k["package_path"] for k in kayitlar if k["role"] in ("license", "notice"))})
+            manifest["license"]["components"].sort(key=lambda c: c["id"])
         manifest["implementation"] = {"kind": "upstream_adapted", "path": "tool/main.py", "symbol": "perform"}
         manifest["source"] = {"repository": up["repository"], "commit": up["commit"], "entry_path": up["entry_path"],
                               "symbol": up["symbol"], "files": sorted(kayitlar, key=lambda k: k["package_path"])}
