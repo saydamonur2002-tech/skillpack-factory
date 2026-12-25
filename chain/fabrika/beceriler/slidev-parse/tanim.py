@@ -1,7 +1,7 @@
 """slidev-parse: fabrika tanımı (Slidev ayrıştırıcısı, kaynak değişmeden)."""
 COMMIT = 'd6246eaf5087668cffa4756c9efa723a64fe4e96'
 AD = 'slidev-parse'
-SURUM = '1.0.0'
+SURUM = '1.0.2'
 ACIKLAMA = 'Slidev ayrıştırıcısıyla (parseSync) bir sunum Markdown metnini slaytlara böler ve her slaydın başlığını, düzeyini, üstverisini, notunu ve resimlerini verir. Slidev biçimindeki bir sunum metninin slayt yapısının çıkarılması gerektiğinde seçilir.'
 GOVDE = '## Görev\n\nBir Slidev sunum metni, Slidev\'in kendi ayrıştırıcısıyla (`@slidev/parser`, `parseSync`) slaytlara ayrılır. Paket yalnız bu işi yapar.\n\n## İşlev\n\n`markdown` sunumun Markdown metnidir; çağrı `parseSync(markdown, "file.md")` biçimindedir. Sonuç ayrıştırıcının döndürdüğü\nnesnedir: `filepath`, `raw` ve `slides` (her slayt için başlık, düzey, içerik, üstveri, not, resimler, satır konumları).\nKaynak JavaScript olarak kalır ve ayrı kurulan bağımlılıktan, QuickJS içinde çalışır.\n\n## Sınırlar\n\n- Girdi en çok 65.536 bayttır. Şemada olmayan alan ve tür kabul edilmez.\n- Yalnız metin ayrıştırılır; dosya okunmaz, `src:` ile başka dosyadan slayt alma çözülmez. Dosya adı sabit `file.md` yazılır.\n- Sunumun görüntüye çevrilmesi (Slidev\'in asıl işi) tarayıcı ve sunucu ister; bu pakette yoktur.'
 GIRDI_SEMASI = {'type': 'object', 'additionalProperties': False, 'required': ['markdown'], 'properties': {'markdown': {'type': 'string'}}}

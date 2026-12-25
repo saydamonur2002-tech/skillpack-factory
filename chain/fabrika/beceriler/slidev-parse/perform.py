@@ -8,7 +8,7 @@ import slidev_parser_js
 
 
 def perform(girdi):
+    kaynak = (Path(list(slidev_parser_js.__path__)[0]) / "slidev-parser.bundle.js").read_text(encoding="utf-8")
     js = quickjs.Context()
-    js.eval((Path(list(slidev_parser_js.__path__)[0]) / "slidev-parser.bundle.js").read_text(encoding="utf-8"))
-    cagir = js.eval('(function (markdown) { return JSON.stringify(SlidevParser.parseSync(markdown, "file.md")) })')
-    return json.loads(cagir(girdi["markdown"]))
+    js.module(kaynak + '\nglobalThis.beceri = function (markdown) { return JSON.stringify(SlidevParser.parseSync(markdown, "file.md")) }')
+    return json.loads(js.get("beceri")(girdi["markdown"]))

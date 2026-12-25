@@ -40,7 +40,7 @@ V += [{"id": "gecersiz-fazla-alan", "case": "invalid", "oracle": "sozlesme", "in
       {"id": "gecersiz-tur", "case": "invalid", "oracle": "sozlesme", "input": {"markdown": 1}}]
 AD = "slidev-parse"
 t = {
- "COMMIT": C, "AD": AD, "SURUM": "1.0.0",
+ "COMMIT": C, "AD": AD, "SURUM": "1.0.2",
  "ACIKLAMA": "Slidev ayrıştırıcısıyla (parseSync) bir sunum Markdown metnini slaytlara böler ve her slaydın başlığını, düzeyini, üstverisini, notunu ve resimlerini verir. Slidev biçimindeki bir sunum metninin slayt yapısının çıkarılması gerektiğinde seçilir.",
  "GOVDE": """## Görev
 
@@ -104,10 +104,10 @@ import slidev_parser_js
 
 
 def perform(girdi):
+    kaynak = (Path(list(slidev_parser_js.__path__)[0]) / "slidev-parser.bundle.js").read_text(encoding="utf-8")
     js = quickjs.Context()
-    js.eval((Path(list(slidev_parser_js.__path__)[0]) / "slidev-parser.bundle.js").read_text(encoding="utf-8"))
-    cagir = js.eval('(function (markdown) {{ return JSON.stringify(SlidevParser.parseSync(markdown, "file.md")) }})')
-    return json.loads(cagir(girdi["markdown"]))
+    js.module(kaynak + '\\nglobalThis.beceri = function (markdown) {{ return JSON.stringify(SlidevParser.parseSync(markdown, "file.md")) }}')
+    return json.loads(js.get("beceri")(girdi["markdown"]))
 ''', encoding="utf-8")
 (h / "sozlesme.md").write_text(f"# {AD} sözleşmesi\n\nGörev: Slidev sunum Markdown metnini Slidev'in kendi ayrıştırıcısıyla slaytlara ayırmak (https://github.com/slidevjs/slidev commit {C}, `packages/parser/src/core.ts`, `parseSync`). Kaynak JavaScript olarak, değişmeden, ayrı bağımlılıktan çalışır. Girdi `markdown`; sonuç ayrıştırıcının nesnesi. Örnekler yalnız kaynağın `test/parser.test.ts` dosyasındandır.\n", encoding="utf-8")
 print("yazıldı", len(V))
