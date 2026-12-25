@@ -264,7 +264,23 @@ def files(ad):
         manifest["implementation"] = {"kind": "upstream_adapted", "path": "tool/main.py", "symbol": "perform"}
         manifest["source"] = {"repository": up["repository"], "commit": up["commit"], "entry_path": up["entry_path"],
                               "symbol": up["symbol"], "files": sorted(kayitlar, key=lambda k: k["package_path"])}
-        out["SOURCE.md"] = (
+        if up.get("lisans"):
+            # Kaynak kodu pakete kopyalanan (dağıtım olarak kurulmayan) upstream: lisans bileşeni ve NOTICE burada yazılır.
+            l = up["lisans"]
+            kodlar = sorted(k["package_path"] for k in kayitlar if k["role"] == "code")
+            metinler = sorted(k["package_path"] for k in kayitlar if k["role"] in ("license", "notice"))
+            manifest["license"]["components"].append({
+                "declared_expression": l["spdx"], "effective_spdx": [l["spdx"]], "id": l["ad"],
+                "paths": ["tool/main.py"] + kodlar, "scope": "skill", "texts": metinler})
+            manifest["license"]["components"].sort(key=lambda c: c["id"])
+            out["NOTICE"] = ("Skillpack contributors · MIT\n"
+                             f"{l['ad']} ({l['spdx']}), {l['hak_sahibi']}: commit {up['commit']}; {l['kullanim']} "
+                             f"Lisans ve bildirim metinleri: {', '.join(metinler)}.\n"
+                             + l.get("bildirim", "")
+                             + "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n"
+                             ).encode("utf-8")
+            out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
+        out["SOURCE.md"] = (up["kaynak_md"] + "\n\n" + t.KAYNAK + "\n").encode("utf-8") if up.get("kaynak_md") else (
             f"# Kaynak\n\nUyarlanmış Skillpack uygulaması (`upstream_adapted`). Çalışan sembol: perform, tool/main.py. "
             f"Upstream: {up['repository']} commit `{up['commit']}`, giriş `{up['entry_path']}`, sembol `{up['symbol']}`; "
             f"aynı commit'ten dağıtılan wheel çalışma zamanı bağımlılığı olarak kurulur.\n\n"

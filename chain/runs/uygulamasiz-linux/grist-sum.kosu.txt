@@ -1,0 +1,41 @@
+grist-sum 0.1.0 | arşiv sha256 fd28073ca394494b1f00b38fe2291a08b6acf9ed5c6451fccb039f24abb725a0 | boyut 96721 bayt
+Runner: python -m skillchain.runner run grist-sum 0.1.0 <sha256>; işçi /home/py312/bin/python (kafes içinde)
+kaynaktaki örnekler (references/expected-results.md):
+# Önceden belirlenmiş beklenen sonuçlar
+
+Kaynak: gristlabs/grist-core commit `feea36f89ac0a73d72fe7e2e952f8122e7408fc6`, sandbox/grist/functions/math.py, `SUM` açıklamasındaki örnekler. Örnekler ve sonuçları kaynaktan okunmuştur; elle yazılmamıştır.
+
+| Vektör | Kaynaktaki çağrı | Kaynaktaki sonuç |
+|---|---|---|
+| ornek-1 | `SUM([5,15,30])` | `50` |
+| ornek-2 | `SUM([5.,15,30], 2)` | `52.0` |
+| ornek-3 | `SUM(5,15,[30],[2])` | `52` |
+| ornek-4 | `SUM([10.25, None, "", False, "other", 20.5])` | `30.75` |
+| ornek-5 | `SUM([True, "3", 4], True)` | `6` |
+
+## Geçersizler
+
+`value1` eksik, bildirilmemiş alan, nesne türünde argüman → INVALID_INPUT.
+
+ornek-1 | girdi: {"value1": [5, 15, 30]} | Runner: {"ok":true,"result":{"value":50}}
+ [çıkış 0] | beklenen: {"ok": true, "result": {"value": 50}} (çıkış 0) | ikinci koşu aynı: evet
+ornek-2 | girdi: {"more_values": [2], "value1": [5, 15, 30]} | Runner: {"ok":true,"result":{"value":52}}
+ [çıkış 0] | beklenen: {"ok": true, "result": {"value": 52}} (çıkış 0) | ikinci koşu aynı: evet
+ornek-3 | girdi: {"more_values": [15, [30], [2]], "value1": 5} | Runner: {"ok":true,"result":{"value":52}}
+ [çıkış 0] | beklenen: {"ok": true, "result": {"value": 52}} (çıkış 0) | ikinci koşu aynı: evet
+ornek-4 | girdi: {"value1": [10.25, null, "", false, "other", 20.5]} | Runner: {"ok":true,"result":{"value":30.75}}
+ [çıkış 0] | beklenen: {"ok": true, "result": {"value": 30.75}} (çıkış 0) | ikinci koşu aynı: evet
+ornek-5 | girdi: {"more_values": [true], "value1": [true, "3", 4]} | Runner: {"ok":true,"result":{"value":6}}
+ [çıkış 0] | beklenen: {"ok": true, "result": {"value": 6}} (çıkış 0) | ikinci koşu aynı: evet
+missing | girdi: {} | Runner: {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false}
+ [çıkış 2] | beklenen: {"error": {"code": "INVALID_INPUT", "message": "Girdi koşulları karşılanmadı."}, "ok": false} (çıkış 2) | ikinci koşu aynı: evet
+extra-field | girdi: {"value1": 1, "values": [2]} | Runner: {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false}
+ [çıkış 2] | beklenen: {"error": {"code": "INVALID_INPUT", "message": "Girdi koşulları karşılanmadı."}, "ok": false} (çıkış 2) | ikinci koşu aynı: evet
+object-argument | girdi: {"value1": {"a": 1}} | Runner: {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false}
+ [çıkış 2] | beklenen: {"error": {"code": "INVALID_INPUT", "message": "Girdi koşulları karşılanmadı."}, "ok": false} (çıkış 2) | ikinci koşu aynı: evet
+grist-sum-0.1.0.zip ayni fd28073ca394494b1f00b38fe2291a08b6acf9ed5c6451fccb039f24abb725a0
+implementation: {'kind': 'upstream_adapted', 'path': 'tool/main.py', 'symbol': 'perform'}
+source: {'repository': 'https://github.com/gristlabs/grist-core', 'commit': 'feea36f89ac0a73d72fe7e2e952f8122e7408fc6', 'entry_path': 'sandbox/grist/functions/math.py', 'symbol': 'SUM'}
+truth_level: sozlesme | usta_onayi: pending
+lisans bileşeni: [{'declared_expression': 'Apache-2.0', 'effective_spdx': ['Apache-2.0'], 'id': 'grist-core', 'paths': ['tool/main.py', 'references/upstream/sandbox/grist/functions/info.py', 'references/upstream/sandbox/grist/functions/math.py'], 'scope': 'skill', 'texts': ['licenses/grist-core-LICENSE.txt', 'licenses/grist-core-NOTICE.txt']}]
+runtime bağımlılıkları (scope runtime): ['attrs', 'jsonschema', 'jsonschema-specifications', 'referencing', 'rfc8785', 'rpds-py', 'typing-extensions']
