@@ -31,7 +31,7 @@ from pathlib import Path, PurePosixPath
 
 import jsonschema
 
-from . import kafes, kullanim
+from . import kafes, kullanim, vendor
 from .adapters import NATIVE_ELF, PYTHON
 from .errors import RunnerError
 from .sozlesme import Dogrulayici, desenleri_denetle, gecerli_mi, jcs, json_coz
@@ -354,7 +354,7 @@ class Environment:
     def check(self, package):
         want = package.manifest.get("runtime", {}).get("python", "")
         deps = {d["name"]: d["version"] for d in package.manifest.get("runtime", {}).get("dependencies", [])
-                if d.get("scope") == "runtime"}
+                if d.get("scope") == "runtime" and d.get("path") is None}
         info = self._probe(sorted(deps))
         if info["python"].split(".")[:2] != want.split(".")[:2]:
             raise RunnerError("RUNNER_UNAVAILABLE")
@@ -483,9 +483,16 @@ class Runner:
         for rel, digest in package.manifest["files_sha256"].items():  # çalışma kopyasının bütünlüğü
             if _sha256((package.root / rel).read_bytes()) != digest:
                 raise RunnerError("PACKAGE_REJECTED")
-        _make_readonly(package.root)
-        kafes.paket_hazirla(package.root)
-        package.adapter.ready_copy(package.root, package)
+        try:
+            if package.adapter is PYTHON:
+                package.adapter.ready_copy(package.root, package)
+            _make_readonly(package.root)
+            kafes.paket_hazirla(package.root)
+            if package.adapter is not PYTHON:
+                package.adapter.ready_copy(package.root, package)
+        except Exception:
+            tmp.cleanup()
+            raise
         self._checked[key] = package
         return package
 
@@ -555,8 +562,10 @@ class Runner:
             self.last_call = {"cause": "sandbox_unavailable"}
             return runner_error("RUNNER_UNAVAILABLE")
         try:
-            command = cage.hazirla(adapter.command(self.environment, package, kafes.ICERDEKI_KOK),
-                                   _clean_env(kafes.EV))
+            env = _clean_env(kafes.EV)
+            if adapter is PYTHON and (package.root / vendor.SITE).is_dir():
+                env["PYTHONPATH"] = vendor.SITE
+            command = cage.hazirla(adapter.command(self.environment, package, kafes.ICERDEKI_KOK), env)
         except kafes.KafesHatasi:
             self.last_call = {"cause": "sandbox_unavailable"}
             return runner_error("RUNNER_UNAVAILABLE")
