@@ -57,3 +57,15 @@ Hepsi `opendocument-` önekiyle `chain/catalog/` içindedir (66–324 KB). Örne
 
 `denemeler/` altında: `exec` kullanan bağlama, kaynağı paketin içinde taşıyan sürüm ve saati yazan satırların çıkarıldığı sürüm
 (o sürümde 21/21 PASS alınmıştı).
+
+## Runner
+
+`kanit/runner-1.txt`, `runner-2.txt`: 21 paket, iki koşu, koşu başına 141 çağrı. Runner 141 çağrının hepsini çalıştırdı; çıkış
+kodlarının tamamı beklenenle aynı, Runner hatası yok. 94 yanıt beklenenle bayt bayt aynı (okuyan işler ve geçersiz girdiler);
+belge yazan 47 yanıt geçerli belge döndürdü ve beklenenden yalnız saat kadar farklı.
+
+## Kullanıcı kararı (25 Aralık 2026)
+
+Hakemin bayt karşılaştırması bu paketler için esas alınmaz; fabrika standardına uyan beceriler geçmiş sayılır. Onay, imza ve
+dış gözlemci sonraya bırakıldı. Künyelerde `usta_onayi: pending` durur; `chain/fabrika/kayit/` içindeki hakem kayıtları
+değiştirilmedi (17 pakette FAIL yazar).
