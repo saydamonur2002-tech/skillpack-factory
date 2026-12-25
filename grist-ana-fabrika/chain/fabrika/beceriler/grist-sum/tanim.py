@@ -1,6 +1,6 @@
 """grist-sum: fabrika tanımı. Beklenen değerler commit'teki gerçek functions.math.SUM çağrısından alındı."""
 AD = "grist-sum"
-SURUM = "2.1.0"
+SURUM = "2.2.0"
 ACIKLAMA = ("Grist SUM işleviyle bir dizi değerin toplamını verir: sayıları, mantıksal değerleri ve dizileri alır, "
             "sayı olmayan öğeleri 0 sayar. Değerlerin Grist SUM kurallarıyla toplanması gerektiğinde seçilir.")
 GOVDE = """## Görev
@@ -81,11 +81,23 @@ UPSTREAM = {
     "commit": "feea36f89ac0a73d72fe7e2e952f8122e7408fc6",
     "entry_path": "sandbox/grist/functions/math.py",
     "symbol": "SUM",
+    "bilesen": "grist-core",
+    "spdx": "Apache-2.0",
+    "bildirim": ("Skillpack contributors · MIT\n"
+                 "Bu pakette üçüncü taraf malzeme vardır: hesap kodu Grist'ten alınmıştır "
+                 "(https://github.com/gristlabs/grist-core commit feea36f89ac0a73d72fe7e2e952f8122e7408fc6, Apache-2.0).\n"
+                 "Grist Software\nCopyright 2014-2022 Grist Labs Inc.\n"
+                 "This product includes software developed at\nGrist Labs Inc. (https://www.getgrist.com/).\n"
+                 "Kopyalanan tanımlar değiştirilmemiştir. Değişmemiş kaynak dosyalar references/upstream/ altında, lisans metni "
+                 "licenses/grist-core-LICENSE.txt, Grist bildirimi licenses/grist-core-NOTICE.txt içindedir.\n"
+                 "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n"),
     "esleme": ("perform, `SUM(*values)` çağırır. `SUM`, `_chain`, `_chain_numeric_a` (math.py) ve `ISNUMBER`, `ISLOGICAL` "
                "(info.py) tanımları satır satır, değiştirilmeden kopyalandı; dosyaların öteki satırları alınmadı."),
     "files": [
         {"upstream_path": "sandbox/grist/functions/math.py", "role": "code"},
         {"upstream_path": "sandbox/grist/functions/info.py", "role": "code"},
+        {"upstream_path": "LICENSE.txt", "role": "license", "package_path": "licenses/grist-core-LICENSE.txt"},
+        {"upstream_path": "NOTICE.txt", "role": "notice", "package_path": "licenses/grist-core-NOTICE.txt"},
     ],
 }
 ORACLE_BETIK = '''"""Gerçek sembolün doğrudan çağrısı. Çalışma dizini: commit feea36f89ac0a73d72fe7e2e952f8122e7408fc6

@@ -231,17 +231,25 @@ def files(ad):
             kayitlar.append({"package_path": paket_yolu, "role": f["role"], "sha256": hashlib.sha256(veri).hexdigest(),
                              "upstream_path": f["upstream_path"]})
         out["references/upstream-oracle.py"] = t.ORACLE_BETIK.encode("utf-8")
+        # grist-ana-fabrika: pakete kopyalanan kaynağın bildirimi ve lisans kaydı (ana daldaki uret.py'de yok)
+        out["NOTICE"] = up["bildirim"].encode("utf-8")
+        out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
+        manifest["license"]["components"].append({
+            "declared_expression": up["spdx"], "effective_spdx": [up["spdx"]], "id": up["bilesen"], "scope": "skill",
+            "paths": sorted(k["package_path"] for k in kayitlar if k["role"] == "code"),
+            "texts": sorted(k["package_path"] for k in kayitlar if k["role"] in ("license", "notice"))})
+        manifest["license"]["components"].sort(key=lambda c: c["id"])
         manifest["implementation"] = {"kind": "upstream_adapted", "path": "tool/main.py", "symbol": "perform"}
         manifest["source"] = {"repository": up["repository"], "commit": up["commit"], "entry_path": up["entry_path"],
                               "symbol": up["symbol"], "files": sorted(kayitlar, key=lambda k: k["package_path"])}
         out["SOURCE.md"] = (
             f"# Kaynak\n\nUyarlanmış Skillpack uygulaması (`upstream_adapted`). Çalışan sembol: perform, tool/main.py. "
             f"Upstream: {up['repository']} commit `{up['commit']}`, giriş `{up['entry_path']}`, sembol `{up['symbol']}`; "
-            f"aynı commit'ten dağıtılan wheel çalışma zamanı bağımlılığı olarak kurulur.\n\n"
+            f"kaynak dosyalar pakette references/upstream/ altındadır, çalışan tanımlar bunlardan kopyalanmıştır.\n\n"
             f"Eşleme ve değişiklikler: {up['esleme']}\n\n"
             "Doğruluk referansı: kaynak kıyası. Başarı vektörlerinin beklenenleri beceri koşusundan önce "
             "references/upstream-oracle.py ile, upstream sembolü ayrı bir süreçte doğrudan çağrılarak alındı. "
-            "Yeniden çalıştırma: `python references/upstream-oracle.py` (pypdf kurulu ortamda).\n\n"
+            "Yeniden çalıştırma: `python references/upstream-oracle.py` (betiğin başında yazılı ortamda).\n\n"
             f"{t.KAYNAK}\n").encode("utf-8")
     manifest["files_sha256"] = {k: hashlib.sha256(v).hexdigest() for k, v in sorted(out.items())}
     out["manifest.json"] = jfile(manifest)
