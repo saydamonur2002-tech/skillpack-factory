@@ -1,7 +1,7 @@
 # grist: Grist hesap işlevleri için Skillpack üretimi (Standart v3.0.0)
 
 Kaynak: https://github.com/gristlabs/grist-core commit `feea36f89ac0a73d72fe7e2e952f8122e7408fc6`, `sandbox/grist/functions/`.
-Durum: yalnız `grist-sum` 1.0.0 üretildi. Aşağıdaki iki açık nokta nedeniyle öteki işlevlere geçilmedi.
+Durum: yalnız `grist-sum` 1.0.1 üretildi. Aşağıdaki iki açık nokta nedeniyle öteki işlevlere geçilmedi.
 
 | Yol | İçerik |
 | --- | --- |
@@ -30,6 +30,6 @@ Durum: yalnız `grist-sum` 1.0.0 üretildi. Aşağıdaki iki açık nokta nedeni
 python3 kaynak.py                                  # kaynak baytlarını GitHub ve PyPI ile karşılaştırır
 python3 oracle.py grist-sum --grist <sandbox/grist> --python <kaynak ortamı> --karsilastir
 python3 uret.py grist-sum
-python kosu.py grist-sum 1.0.0 --isci <işçi python>
-python denetle.py grist-sum 1.0.0 --isci <işçi python> --test <pytest'li python> --agentskills <komut> --grist <sandbox/grist> --kaynak-python <kaynak ortamı>
+python kosu.py grist-sum 1.0.1 --isci <işçi python>
+python denetle.py grist-sum 1.0.1 --isci <işçi python> --test <pytest'li python> --agentskills <komut> --grist <sandbox/grist> --kaynak-python <kaynak ortamı>
 ```

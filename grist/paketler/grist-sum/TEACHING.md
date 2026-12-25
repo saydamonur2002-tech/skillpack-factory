@@ -1,6 +1,6 @@
 # grist-sum öğretim kaydı
 
-Kural sürümü: 1.0.0
+Kural sürümü: 1.0.1
 
 ## Uygulanan kurallar
 

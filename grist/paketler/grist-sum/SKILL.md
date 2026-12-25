@@ -7,24 +7,40 @@ description: "Grist SUM işleviyle bir dizi değerin toplamını verir: sayılar
 
 ## Görev
 
-Grist hesap işlevi `SUM` çağrılır ve toplam döndürülür. Paket yalnız bu işi yapar.
+Bir dizi değerin toplamını Grist hesap işlevi `SUM` ile verir. Paket yalnız bu işi yapar; başka işlev, kip ya da komut yoktur.
 
-## Girdi ve çıktı
+## İşlev
 
-- Girdi şeması: [schema/input.schema.json](schema/input.schema.json)
-- Çıktı şeması: [schema/output.schema.json](schema/output.schema.json)
+Kodun yaptığı iş sırasıyla şudur:
 
-Girdi tek alanlı bir JSON nesnesidir. `values`, `SUM` işlevine sırayla verilen argümanların dizisidir ve en az bir öğe taşır.
-Her argüman bir sayı, bir mantıksal değer ya da bir dizidir. Dizinin öğeleri sayı, mantıksal değer, metin ya da `null` olabilir.
-Başka alan ve başka tür kabul edilmez.
+1. `tool/main.py` stdin'den tek JSON nesnesini okur. Tek giriş noktası budur.
+2. Girdi [schema/input.schema.json](schema/input.schema.json) ile denetlenir. Denetimi fastjsonschema 2.22.3 yapar.
+3. `SUM(*values)` çağrılır. Çalışan kod, Grist deposundan değiştirilmeden alınan
+   `references/upstream/sandbox/grist/functions/math.py` dosyasındaki `SUM`, `_chain`, `_chain_numeric_a` ve
+   `info.py` dosyasındaki `ISNUMBER`, `ISLOGICAL` tanımlarıdır. Pakette başka hesap kodu yoktur.
+4. Yanıt [schema/output.schema.json](schema/output.schema.json) biçiminde, RFC 8785 ile stdout'a yazılır. Yazımı rfc8785 0.1.4 yapar.
 
-Sonuç `result` alanında tek sayıdır. Değerler birimsizdir. Yuvarlama yapılmaz. Sayılar ikili64 olarak okunur ve
-RFC 8785 ile yazılır; bu yazımda `52.0` ile `52` aynı sayıdır. Varsayılan değer yoktur. Saat dilimi ve yerel ayar kullanılmaz.
+`values`, `SUM` işlevine sırayla verilen argümanların dizisidir. Her argüman bir sayı, bir mantıksal değer ya da bir dizidir.
+Dizinin öğeleri sayı, mantıksal değer, metin ya da `null` olabilir. Sonuç `result` alanında tek sayıdır.
+
+## Sınırlar
+
+Kodun yapmadığı ve kabul etmediği şeyler:
+
+- Girdi en çok 65.536 bayttır ve en az bir argüman taşır. Başka alan kabul edilmez.
+- Argüman olarak metin, `null` ya da nesne kabul edilmez. Dizi içinde dizi ve nesne kabul edilmez.
+- Girdideki sayılar sonlu olmalı, tamsayıların mutlak değeri 2^53−1'i aşmamalıdır. Aynı sınır sonuç için de geçerlidir.
+- Değerler birimsizdir. Yuvarlama yapılmaz; toplam, ikili64 sayıların verilen sırayla toplanmasıdır.
+- Yazımda `52.0` ile `52` aynı sayıdır; tamsayı ile ondalık ayrımı sonuçta taşınmaz.
+- Varsayılan değer yoktur. Saat dilimi, yerel ayar, ağ, dosya ve ortam değişkeni kullanılmaz.
+- `math.py` ve `info.py` modül olarak içe aktarılmaz; yalnız yukarıda adı geçen beş tanım yürütülür. Aynı dosyalardaki
+  öteki işlevler bu paketle çağrılamaz.
 
 ## Önkoşullar
 
-Linux ve Python 3.12. Kurulum gerekmez: girdi denetimi ve sayı yazımı kitaplıkları `vendor/` altındaki arşivlerden yüklenir.
-Ağ kullanılmaz.
+Linux ve Python 3.12. Doğrudan çağrıda kurulum gerekmez: fastjsonschema ve rfc8785 `vendor/` altındaki arşivlerden yüklenir.
+Skill Runner ile çağrıda Runner bu iki kitaplığın işçi ortamında kurulu olmasını ister; `vendor/` altındaki iki arşiv
+ağsız kurulur. Kurulu değilse Runner `RUNNER_UNAVAILABLE` verir ve paket çalıştırılmaz.
 
 ## Girdi sınıfları, sınırlar ve uç durumlar
 
