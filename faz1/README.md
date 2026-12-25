@@ -35,4 +35,6 @@ Köprü notu: bağlamalar quickjs'in `Context.module` ve `Context.get` arabirimi
 JavaScript paketleri esbuild 0.28.2 ile tek dosyaya toplandı; yapım girdileri her birinin `yapim/` dizininde, lisans metinleri
 `LICENSES.txt` içinde. Klasör 12 MB (en büyüğü Marp Core'un 6 MB'lık dosyası).
 
-Kurulum: `cd bagimlilik && uv pip install --python $PY --offline --no-index --no-deps --require-hashes --find-links . -r requirements.txt`
+Her uygulamanın bağımlılıkları kendi klasöründedir (`bagimlilik/marp/`, `bagimlilik/slidev/`, …); ortak köprü `quickjs` her klasörde birer kopyadır.
+
+Kurulum (ağsız): `cd bagimlilik/<uygulama> && uv pip install --python $PY --offline --no-index --no-deps --require-hashes --find-links . -r requirements.txt`
