@@ -1,0 +1,22 @@
+grist-sum 0.2.0 | arşiv sha256 ed40d4296171d5bfa5cada86f1da97523e6950a8f2f62455f811ae2494f917e1 | boyut 77488 bayt
+Runner: python -m skillchain.runner run grist-sum 0.2.0 <sha256>; işçi /home/py312/bin/python (kafes içinde); her girdi iki kez
+ornek-1 | girdi: {"value1": [5, 15, 30]} | Runner: {"ok":true,"result":{"value":50}} [çıkış 0] | beklenen: {"ok": true, "result": {"value": 50}} (çıkış 0) | ikinci koşu aynı: evet
+ornek-2 | girdi: {"more_values": [2], "value1": [5, 15, 30]} | Runner: {"ok":true,"result":{"value":52}} [çıkış 0] | beklenen: {"ok": true, "result": {"value": 52}} (çıkış 0) | ikinci koşu aynı: evet
+ornek-3 | girdi: {"more_values": [15, [30], [2]], "value1": 5} | Runner: {"ok":true,"result":{"value":52}} [çıkış 0] | beklenen: {"ok": true, "result": {"value": 52}} (çıkış 0) | ikinci koşu aynı: evet
+ornek-4 | girdi: {"value1": [10.25, null, "", false, "other", 20.5]} | Runner: {"ok":true,"result":{"value":30.75}} [çıkış 0] | beklenen: {"ok": true, "result": {"value": 30.75}} (çıkış 0) | ikinci koşu aynı: evet
+ornek-5 | girdi: {"more_values": [true], "value1": [true, "3", 4]} | Runner: {"ok":true,"result":{"value":6}} [çıkış 0] | beklenen: {"ok": true, "result": {"value": 6}} (çıkış 0) | ikinci koşu aynı: evet
+missing | girdi: {} | Runner: {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenen: {"error": {"code": "INVALID_INPUT", "message": "Girdi koşulları karşılanmadı."}, "ok": false} (çıkış 2) | ikinci koşu aynı: evet
+extra-field | girdi: {"value1": 1, "values": [2]} | Runner: {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenen: {"error": {"code": "INVALID_INPUT", "message": "Girdi koşulları karşılanmadı."}, "ok": false} (çıkış 2) | ikinci koşu aynı: evet
+object-argument | girdi: {"value1": {"a": 1}} | Runner: {"error":{"code":"INVALID_INPUT","message":"Girdi koşulları karşılanmadı."},"ok":false} [çıkış 2] | beklenen: {"error": {"code": "INVALID_INPUT", "message": "Girdi koşulları karşılanmadı."}, "ok": false} (çıkış 2) | ikinci koşu aynı: evet
+ondalik-girdi | girdi: {"more_values": [2], "value1": [5.0, 15, 30]} | Runner: {"error":{"code":"INTERNAL_ERROR","message":"İşlev tamamlanamadı."},"ok":false} [çıkış 3] | beklenen: (kaynakta 52.0) (çıkış -) | ikinci koşu aynı: evet
+--- doğrudan komut satırı (Runner'sız), işçi /usr/bin/python3 -I (yalnız Python, kitaplıksız ortam)
+{"value1": [5, 15, 30]} -> {"ok":true,"result":{"value":50}} [çıkış 0] 
+{"more_values": [2], "value1": [5.0, 15, 30]} -> {"ok":true,"result":{"value":52.0}} [çıkış 0] 
+{} -> {"error":{"code":"INTERNAL_ERROR","message":"İşlev tamamlanamadı."},"ok":false} [çıkış 3] 
+{"value1": 1, "values": [2]} -> {"ok":true,"result":{"value":1}} [çıkış 0] 
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; print('bu yorumlayıcıda jsonschema/rfc8785:', [m for m in ('jsonschema','rfc8785') if __import__('importlib').util.find_spec(m)], sys.version.split()[0])
+                                                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'importlib' has no attribute 'util'
+grist-sum-0.2.0.zip ayni ed40d4296171d5bfa5cada86f1da97523e6950a8f2f62455f811ae2494f917e1

@@ -171,9 +171,11 @@ def files(ad):
     cikti = cikti_semasi(t.SONUC_SEMASI)
     denetle_tanim(t, girdi, cikti, vekt)
     parcalar = [(HERE / g).read_text(encoding="utf-8") for g in t.GOMULU]
-    parcalar += [(kaynak / "perform.py").read_text(encoding="utf-8"),
-                 (CHAIN / "skillchain" / "sozlesme.py").read_text(encoding="utf-8"),
-                 (CHAIN / "sarmalayici" / "ana.py").read_text(encoding="utf-8")]
+    yalin = getattr(t, "YALIN", False)   # yalnız Python'un kendisiyle çalışan paket: kitaplıksız sarmalayıcı
+    parcalar += [(kaynak / "perform.py").read_text(encoding="utf-8")]
+    parcalar += ([(CHAIN / "sarmalayici" / "yalin.py").read_text(encoding="utf-8")] if yalin else
+                 [(CHAIN / "skillchain" / "sozlesme.py").read_text(encoding="utf-8"),
+                  (CHAIN / "sarmalayici" / "ana.py").read_text(encoding="utf-8")])
     base = read_archive(BASE)
     out = {
         "LICENSE": LICENSE.encode("utf-8"),
@@ -193,6 +195,13 @@ def files(ad):
         "tool/main.py": "\n\n".join(parcalar).encode("utf-8"),
     }
     manifest = json.loads(base["sales-csv-read/manifest.json"])
+    if yalin:
+        # Çalışma zamanı kitaplıkları künyeden çıkar: runtime kapsamındaki bağımlılıklar ve onların ortam lisans bileşenleri.
+        cikan = {d["component_id"] for d in manifest["runtime"]["dependencies"] if d["scope"] == "runtime"}
+        manifest["runtime"]["dependencies"] = [d for d in manifest["runtime"]["dependencies"] if d["scope"] != "runtime"]
+        manifest["license"]["components"] = [c for c in manifest["license"]["components"] if c["id"] not in cikan]
+        out["tests/test_contract.py"] = (CHAIN / "sarmalayici" / "yalin_test.py").read_bytes()
+        out["NOTICE"] = ("Skillpack contributors · MIT\nPakette üçüncü taraf malzeme yok.\n").encode("utf-8")
     ek = getattr(t, "EK_BAGIMLILIK", [])
     if ek:
         # Ek çalışma profili: işlevi sağlayan üçüncü taraf dağıtım (ör. pypdf). Bileşen kapsamı `skill`;
@@ -277,8 +286,8 @@ def files(ad):
                              f"{l['ad']} ({l['spdx']}), {l['hak_sahibi']}: commit {up['commit']}; {l['kullanim']} "
                              f"Lisans ve bildirim metinleri: {', '.join(metinler)}.\n"
                              + l.get("bildirim", "")
-                             + "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n"
-                             ).encode("utf-8")
+                             + ("" if yalin else "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin "
+                                "license.components alanında.\n")).encode("utf-8")
             out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
         out["SOURCE.md"] = (up["kaynak_md"] + "\n\n" + t.KAYNAK + "\n").encode("utf-8") if up.get("kaynak_md") else (
             f"# Kaynak\n\nUyarlanmış Skillpack uygulaması (`upstream_adapted`). Çalışan sembol: perform, tool/main.py. "
