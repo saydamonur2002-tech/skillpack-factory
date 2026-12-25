@@ -58,7 +58,7 @@ def isler():
           {"id": "resim-blogu-reddi", "case": "invalid",
            "input": {"odt_base64": blok, "blocks": [{"type": "image", "path": "x.png"}], "at": "end"}}],
       "testler": ["tests/test_block_editing.py"],
-      "ornek_yeri": "`InsertBlocksTests`: `test_insert_after_anchor`, `test_insert_before_anchor`, `test_insert_at_end`, `test_insert_rejects_image_block`; girdi belgesi testin `base_odt` tarifinden, saat çıkarılmış create_minimal_odt ile üretildi",
+      "ornek_yeri": "`InsertBlocksTests`: `test_insert_after_anchor`, `test_insert_before_anchor`, `test_insert_at_end`, `test_insert_rejects_image_block`; girdi belgesi testin `base_odt` tarifinden, kaynağın create_minimal_odt ile üretildi",
       "sinirlar": "- Resim bloğu (`type: image`) reddedilir; betik yalnız başlık, paragraf, liste ve tablo bloklarını ekler.\n- Konum alanlarından tam olarak biri verilir. Betiğin `--at-paragraph` seçeneği ve `--at start` değeri alınmadı (kaynağın testlerinde örneği yok).\n",
       "ogreti": "Sonuç, kaynak betiğin aynı belgeye aynı blokları aynı konuma eklediği belgedir."},
 
@@ -87,7 +87,7 @@ def isler():
           {"id": "ilk-tablo", "case": "typical", "covers": ["ture-gore-sira"], "input": {"odt_base64": blok, "paragraph": 1, "type": "table"}},
           {"id": "ucuncu-blok", "case": "typical", "covers": ["siraya-gore"], "input": {"odt_base64": blok, "paragraph": 3}}],
       "testler": ["tests/test_block_editing.py"],
-      "ornek_yeri": "`DeleteBlockTests`: `test_delete_by_anchor`, `test_delete_table_by_type`, `test_delete_by_paragraph_index`; girdi belgesi testin `base_odt` tarifinden, saat çıkarılmış create_minimal_odt ile üretildi",
+      "ornek_yeri": "`DeleteBlockTests`: `test_delete_by_anchor`, `test_delete_table_by_type`, `test_delete_by_paragraph_index`; girdi belgesi testin `base_odt` tarifinden, kaynağın create_minimal_odt ile üretildi",
       "sinirlar": "- `anchor` ve `paragraph` alanlarından tam olarak biri verilir. `type` için yalnız `table` değeri alındı (kaynağın testlerindeki tek değer).\n",
       "ogreti": "Sonuç, kaynak betiğin aynı belgeden aynı seçimle bloğu sildiği belgedir."},
 
@@ -107,7 +107,7 @@ def isler():
           {"id": "satir-ekle", "case": "typical", "covers": ["satir-eklenir"], "input": {"odt_base64": tablo, "table": "Data", "values": ["2021", "150"]}},
           {"id": "bilinmeyen-tablo", "case": "invalid", "input": {"odt_base64": tablo, "table": "Missing", "values": []}}],
       "testler": ["tests/test_table_editing.py"],
-      "ornek_yeri": "`TableEditingTests`: `test_add_row`, `test_unknown_table_errors`; girdi belgesi testin `base_odt` tarifinden, saat çıkarılmış create_minimal_odt ile üretildi",
+      "ornek_yeri": "`TableEditingTests`: `test_add_row`, `test_unknown_table_errors`; girdi belgesi testin `base_odt` tarifinden, kaynağın create_minimal_odt ile üretildi",
       "sinirlar": "- Belgede o adda tablo yoksa betik reddeder.\n- Bu pakette yalnız satır ekleme vardır; betiğin `--add-column`, `--delete-row`, `--delete-column`, `--set-cell` işlemleri alınmadı.\n"
                   "- Hücre değeri `-` ile başlayamaz (komut satırında seçenek sayılır).\n",
       "ogreti": "Sonuç, kaynak betiğin aynı belgedeki aynı tabloya aynı değerlerle satır eklediği belgedir."},
@@ -128,7 +128,7 @@ def isler():
           {"id": "basliklar-fancy", "case": "typical", "covers": ["basliklar-yeniden-bicemlenir", "tanimsiz-bicem-adi"], "input": {"odt_base64": bicem, "style": "Fancy"}},
           {"id": "tanimsiz-bicem", "case": "edge", "covers": ["tanimsiz-bicem-adi"], "input": {"odt_base64": bicem, "style": "Nonexistent"}}],
       "testler": ["tests/test_restyle.py"],
-      "ornek_yeri": "`RestyleTests`: `test_restyle_headings_only`, `test_unknown_style_warns`; girdi belgesi testin `base_odt` tarifinden, saat çıkarılmış create_minimal_odt ile üretildi",
+      "ornek_yeri": "`RestyleTests`: `test_restyle_headings_only`, `test_unknown_style_warns`; girdi belgesi testin `base_odt` tarifinden, kaynağın create_minimal_odt ile üretildi",
       "sinirlar": "- Bu pakette yalnız başlıkların topluca biçemlenmesi vardır; betiğin `--paragraphs`, `--current-style`, `--level` seçicileri alınmadı.\n"
                   "- Betiğin standart çıktısı (kaç ögenin biçemlendiği) ve tanımsız biçem uyarısı sonuçta yer almaz; sonuç yalnız belgedir.\n",
       "ogreti": "Sonuç, kaynak betiğin aynı belgede başlıklara aynı biçem adını atadığı belgedir."},
@@ -149,7 +149,7 @@ def isler():
       "kapsam": {"tek-atifli-belge": "Bir paragrafında tek kaynakça atıfı bulunan belge."},
       "ornekler": [{"id": "mueller2020", "case": "typical", "covers": ["tek-atifli-belge"], "input": {"odt_base64": atifli}}],
       "testler": ["tests/test_citations.py"], "veriler": ["tests/fixtures/refs.csl.json"],
-      "ornek_yeri": "`test_list_citations_json_output`: testin tek paragraflı belgesine add_citation ile `tests/fixtures/refs.csl.json` içindeki `Mueller2020` atıfı eklenir; girdi belgesi aynı adımlarla, saat çıkarılmış create_minimal_odt ve add_citation ile üretildi",
+      "ornek_yeri": "`test_list_citations_json_output`: testin tek paragraflı belgesine add_citation ile `tests/fixtures/refs.csl.json` içindeki `Mueller2020` atıfı eklenir; girdi belgesi aynı adımlarla, kaynağın create_minimal_odt ve add_citation ile üretildi",
       "sinirlar": "- Betiğin `--json` verilmediğindeki düz metin çıktısı alınmadı.\n",
       "ogreti": "Sonuç, kaynak betiğin aynı belge için `--json` ile yazdığı atıf listesidir."},
     ]

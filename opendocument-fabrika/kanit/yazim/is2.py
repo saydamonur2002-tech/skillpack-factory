@@ -34,7 +34,7 @@ if __name__ == "__main__":
       "bolumler": ["metin-bulunur"], "kapsam": {"metin-bulunur": "Aranan metin belgede geçer ve değiştirilir."},
       "ornekler": [{"id": "hello-odt", "case": "typical", "covers": ["metin-bulunur"], "input": {"odt_base64": belge, "old": "Hello ODT", "new": "Hello Writer"}}],
       "testler": ["tests/test_smoke.py"], "veriler": ["tests/fixtures/odt_document.json"],
-      "ornek_yeri": "`test_odt_smoke`: odt_document.json tarifinden üretilen belgede \"Hello ODT\" → \"Hello Writer\"; girdi belgesi aynı tariften, saat çıkarılmış create_minimal_odt ile üretildi",
+      "ornek_yeri": "`test_odt_smoke`: odt_document.json tarifinden üretilen belgede \"Hello ODT\" → \"Hello Writer\"; girdi belgesi aynı tariften, kaynağın create_minimal_odt ile üretildi",
       "sinirlar": "- Betiğin `--scope` seçeneği alınmadı.\n",
       "ogreti": "Sonuç, kaynak betiğin aynı belgede aynı değişikliği yaptığı belgedir."}]
     for i in ISLER2: print(yaz(i))

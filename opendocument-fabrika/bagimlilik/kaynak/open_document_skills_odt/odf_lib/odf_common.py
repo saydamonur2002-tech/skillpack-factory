@@ -312,6 +312,9 @@ def update_meta_for_edit(
             el = ET.SubElement(meta_el, tag)
         return el
 
+    mod_tag: str = q_fn("meta", "modification-date")
+    mod_el: ET.Element = _find_or_create(mod_tag)
+    mod_el.text = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
     gen_tag: str = q_fn("meta", "generator")
     gen_el: ET.Element = _find_or_create(gen_tag)

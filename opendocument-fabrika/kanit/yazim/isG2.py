@@ -33,7 +33,7 @@ BASLIKLI = belge_spec({"title": "T", "blocks": [
     {"type": "heading", "level": 1, "text": "Methods"}, {"type": "paragraph", "text": "Description."}]})
 BASLIKSIZ = belge_spec({"blocks": [{"type": "paragraph", "text": "Just prose, no headings."}]})
 CR, IX, MA = "tests/test_cross_refs.py", "tests/test_indexes.py", "tests/test_math.py"
-URETIM = "girdi belgeleri testteki tariften, saat çıkarılmış create_minimal_odt ile üretildi"
+URETIM = "girdi belgeleri testteki tariften, kaynağın create_minimal_odt ile üretildi"
 
 # ---- add_bookmark
 ilk_dup = zincir("add_bookmark", belge("First", "Second"), ["{dizin}/girdi.odt", "--name", "DupBM", "--anchor", "First", "-o", "{dizin}/cikti.odt"])

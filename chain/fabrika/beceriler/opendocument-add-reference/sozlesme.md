@@ -8,6 +8,6 @@ Girdi şeması: `{"additionalProperties": false, "properties": {"anchor": {"minL
 
 Sonuç şeması: `{"additionalProperties": false, "properties": {"odt_base64": {"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$", "type": "string"}}, "required": ["odt_base64"], "type": "object"}`
 
-Uyarlama (kullanıcı kararı): saat çıktıya yazılmaz; oluşturma ve değiştirme zamanı satırları çıkarılır, arşiv tarihleri sabitlenir.
+Kaynak ve saat olduğu gibi kalır (kullanıcı kararı): belge üretildiği anın saatini taşır.
 
-Örnekler: yalnız kaynağın kendi testlerinden (tests/test_cross_refs.py; `test_list_refs_json_output`, `test_add_bookmark_ref_with_chapter_display`, `test_validate_refs_detects_dangling_bookmark_ref` içindeki add_reference çağrıları; girdi belgeleri testteki tariften, saat çıkarılmış create_minimal_odt ile üretildi, yer imi testteki add_bookmark adımıyla eklendi).
+Örnekler: yalnız kaynağın kendi testlerinden (tests/test_cross_refs.py; `test_list_refs_json_output`, `test_add_bookmark_ref_with_chapter_display`, `test_validate_refs_detects_dangling_bookmark_ref` içindeki add_reference çağrıları; girdi belgeleri testteki tariften, kaynağın create_minimal_odt ile üretildi, yer imi testteki add_bookmark adımıyla eklendi).

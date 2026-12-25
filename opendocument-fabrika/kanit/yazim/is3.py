@@ -1,7 +1,7 @@
 from yaz import *
 MD = json.load(open('/tmp/claude-0/s/829310560760/scratchpad/ods/tanim/sample_md.json'))
 ISLER = [
- {"ad": "opendocument-create-from-markdown", "betik": "create_from_markdown", "tur": "odt", "surum": "1.3.0",
+ {"ad": "opendocument-create-from-markdown", "betik": "create_from_markdown", "tur": "odt", "surum": "1.4.0",
   "aciklama": "Open Document Skills create_from_markdown betiğiyle Markdown metninden ODT yazı belgesi üretir ve belgeyi Base64 olarak verir. Başlık, liste, tablo, bağlantı ve dipnot içeren bir Markdown metninin ODT belgesine çevrilmesi gerektiğinde seçilir.",
   "gorev": "Bir Markdown metni Open Document Skills'in `create_from_markdown.py` betiğiyle ODT yazı belgesine çevrilir.",
   "kaynak_aciklama": "Create an ODT file from a Markdown document (headings, bold/italic, links, nested lists, tables, footnotes).",

@@ -17,7 +17,7 @@ ISLER = [
   "kapsam": {"paragrafa-bagli-dipnot": "Tek paragraflı belgede, paragraf içindeki bir metne bağlanmış tek dipnot (kaynağın testindeki belge)."},
   "ornekler": [{"id": "hello-note", "case": "typical", "covers": ["paragrafa-bagli-dipnot"], "input": {"odt_base64": NOTLU}}],
   "testler": ["tests/test_footnotes.py"],
-  "ornek_yeri": "`test_list_notes_json_output`: tek paragraflı (\"Hello ODT world\") belgeye `add_footnote --anchor \"Hello ODT\" --body \"Hello note\"` uygulanır, sonra `list_notes --json`; girdi belgesi aynı tarif ve aynı adımla, saat çıkarılmış create_minimal_odt ve add_footnote ile üretildi",
+  "ornek_yeri": "`test_list_notes_json_output`: tek paragraflı (\"Hello ODT world\") belgeye `add_footnote --anchor \"Hello ODT\" --body \"Hello note\"` uygulanır, sonra `list_notes --json`; girdi belgesi aynı tarif ve aynı adımla, kaynağın create_minimal_odt ve add_footnote ile üretildi",
   "sinirlar": "- Yalnız `--json` çıktısı verilir; betiğin düz metin çıktısı alınmadı (kaynağın testlerinde örneği yok).\n",
   "ogreti": "Sonuç, kaynak betiğin aynı belge için `--json` ile yazdığı not listesidir."},
 ]

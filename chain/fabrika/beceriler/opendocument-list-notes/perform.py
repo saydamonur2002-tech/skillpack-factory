@@ -7,7 +7,6 @@ import io
 import json
 import sys
 import tempfile
-import zipfile
 from pathlib import Path
 
 import open_document_skills_odt

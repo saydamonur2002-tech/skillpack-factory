@@ -8,6 +8,6 @@ Girdi şeması: `{"additionalProperties": false, "properties": {"odt_base64": {"
 
 Sonuç şeması: `{"items": {"additionalProperties": false, "properties": {"fields": {"additionalProperties": {"type": "string"}, "type": "object"}, "identifier": {"type": ["string", "null"]}, "paragraph_index": {"minimum": 1, "type": "integer"}, "text": {"type": ["string", "null"]}}, "required": ["identifier", "text", "paragraph_index", "fields"], "type": "object"}, "type": "array"}`
 
-Uyarlama (kullanıcı kararı): saat çıktıya yazılmaz; oluşturma ve değiştirme zamanı satırları çıkarılır, arşiv tarihleri sabitlenir.
+Kaynak ve saat olduğu gibi kalır (kullanıcı kararı): belge üretildiği anın saatini taşır.
 
-Örnekler: yalnız kaynağın kendi testlerinden (tests/test_citations.py; `test_list_citations_json_output`: testin tek paragraflı belgesine add_citation ile `tests/fixtures/refs.csl.json` içindeki `Mueller2020` atıfı eklenir; girdi belgesi aynı adımlarla, saat çıkarılmış create_minimal_odt ve add_citation ile üretildi).
+Örnekler: yalnız kaynağın kendi testlerinden (tests/test_citations.py; `test_list_citations_json_output`: testin tek paragraflı belgesine add_citation ile `tests/fixtures/refs.csl.json` içindeki `Mueller2020` atıfı eklenir; girdi belgesi aynı adımlarla, kaynağın create_minimal_odt ve add_citation ile üretildi).

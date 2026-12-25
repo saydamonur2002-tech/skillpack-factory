@@ -8,6 +8,6 @@ Girdi şeması: `{"additionalProperties": false, "properties": {"odt_base64": {"
 
 Sonuç şeması: `{"items": {"type": "object"}, "type": "array"}`
 
-Uyarlama (kullanıcı kararı): saat çıktıya yazılmaz; oluşturma ve değiştirme zamanı satırları çıkarılır, arşiv tarihleri sabitlenir.
+Kaynak ve saat olduğu gibi kalır (kullanıcı kararı): belge üretildiği anın saatini taşır.
 
 Örnekler: yalnız kaynağın kendi testlerinden (tests/test_corpus.py; `test_odt_edits`, `tests/fixtures/corpus/` altındaki beş ODT belgesi).

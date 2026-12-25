@@ -7,7 +7,6 @@ import io
 import json
 import sys
 import tempfile
-import zipfile
 from pathlib import Path
 
 import open_document_skills_odt
@@ -27,9 +26,4 @@ def perform(girdi):
         except SystemExit as cikis:  # betiğin girdiyi reddi INVALID_INPUT olur
             if cikis.code not in (None, 0):
                 raise ValueError(str(cikis.code)) from None
-        kaynak, hedef = zipfile.ZipFile(dizin / "cikti.odt"), io.BytesIO()
-        with zipfile.ZipFile(hedef, "w") as arsiv:  # arşiv girdilerinin tarihi sabit 1980-01-01 yazılır
-            for uye in kaynak.infolist():
-                arsiv.writestr(zipfile.ZipInfo(uye.filename, (1980, 1, 1, 0, 0, 0)), kaynak.read(uye),
-                               compress_type=uye.compress_type)
-        return {"odt_base64": base64.b64encode(hedef.getvalue()).decode("ascii")}
+        return {"odt_base64": base64.b64encode((dizin / "cikti.odt").read_bytes()).decode("ascii")}

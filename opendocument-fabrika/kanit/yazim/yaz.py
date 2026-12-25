@@ -44,25 +44,6 @@ def argumanlar(dizin, girdi):
     return %(argumanlar)s
 
 
-def saatsiz(veri, girdi_odt):
-    """meta.xml içindeki oluşturma ve değiştirme zamanı girdi belgesindeki değerine döndürülür (girdide yoksa silinir);
-    arşiv aynı üyelerle sabit 1980-01-01 tarihiyle yeniden yazılır."""
-    kaynak, hedef = zipfile.ZipFile(io.BytesIO(veri)), io.BytesIO()
-    eski = zipfile.ZipFile(io.BytesIO(girdi_odt)).read("meta.xml") if girdi_odt else b""
-    with zipfile.ZipFile(hedef, "w") as arsiv:
-        for uye in kaynak.infolist():
-            icerik = kaynak.read(uye)
-            if uye.filename == "meta.xml":
-                for oge in (b"creation-date", b"modification-date"):
-                    desen = b"<meta:" + oge + b">[^<]*</meta:" + oge + b">"
-                    onceki = re.search(desen, eski)
-                    icerik = re.sub(desen, onceki.group(0) if onceki else b"", icerik)
-                if b"<meta:" not in icerik:
-                    icerik = icerik.replace(b' xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0"', b"")
-            arsiv.writestr(zipfile.ZipInfo(uye.filename, (1980, 1, 1, 0, 0, 0)), icerik, compress_type=uye.compress_type)
-    return hedef.getvalue()
-
-
 for kimlik, girdi in ORNEKLER.items():
     with tempfile.TemporaryDirectory() as gecici:
         dizin = Path(gecici)
@@ -83,10 +64,9 @@ for kimlik, girdi in ORNEKLER.items():
         %(sonuc)s
 '''
 SONUC = {
-    "odt": ('girdi_odt = base64.b64decode(girdi["odt_base64"]) if "odt_base64" in girdi else None\n'
-            '        print(kimlik, repr({"odt_base64": base64.b64encode(saatsiz((dizin / "cikti.odt").read_bytes(), girdi_odt)).decode("ascii")}))',
-            "üretilen ODT dosyasından yalnız saat çıkarılır (aşağıdaki `saatsiz`) ve baytları Base64 metni olur.",
-            '{"odt_base64": odt_betigi(%(betik)r, %(dosyalar)s, lambda dizin: %(argumanlar)s, "cikti.odt")}'),
+    "odt": ('print(kimlik, repr({"odt_base64": base64.b64encode((dizin / "cikti.odt").read_bytes()).decode("ascii")}))',
+            "üretilen ODT dosyasının baytları Base64 metni olur. Kaynak belgeye o anki saati yazdığı için bu çıktı her koşuda farklıdır.",
+            ""),
     "json": ("print(kimlik, repr(json.loads(yazilan.getvalue())))", "betiğin standart çıktısındaki JSON ayrıştırılır.",
              "json.loads(odt_betigi(%(betik)r, %(dosyalar)s, lambda dizin: %(argumanlar)s))"),
     "metin": ("print(kimlik, repr(yazilan.getvalue()))", "betiğin standart çıktısı metin olarak verilir.",
@@ -106,7 +86,7 @@ def yaz(i):
         r = subprocess.run(["/home/py312/bin/python", "-s", "-E", "-B", str(calisma), str(UP)], capture_output=True, text=True)
         assert r.returncode == 0, r.stderr[-1500:]
         cikti.append(r.stdout)
-    assert cikti[0] == cikti[1], f"{ad}: kıyas iki koşuda farklı"
+    assert tur == "odt" or cikti[0] == cikti[1], f"{ad}: kıyas iki koşuda farklı"
     Path(f"oracle-{ad}.txt").write_text(cikti[0], encoding="utf-8")
     beklenen = {}
     for satir in cikti[0].splitlines():
@@ -128,18 +108,13 @@ def yaz(i):
     vekt.append({"id": "gecersiz-eksik-alan", "case": "invalid", "oracle": "sozlesme", "input": {k: v for k, v in ilk.items() if k != gerekli[0]}})
     vekt.append({"id": "gecersiz-tur", "case": "invalid", "oracle": "sozlesme", "input": {**ilk, gerekli[0]: 1}})
     kod = bagimliliklar(betik)
-    donus = {"odt": ('kaynak, hedef = zipfile.ZipFile(dizin / "cikti.odt"), io.BytesIO()\n'
-                     '        with zipfile.ZipFile(hedef, "w") as arsiv:  # arşiv girdilerinin tarihi sabit 1980-01-01 yazılır\n'
-                     '            for uye in kaynak.infolist():\n'
-                     '                arsiv.writestr(zipfile.ZipInfo(uye.filename, (1980, 1, 1, 0, 0, 0)), kaynak.read(uye),\n'
-                     '                               compress_type=uye.compress_type)\n'
-                     '        return {"odt_base64": base64.b64encode(hedef.getvalue()).decode("ascii")}'),
+    donus = {"odt": 'return {"odt_base64": base64.b64encode((dizin / "cikti.odt").read_bytes()).decode("ascii")}',
              "json": "return json.loads(yazilan.getvalue())", "metin": "return yazilan.getvalue()"}[tur]
     (hedef / "perform.py").write_text(
         f"# Bağlama: Open Document Skills (https://github.com/leiverkus/open-document-skills commit {C}) kaynağı ayrı kurulu\n"
         f"# bağımlılıktan (open-document-skills-odt 1.15.0) yüklenir ve skills/odt/scripts/{betik}.py betiğinin main() işlevi çağrılır.\n"
         "# Bu dosyada kaynak kodu yoktur; yalnız girdi-çıktı uyarlamasıdır.\n"
-        "import base64\nimport contextlib\nimport io\nimport json\nimport sys\nimport tempfile\nimport zipfile\nfrom pathlib import Path\n\n"
+        "import base64\nimport contextlib\nimport io\nimport json\nimport sys\nimport tempfile\nfrom pathlib import Path\n\n"
         "import open_document_skills_odt\n\n\n"
         "def perform(girdi):\n"
         '    sys.path.insert(0, str(Path(list(open_document_skills_odt.__path__)[0]) / "skills" / "odt" / "scripts"))\n'
@@ -175,14 +150,14 @@ Kaynak betiğin açıklaması: {i['kaynak_aciklama']}
 ## Sınırlar
 
 - Girdi en çok 65.536 bayttır (Base64 ile yaklaşık 48 KB'lık belge). Şemada olmayan alan ve tür kabul edilmez.
-{i.get('sinirlar', '')}{'''- Kaynaktan kasıtlı fark (standart §6 için): bağımlılıktaki kaynaktan saati yazan beş satır çıkarılmıştır; belgeye oluşturma ya da
-  değiştirme zamanı yazılmaz. Arşiv girdilerinin tarihi sabit 1980-01-01 yazılır. Belgenin öteki baytları kaynağın ürettiğiyle aynıdır.
+{i.get('sinirlar', '')}{'''- Kaynak belgeye üretildiği anın saatini yazar; aynı girdi her koşuda farklı `odt_base64` verir (belgenin içeriği aynıdır).
+  Bu, standart §6'daki bayt düzeyinde aynılık şartını karşılamaz.
 ''' if tur == 'odt' else ''}- Betiğin reddettiği girdi (bulunamayan metin, geçersiz değer vb.) `INVALID_INPUT` verir."""
     t = {
-        "COMMIT": C, "AD": ad, "SURUM": i.get("surum", "1.1.0"), "ACIKLAMA": i["aciklama"], "GOVDE": govde,
+        "COMMIT": C, "AD": ad, "SURUM": i.get("surum", "1.2.0"), "ACIKLAMA": i["aciklama"], "GOVDE": govde,
         "GIRDI_SEMASI": i["girdi"], "SONUC_SEMASI": sonuc_sema, "GOMULU": [],
         "EK_BAGIMLILIK": [{"ad": "open-document-skills-odt", "surum": "1.15.0", "dagitim": "open_document_skills_odt-1.15.0-py3-none-any.whl",
-                           "sha256": "2d66837faf63aadbf93b5c4ba8c4a39b677fe9a8457b4a0b8282a5ca28db4084", "spdx": "MIT",
+                           "sha256": "942ee24ce5e129732eba23fefbf48133ea417d12cfca3483cf498a1ca0a7c9aa", "spdx": "MIT",
                            "hak_sahibi": "Patrick Leiverkus", "lisans_dosyasi": "open-document-skills-LICENSE"}],
         "BOLUMLER": i["bolumler"], "SINIRLAR": i.get("sinir_kimlikleri", []), "UCLAR": i.get("uclar", []), "KAPSAM": i["kapsam"],
         "BOS_GEREKCE": {k: v for k, v in (("boundaries", "kaynağın testleri bu iş için sınır değeri örneği vermez."),
@@ -192,24 +167,23 @@ Kaynak betiğin açıklaması: {i['kaynak_aciklama']}
         "BEKLENEN_MD": ("# Beklenen sonuçlar\n\nGirdiler kaynağın kendi testlerindeki örneklerdir (" + ", ".join(f"`{x}`" for x in testler)
                         + f"; {i['ornek_yeri']}). Beklenen değerler commit {C} üzerindeki değiştirilmemiş `skills/odt/scripts/{betik}.py` "
                         "betiğinin ayrı süreçteki koşusundan, beceri koşusundan önce alınmıştır (references/upstream-oracle.py)"
-                        + ("; üretilen belgeden yalnız saat çıkarılmıştır (oluşturma ve değiştirme zamanı, arşiv tarihleri)" if tur == "odt" else "")
-                        + ". Kıyas betiği iki ayrı koşuda aynı çıktıyı verdi. `gecersiz-…` girdileri girdi şemasına dayanır.\n"),
+                        + (". Kaynak belgeye o anki saati yazdığı için bu değer yalnız o koşuya aittir; başka bir koşu farklı baytlar verir"
+                           if tur == "odt" else ". Kıyas betiği iki ayrı koşuda aynı çıktıyı verdi")
+                        + ". `gecersiz-…` girdileri girdi şemasına dayanır.\n"),
         "KAYNAK": ("Çalışan kod pakette değildir: `open-document-skills-odt 1.15.0` bağımlılığı, aynı commit'teki `odf_lib` ve "
-                   "`skills/odt/scripts` dosyalarıdır; yalnız saati yazan beş satır çıkarılmıştır (create_minimal_odt.py 194-195, "
-                   "odf_lib/odf_common.py 315-317). references/upstream/ altındaki betik, commit'teki değişmemiş haliyle kanıttır."),
+                   "`skills/odt/scripts` dosyalarının değiştirilmemiş halidir. references/upstream/ altındaki betik aynı dosyanın kanıt kopyasıdır."),
         "OGRETI": i["ogreti"],
         "UPSTREAM": {
             "yerel_kok": f"kaynaklar/open-document-skills-{C}", "repository": "https://github.com/leiverkus/open-document-skills",
             "commit": C, "entry_path": f"skills/odt/scripts/{betik}.py", "symbol": "main",
-            "calisma_yolu": ("kaynak, saati yazan beş satırı çıkarılmış olarak, `open-document-skills-odt 1.15.0` dağıtımından "
+            "calisma_yolu": ("kaynak, değiştirilmeden, `open-document-skills-odt 1.15.0` dağıtımından "
                              "çalışma zamanı bağımlılığı olarak kurulur; pakete kopyalanmaz."),
             "kiyas_ortami": "Python 3.12 standart kitaplığıyla; argüman olarak commit çıkarımının kökü verilir",
             "kopya_yollari": [],
             "esleme": (f"perform, girdiyi geçici dosyalara yazar ve `{betik}.main()` işlevini `{i['cagri']}` argümanlarıyla çağırır; "
                        + {"odt": "üretilen ODT dosyasını Base64 olarak verir. ", "json": "standart çıktıdaki JSON'u ayrıştırıp verir. ",
                           "metin": "standart çıktıyı metin olarak verir. "}[tur]
-                       + "Kaynağa göre değişiklikler: bağımlılıktaki kaynaktan belgeye saat yazan beş satır çıkarıldı; bağlama çıktı "
-                         "arşivini sabit tarihle yeniden yazar. Betiğin `SystemExit` ile reddi `INVALID_INPUT` olur."),
+                       + "Kaynak kod değiştirilmedi. Betiğin `SystemExit` ile reddi `INVALID_INPUT` olur."),
             "files": [{"upstream_path": y, "role": "code"} for y in kod[:1]]
                      + [{"upstream_path": y, "role": "test"} for y in testler]
                      + [{"upstream_path": y, "role": "data"} for y in veriler]
@@ -218,14 +192,14 @@ Kaynak betiğin açıklaması: {i['kaynak_aciklama']}
             "bildirim": ("Skillpack contributors · MIT\n"
                          "Bu pakette üçüncü taraf malzeme vardır: Open Document Skills (https://github.com/leiverkus/open-document-skills "
                          f"commit {C}, MIT).\nCopyright (c) 2026 Patrick Leiverkus\n"
-                         "Kaynak pakete kopyalanmadı; çalışma zamanı bağımlılığı open-document-skills-odt 1.15.0 olarak kurulur. Bu dağıtımda "
-                         "saati yazan beş satır çıkarılmıştır (değişiklik kaydı SOURCE.md). Lisans metni "
+                         "Kaynak pakete kopyalanmadı ve değiştirilmedi; çalışma zamanı bağımlılığı open-document-skills-odt 1.15.0 olarak "
+                         "kurulur. Lisans metni "
                          "licenses/open-document-skills-LICENSE içindedir.\n"
                          "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n"),
         },
         "ORACLE_BETIK": oracle,
     }
-    govde_ = f'"""{ad}: fabrika tanımı (Open Document Skills, saat çıkarılmış uyarlama). Beklenen değerler gerçek betiğin koşusundan alındı."""\n'
+    govde_ = f'"""{ad}: fabrika tanımı (Open Document Skills, kaynak değişmeden). Beklenen değerler gerçek betiğin koşusundan alındı."""\n'
     govde_ += "".join(f"{k} = {v!r}\n" for k, v in t.items())
     Path(f"{ad}.py").write_text(govde_, encoding="utf-8")
     (hedef / "sozlesme.md").write_text(
@@ -233,8 +207,8 @@ Kaynak betiğin açıklaması: {i['kaynak_aciklama']}
         f"`skills/odt/scripts/{betik}.py`, `main()`; komut satırı karşılığı `{cagri}`. Kaynak dosyalar değiştirilmez.\n\n"
         f"Girdi şeması: `{json.dumps(i['girdi'], ensure_ascii=False, sort_keys=True)}`\n\n"
         f"Sonuç şeması: `{json.dumps(sonuc_sema, ensure_ascii=False, sort_keys=True)}`\n\n"
-        "Uyarlama (kullanıcı kararı): saat çıktıya yazılmaz; oluşturma ve değiştirme zamanı satırları çıkarılır, arşiv tarihleri "
-        f"sabitlenir.\n\nÖrnekler: yalnız kaynağın kendi testlerinden ({', '.join(testler)}; {i['ornek_yeri']}).\n", encoding="utf-8")
+        "Kaynak ve saat olduğu gibi kalır (kullanıcı kararı): belge üretildiği anın saatini taşır.\n\n"
+        f"Örnekler: yalnız kaynağın kendi testlerinden ({', '.join(testler)}; {i['ornek_yeri']}).\n", encoding="utf-8")
     return ad, len(vekt)
 
 
@@ -246,15 +220,15 @@ def _p2(tur, veri):
 
 
 def belge_spec(spec):
-    """Kaynağın create_minimal_odt betiğiyle (saat çıkarılmış) spec sözlüğünden belge üretir; Base64 döner."""
+    """Kaynağın create_minimal_odt betiğiyle spec sözlüğünden belge üretir; Base64 döner."""
     return _p2("spec", json.dumps(spec, ensure_ascii=False))
 
 
 def belge_md(markdown):
-    """Kaynağın create_from_markdown betiğiyle (saat çıkarılmış) Markdown metninden belge üretir; Base64 döner."""
+    """Kaynağın create_from_markdown betiğiyle Markdown metninden belge üretir; Base64 döner."""
     return _p2("md", markdown)
 
 
 def zincir(betik, odt_b64, argumanlar):
-    """Bir ODT betiğini (saat çıkarılmış) belgeye uygular: argumanlar içinde girdi '{dizin}/girdi.odt', çıktı '{dizin}/cikti.odt'."""
+    """Bir ODT betiğini belgeye uygular: argumanlar içinde girdi '{dizin}/girdi.odt', çıktı '{dizin}/cikti.odt'."""
     return _p2("zincir", json.dumps({"betik": betik, "dosyalar": {"girdi.odt": odt_b64}, "argumanlar": argumanlar}))

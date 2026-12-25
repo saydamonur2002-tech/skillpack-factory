@@ -8,6 +8,6 @@ Girdi şeması: `{"additionalProperties": false, "oneOf": [{"required": ["anchor
 
 Sonuç şeması: `{"additionalProperties": false, "properties": {"odt_base64": {"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$", "type": "string"}}, "required": ["odt_base64"], "type": "object"}`
 
-Uyarlama (kullanıcı kararı): saat çıktıya yazılmaz; oluşturma ve değiştirme zamanı satırları çıkarılır, arşiv tarihleri sabitlenir.
+Kaynak ve saat olduğu gibi kalır (kullanıcı kararı): belge üretildiği anın saatini taşır.
 
-Örnekler: yalnız kaynağın kendi testlerinden (tests/test_block_editing.py; `DeleteBlockTests`: `test_delete_by_anchor`, `test_delete_table_by_type`, `test_delete_by_paragraph_index`; girdi belgesi testin `base_odt` tarifinden, saat çıkarılmış create_minimal_odt ile üretildi).
+Örnekler: yalnız kaynağın kendi testlerinden (tests/test_block_editing.py; `DeleteBlockTests`: `test_delete_by_anchor`, `test_delete_table_by_type`, `test_delete_by_paragraph_index`; girdi belgesi testin `base_odt` tarifinden, kaynağın create_minimal_odt ile üretildi).

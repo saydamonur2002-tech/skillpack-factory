@@ -191,6 +191,8 @@ def build_meta(title: str | None) -> ET.Element:
     if title:
         title_el = ET.SubElement(meta, q("dc", "title"))
         title_el.text = title
+    created = ET.SubElement(meta, q("meta", "creation-date"))
+    created.text = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     return root
 
 

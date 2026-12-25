@@ -8,6 +8,6 @@ Girdi şeması: `{"additionalProperties": false, "properties": {"odt_base64": {"
 
 Sonuç şeması: `{"items": {"type": "object"}, "type": "array"}`
 
-Uyarlama (kullanıcı kararı): saat çıktıya yazılmaz; oluşturma ve değiştirme zamanı satırları çıkarılır, arşiv tarihleri sabitlenir.
+Kaynak ve saat olduğu gibi kalır (kullanıcı kararı): belge üretildiği anın saatini taşır.
 
-Örnekler: yalnız kaynağın kendi testlerinden (tests/test_footnotes.py; `test_list_notes_json_output`: tek paragraflı ("Hello ODT world") belgeye `add_footnote --anchor "Hello ODT" --body "Hello note"` uygulanır, sonra `list_notes --json`; girdi belgesi aynı tarif ve aynı adımla, saat çıkarılmış create_minimal_odt ve add_footnote ile üretildi).
+Örnekler: yalnız kaynağın kendi testlerinden (tests/test_footnotes.py; `test_list_notes_json_output`: tek paragraflı ("Hello ODT world") belgeye `add_footnote --anchor "Hello ODT" --body "Hello note"` uygulanır, sonra `list_notes --json`; girdi belgesi aynı tarif ve aynı adımla, kaynağın create_minimal_odt ve add_footnote ile üretildi).

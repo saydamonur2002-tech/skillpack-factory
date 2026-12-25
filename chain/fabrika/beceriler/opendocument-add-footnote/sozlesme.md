@@ -8,6 +8,6 @@ Girdi şeması: `{"additionalProperties": false, "properties": {"body": {"minLen
 
 Sonuç şeması: `{"additionalProperties": false, "properties": {"odt_base64": {"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$", "type": "string"}}, "required": ["odt_base64"], "type": "object"}`
 
-Uyarlama (kullanıcı kararı): saat çıktıya yazılmaz; oluşturma ve değiştirme zamanı satırları çıkarılır, arşiv tarihleri sabitlenir.
+Kaynak ve saat olduğu gibi kalır (kullanıcı kararı): belge üretildiği anın saatini taşır.
 
 Örnekler: yalnız kaynağın kendi testlerinden (tests/test_corpus.py; `test_odt_edits`: beş korpus belgesine `--paragraph 1 --body "corpus note"`).

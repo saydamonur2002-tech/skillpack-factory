@@ -8,6 +8,6 @@ Girdi şeması: `{"additionalProperties": false, "properties": {"anchor": {"minL
 
 Sonuç şeması: `{"additionalProperties": false, "properties": {"odt_base64": {"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$", "type": "string"}}, "required": ["odt_base64"], "type": "object"}`
 
-Uyarlama (kullanıcı kararı): saat çıktıya yazılmaz; oluşturma ve değiştirme zamanı satırları çıkarılır, arşiv tarihleri sabitlenir.
+Kaynak ve saat olduğu gibi kalır (kullanıcı kararı): belge üretildiği anın saatini taşır.
 
-Örnekler: yalnız kaynağın kendi testlerinden (tests/test_cross_refs.py; `test_add_sequence_creates_decls_if_missing`, `test_add_sequence_reuses_existing_decls` (iki adım), `test_add_sequence_ref` (ilk adım) içindeki `--sequence` çağrıları; girdi belgeleri testteki tariften, saat çıkarılmış create_minimal_odt ile üretildi).
+Örnekler: yalnız kaynağın kendi testlerinden (tests/test_cross_refs.py; `test_add_sequence_creates_decls_if_missing`, `test_add_sequence_reuses_existing_decls` (iki adım), `test_add_sequence_ref` (ilk adım) içindeki `--sequence` çağrıları; girdi belgeleri testteki tariften, kaynağın create_minimal_odt ile üretildi).

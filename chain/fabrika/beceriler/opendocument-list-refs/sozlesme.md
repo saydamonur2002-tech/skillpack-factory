@@ -8,6 +8,6 @@ Girdi şeması: `{"additionalProperties": false, "properties": {"odt_base64": {"
 
 Sonuç şeması: `{"additionalProperties": false, "properties": {"bookmarks": {"items": {"type": "object"}, "type": "array"}, "reference_marks": {"items": {"type": "object"}, "type": "array"}, "references": {"items": {"type": "object"}, "type": "array"}, "sequences": {"items": {"type": "object"}, "type": "array"}}, "required": ["bookmarks", "reference_marks", "sequences", "references"], "type": "object"}`
 
-Uyarlama (kullanıcı kararı): saat çıktıya yazılmaz; oluşturma ve değiştirme zamanı satırları çıkarılır, arşiv tarihleri sabitlenir.
+Kaynak ve saat olduğu gibi kalır (kullanıcı kararı): belge üretildiği anın saatini taşır.
 
-Örnekler: yalnız kaynağın kendi testlerinden (tests/test_cross_refs.py; `test_list_refs_json_output`; girdi belgeleri testteki tariften, saat çıkarılmış create_minimal_odt ile üretildi, yer imi ve başvuru testteki add_bookmark ve add_reference adımlarıyla eklendi).
+Örnekler: yalnız kaynağın kendi testlerinden (tests/test_cross_refs.py; `test_list_refs_json_output`; girdi belgeleri testteki tariften, kaynağın create_minimal_odt ile üretildi, yer imi ve başvuru testteki add_bookmark ve add_reference adımlarıyla eklendi).
