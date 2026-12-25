@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 
 BURASI = Path(__file__).resolve().parent
-sys.path[:0] = [str(BURASI / "kaynak/pypi/rfc8785-0.1.4-py3-none-any.whl")]
+sys.path[:0] = [str(BURASI / "bagimlilik/rfc8785-0.1.4-py3-none-any.whl")]
 import rfc8785  # noqa: E402
 
 URETICI = "1.0.0"
@@ -29,6 +29,19 @@ def jcs(veri):
 
 def tanim_adlari(veri):
     return {d.name for d in ast.parse(veri).body if isinstance(d, ast.FunctionDef)}
+
+
+def ust_adlar(veri):
+    """Dosyanın üst düzeyinde bağlanan bütün adlar (işlev, sınıf, sabit, içe aktarma)."""
+    adlar = set()
+    for d in ast.parse(veri).body:
+        if isinstance(d, (ast.FunctionDef, ast.ClassDef)):
+            adlar.add(d.name)
+        elif isinstance(d, ast.Assign):
+            adlar |= {h.id for h in d.targets if isinstance(h, ast.Name)}
+        elif isinstance(d, (ast.Import, ast.ImportFrom)):
+            adlar |= {n.asname or n.name.split(".")[0] for n in d.names}
+    return adlar
 
 
 def uret(ad, cikti):
@@ -52,11 +65,13 @@ def uret(ad, cikti):
         dosyalar[d["package_path"]] = veri
     for b in kunye["runtime"]["dependencies"]:  # paketten yüklenen bağımlılık arşivleri
         if b["path"]:
-            veri = (BURASI / "kaynak/pypi" / b["distribution"]).read_bytes()
-            assert ozet(veri) == b["sha256"] == sabit["pypi"][b["distribution"]], b["name"]
+            veri = (BURASI / "bagimlilik" / b["distribution"]).read_bytes()
+            assert ozet(veri) == b["sha256"]
             dosyalar[b["path"]] = veri
+        if b["scope"] == "runtime":  # ortak bağımlılık klasöründeki arşivle aynı özet
+            assert ozet((BURASI / "bagimlilik" / b["distribution"]).read_bytes()) == b["sha256"] == sabit["pypi"][b["distribution"]]
     for hedef, (arsiv, uye) in tanim["wheel_texts"].items():  # lisans metinleri arşivin kendi içinden, ham
-        dosyalar[hedef] = zipfile.ZipFile(BURASI / "kaynak/pypi" / arsiv).read(uye)
+        dosyalar[hedef] = zipfile.ZipFile(BURASI / "bagimlilik" / arsiv).read(uye)
 
     # Statik bağlama denetimi: kaynak sembolü giriş dosyasında tanımlı; main.py'nin adını verdiği her tanım kaynakta var.
     onek = "references/upstream/"
@@ -64,11 +79,16 @@ def uret(ad, cikti):
     ana = ast.parse(dosyalar[kunye["implementation"]["path"]])
     assert kunye["implementation"]["symbol"] in tanim_adlari(dosyalar[kunye["implementation"]["path"]])
     baglanan = []
-    for dugum in ast.walk(ana):
-        if isinstance(dugum, ast.Call) and getattr(dugum.func, "id", "") == "_tanimla":
-            dosya, adlar = ast.literal_eval(dugum.args[0]), set(ast.literal_eval(dugum.args[1]))
+    ciftler = [(ast.literal_eval(c.args[0]), ast.literal_eval(c.args[1])) for c in ast.walk(ana)
+               if isinstance(c, ast.Call) and getattr(c.func, "id", "") == "_tanimla" and isinstance(c.args[0], ast.Constant)]
+    for d in ana.body:  # üretilen paketlerde bağlama listesi TANIMLAR sabitidir
+        if isinstance(d, ast.Assign) and getattr(d.targets[0], "id", "") == "TANIMLAR":
+            ciftler += list(ast.literal_eval(d.value))
+    for dosya, adlar in ciftler:
+        if True:
+            adlar = set(adlar)
             yol = onek + str(Path(kaynak["entry_path"]).parent / dosya)
-            assert adlar <= tanim_adlari(dosyalar[yol]), (dosya, adlar)
+            assert adlar <= ust_adlar(dosyalar[yol]), (dosya, adlar)
             baglanan += [f"{dosya}:{a}" for a in sorted(adlar)]
     assert f"{Path(kaynak['entry_path']).name}:{kaynak['symbol']}" in baglanan
 

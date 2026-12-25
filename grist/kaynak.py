@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as gecici:
         ad, surum = dosya.split("-")[:2]
         subprocess.run([sys.executable, "-m", "pip", "download", "-q", "--no-deps", "--only-binary=:all:",
                         "-d", gecici, f"{ad}=={surum}"], check=True)
-        denetle(dosya, (Path(gecici) / dosya).read_bytes(), beklenen, BURASI / "kaynak/pypi" / dosya)
+        denetle(dosya, (Path(gecici) / dosya).read_bytes(), beklenen, BURASI / "bagimlilik" / dosya)
 
 if yaz:
     (BURASI / "kaynak.json").write_text(json.dumps(kayit, indent=2) + "\n")

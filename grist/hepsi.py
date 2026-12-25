@@ -20,10 +20,10 @@ import sys
 from pathlib import Path
 
 BURASI = Path(__file__).resolve().parent
-sys.path[:0] = [str(BURASI / "kaynak/pypi/rfc8785-0.1.4-py3-none-any.whl")]
+sys.path[:0] = [str(BURASI / "bagimlilik/rfc8785-0.1.4-py3-none-any.whl")]
 import rfc8785  # noqa: E402
 
-SURUM = "1.0.0"
+SURUM = "1.0.0"  # üretilen paketlerin sürümü
 ELLE = {"SUM"}  # elle yazılan paket (grist-sum); bu betik dokunmaz
 ONEK = "sandbox/grist/functions/"
 DOSYALAR = ["date", "info", "logical", "lookup", "math", "prevnext", "schedule", "stats", "text"]
@@ -317,6 +317,7 @@ def paket(a):
     kod_yollari = [f"references/upstream/{ONEK}{f}.py" for f in kaynak_dosyalar]
     kunye = json.loads((BURASI / "paketler/grist-sum/manifest.json").read_text())
     kunye.update(name=ad, version=SURUM, input_partitions=sorted(bolumler), boundaries=[], known_edge_cases=[])
+    kunye["limits"]["output_bytes"] = 65536
     kunye["source"].update(entry_path=giris, symbol=a["symbol"], files=[
         {"upstream_path": "LICENSE.txt", "package_path": "licenses/grist-core-LICENSE.txt", "role": "license", "sha256": ozetler["LICENSE.txt"]},
         {"upstream_path": "NOTICE.txt", "package_path": "licenses/grist-core-NOTICE.txt", "role": "notice", "sha256": ozetler["NOTICE.txt"]},
@@ -329,7 +330,7 @@ def paket(a):
         return ", ".join(TUR_TR[x] for x in t)
 
     def satir(v):
-        return json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+        return rfc8785.dumps(v).decode()
 
     ozet_cumle = " ".join((a["doc"] or "").split("\n\n")[0].split())
     tanim_tablosu = "\n".join(f"| `{ONEK}{f}.py` | `references/upstream/{ONEK}{f}.py` | {', '.join(f'`{n}`' for n in adlar)} |"
@@ -371,6 +372,7 @@ Sonuç `result` alanındadır; türü: {yaz_tur(sonuc_sema)}.
 ## Sınırlar
 
 - Girdi en çok 65.536 bayttır. Tabloda olmayan alan ve tür kabul edilmez.
+- Yanıt en çok 65.536 bayttır; daha uzun yanıt üreten çağrı Skill Runner tarafından `RESOURCE_LIMIT` ile kesilir.
 - Kabul edilen türler, kaynak dosyadaki örneklerde görülen türlerle sınırlıdır; işlevin başka türlerle davranışı bu paketin kapsamında değildir.
 - Girdideki sayılar sonlu olmalı, tamsayıların mutlak değeri 2^53−1'i aşmamalıdır. Sonuç bu aralığın dışındaysa ya da işlev girdiyi
   reddedip hata yükseltirse yanıt `INVALID_INPUT` olur.
@@ -380,8 +382,9 @@ Sonuç `result` alanındadır; türü: {yaz_tur(sonuc_sema)}.
 
 ## Önkoşullar
 
-Linux ve Python 3.12. Doğrudan çağrıda kurulum gerekmez: fastjsonschema ve rfc8785 `vendor/` altındaki arşivlerden yüklenir.
-Skill Runner ile çağrıda bu iki kitaplık işçi ortamında kurulu olmalıdır; `vendor/` altındaki iki arşiv ağsız kurulur.
+Linux ve Python 3.12. Çalışma ortamında fastjsonschema 2.22.3 ve rfc8785 0.1.4 kurulu olmalıdır. Bu iki kitaplık paketin
+içinde değildir; künyede sürüm ve SHA-256 ile bildirilir ve ortam, bunlar için ayrılmış çevrimdışı depodan ağsız kurulur.
+Kurulu değilse paket çalışmaz. Ağ kullanılmaz.
 
 ## Girdi sınıfları, sınırlar ve uç durumlar
 
@@ -506,13 +509,15 @@ KOD
 
 ## Üçüncü taraf bileşenler
 
+Pakette Grist dosyaları dışında üçüncü taraf kod yoktur. Çalışma zamanı bağımlılıkları pakete katılmaz; ortamdan gelir:
+
 | Bileşen | Sürüm | Dağıtım ve SHA-256 | Kaynak commit'i |
 | --- | --- | --- | --- |
-| fastjsonschema | 2.22.3 | `vendor/fastjsonschema-2.22.3-py3-none-any.whl` `f670b443830b75aca3f00b75949efa20f4b2a80302ec7a21505c28dd54cffd43` | https://github.com/horejsek/python-fastjsonschema `9d3f5ee74d0749ef4abf695f370437aca5f9d56c` (etiket `v2.22.3`) |
-| rfc8785 | 0.1.4 | `vendor/rfc8785-0.1.4-py3-none-any.whl` `520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48` | https://github.com/trailofbits/rfc8785.py `4d9b161f6054301d98d0566e813d020fb019ee10` (etiket `v0.1.4`) |
+| fastjsonschema | 2.22.3 | `fastjsonschema-2.22.3-py3-none-any.whl` `f670b443830b75aca3f00b75949efa20f4b2a80302ec7a21505c28dd54cffd43` | https://github.com/horejsek/python-fastjsonschema `9d3f5ee74d0749ef4abf695f370437aca5f9d56c` (etiket `v2.22.3`) |
+| rfc8785 | 0.1.4 | `rfc8785-0.1.4-py3-none-any.whl` `520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48` | https://github.com/trailofbits/rfc8785.py `4d9b161f6054301d98d0566e813d020fb019ee10` (etiket `v0.1.4`) |
 
-Dağıtımlar PyPI'dan alınmış, değiştirilmemiştir. İçlerindeki Python dosyaları yukarıdaki commit'lerdeki dosyalarla bayt
-bayt aynıdır (`fastjsonschema/`, `src/rfc8785/`). fastjsonschema girdi şemasını, rfc8785 yanıtın yazımını yapar.
+Dağıtımlar PyPI'da yayımlanan arşivlerdir. İçlerindeki Python dosyaları yukarıdaki commit'lerdeki dosyalarla bayt bayt
+aynıdır (`fastjsonschema/`, `src/rfc8785/`). fastjsonschema girdi şemasını, rfc8785 yanıtın yazımını yapar.
 fastjsonschema şemayı Draft 2019-09 üreticisiyle derler; girdi şeması yalnız Draft 2020-12 ile aynı anlamı taşıyan
 anahtarları kullanır (`type`, `required`, `properties`, `additionalProperties`, `items`).
 """.encode()
@@ -548,8 +553,7 @@ Kural sürümü: {SURUM}
     dosyalar["schema/input.schema.json"] = json.dumps(girdi_sema, indent=2, ensure_ascii=False).encode() + b"\n"
     dosyalar["schema/output.schema.json"] = json.dumps(cikti_sema, indent=2, ensure_ascii=False).encode() + b"\n"
     dosyalar["manifest.json"] = json.dumps(kunye, indent=2, ensure_ascii=False).encode() + b"\n"
-    dosyalar["paket.json"] = json.dumps({"wheel_texts": json.loads((BURASI / "paketler/grist-sum/paket.json").read_text())["wheel_texts"]},
-                                        indent=2).encode() + b"\n"
+    dosyalar["paket.json"] = b'{"wheel_texts": {}}\n'
     return ad, dosyalar, len(vektorler)
 
 

@@ -8,11 +8,10 @@ import sys
 from pathlib import Path
 
 import pytest
+import rfc8785
 
 sys.dont_write_bytecode = True
 KOK = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(KOK / "vendor/rfc8785-0.1.4-py3-none-any.whl")]
-import rfc8785  # noqa: E402
 
 VEKTORLER = json.loads((KOK / "tests/vectors.json").read_bytes())
 KUNYE = json.loads((KOK / "manifest.json").read_bytes())

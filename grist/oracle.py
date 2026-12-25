@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 BURASI = Path(__file__).resolve().parent
-sys.path[:0] = [str(BURASI / "kaynak/pypi/rfc8785-0.1.4-py3-none-any.whl")]
+sys.path[:0] = [str(BURASI / "bagimlilik/rfc8785-0.1.4-py3-none-any.whl")]
 import rfc8785  # noqa: E402
 
 COCUK = """

@@ -5,11 +5,10 @@ import json.scanner
 import sys
 from pathlib import Path
 
+import fastjsonschema
+import rfc8785
+
 KOK = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(KOK / "vendor/fastjsonschema-2.22.3-py3-none-any.whl"),
-                str(KOK / "vendor/rfc8785-0.1.4-py3-none-any.whl")]
-import fastjsonschema  # noqa: E402
-import rfc8785  # noqa: E402
 
 UPSTREAM = "references/upstream/sandbox/grist/functions/"
 SEMBOL = "POWER"

@@ -38,9 +38,9 @@ Kodun yapmadığı ve kabul etmediği şeyler:
 
 ## Önkoşullar
 
-Linux ve Python 3.12. Doğrudan çağrıda kurulum gerekmez: fastjsonschema ve rfc8785 `vendor/` altındaki arşivlerden yüklenir.
-Skill Runner ile çağrıda Runner bu iki kitaplığın işçi ortamında kurulu olmasını ister; `vendor/` altındaki iki arşiv
-ağsız kurulur. Kurulu değilse Runner `RUNNER_UNAVAILABLE` verir ve paket çalıştırılmaz.
+Linux ve Python 3.12. Çalışma ortamında fastjsonschema 2.22.3 ve rfc8785 0.1.4 kurulu olmalıdır. Bu iki kitaplık paketin
+içinde değildir; künyede sürüm ve SHA-256 ile bildirilir ve ortam, bunlar için ayrılmış çevrimdışı depodan ağsız kurulur.
+Kurulu değilse paket çalışmaz. Ağ kullanılmaz.
 
 ## Girdi sınıfları, sınırlar ve uç durumlar
 

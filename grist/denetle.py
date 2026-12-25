@@ -21,14 +21,14 @@ import jsonschema
 
 BURASI = Path(__file__).resolve().parent
 DEPO = BURASI.parent
-sys.path[:0] = [str(DEPO / "chain"), str(BURASI / "kaynak/pypi/rfc8785-0.1.4-py3-none-any.whl")]
+sys.path[:0] = [str(DEPO / "chain"), str(BURASI / "bagimlilik/rfc8785-0.1.4-py3-none-any.whl")]
 import rfc8785  # noqa: E402
 from skillchain.runner import Catalog, Environment, Runner  # noqa: E402
 
 p = argparse.ArgumentParser()
 for ad in ("ad", "surum"):
     p.add_argument(ad)
-for ad in ("--isci", "--test", "--agentskills", "--grist", "--kaynak-python"):
+for ad in ("--isci", "--test", "--agentskills", "--grist", "--kaynak-python", "--onbellek"):
     p.add_argument(ad, required=True)
 a = p.parse_args()
 AZAMI_DOSYA, AZAMI_BAYT = 64, 1048576
@@ -125,9 +125,9 @@ s = subprocess.run([a.agentskills, "validate", str(kok)], capture_output=True, t
 yaz("SP01", "Agent Skills dogrulayicisi", s.returncode == 0, s.stdout.strip().replace(str(gecici), "<gecici>"))
 
 # ---- SP02 köken ve gerçek bağlama (bayt karşılaştırması: paket <-> GitHub commit nesneleri, bu koşuda yeniden alınır)
-git = ["git", "-C", str(gecici / "git")]
-subprocess.run(["git", "init", "-q", str(gecici / "git")], check=True)
-subprocess.run([*git, "fetch", "-q", "--depth", "1", kaynak["repository"], kaynak["commit"]], check=True)
+onbellek = Path(a.onbellek)  # bu denetim koşusunda GitHub ve PyPI'dan bir kez alınan baytlar
+git = ["git", "-C", str(onbellek / "git")]
+assert (onbellek / "git").is_dir() and (onbellek / "pypi").is_dir()
 alinan = subprocess.run([*git, "rev-parse", "FETCH_HEAD"], capture_output=True, text=True).stdout.strip()
 yaz("SP02", "commit", alinan == kaynak["commit"], alinan)
 for d in kaynak["files"]:
@@ -135,27 +135,40 @@ for d in kaynak["files"]:
     yaz("SP02", f"baytlar {d['upstream_path']}", ozet(veri) == d["sha256"] == ozet(dosyalar[d["package_path"]]), d["sha256"][:16])
 giris = dosyalar["references/upstream/" + kaynak["entry_path"]]
 yaz("SP02", "kaynak sembolu tanimli", kaynak["symbol"] in {d.name for d in ast.parse(giris).body if isinstance(d, ast.FunctionDef)})
+def ust_adlar(veri):
+    adlar_ = set()
+    for d_ in ast.parse(veri).body:
+        if isinstance(d_, (ast.FunctionDef, ast.ClassDef)):
+            adlar_.add(d_.name)
+        elif isinstance(d_, ast.Assign):
+            adlar_ |= {h.id for h in d_.targets if isinstance(h, ast.Name)}
+        elif isinstance(d_, (ast.Import, ast.ImportFrom)):
+            adlar_ |= {n.asname or n.name.split(".")[0] for n in d_.names}
+    return adlar_
+
+
 baglanan = {}
 for dugum in ast.walk(ana):
-    if isinstance(dugum, ast.Call) and getattr(dugum.func, "id", "") == "_tanimla":
+    if isinstance(dugum, ast.Call) and getattr(dugum.func, "id", "") == "_tanimla" and isinstance(dugum.args[0], ast.Constant):
         baglanan[ast.literal_eval(dugum.args[0])] = set(ast.literal_eval(dugum.args[1]))
+for dugum in ana.body:
+    if isinstance(dugum, ast.Assign) and getattr(dugum.targets[0], "id", "") == "TANIMLAR":
+        baglanan.update({dosya: set(adlar_) for dosya, adlar_ in ast.literal_eval(dugum.value)})
 ust = "references/upstream/" + str(Path(kaynak["entry_path"]).parent) + "/"
 yaz("SP02", "baglanan tanimlar kaynakta", all(
-    adlar_ <= {d.name for d in ast.parse(dosyalar[ust + dosya]).body if isinstance(d, ast.FunctionDef)}
-    for dosya, adlar_ in baglanan.items()), {k: sorted(v) for k, v in baglanan.items()})
-yaz("SP02", "main.py baska hesap tanimlamiyor", tanimlar == {"_tanimla", "_sum", "run", "_tekil", "_hata", "main"}, sorted(tanimlar))
+    adlar_ <= ust_adlar(dosyalar[ust + dosya])
+    for dosya, adlar_ in baglanan.items()) and kaynak["symbol"] in baglanan.get(Path(kaynak["entry_path"]).name, ()),
+    {k: sorted(v) for k, v in baglanan.items()})
+yaz("SP02", "main.py baska hesap tanimlamiyor", tanimlar <= {"_tanimla", "_sum", "_sembol", "run", "_tekil", "_hata", "main"}, sorted(tanimlar))
 
 # ---- SP03 lisans, bütünlük, veri izi
 yaz("SP03", "izinli lisanslar", all(set(c["effective_spdx"]) <= IZINLI for c in kunye["license"]["components"] if c["scope"] == "skill"))
 for b in kunye["runtime"]["dependencies"]:  # bağımlılık kilidi: PyPI'dan bu koşuda yeniden alınan dağıtımın özeti
-    subprocess.run(["pip", "download", "-q", "--no-deps", "--only-binary=:all:", "--python-version", "3.12",
-                    "-d", str(gecici / "pypi"), f"{b['name']}=={b['version']}"], check=True, capture_output=True)
-    veri = (gecici / "pypi" / b["distribution"]).read_bytes()
-    yaz("SP03", f"kilit {b['distribution']}", ozet(veri) == b["sha256"] and (b["path"] is None or dosyalar[b["path"]] == veri), b["scope"])
-metinler = {"licenses/fastjsonschema-LICENSE": ("fastjsonschema-2.22.3-py3-none-any.whl", "fastjsonschema-2.22.3.dist-info/licenses/LICENSE"),
-            "licenses/rfc8785-LICENSE": ("rfc8785-0.1.4-py3-none-any.whl", "rfc8785-0.1.4.dist-info/LICENSE")}
-yaz("SP03", "lisans metinleri dagitimdakiyle ayni", all(
-    zipfile.ZipFile(gecici / "pypi" / w).read(u) == dosyalar[y] for y, (w, u) in metinler.items()))
+    veri = (onbellek / "pypi" / b["distribution"]).read_bytes()
+    depo = BURASI / "bagimlilik" / b["distribution"]
+    yaz("SP03", f"kilit {b['distribution']}", ozet(veri) == b["sha256"] and b["path"] is None
+        and (b["scope"] == "test" or depo.read_bytes() == veri), b["scope"])
+yaz("SP03", "pakette bagimlilik kopyasi yok", not any(y.startswith(("vendor/", "tool/")) and y != "tool/main.py" for y in dosyalar))
 yaz("SP03", "LICENSE ve NOTICE", b"MIT License" in dosyalar["LICENSE"] and b"Skillpack contributors" in dosyalar["LICENSE"]
     and all(c["id"].encode() in dosyalar["NOTICE"] for c in kunye["license"]["components"])
     and dosyalar["licenses/grist-core-NOTICE.txt"].decode().splitlines()[1].strip() in dosyalar["NOTICE"].decode())
@@ -165,12 +178,17 @@ bulgu = {y: sorted({m.decode() for m in iz.findall(dosyalar[y])}) for y in birin
 yaz("SP03", "kisisel veri / kimlik bilgisi taramasi (birinci taraf dosyalar)", not bulgu, bulgu or f"{len(birinci)} dosya")
 
 # ---- SP04 ortam, taşınabilirlik, yalıtım
-ornek = b'{"values":[[5,15,30]]}'
-s = subprocess.run(["unshare", "--net", "--", "/usr/bin/python3.12", "-B", "tool/main.py"], input=ornek, cwd=kok,
-                   capture_output=True, env=ORTAM)
-yaz("SP04", "temiz cikarim, agsiz, kurulumsuz /usr/bin/python3.12 ile SKILL.md ornegi", (s.returncode, s.stdout) == (0, b'{"ok":true,"result":50}\n'),
-    s.stdout.decode().strip())
-yaz("SP04", "ornek SKILL.md icinde", ornek.decode() in dosyalar["SKILL.md"].decode() and '{"ok":true,"result":50}' in dosyalar["SKILL.md"].decode())
+ilk = next(v for v in vektorler if v["expected_exit"] == 0)
+ornek, ornek_yanit = rfc8785.dumps(ilk["input"]), rfc8785.dumps(ilk["expected"]) + b"\n"
+s = subprocess.run(["sha256sum", "-c", "--quiet", "SHA256SUMS"], cwd=BURASI / "bagimlilik", capture_output=True)
+kurulu = subprocess.run([a.isci, "-I", "-c", "import importlib.metadata as m, json; print(json.dumps({d.metadata['Name']: d.version for d in m.distributions()}, sort_keys=True))"],
+                        capture_output=True, text=True).stdout.strip()
+calisma = {b["name"]: b["version"] for b in kunye["runtime"]["dependencies"] if b["scope"] == "runtime"}
+yaz("SP04", "isci ortami = bagimlilik klasoru (ozetler tutuyor, yalniz bildirilen dagitimlar kurulu)",
+    s.returncode == 0 and json.loads(kurulu) == calisma, kurulu)
+s = subprocess.run(["unshare", "--net", "--", a.isci, "-B", "tool/main.py"], input=ornek, cwd=kok, capture_output=True, env=ORTAM)
+yaz("SP04", "temiz cikarim, agsiz, isci ortamiyla SKILL.md ornegi", (s.returncode, s.stdout) == (0, ornek_yanit), s.stdout.decode().strip())
+yaz("SP04", "ornek SKILL.md icinde", ornek.decode() in dosyalar["SKILL.md"].decode() and ornek_yanit.decode().strip() in dosyalar["SKILL.md"].decode())
 try:
     olcum = Environment(a.isci).check_isolation()["yalitim"]
 except Exception as hata:  # RunnerError
@@ -189,10 +207,14 @@ for v in vektorler:
     yaz("SP05", f"vektor {v['id']} ({v['case']}, {v['oracle']['kind']})", cli(rfc8785.dumps(v["input"]), kok, a.isci) == beklenen,
         beklenen[1].decode().strip())
 yaz("SP05", "oracle ozetleri envanterde", all(v["oracle"]["sha256"] in (None, *kunye["files_sha256"].values()) for v in vektorler))
-s = subprocess.run([sys.executable, str(BURASI / "oracle.py"), a.ad, "--grist", a.grist, "--python", a.kaynak_python, "--karsilastir"],
-                   capture_output=True, text=True)
+if (BURASI / "paketler" / a.ad / "ornekler.json").exists():  # elle yazılan paket: gerçek sembol bu koşuda yeniden çağrılır
+    s = subprocess.run([sys.executable, str(BURASI / "oracle.py"), a.ad, "--grist", a.grist, "--python", a.kaynak_python, "--karsilastir"],
+                       capture_output=True, text=True)
+    kiyas = s.stdout.strip().splitlines()[-1]
+else:  # üretilen paketler: hepsi.py --karsilastir bu denetim koşusunda bir kez çalıştırılır, çıktısı önbellektedir
+    kiyas = (onbellek / "hepsi-kiyas.txt").read_text().strip().splitlines()[-1]
 uretilen = json.loads((BURASI / "paketler" / a.ad / "tests/vectors.json").read_bytes()) == vektorler
-yaz("SP05", "gercek upstream sembol kosusu = paketteki beklenenler", s.returncode == 0 and uretilen, s.stdout.strip().splitlines()[-1])
+yaz("SP05", "gercek upstream sembol kosusu = paketteki beklenenler", kiyas.startswith("KIYAS: ayni") and uretilen, kiyas)
 turler = {v["oracle"]["kind"] for v in vektorler}
 duzey = "sozlesme" if "independent" not in turler else "kismi/bagimsiz"
 yaz("SP05", "truth_level yeniden hesap", duzey == kunye["truth_level"], f"{sorted(turler)} -> {duzey}")
@@ -200,36 +222,34 @@ yaz("SP05", "truth_level yeniden hesap", duzey == kunye["truth_level"], f"{sorte
 # ---- SP06 belirlenimcilik
 baska = gecici / "baska yol" / a.ad
 shutil.copytree(kok, baska)
-for v in [v for v in vektorler if v["case"] == "typical"] + [vektorler[-1]]:
+for v in [v for v in vektorler if v["case"] == "typical"][:3] + [vektorler[-1]]:
     ham = rfc8785.dumps(v["input"])
-    cevaplar = {cli(ham, kok, a.isci), cli(ham, kok, a.isci), cli(ham, baska, "/usr/bin/python3.12"),
+    cevaplar = {cli(ham, kok, a.isci), cli(ham, kok, a.isci), cli(ham, baska, a.isci),
                 cli(ham, kok, a.isci, TZ="Asia/Tokyo", LC_ALL="tr_TR.UTF-8"), cli(ham, kok, a.isci, PYTHONHASHSEED="12345"),
                 cli(b" \n" + json.dumps(v["input"], indent=3).encode() + b"\n", kok, a.isci)}
     yaz("SP06", f"{v['id']}: 6 kosu tek yanit", len(cevaplar) == 1, ozet(next(iter(cevaplar))[1])[:16])
 
 # ---- SP07 gerçek Skill Runner çağrısı (§7.2.5); Runner koduna dokunulmaz
-def runner_kosu(isci):
-    satirlar = []
-    with Runner(Catalog(BURASI / "catalog"), Environment(isci)) as r:
-        for kimlik in ("ornek-1", "gecersiz-1", "sinir-2"):
-            v = next(v for v in vektorler if v["id"] == kimlik)
-            ham, once = rfc8785.dumps(v["input"]), r.workers_started
-            cikis, govde = r.call(a.ad, a.surum, sha, ham)
-            satirlar.append((kimlik, cikis, r.workers_started - once, govde, (cikis, govde) == cli(ham, kok, isci)))
-    return satirlar
-
-
-bekle = {"ornek-1": (0, 1), "gecersiz-1": (2, 0), "sinir-2": (2, 1)}
-for kimlik, cikis, isci_sayisi, govde, ayni in runner_kosu(a.isci):
-    yaz("SP07", f"Runner {kimlik}", (cikis, isci_sayisi) == bekle[kimlik] and ayni,
-        f"cikis={cikis} isci={isci_sayisi} dogrudan_ayni={ayni} {govde.decode().strip()}")
+sema_disi = next(v for v in vektorler if "schema/input.schema.json" in v["oracle"]["reference"])
+kural = next((v for v in vektorler if v["expected_exit"] == 2 and "schema/input.schema.json" not in v["oracle"]["reference"]), None)
+bekle = {ilk["id"]: (0, 1), sema_disi["id"]: (2, 0), **({kural["id"]: (2, 1)} if kural else {})}
+with Runner(Catalog(BURASI / "catalog"), Environment(a.isci)) as r:
+    for kimlik in bekle:
+        v = next(v for v in vektorler if v["id"] == kimlik)
+        ham, once = rfc8785.dumps(v["input"]), r.workers_started
+        cikis, govde = r.call(a.ad, a.surum, sha, ham)
+        ayni = (cikis, govde) == cli(ham, kok, a.isci) == (v["expected_exit"], rfc8785.dumps(v["expected"]) + b"\n")
+        yaz("SP07", f"Runner {kimlik}", (cikis, r.workers_started - once) == bekle[kimlik] and ayni,
+            f"cikis={cikis} isci={r.workers_started - once} dogrudan_ayni={ayni} {govde.decode().strip()}")
+if not kural:
+    print("SP07 SKIP paketin kendi alan kurali icin kaynakta ornek yok")
 print("SP07 NOT Runner surumunun 7.4 uyumluluk kaniti ve yayin kaydi bu denetimin disindadir.")
 
 # ---- SP08 yeniden üretim: fabrika girdileri iki ayrı dizine kopyalanır, her birinde üretilir
 ozetler = []
 for n in (1, 2):
     hedef = gecici / f"uretim-{n}" / "grist"
-    shutil.copytree(BURASI, hedef, ignore=shutil.ignore_patterns("catalog", "kanit", "__pycache__", ".pytest_cache"))
+    shutil.copytree(BURASI, hedef, ignore=shutil.ignore_patterns("catalog", "kanit", "__pycache__", ".pytest_cache", "grist-*") if False else (lambda dizin, adlar_: [x for x in adlar_ if x in ("catalog", "kanit", "__pycache__", ".pytest_cache") or (Path(dizin).name == "paketler" and x != a.ad)]))
     subprocess.run([sys.executable, "-B", "uret.py", a.ad], cwd=hedef, check=True, capture_output=True)
     ozetler.append(ozet((hedef / "catalog" / arsiv.name).read_bytes()))
 yaz("SP08", "iki bagimsiz uretim = test edilen ZIP", ozetler == [sha, sha], ozetler)

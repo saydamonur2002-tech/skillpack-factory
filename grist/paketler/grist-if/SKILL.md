@@ -30,6 +30,7 @@ Sonuç `result` alanındadır; türü: sayı, metin.
 ## Sınırlar
 
 - Girdi en çok 65.536 bayttır. Tabloda olmayan alan ve tür kabul edilmez.
+- Yanıt en çok 65.536 bayttır; daha uzun yanıt üreten çağrı Skill Runner tarafından `RESOURCE_LIMIT` ile kesilir.
 - Kabul edilen türler, kaynak dosyadaki örneklerde görülen türlerle sınırlıdır; işlevin başka türlerle davranışı bu paketin kapsamında değildir.
 - Girdideki sayılar sonlu olmalı, tamsayıların mutlak değeri 2^53−1'i aşmamalıdır. Sonuç bu aralığın dışındaysa ya da işlev girdiyi
   reddedip hata yükseltirse yanıt `INVALID_INPUT` olur.
@@ -39,8 +40,9 @@ Sonuç `result` alanındadır; türü: sayı, metin.
 
 ## Önkoşullar
 
-Linux ve Python 3.12. Doğrudan çağrıda kurulum gerekmez: fastjsonschema ve rfc8785 `vendor/` altındaki arşivlerden yüklenir.
-Skill Runner ile çağrıda bu iki kitaplık işçi ortamında kurulu olmalıdır; `vendor/` altındaki iki arşiv ağsız kurulur.
+Linux ve Python 3.12. Çalışma ortamında fastjsonschema 2.22.3 ve rfc8785 0.1.4 kurulu olmalıdır. Bu iki kitaplık paketin
+içinde değildir; künyede sürüm ve SHA-256 ile bildirilir ve ortam, bunlar için ayrılmış çevrimdışı depodan ağsız kurulur.
+Kurulu değilse paket çalışmaz. Ağ kullanılmaz.
 
 ## Girdi sınıfları, sınırlar ve uç durumlar
 
@@ -86,7 +88,7 @@ Geçersiz çağrı (`tests/vectors.json` içindeki `gecersiz-fazla-alan`, tanım
 
 ```sh
 python3.12 -B tool/main.py <<'GIRDI'; echo "cikis=$?"
-{"logical_expression":12,"value_if_false":"No","value_if_true":"Yes","ek_alan":1}
+{"ek_alan":1,"logical_expression":12,"value_if_false":"No","value_if_true":"Yes"}
 GIRDI
 ```
 
