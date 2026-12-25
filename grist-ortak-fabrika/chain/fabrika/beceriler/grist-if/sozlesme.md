@@ -1,0 +1,4 @@
+# grist-if sözleşmesi
+
+Görev: Grist `IF` işlevini çağırmak (https://github.com/gristlabs/grist-core commit feea36f89ac0a73d72fe7e2e952f8122e7408fc6, `sandbox/grist/functions/logical.py`). Örnek girdiler yalnız kaynak dosyadaki belge örnekleridir.
+Hesap kodu ortak `grist-ortak` 1.0.0 dağıtımından (`grist_ortak` modülü) alınır; pakette kopyası yoktur.

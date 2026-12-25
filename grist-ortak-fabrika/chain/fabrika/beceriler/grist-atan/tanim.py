@@ -1,0 +1,23 @@
+"""grist-atan: fabrika tanımı."""
+AD = 'grist-atan'
+SURUM = '3.0.0'
+ACIKLAMA = 'Grist ATAN hesap işlevini çağırır ve döndürdüğü değeri verir. Kaynak açıklaması: Returns the inverse tangent of a value, in radians. Bir değer için Grist ATAN sonucu gerektiğinde seçilir.'
+GOVDE = '## Görev\n\nGrist hesap işlevi `ATAN` çağrılır ve döndürdüğü değer verilir. Paket yalnız bu işi yapar.\n\nKaynak dosyadaki açıklama: Returns the inverse tangent of a value, in radians.\n\n## İşlev\n\nGirdi alanları işlevin argümanlarıdır; çağrı `islev(**girdi)` biçimindedir. Hesap kodu Grist deposundaki tanımlardır; paket bunları ortak `grist-ortak` 1.0.0 dağıtımından (`grist_ortak` modülü) alır, kendi içinde kopyası yoktur.\n\n## Sınırlar\n\n- Girdi en çok 65.536 bayttır. Şemada olmayan alan ve tür kabul edilmez; kabul edilen türler kaynak örneklerinde görülenlerdir.\n- Sayılar ikili64 olarak okunur; yuvarlama ve duyarlık kaynak işlevinkidir. Değerler birimsizdir. Saat dilimi ve yerel ayar kullanılmaz.\n\n## Önkoşullar\n\nLinux ve Python 3.12; künyenin `runtime.dependencies` alanındaki bağımlılıklar çalışma ortamında kurulu olmalıdır. Hesap kodu bunlardan `grist-ortak` 1.0.0 dağıtımındadır.'
+GIRDI_SEMASI = {'type': 'object', 'additionalProperties': False, 'required': ['value'], 'properties': {'value': {'type': 'number'}}}
+SONUC_SEMASI = {'type': 'number'}
+GOMULU = []
+BOLUMLER = ['tur-sayi']
+SINIRLAR = []
+UCLAR = []
+KAPSAM = {'tur-sayi': 'Argüman türleri bu örnekteki gibidir: `{"value":1}`.'}
+BOS_GEREKCE = {'boundaries': 'kaynak dosya bu işlev için sınır örneği vermez.', 'known_edge_cases': 'kaynaktaki bütün örnekler girdi sınıfı olarak kapsanır.'}
+VEKTORLER = [{'id': 'ornek-1', 'case': 'typical', 'covers': ['tur-sayi'], 'oracle': 'upstream:ornek-1', 'input': {'value': 1}, 'expected': 0.7853981633974483}, {'id': 'gecersiz-fazla-alan', 'case': 'invalid', 'oracle': 'sozlesme', 'input': {'value': 1, 'ek_alan': 1}}, {'id': 'gecersiz-eksik-alan', 'case': 'invalid', 'oracle': 'sozlesme', 'input': {}}]
+ORNEK_GECERLI = 'ornek-1'
+ORNEK_GECERSIZ = 'gecersiz-fazla-alan'
+DOGRULUK = 'sozlesme'
+BEKLENEN_MD = '# Beklenen sonuçlar\n\n`ornek-…` girdileri kaynak dosyadaki `ATAN` belge örnekleridir. Beklenen değerler commit feea36f89ac0a73d72fe7e2e952f8122e7408fc6 üzerinde gerçek `functions.math.ATAN` sembolünün ayrı süreçte doğrudan çağrısından alınmıştır. `gecersiz-…` girdileri girdi şemasına dayanır.\n'
+KAYNAK = "Kullanılan tanımlar (grist-ortak 1.0.0 içinde): math.py: ATAN, _math. Dağıtım `grist_ortak-1.0.0-py3-none-any.whl` (SHA-256 `9c6050d11d97965e30158dd51841f93a87cefbdbbca6fd2a6b2ea20ce65b145f`) aynı commit'in kaynak dosyalarından seçilmiş satırlardır: `grist_ortak` modülündeki her bloğun başlığında kaynak dosya ve satır aralığı yazar; blok, references/upstream/ altındaki aynı dosyanın o satırlarıyla aynıdır. Kaynak kıyası betiği (references/upstream-oracle.py) pypdf kullanmaz; commit çıkarımındaki sandbox/grist dizininde, o commit'in sandbox/requirements.txt bağımlılıkları kurulu ortamda çalışır."
+OGRETI = 'Sonuç, kaynak `ATAN` işlevinin aynı argümanlarla döndürdüğü değerdir.'
+EK_BAGIMLILIK = [{'ad': 'grist-ortak', 'surum': '1.0.0', 'dagitim': 'grist_ortak-1.0.0-py3-none-any.whl', 'sha256': '9c6050d11d97965e30158dd51841f93a87cefbdbbca6fd2a6b2ea20ce65b145f', 'spdx': 'Apache-2.0', 'hak_sahibi': 'Grist Software, Copyright 2014-2022 Grist Labs Inc. (Grist bildirimi licenses/grist-core-NOTICE.txt)', 'lisans_dosyasi': 'grist-core-LICENSE.txt'}]
+UPSTREAM = {'yerel_kok': '../../kaynak/grist-core', 'repository': 'https://github.com/gristlabs/grist-core', 'commit': 'feea36f89ac0a73d72fe7e2e952f8122e7408fc6', 'entry_path': 'sandbox/grist/functions/math.py', 'symbol': 'ATAN', 'esleme': 'perform, `grist_ortak` modülünden aldığı işlevi `islev(**girdi)` çağırır. Modüldeki tanımlar kaynak dosyaların satır satır, değiştirilmemiş kopyasıdır; dosyaların öteki satırları alınmadı.', 'files': [{'upstream_path': 'sandbox/grist/functions/math.py', 'role': 'code'}, {'upstream_path': 'LICENSE.txt', 'role': 'license', 'package_path': 'licenses/grist-core-LICENSE.txt'}, {'upstream_path': 'NOTICE.txt', 'role': 'notice', 'package_path': 'licenses/grist-core-NOTICE.txt'}]}
+ORACLE_BETIK = '"""Gerçek sembolün doğrudan çağrısı. Çalışma dizini: commit feea36f89ac0a73d72fe7e2e952f8122e7408fc6 çıkarımındaki sandbox/grist;\nortam: aynı commit\'teki sandbox/requirements.txt kurulu Python 3.12."""\nimport sys\nsys.path.insert(0, ".")\nfrom functions.math import ATAN as islev\nORNEKLER = {\n    \'ornek-1\': {\'value\': 1},\n}\nfor kimlik, girdi in ORNEKLER.items():\n    try:\n        print(kimlik, repr(islev(**girdi)))\n    except Exception as hata:\n        print(kimlik, type(hata).__name__)\n'
