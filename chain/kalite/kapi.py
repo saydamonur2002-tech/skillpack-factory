@@ -36,6 +36,8 @@ from pathlib import Path, PurePosixPath
 
 KOK = Path(__file__).resolve().parents[2]
 CHAIN = KOK / "chain"
+sys.path.insert(0, str(CHAIN))
+from skillchain import vendor  # noqa: E402
 KATALOGLAR = ("chain/catalog", "chain/catalog-deneysel", "chain/catalog-deney-ag")
 IZINLI_SPDX = {"MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "ISC", "PSF-2.0", "Python-2.0"}
 ONEM_SIRASI = ["kritik", "yuksek", "orta", "dusuk", "bilgi"]
@@ -223,12 +225,21 @@ class Kapi:
             self.ekle("K-KOKEN", "yuksek", yer, "implementation.path pakette yok")
 
         # K-BAGIMLI
+        try:
+            for d in vendor.dependencies(manifest, dosyalar):
+                wheel = vendor.wheel_files(zf.read(dosyalar[d["path"]]), d)
+                for path, data in sorted(wheel.items()):
+                    self._sir_tara(data, f"{yer}:{d['path']}:{path}")
+        except (ValueError, KeyError, TypeError, OSError, zipfile.BadZipFile) as exc:
+            self.ekle("K-BAGIMLI", "yuksek", yer, f"vendor doğrulaması başarısız: {exc.__class__.__name__}")
         for d in manifest.get("runtime", {}).get("dependencies", []):
             dyer = f"{yer}:{d.get('name')}"
             if not d.get("version") or not HEX64.match(str(d.get("sha256", ""))) or not d.get("distribution"):
                 self.ekle("K-BAGIMLI", "orta", dyer, "bağımlılık sürüm, dağıtım ve SHA-256 ile sabitlenmemiş")
             if d.get("component_id") not in bilesenler:
                 self.ekle("K-BAGIMLI", "orta", dyer, "bağımlılığın lisans bileşeni kaydı yok")
+            if d.get("path") is not None:
+                continue
             if d.get("scope") == "runtime" and kilit and d.get("name") in kilit:
                 surum, ozetler = kilit[d["name"]]
                 if surum != d.get("version") or d.get("sha256") not in ozetler:
