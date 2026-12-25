@@ -1,0 +1,120 @@
+# Aşağıdaki tanımlar https://github.com/gristlabs/grist-core commit feea36f89ac0a73d72fe7e2e952f8122e7408fc6
+# dosyalarından satır satır, değiştirilmeden kopyalanmıştır. Yalnız en alttaki perform bu pakete aittir.
+# ---- sandbox/grist/functions/stats.py satır 539-540
+def _mean(data):
+  return sum(data) / float(len(data))
+
+
+# ---- sandbox/grist/functions/stats.py satır 542-545
+def _ss(data):
+  """Return sum of square deviations of sequence data."""
+  c = _mean(data)
+  return sum((x-c)**2 for x in data)
+
+
+# ---- sandbox/grist/functions/stats.py satır 547-554
+def _stddev(data, ddof=0):
+  """Calculates the population standard deviation
+  by default; specify ddof=1 to compute the sample
+  standard deviation."""
+  n = len(data)
+  ss = _ss(data)
+  pvar = ss/(n-ddof)
+  return pvar**0.5
+
+
+# ---- sandbox/grist/functions/stats.py satır 596-611
+def STDEVP(value, *more_values):
+  """
+  Calculates the standard deviation based on an entire population, ignoring non-numerical values.
+
+  >>> STDEVP([2, 5, 8, 13, 10])
+  3.8262252939417984
+  >>> STDEVP([2, 5, 8, 13, 10, True, False, "Test"])
+  3.8262252939417984
+  >>> STDEVP([2, 5, 8, 13, 10], 3, 12, 15)
+  4.5
+  >>> STDEVP([2, 5, 8, 13, 10], [3, 12, 15])
+  4.5
+  >>> STDEVP([5])
+  0.0
+  """
+  return _stddev(list(_chain_numeric(value, *more_values)), 0)
+
+
+# ---- sandbox/grist/functions/math.py satır 16-24
+def _chain(*values_or_iterables):
+  for v in values_or_iterables:
+    try:
+      v = iter(v)
+    except TypeError:
+      yield v
+    else:
+      for x in v:
+        yield x
+
+
+# ---- sandbox/grist/functions/math.py satır 28-31
+def _chain_numeric(*values_or_iterables):
+  for v in _chain(*values_or_iterables):
+    if ISNUMBER(v) and not ISLOGICAL(v):
+      yield v
+
+
+# ---- sandbox/grist/functions/info.py satır 9-9
+import numbers
+
+
+# ---- sandbox/grist/functions/info.py satır 108-123
+def ISLOGICAL(value):
+  """
+  Checks whether a value is `True` or `False`.
+
+  >>> ISLOGICAL(True)
+  True
+  >>> ISLOGICAL(False)
+  True
+  >>> ISLOGICAL(0)
+  False
+  >>> ISLOGICAL(None)
+  False
+  >>> ISLOGICAL("Test")
+  False
+  """
+  return isinstance(value, bool)
+
+
+# ---- sandbox/grist/functions/info.py satır 162-189
+def ISNUMBER(value):
+  """
+  Checks whether a value is a number.
+
+  >>> ISNUMBER(17)
+  True
+  >>> ISNUMBER(-123.123423)
+  True
+  >>> ISNUMBER(False)
+  True
+  >>> ISNUMBER(float('nan'))
+  True
+  >>> ISNUMBER(float('inf'))
+  True
+  >>> ISNUMBER('17')
+  False
+  >>> ISNUMBER(None)
+  False
+  >>> ISNUMBER(datetime.date(2011, 1, 1))
+  False
+
+  More tests:
+  >>> ISNUMBER(AltText("text"))
+  False
+  >>> ISNUMBER('')
+  False
+  """
+  return isinstance(value, numbers.Number)
+
+
+def perform(girdi):
+  islev = STDEVP
+  return islev(*(girdi[a] for a in ('value',)), *girdi.get('more_values', ()))

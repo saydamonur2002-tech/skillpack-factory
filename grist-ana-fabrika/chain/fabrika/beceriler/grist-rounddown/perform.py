@@ -1,0 +1,34 @@
+# Aşağıdaki tanımlar https://github.com/gristlabs/grist-core commit feea36f89ac0a73d72fe7e2e952f8122e7408fc6
+# dosyalarından satır satır, değiştirilmeden kopyalanmıştır. Yalnız en alttaki perform bu pakete aittir.
+# ---- sandbox/grist/functions/math.py satır 6-6
+import math as _math
+
+
+# ---- sandbox/grist/functions/math.py satır 47-48
+def _round_toward_zero(value):
+  return _math.floor(value) if value >= 0 else _math.ceil(value)
+
+
+# ---- sandbox/grist/functions/math.py satır 660-676
+def ROUNDDOWN(value, places=0):
+  """
+  Rounds a number to a certain number of decimal places, always rounding down towards zero.
+
+  >>> ROUNDDOWN(3.2, 0)
+  3
+  >>> ROUNDDOWN(76.9,0)
+  76
+  >>> ROUNDDOWN(3.14159, 3)
+  3.141
+  >>> ROUNDDOWN(-3.14159, 1)
+  -3.1
+  >>> ROUNDDOWN(31415.92654, -2)
+  31400
+  """
+  factor = 10**-places
+  return int(_round_toward_zero(float(value) / factor)) * factor
+
+
+def perform(girdi):
+  islev = ROUNDDOWN
+  return islev(**girdi)

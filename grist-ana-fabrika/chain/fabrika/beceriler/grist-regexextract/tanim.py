@@ -1,0 +1,22 @@
+"""grist-regexextract: fabrika tanımı."""
+AD = 'grist-regexextract'
+SURUM = '2.1.0'
+ACIKLAMA = 'Grist REGEXEXTRACT hesap işlevini çağırır ve döndürdüğü değeri verir. Kaynak açıklaması: Extracts the first part of text that matches regular_expression. Bir değer için Grist REGEXEXTRACT sonucu gerektiğinde seçilir.'
+GOVDE = '## Görev\n\nGrist hesap işlevi `REGEXEXTRACT` çağrılır ve döndürdüğü değer verilir. Paket yalnız bu işi yapar.\n\nKaynak dosyadaki açıklama: Extracts the first part of text that matches regular_expression.\n\n## İşlev\n\nGirdi alanları işlevin argümanlarıdır; çağrı `islev(**girdi)` biçimindedir. Hesap kodu Grist deposundaki tanımların değiştirilmemiş kopyasıdır.\n\n## Sınırlar\n\n- Girdi en çok 65.536 bayttır. Şemada olmayan alan ve tür kabul edilmez; kabul edilen türler kaynak örneklerinde görülenlerdir.\n- Sayılar ikili64 olarak okunur; yuvarlama ve duyarlık kaynak işlevinkidir. Değerler birimsizdir. Saat dilimi ve yerel ayar kullanılmaz.'
+GIRDI_SEMASI = {'type': 'object', 'additionalProperties': False, 'required': ['text', 'regular_expression'], 'properties': {'text': {'type': 'string'}, 'regular_expression': {'type': 'string'}}}
+SONUC_SEMASI = {'type': 'string'}
+GOMULU = []
+BOLUMLER = ['tur-metin-metin']
+SINIRLAR = []
+UCLAR = []
+KAPSAM = {'tur-metin-metin': 'Argüman türleri bu örnekteki gibidir: `{"regular_expression":"[0-9]+","text":"Google Doc 101"}`.'}
+BOS_GEREKCE = {'boundaries': 'kaynak dosya bu işlev için sınır örneği vermez.', 'known_edge_cases': 'kaynaktaki bütün örnekler girdi sınıfı olarak kapsanır.'}
+VEKTORLER = [{'id': 'ornek-1', 'case': 'typical', 'covers': ['tur-metin-metin'], 'oracle': 'upstream:ornek-1', 'input': {'regular_expression': '[0-9]+', 'text': 'Google Doc 101'}, 'expected': '101'}, {'id': 'ornek-2', 'case': 'typical', 'covers': ['tur-metin-metin'], 'oracle': 'upstream:ornek-2', 'input': {'regular_expression': '[0-9]*\\.[0-9]+[0-9]+', 'text': 'The price today is $826.25'}, 'expected': '826.25'}, {'id': 'ornek-3', 'case': 'typical', 'covers': ['tur-metin-metin'], 'oracle': 'upstream:ornek-3', 'input': {'regular_expression': '\\(([A-Za-z]+)\\)', 'text': '(Content) between brackets'}, 'expected': 'Content'}, {'id': 'ornek-4', 'case': 'invalid', 'oracle': 'upstream:ornek-4', 'input': {'regular_expression': 'Bar', 'text': 'Foo'}}, {'id': 'gecersiz-fazla-alan', 'case': 'invalid', 'oracle': 'sozlesme', 'input': {'regular_expression': '[0-9]+', 'text': 'Google Doc 101', 'ek_alan': 1}}, {'id': 'gecersiz-eksik-alan', 'case': 'invalid', 'oracle': 'sozlesme', 'input': {'regular_expression': '[0-9]+'}}]
+ORNEK_GECERLI = 'ornek-1'
+ORNEK_GECERSIZ = 'gecersiz-fazla-alan'
+DOGRULUK = 'sozlesme'
+BEKLENEN_MD = '# Beklenen sonuçlar\n\n`ornek-…` girdileri kaynak dosyadaki `REGEXEXTRACT` belge örnekleridir. Beklenen değerler commit feea36f89ac0a73d72fe7e2e952f8122e7408fc6 üzerinde gerçek `functions.text.REGEXEXTRACT` sembolünün ayrı süreçte doğrudan çağrısından alınmıştır. `gecersiz-…` girdileri girdi şemasına dayanır.\n'
+KAYNAK = 'Kopyalanan tanımlar: text.py: REGEXEXTRACT, re.'
+OGRETI = 'Sonuç, kaynak `REGEXEXTRACT` işlevinin aynı argümanlarla döndürdüğü değerdir.'
+UPSTREAM = {'yerel_kok': '../../../grist/kaynak/grist-core', 'repository': 'https://github.com/gristlabs/grist-core', 'commit': 'feea36f89ac0a73d72fe7e2e952f8122e7408fc6', 'entry_path': 'sandbox/grist/functions/text.py', 'symbol': 'REGEXEXTRACT', 'esleme': 'perform, `islev(**girdi)` çağırır. Tanımlar satır satır, değiştirilmeden kopyalandı; dosyaların öteki satırları alınmadı.', 'files': [{'upstream_path': 'sandbox/grist/functions/text.py', 'role': 'code'}]}
+ORACLE_BETIK = '"""Gerçek sembolün doğrudan çağrısı. Çalışma dizini: commit feea36f89ac0a73d72fe7e2e952f8122e7408fc6 çıkarımındaki sandbox/grist;\nortam: aynı commit\'teki sandbox/requirements.txt kurulu Python 3.12."""\nimport sys\nsys.path.insert(0, ".")\nfrom functions.text import REGEXEXTRACT as islev\nORNEKLER = {\n    \'ornek-1\': {\'regular_expression\': \'[0-9]+\', \'text\': \'Google Doc 101\'},\n    \'ornek-2\': {\'regular_expression\': \'[0-9]*\\\\.[0-9]+[0-9]+\', \'text\': \'The price today is $826.25\'},\n    \'ornek-3\': {\'regular_expression\': \'\\\\(([A-Za-z]+)\\\\)\', \'text\': \'(Content) between brackets\'},\n    \'ornek-4\': {\'regular_expression\': \'Bar\', \'text\': \'Foo\'},\n}\nfor kimlik, girdi in ORNEKLER.items():\n    try:\n        print(kimlik, repr(islev(**girdi)))\n    except Exception as hata:\n        print(kimlik, type(hata).__name__)\n'

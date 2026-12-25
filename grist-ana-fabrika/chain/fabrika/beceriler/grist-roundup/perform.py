@@ -1,0 +1,34 @@
+# Aşağıdaki tanımlar https://github.com/gristlabs/grist-core commit feea36f89ac0a73d72fe7e2e952f8122e7408fc6
+# dosyalarından satır satır, değiştirilmeden kopyalanmıştır. Yalnız en alttaki perform bu pakete aittir.
+# ---- sandbox/grist/functions/math.py satır 6-6
+import math as _math
+
+
+# ---- sandbox/grist/functions/math.py satır 50-51
+def _round_away_from_zero(value):
+  return _math.ceil(value) if value >= 0 else _math.floor(value)
+
+
+# ---- sandbox/grist/functions/math.py satır 678-694
+def ROUNDUP(value, places=0):
+  """
+  Rounds a number to a certain number of decimal places, always rounding up away from zero.
+
+  >>> ROUNDUP(3.2,0)
+  4
+  >>> ROUNDUP(76.9,0)
+  77
+  >>> ROUNDUP(3.14159, 3)
+  3.142
+  >>> ROUNDUP(-3.14159, 1)
+  -3.2
+  >>> ROUNDUP(31415.92654, -2)
+  31500
+  """
+  factor = 10**-places
+  return int(_round_away_from_zero(float(value) / factor)) * factor
+
+
+def perform(girdi):
+  islev = ROUNDUP
+  return islev(**girdi)
