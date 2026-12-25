@@ -1,0 +1,361 @@
+{
+ "durum": "BLOCKED",
+ "runner": "skillchain.runner (uygulama kendi sürüm numarasını bildirmiyor; kimlik: skillpack-factory main @ 51de297084385f06539ac3acdff49ad9db761a39, runner.py sha256 efae6a366a59188e8d0e6e518d9c925618d2a67294ca64d308c344c8f6049b6d)",
+ "olcumler": [
+  {
+   "durum_7_4": "yalıtım",
+   "olcum": "ağ erişimi denemesi (kontrol programı)",
+   "beklenen": "başarı/0, işçi 1",
+   "api_cikis": 0,
+   "cli_cikis": null,
+   "isci_baslatma": 1,
+   "yanit": "{\"ok\":true,\"result\":{\"value\":\"ag-kapali\"}}\n",
+   "neden": "ok",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "yalıtım",
+   "olcum": "dosya sistemi denemeleri (kontrol programı)",
+   "beklenen": "başarı/0, işçi 1",
+   "api_cikis": 0,
+   "cli_cikis": null,
+   "isci_baslatma": 1,
+   "yanit": "{\"ok\":true,\"result\":{\"value\":\"paket-yaz=reddedildi;kok-yaz=reddedildi;ev-oku=reddedildi;home-oku=reddedildi;etc-oku=reddedildi;tmp-yaz=oldu;uid=65534\"}}\n",
+   "neden": "ok",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "zaman aşımı",
+   "olcum": "60 sn uyuyan işçi",
+   "beklenen": "TIMEOUT/3, işçi 1",
+   "api_cikis": 3,
+   "cli_cikis": 3,
+   "isci_baslatma": 1,
+   "yanit": "{\"error\":{\"code\":\"TIMEOUT\",\"message\":\"Çağrı süresi doldu.\"},\"ok\":false}\n",
+   "neden": "wall_timeout",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "kaynak ihlali",
+   "olcum": "süreç sınırı (fork)",
+   "beklenen": "RESOURCE_LIMIT/3, işçi 1",
+   "api_cikis": 3,
+   "cli_cikis": 3,
+   "isci_baslatma": 1,
+   "yanit": "{\"error\":{\"code\":\"RESOURCE_LIMIT\",\"message\":\"Çalışma kaynağı sınırı aşıldı.\"},\"ok\":false}\n",
+   "neden": "process_limit",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "kaynak ihlali",
+   "olcum": "bellek sınırı (900 MiB ayırma)",
+   "beklenen": "RESOURCE_LIMIT/3, işçi 1",
+   "api_cikis": 3,
+   "cli_cikis": 3,
+   "isci_baslatma": 1,
+   "yanit": "{\"error\":{\"code\":\"RESOURCE_LIMIT\",\"message\":\"Çalışma kaynağı sınırı aşıldı.\"},\"ok\":false}\n",
+   "neden": "memory_limit",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "kaynak ihlali",
+   "olcum": "çıktı sınırı (2 MB stdout)",
+   "beklenen": "RESOURCE_LIMIT/3, işçi 1",
+   "api_cikis": 3,
+   "cli_cikis": 3,
+   "isci_baslatma": 1,
+   "yanit": "{\"error\":{\"code\":\"RESOURCE_LIMIT\",\"message\":\"Çalışma kaynağı sınırı aşıldı.\"},\"ok\":false}\n",
+   "neden": "output_too_large",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "zaman aşımı / kaynak ihlali",
+   "olcum": "işçi ve alt süreçleri sonlandı (artık kafes cgroup'u yok)",
+   "beklenen": "artık yok",
+   "yanit": "[]",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "iki farklı pakette geçerli girdi",
+   "olcum": "kontrol-a geçerli",
+   "beklenen": "başarı/0, işçi 1",
+   "api_cikis": 0,
+   "cli_cikis": 0,
+   "isci_baslatma": 1,
+   "yanit": "{\"ok\":true,\"result\":{\"value\":\"tamam\"}}\n",
+   "neden": "ok",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "iki farklı pakette geçerli girdi",
+   "olcum": "kontrol-b geçerli",
+   "beklenen": "başarı/0, işçi 1",
+   "api_cikis": 0,
+   "cli_cikis": 0,
+   "isci_baslatma": 1,
+   "yanit": "{\"ok\":true,\"result\":{\"kare\":49}}\n",
+   "neden": "ok",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "iki farklı pakette geçerli girdi",
+   "olcum": "Runner yanıtı = doğrudan çağrının kanonik baytları (iki paket)",
+   "beklenen": "aynı",
+   "yanit": "a 5035f5b3f6d9/5035f5b3f6d9, b 53b6ca59d72a/53b6ca59d72a",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "iki farklı pakette geçerli girdi",
+   "olcum": "her paketin kendi şeması: a'nın girdisi b'ye",
+   "beklenen": "INVALID_INPUT/2, işçi 0",
+   "api_cikis": 2,
+   "cli_cikis": 2,
+   "isci_baslatma": 0,
+   "yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "neden": "input_rejected",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "iki farklı pakette geçerli girdi",
+   "olcum": "her paketin kendi şeması: b'nin girdisi a'ya",
+   "beklenen": "INVALID_INPUT/2, işçi 0",
+   "api_cikis": 2,
+   "cli_cikis": 2,
+   "isci_baslatma": 0,
+   "yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "neden": "input_rejected",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "bozuk JSON",
+   "olcum": "bozuk JSON",
+   "beklenen": "INVALID_JSON/2, işçi 0",
+   "api_cikis": 2,
+   "cli_cikis": 2,
+   "isci_baslatma": 0,
+   "yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "neden": "input_rejected",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "şemaya uymayan girdi",
+   "olcum": "şema dışı değer",
+   "beklenen": "INVALID_INPUT/2, işçi 0",
+   "api_cikis": 2,
+   "cli_cikis": 2,
+   "isci_baslatma": 0,
+   "yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "neden": "input_rejected",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "65.536 baytı aşan istek",
+   "olcum": "65537 bayt",
+   "beklenen": "INPUT_TOO_LARGE/2, işçi 0",
+   "api_cikis": 2,
+   "cli_cikis": 2,
+   "isci_baslatma": 0,
+   "yanit": "{\"error\":{\"code\":\"INPUT_TOO_LARGE\",\"message\":\"Girdi boyut sınırını aştı.\"},\"ok\":false}\n",
+   "neden": "input_rejected",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "65.536 baytı aşan istek",
+   "olcum": "65536 bayt kabul edilir",
+   "beklenen": "başarı/0, işçi 1",
+   "api_cikis": 0,
+   "cli_cikis": 0,
+   "isci_baslatma": 1,
+   "yanit": "{\"ok\":true,\"result\":{\"value\":\"tamam\"}}\n",
+   "neden": "ok",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "eksik paket",
+   "olcum": "katalogda olmayan özet",
+   "beklenen": "PACKAGE_NOT_FOUND/4, işçi 0",
+   "api_cikis": 4,
+   "cli_cikis": 4,
+   "isci_baslatma": 0,
+   "yanit": "{\"error\":{\"code\":\"PACKAGE_NOT_FOUND\",\"message\":\"Beceri paketi bulunamadı.\"},\"ok\":false}\n",
+   "neden": "prepare_failed",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "yanlış özet",
+   "olcum": "a adı, b'nin özeti",
+   "beklenen": "PACKAGE_REJECTED/4, işçi 0",
+   "api_cikis": 4,
+   "cli_cikis": 4,
+   "isci_baslatma": 0,
+   "yanit": "{\"error\":{\"code\":\"PACKAGE_REJECTED\",\"message\":\"Beceri paketi doğrulanamadı.\"},\"ok\":false}\n",
+   "neden": "prepare_failed",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "yanlış özet",
+   "olcum": "yanlış sürüm",
+   "beklenen": "PACKAGE_REJECTED/4, işçi 0",
+   "api_cikis": 4,
+   "cli_cikis": 4,
+   "isci_baslatma": 0,
+   "yanit": "{\"error\":{\"code\":\"PACKAGE_REJECTED\",\"message\":\"Beceri paketi doğrulanamadı.\"},\"ok\":false}\n",
+   "neden": "prepare_failed",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "yanlış özet",
+   "olcum": "dosya özeti künyeyle uyuşmayan arşiv",
+   "beklenen": "PACKAGE_REJECTED/4, işçi 0",
+   "api_cikis": 4,
+   "cli_cikis": 4,
+   "isci_baslatma": 0,
+   "yanit": "{\"error\":{\"code\":\"PACKAGE_REJECTED\",\"message\":\"Beceri paketi doğrulanamadı.\"},\"ok\":false}\n",
+   "neden": "prepare_failed",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "yanlış özet",
+   "olcum": "desteklenmeyen standart sürümü",
+   "beklenen": "PACKAGE_REJECTED/4, işçi 0",
+   "api_cikis": 4,
+   "cli_cikis": 4,
+   "isci_baslatma": 0,
+   "yanit": "{\"error\":{\"code\":\"PACKAGE_REJECTED\",\"message\":\"Beceri paketi doğrulanamadı.\"},\"ok\":false}\n",
+   "neden": "prepare_failed",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "kullanım yetkisi olmayan paket",
+   "olcum": "geçerli yayın kaydı olmayan paketin uygulama çağrısında reddi",
+   "beklenen": "PACKAGE_REJECTED/4, işçi 0",
+   "yanit": "ÖLÇÜLEMEDİ: bu Runner'da yayın kaydı / aday kaydı ayrımı yok (tek katalog dizini; runner.py içinde §9.2 yayın kaydı denetimi bulunmuyor). Kataloğa konan her paket çalıştırılıyor.",
+   "sonuc": "BLOCKED"
+  },
+  {
+   "durum_7_4": "geçersiz çıktı, fazla stdout, çıkış kodu uyuşmazlığı",
+   "olcum": "geçersiz JSON çıktı",
+   "beklenen": "INTERNAL_ERROR/3, işçi 1",
+   "api_cikis": 3,
+   "cli_cikis": 3,
+   "isci_baslatma": 1,
+   "yanit": "{\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"İşlev tamamlanamadı.\"},\"ok\":false}\n",
+   "neden": "malformed_output",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "geçersiz çıktı, fazla stdout, çıkış kodu uyuşmazlığı",
+   "olcum": "fazla stdout verisi",
+   "beklenen": "INTERNAL_ERROR/3, işçi 1",
+   "api_cikis": 3,
+   "cli_cikis": 3,
+   "isci_baslatma": 1,
+   "yanit": "{\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"İşlev tamamlanamadı.\"},\"ok\":false}\n",
+   "neden": "malformed_output",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "geçersiz çıktı, fazla stdout, çıkış kodu uyuşmazlığı",
+   "olcum": "çıkış kodu uyuşmazlığı",
+   "beklenen": "INTERNAL_ERROR/3, işçi 1",
+   "api_cikis": 3,
+   "cli_cikis": 3,
+   "isci_baslatma": 1,
+   "yanit": "{\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"İşlev tamamlanamadı.\"},\"ok\":false}\n",
+   "neden": "exit_code_mismatch",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "geçersiz çıktı, fazla stdout, çıkış kodu uyuşmazlığı",
+   "olcum": "çıktı şemasına uymayan yanıt",
+   "beklenen": "INTERNAL_ERROR/3, işçi 1",
+   "api_cikis": 3,
+   "cli_cikis": 3,
+   "isci_baslatma": 1,
+   "yanit": "{\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"İşlev tamamlanamadı.\"},\"ok\":false}\n",
+   "neden": "output_schema_mismatch",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "geçersiz çıktı, fazla stdout, çıkış kodu uyuşmazlığı",
+   "olcum": "paketin Runner hata kodu üretmesi",
+   "beklenen": "INTERNAL_ERROR/3, işçi 1",
+   "api_cikis": 3,
+   "cli_cikis": 3,
+   "isci_baslatma": 1,
+   "yanit": "{\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"İşlev tamamlanamadı.\"},\"ok\":false}\n",
+   "neden": "output_schema_mismatch",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "geçersiz çıktı, fazla stdout, çıkış kodu uyuşmazlığı",
+   "olcum": "gözetmenin doğrulamadığı TIMEOUT",
+   "beklenen": "INTERNAL_ERROR/3, işçi 1",
+   "api_cikis": 3,
+   "cli_cikis": 3,
+   "isci_baslatma": 1,
+   "yanit": "{\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"İşlev tamamlanamadı.\"},\"ok\":false}\n",
+   "neden": "unverified_operational_error",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "işçinin kendi alan hatası",
+   "olcum": "geçerli JSON, paket INVALID_INPUT",
+   "beklenen": "INVALID_INPUT/2, işçi 1",
+   "api_cikis": 2,
+   "cli_cikis": 2,
+   "isci_baslatma": 1,
+   "yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "neden": "skill_error",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "yalıtım ya da çalışma ortamı eksikliği",
+   "olcum": "işçi yorumlayıcısı 3.11 (künye 3.12)",
+   "beklenen": "RUNNER_UNAVAILABLE/4, işçi 0",
+   "api_cikis": 4,
+   "cli_cikis": 4,
+   "isci_baslatma": 0,
+   "yanit": "{\"error\":{\"code\":\"RUNNER_UNAVAILABLE\",\"message\":\"Çalıştırma ortamı kullanılamıyor.\"},\"ok\":false}\n",
+   "neden": "prepare_failed",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "yalıtım ya da çalışma ortamı eksikliği",
+   "olcum": "var olmayan yorumlayıcı",
+   "beklenen": "RUNNER_UNAVAILABLE/4, işçi 0",
+   "api_cikis": 4,
+   "cli_cikis": 4,
+   "isci_baslatma": 0,
+   "yanit": "{\"error\":{\"code\":\"RUNNER_UNAVAILABLE\",\"message\":\"Çalıştırma ortamı kullanılamıyor.\"},\"ok\":false}\n",
+   "neden": "prepare_failed",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "komut sözleşmesi (§5.3)",
+   "olcum": "eksik argüman",
+   "beklenen": "RUNNER_USAGE/4",
+   "cli_cikis": 4,
+   "yanit": "{\"error\":{\"code\":\"RUNNER_USAGE\",\"message\":\"Çalıştırıcı komutu geçersiz.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "komut sözleşmesi (§5.3)",
+   "olcum": "geçersiz ad",
+   "beklenen": "RUNNER_USAGE/4",
+   "cli_cikis": 4,
+   "yanit": "{\"error\":{\"code\":\"RUNNER_USAGE\",\"message\":\"Çalıştırıcı komutu geçersiz.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "durum_7_4": "komut sözleşmesi (§5.3)",
+   "olcum": "geçersiz özet",
+   "beklenen": "RUNNER_USAGE/4",
+   "cli_cikis": 4,
+   "yanit": "{\"error\":{\"code\":\"RUNNER_USAGE\",\"message\":\"Çalıştırıcı komutu geçersiz.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  }
+ ],
+ "ozet": "§7.4 matrisi: 33 ölçüm geçti, 0 kaldı, 1 ölçülemedi; ölçülemeyen: 'kullanım yetkisi olmayan paket' satırı (Runner'da yayın kaydı denetimi yok)",
+ "not": "Her ölçüm hem Runner API'siyle (işçi başlatma sayısı için) hem gerçek komut/alt süreçle (python -m skillchain.runner run ...) alındı; ikisinin çıkış kodu ve baytları karşılaştırıldı."
+}

@@ -1,0 +1,115 @@
+{
+ "kapi": "SP07",
+ "durum": "BLOCKED",
+ "kontroller": [
+  {
+   "kontrol": "gecerli-vektor-gercek-runner",
+   "sonuc": "PASS",
+   "ayrinti": "5 geçerli vektör: gerçek alt süreçte Runner çıkış 0, yanıt baytları doğrudan paket çağrısıyla aynı, işçi her çağrıda bir kez başladı"
+  },
+  {
+   "kontrol": "sema-disi-istek",
+   "sonuc": "PASS",
+   "ayrinti": "2 şema dışı istek: Runner INVALID_INPUT, çıkış 2, işçi açılmadı"
+  },
+  {
+   "kontrol": "paket-alan-kurali-gercek-isci",
+   "sonuc": "SKIP",
+   "ayrinti": "pakette şemaya uyup işlevin reddettiği bir vektör yok; sınanacak sabit girdi tanımlı değil (SP05 gözlemine bakın)"
+  },
+  {
+   "kontrol": "uygulama-arayuzu",
+   "sonuc": "SKIP",
+   "ayrinti": "paket bir uygulamayla dağıtılmıyor (§7.2.5 son cümle uygulanamaz)"
+  },
+  {
+   "kontrol": "runner-7.4-uyumluluk-kaniti",
+   "sonuc": "BLOCKED",
+   "ayrinti": "§7.4 matrisi: 33 ölçüm geçti, 0 kaldı, 1 ölçülemedi; ölçülemeyen: 'kullanım yetkisi olmayan paket' satırı (Runner'da yayın kaydı denetimi yok)"
+  }
+ ],
+ "gozlemler": [],
+ "runner_kosulari": [
+  {
+   "vektor": "ornek-1",
+   "komut": "skill-runner run <ad> <sürüm> <arşiv-sha256> (python -m skillchain.runner, gerçek alt süreç)",
+   "runner_cikis": 0,
+   "runner_yanit_sha256": "016e88453f6c9377f3f45c41be0efff91ae90c1777ae621c503408f7d97b5213",
+   "dogrudan_cagri_yanit_sha256": "016e88453f6c9377f3f45c41be0efff91ae90c1777ae621c503408f7d97b5213",
+   "isci_baslatma": 1,
+   "beklenen_isci": 1,
+   "neden": "ok",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-2",
+   "komut": "skill-runner run <ad> <sürüm> <arşiv-sha256> (python -m skillchain.runner, gerçek alt süreç)",
+   "runner_cikis": 0,
+   "runner_yanit_sha256": "c4d11062a99a6320e88eda0f0ba611bb670ed57331a2e0f7281a377b09c2f584",
+   "dogrudan_cagri_yanit_sha256": "c4d11062a99a6320e88eda0f0ba611bb670ed57331a2e0f7281a377b09c2f584",
+   "isci_baslatma": 1,
+   "beklenen_isci": 1,
+   "neden": "ok",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-3",
+   "komut": "skill-runner run <ad> <sürüm> <arşiv-sha256> (python -m skillchain.runner, gerçek alt süreç)",
+   "runner_cikis": 0,
+   "runner_yanit_sha256": "e1e4cf0d2d7cf0c1b2d1ac340c86b7b278ffba45dbaf9bbd42f87d801584fa4c",
+   "dogrudan_cagri_yanit_sha256": "e1e4cf0d2d7cf0c1b2d1ac340c86b7b278ffba45dbaf9bbd42f87d801584fa4c",
+   "isci_baslatma": 1,
+   "beklenen_isci": 1,
+   "neden": "ok",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-4",
+   "komut": "skill-runner run <ad> <sürüm> <arşiv-sha256> (python -m skillchain.runner, gerçek alt süreç)",
+   "runner_cikis": 0,
+   "runner_yanit_sha256": "f62da66a0571128578ca115711e9da136624a2fb8b9d02cc3f757ef3c00bfed8",
+   "dogrudan_cagri_yanit_sha256": "f62da66a0571128578ca115711e9da136624a2fb8b9d02cc3f757ef3c00bfed8",
+   "isci_baslatma": 1,
+   "beklenen_isci": 1,
+   "neden": "ok",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-5",
+   "komut": "skill-runner run <ad> <sürüm> <arşiv-sha256> (python -m skillchain.runner, gerçek alt süreç)",
+   "runner_cikis": 0,
+   "runner_yanit_sha256": "e5448e7ced9a9786c46b7606508369103948bde766852c80ff9b9a4a391a271b",
+   "dogrudan_cagri_yanit_sha256": "e5448e7ced9a9786c46b7606508369103948bde766852c80ff9b9a4a391a271b",
+   "isci_baslatma": 1,
+   "beklenen_isci": 1,
+   "neden": "ok",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "extra-field",
+   "komut": "skill-runner run <ad> <sürüm> <arşiv-sha256> (python -m skillchain.runner, gerçek alt süreç)",
+   "runner_cikis": 2,
+   "runner_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "dogrudan_cagri_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "isci_baslatma": 0,
+   "beklenen_isci": 0,
+   "neden": "input_rejected",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "missing",
+   "komut": "skill-runner run <ad> <sürüm> <arşiv-sha256> (python -m skillchain.runner, gerçek alt süreç)",
+   "runner_cikis": 2,
+   "runner_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "dogrudan_cagri_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "isci_baslatma": 0,
+   "beklenen_isci": 0,
+   "neden": "input_rejected",
+   "sonuc": "PASS"
+  }
+ ],
+ "ortak_kanit": [
+  "kanit/ortak/runner-7.4.json"
+ ],
+ "runner": "skillchain.runner (uygulama kendi sürüm numarasını bildirmiyor; kimlik: skillpack-factory main @ 51de297084385f06539ac3acdff49ad9db761a39, runner.py sha256 efae6a366a59188e8d0e6e518d9c925618d2a67294ca64d308c344c8f6049b6d)"
+}

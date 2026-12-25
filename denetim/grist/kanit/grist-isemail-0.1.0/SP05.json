@@ -1,0 +1,1029 @@
+{
+ "kapi": "SP05",
+ "durum": "PASS",
+ "kontroller": [
+  {
+   "kontrol": "vektor-bicimi-7.1",
+   "sonuc": "PASS",
+   "ayrinti": "52 vektör §7.1 alan/tip kurallarına uyuyor; oracle özetleri yeniden hesaplanıp paket dosyalarına çözüldü"
+  },
+  {
+   "kontrol": "asgari-kapsam-7.2.1",
+   "sonuc": "PASS",
+   "ayrinti": "girdi sınıfı 1, sınır 0, uç durum 0: her kimliğin vektörü var"
+  },
+  {
+   "kontrol": "aday-pytest",
+   "sonuc": "PASS",
+   "ayrinti": "kafeste pytest 8.4.2, çıkış 0: 52 passed in 3.20s; beklenen toplanan test 52"
+  },
+  {
+   "kontrol": "vektorler-gercek-cli",
+   "sonuc": "PASS",
+   "ayrinti": "52 vektör: stdout baytları = JCS(expected)+LF ve çıkış kodu aynı (komut: python -B tool/main.py, Python 3.12.14, Runner kafesi)"
+  },
+  {
+   "kontrol": "hata-testleri-7.2.2",
+   "sonuc": "PASS",
+   "ayrinti": "17 JSON çağrı/hata testi geçti"
+  },
+  {
+   "kontrol": "yurutulen-sembol-kaniti",
+   "sonuc": "PASS",
+   "ayrinti": "vektör ornek-1 koşusunda tool/main.py içinde çağrılanlar ['<module>', 'JsonListe', 'JsonNesne', 'main', 'json_coz', 'perform', 'ISEMAIL', 'respond']; gereken ['perform', 'ISEMAIL']; yanıt beklenenle aynı"
+  },
+  {
+   "kontrol": "upstream-referans-kosusu-7.2.3",
+   "sonuc": "PASS",
+   "ayrinti": "50 tipik/sınır/uç vektör: feea36f89ac0 commit'indeki gerçek ISEMAIL ağsız ve yetkisiz (uid 65534) ayrı süreçte çağrıldı; JCS baytları hem beklenenle hem paket yanıtıyla aynı"
+  },
+  {
+   "kontrol": "truth-level-7.3",
+   "sonuc": "PASS",
+   "ayrinti": "hesaplanan sozlesme (başarı vektörlerinin oracle türleri ['upstream'], bağımsız vektör 0); künye sozlesme"
+  },
+  {
+   "kontrol": "kullanim-ornegi-7.2.6",
+   "sonuc": "PASS",
+   "ayrinti": "SKILL.md'deki geçerli örnek stdin'e verildi: çıkış 0, yanıt vektör ornek-1 ile aynı"
+  }
+ ],
+ "gozlemler": [
+  "§7.1: `upstream` vektörünün 'özgün commit'teki sembolün ayrı işçi süreçte doğrudan çağrısından' elde edilmesi ve SOURCE.md'nin yeniden çalıştırma komutunu vermesi istenir. Paketin references/upstream-oracle.py dosyası sembolü çağırmıyor; beklenenleri kaynak dosyadaki açıklama (docstring) örneklerinden okuyor. SOURCE.md yeniden çalıştırma komutu vermiyor. Denetçi gerçek sembolü kendisi çağırdı (yukarıdaki upstream kıyası); kapı kanıtı buna dayanır.",
+  "Pakette şemaya uyan ama işlevin reddettiği (ValueError → INVALID_INPUT) bir geçersiz vektör yok; belgelenen bu yol vektörle sınanmıyor."
+ ],
+ "vektor_kosulari": [
+  {
+   "vektor": "ornek-1",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-2",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-3",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-4",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-5",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-6",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-7",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-8",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-9",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-10",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-11",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-12",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-13",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-14",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-15",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-16",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-17",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-18",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-19",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "gercek_yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-20",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-21",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-22",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-23",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-24",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-25",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-26",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-27",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-28",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-29",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-30",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-31",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-32",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-33",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-34",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-35",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-36",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-37",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-38",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-39",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-40",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-41",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-42",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-43",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-44",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-45",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-46",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-47",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-48",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-49",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-50",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "gercek_yanit_sha256": "37663331c62effdcd6a7e5f31e57010f061ddc9a9a6bc497a86a75210b203cdb",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "extra-field",
+   "case": "invalid",
+   "beklenen_cikis": 2,
+   "gercek_cikis": 2,
+   "beklenen_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "gercek_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "missing",
+   "case": "invalid",
+   "beklenen_cikis": 2,
+   "gercek_cikis": 2,
+   "beklenen_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "gercek_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  }
+ ],
+ "hata_testleri": [
+  {
+   "test": "bos-girdi",
+   "girdi_bayt": 0,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "bozuk-json",
+   "girdi_bayt": 5,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "bozuk-utf8",
+   "girdi_bayt": 9,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "bom",
+   "girdi_bayt": 34,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "kok-dizi",
+   "girdi_bayt": 2,
+   "beklenen": "INVALID_INPUT/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "kok-sayi",
+   "girdi_bayt": 1,
+   "beklenen": "INVALID_INPUT/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "kok-null",
+   "girdi_bayt": 4,
+   "beklenen": "INVALID_INPUT/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "birden-cok-belge",
+   "girdi_bayt": 63,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "65537-bayt",
+   "girdi_bayt": 65537,
+   "beklenen": "INPUT_TOO_LARGE/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INPUT_TOO_LARGE\",\"message\":\"Girdi boyut sınırını aştı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "oncelik-buyuk-ve-bozuk",
+   "girdi_bayt": 65537,
+   "beklenen": "INPUT_TOO_LARGE/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INPUT_TOO_LARGE\",\"message\":\"Girdi boyut sınırını aştı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "sonlu-olmayan-sayi",
+   "girdi_bayt": 15,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "aralik-disi-tamsayi",
+   "girdi_bayt": 26,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "cift-anahtar",
+   "girdi_bayt": 61,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "zorunlu-alan-eksik",
+   "girdi_bayt": 2,
+   "beklenen": "INVALID_INPUT/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "fazla-alan",
+   "girdi_bayt": 54,
+   "beklenen": "INVALID_INPUT/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "yanlis-tip",
+   "girdi_bayt": 23,
+   "beklenen": "INVALID_INPUT/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "65536-bayt (geçerli girdi + boşluk)",
+   "girdi_bayt": 65536,
+   "beklenen": "başarı/0",
+   "gercek_cikis": 0,
+   "sonuc": "PASS"
+  }
+ ],
+ "yurutulen_semboller": {
+  "cagrilan": [
+   "<module>",
+   "JsonListe",
+   "JsonNesne",
+   "main",
+   "json_coz",
+   "perform",
+   "ISEMAIL",
+   "respond"
+  ],
+  "kod": 0
+ },
+ "upstream_kiyasi": [
+  {
+   "vektor": "ornek-1",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-2",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-3",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-4",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-5",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-6",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-7",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-8",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-9",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-10",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-11",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-12",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-13",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-14",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-15",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-16",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-17",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-18",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-19",
+   "upstream": "{\"value\":true}",
+   "beklenen_result": "{\"value\":true}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-20",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-21",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-22",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-23",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-24",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-25",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-26",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-27",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-28",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-29",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-30",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-31",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-32",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-33",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-34",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-35",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-36",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-37",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-38",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-39",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-40",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-41",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-42",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-43",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-44",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-45",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-46",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-47",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-48",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-49",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-50",
+   "upstream": "{\"value\":false}",
+   "beklenen_result": "{\"value\":false}",
+   "sonuc": "PASS"
+  }
+ ]
+}

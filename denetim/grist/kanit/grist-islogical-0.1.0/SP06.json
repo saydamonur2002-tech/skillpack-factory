@@ -1,0 +1,51 @@
+{
+ "kapi": "SP06",
+ "durum": "PASS",
+ "kontroller": [
+  {
+   "kontrol": "iki-temiz-surec",
+   "sonuc": "PASS",
+   "ayrinti": "5 tipik + 2 geçersiz + diğer vektörlerin hepsi iki ayrı temiz süreçte: stdout baytları ve çıkış kodu aynı"
+  },
+  {
+   "kontrol": "ortam-varyasyonlari",
+   "sonuc": "PASS",
+   "ayrinti": "vektör ornek-1: anahtar sırası/boşluk, farklı çalışma yolu, TZ=Asia/Tokyo + tr_TR yerel ayarı, PYTHONHASHSEED 1 ve 987654 ile kanonik yanıt baytları aynı"
+  }
+ ],
+ "gozlemler": [
+  "Seçilen başarı girdisinde tek anahtar var; anahtar sırası varyasyonu yalnız boşluk/biçim farkını sınadı."
+ ],
+ "varyasyonlar": [
+  {
+   "varyasyon": "anahtar-sirasi-ve-bosluk",
+   "yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "taban_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "sonuc": "PASS"
+  },
+  {
+   "varyasyon": "calisma-yolu",
+   "yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "taban_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "sonuc": "PASS"
+  },
+  {
+   "varyasyon": "saat-dilimi-yerel-ayar",
+   "yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "taban_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "sonuc": "PASS"
+  },
+  {
+   "varyasyon": "hash-tohumu-1",
+   "yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "taban_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "sonuc": "PASS"
+  },
+  {
+   "varyasyon": "hash-tohumu-987654",
+   "yanit_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "taban_sha256": "ff7400e116cae222c6f23d9662875da69a834d68f0b630e72864e1a18d725fec",
+   "sonuc": "PASS"
+  }
+ ]
+}

@@ -1,0 +1,323 @@
+{
+ "kapi": "SP05",
+ "durum": "PASS",
+ "kontroller": [
+  {
+   "kontrol": "vektor-bicimi-7.1",
+   "sonuc": "PASS",
+   "ayrinti": "8 vektör §7.1 alan/tip kurallarına uyuyor; oracle özetleri yeniden hesaplanıp paket dosyalarına çözüldü"
+  },
+  {
+   "kontrol": "asgari-kapsam-7.2.1",
+   "sonuc": "PASS",
+   "ayrinti": "girdi sınıfı 2, sınır 0, uç durum 2: her kimliğin vektörü var"
+  },
+  {
+   "kontrol": "aday-pytest",
+   "sonuc": "PASS",
+   "ayrinti": "kafeste pytest 8.4.2, çıkış 0: 8 passed in 0.49s; beklenen toplanan test 8"
+  },
+  {
+   "kontrol": "vektorler-gercek-cli",
+   "sonuc": "PASS",
+   "ayrinti": "8 vektör: stdout baytları = JCS(expected)+LF ve çıkış kodu aynı (komut: python -B tool/main.py, Python 3.12.14, Runner kafesi)"
+  },
+  {
+   "kontrol": "hata-testleri-7.2.2",
+   "sonuc": "PASS",
+   "ayrinti": "17 JSON çağrı/hata testi geçti"
+  },
+  {
+   "kontrol": "yurutulen-sembol-kaniti",
+   "sonuc": "PASS",
+   "ayrinti": "vektör ornek-2 koşusunda tool/main.py içinde çağrılanlar ['<module>', 'JsonListe', 'JsonNesne', 'main', 'json_coz', 'perform', 'SUM', '_chain_numeric_a', '_chain', 'ISLOGICAL', 'ISNUMBER', 'respond']; gereken ['perform', 'SUM']; yanıt beklenenle aynı"
+  },
+  {
+   "kontrol": "upstream-referans-kosusu-7.2.3",
+   "sonuc": "PASS",
+   "ayrinti": "5 tipik/sınır/uç vektör: feea36f89ac0 commit'indeki gerçek SUM ağsız ve yetkisiz (uid 65534) ayrı süreçte çağrıldı; JCS baytları hem beklenenle hem paket yanıtıyla aynı"
+  },
+  {
+   "kontrol": "truth-level-7.3",
+   "sonuc": "PASS",
+   "ayrinti": "hesaplanan sozlesme (başarı vektörlerinin oracle türleri ['upstream'], bağımsız vektör 0); künye sozlesme"
+  },
+  {
+   "kontrol": "kullanim-ornegi-7.2.6",
+   "sonuc": "PASS",
+   "ayrinti": "SKILL.md'deki geçerli örnek stdin'e verildi: çıkış 0, yanıt vektör ornek-1 ile aynı"
+  }
+ ],
+ "gozlemler": [
+  "§7.1: `upstream` vektörünün 'özgün commit'teki sembolün ayrı işçi süreçte doğrudan çağrısından' elde edilmesi ve SOURCE.md'nin yeniden çalıştırma komutunu vermesi istenir. Paketin references/upstream-oracle.py dosyası sembolü çağırmıyor; beklenenleri kaynak dosyadaki açıklama (docstring) örneklerinden okuyor. SOURCE.md yeniden çalıştırma komutu veriyor. Denetçi gerçek sembolü kendisi çağırdı (yukarıdaki upstream kıyası); kapı kanıtı buna dayanır.",
+  "Pakette şemaya uyan ama işlevin reddettiği (ValueError → INVALID_INPUT) bir geçersiz vektör yok; belgelenen bu yol vektörle sınanmıyor."
+ ],
+ "vektor_kosulari": [
+  {
+   "vektor": "ornek-1",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "43b2bcb1808432fd76fc6e9fc92a8f10e873ce299b3a9c7e8d3e1260e046cafa",
+   "gercek_yanit_sha256": "43b2bcb1808432fd76fc6e9fc92a8f10e873ce299b3a9c7e8d3e1260e046cafa",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-2",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "27d326744b1ef524d1fbedb899c412d0819e62404f4a65ca0c8e7009dec15aac",
+   "gercek_yanit_sha256": "27d326744b1ef524d1fbedb899c412d0819e62404f4a65ca0c8e7009dec15aac",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-3",
+   "case": "typical",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "27d326744b1ef524d1fbedb899c412d0819e62404f4a65ca0c8e7009dec15aac",
+   "gercek_yanit_sha256": "27d326744b1ef524d1fbedb899c412d0819e62404f4a65ca0c8e7009dec15aac",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-4",
+   "case": "edge",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "58f84b9079bb7852b40daa9e7450109e423023cf122a2e52378f7902091b8f5d",
+   "gercek_yanit_sha256": "58f84b9079bb7852b40daa9e7450109e423023cf122a2e52378f7902091b8f5d",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-5",
+   "case": "edge",
+   "beklenen_cikis": 0,
+   "gercek_cikis": 0,
+   "beklenen_yanit_sha256": "929533f0812688f3aebcafb6624872946bb3b53ebed29a8da62772ec40c15351",
+   "gercek_yanit_sha256": "929533f0812688f3aebcafb6624872946bb3b53ebed29a8da62772ec40c15351",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "missing",
+   "case": "invalid",
+   "beklenen_cikis": 2,
+   "gercek_cikis": 2,
+   "beklenen_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "gercek_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "extra-field",
+   "case": "invalid",
+   "beklenen_cikis": 2,
+   "gercek_cikis": 2,
+   "beklenen_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "gercek_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "object-argument",
+   "case": "invalid",
+   "beklenen_cikis": 2,
+   "gercek_cikis": 2,
+   "beklenen_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "gercek_yanit_sha256": "5d9f8fd87d4863dacc8f8bc088b9c7ae9f8207586d351a16a3023434bd64ad2d",
+   "tekrar": 2,
+   "sonuc": "PASS"
+  }
+ ],
+ "hata_testleri": [
+  {
+   "test": "bos-girdi",
+   "girdi_bayt": 0,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "bozuk-json",
+   "girdi_bayt": 5,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "bozuk-utf8",
+   "girdi_bayt": 9,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "bom",
+   "girdi_bayt": 41,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "kok-dizi",
+   "girdi_bayt": 2,
+   "beklenen": "INVALID_INPUT/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "kok-sayi",
+   "girdi_bayt": 1,
+   "beklenen": "INVALID_INPUT/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "kok-null",
+   "girdi_bayt": 4,
+   "beklenen": "INVALID_INPUT/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "birden-cok-belge",
+   "girdi_bayt": 77,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "65537-bayt",
+   "girdi_bayt": 65537,
+   "beklenen": "INPUT_TOO_LARGE/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INPUT_TOO_LARGE\",\"message\":\"Girdi boyut sınırını aştı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "oncelik-buyuk-ve-bozuk",
+   "girdi_bayt": 65537,
+   "beklenen": "INPUT_TOO_LARGE/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INPUT_TOO_LARGE\",\"message\":\"Girdi boyut sınırını aştı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "sonlu-olmayan-sayi",
+   "girdi_bayt": 21,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "aralik-disi-tamsayi",
+   "girdi_bayt": 32,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "cift-anahtar",
+   "girdi_bayt": 56,
+   "beklenen": "INVALID_JSON/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_JSON\",\"message\":\"Girdi geçerli JSON değil.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "zorunlu-alan-eksik",
+   "girdi_bayt": 19,
+   "beklenen": "INVALID_INPUT/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "fazla-alan",
+   "girdi_bayt": 61,
+   "beklenen": "INVALID_INPUT/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "yanlis-tip",
+   "girdi_bayt": 48,
+   "beklenen": "INVALID_INPUT/2",
+   "gercek_cikis": 2,
+   "gercek_yanit": "{\"error\":{\"code\":\"INVALID_INPUT\",\"message\":\"Girdi koşulları karşılanmadı.\"},\"ok\":false}\n",
+   "sonuc": "PASS"
+  },
+  {
+   "test": "65536-bayt (geçerli girdi + boşluk)",
+   "girdi_bayt": 65536,
+   "beklenen": "başarı/0",
+   "gercek_cikis": 0,
+   "sonuc": "PASS"
+  }
+ ],
+ "yurutulen_semboller": {
+  "cagrilan": [
+   "<module>",
+   "JsonListe",
+   "JsonNesne",
+   "main",
+   "json_coz",
+   "perform",
+   "SUM",
+   "_chain_numeric_a",
+   "_chain",
+   "ISLOGICAL",
+   "ISNUMBER",
+   "respond"
+  ],
+  "kod": 0
+ },
+ "upstream_kiyasi": [
+  {
+   "vektor": "ornek-1",
+   "upstream": "{\"value\":50}",
+   "beklenen_result": "{\"value\":50}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-2",
+   "upstream": "{\"value\":52}",
+   "beklenen_result": "{\"value\":52}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-3",
+   "upstream": "{\"value\":52}",
+   "beklenen_result": "{\"value\":52}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-4",
+   "upstream": "{\"value\":30.75}",
+   "beklenen_result": "{\"value\":30.75}",
+   "sonuc": "PASS"
+  },
+  {
+   "vektor": "ornek-5",
+   "upstream": "{\"value\":6}",
+   "beklenen_result": "{\"value\":6}",
+   "sonuc": "PASS"
+  }
+ ]
+}

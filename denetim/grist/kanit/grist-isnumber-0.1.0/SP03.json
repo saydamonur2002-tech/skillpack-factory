@@ -1,0 +1,66 @@
+{
+ "kapi": "SP03",
+ "durum": "PASS",
+ "kontroller": [
+  {
+   "kontrol": "butun-dosya-ozetleri",
+   "sonuc": "PASS",
+   "ayrinti": "33 dosyanın SHA-256 değeri yeniden hesaplandı, hepsi künyeyle aynı"
+  },
+  {
+   "kontrol": "izin-listesi-4.4",
+   "sonuc": "PASS",
+   "ayrinti": {
+    "fastjsonschema": [
+     "BSD-3-Clause"
+    ],
+    "grist-core": [
+     "Apache-2.0"
+    ],
+    "rfc8785": [
+     "Apache-2.0"
+    ]
+   }
+  },
+  {
+   "kontrol": "gercek-lisans-metinleri",
+   "sonuc": "PASS",
+   "ayrinti": [
+    "licenses/grist-core-LICENSE.txt = depo LICENSE.txt",
+    "licenses/grist-core-NOTICE.txt = depo NOTICE.txt",
+    "licenses/fastjsonschema-2.22.3-LICENSE = fastjsonschema git LICENSE",
+    "licenses/fastjsonschema-2.22.3-AUTHORS = fastjsonschema git AUTHORS",
+    "licenses/rfc8785-0.1.4-LICENSE = rfc8785 git LICENSE"
+   ]
+  },
+  {
+   "kontrol": "birinci-taraf-lisans-4.5",
+   "sonuc": "PASS",
+   "ayrinti": "LICENSE: MIT tam metni, yazar Skillpack contributors, üçüncü taraf lisans yeri (licenses/) gösterilmiş"
+  },
+  {
+   "kontrol": "notice-atif-ve-degisiklik",
+   "sonuc": "PASS",
+   "ayrinti": "NOTICE: her bileşen, hak sahibi, lisans dosyası ve değişiklik durumu bağlı; upstream NOTICE atfı korunmuş"
+  },
+  {
+   "kontrol": "apache-degisiklik-bildirimi-4.5",
+   "sonuc": "PASS",
+   "ayrinti": "tool/main.py başında köken/değişiklik bildirimi (commit, Apache-2.0, hangi kısmın pakete ait olduğu)"
+  },
+  {
+   "kontrol": "bagimlilik-kilidi",
+   "sonuc": "PASS",
+   "ayrinti": "5 bağımlılık: sürüm + PyPI dağıtım SHA-256 doğrulandı; yalnız bu dağıtımlarla çevrimdışı kurulum ve pip check temiz (geçişli kilit tam)"
+  },
+  {
+   "kontrol": "kisisel-veri-kimlik-taramasi",
+   "sonuc": "PASS",
+   "ayrinti": "34 dosya tarandı: e-posta, ev/makine yolu, oturum bağlantısı, kimlik bilgisi deseni birinci taraf dosyalarda yok"
+  }
+ ],
+ "gozlemler": [
+  "Değiştirilmemiş üçüncü taraf dosyalarında (upstream kanıtı, lisans/AUTHORS, vendor) desen eşleşmeleri: {'e-posta': 43}; hak sahibi atıfları ve kaynak içi metinler, elle bakıldı",
+  "tool/main.py içinde tarihli kişi talimatı alıntısı var: (usta, 25 Aralık 2026: \"tekrar githuba bak. dogru kodu al\"; kod eklemesi yok) — §4.5 'kullanıcı verisi' ve §9.1 'zaman damgası paket içeriğine alınamaz' açısından karar ustaya ait; kapı kanıtını bozmuyor (metin sabit, yeniden üretim aynı)"
+ ]
+}
