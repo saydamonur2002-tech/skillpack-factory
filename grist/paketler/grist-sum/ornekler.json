@@ -1,0 +1,15 @@
+[
+  {"id": "ornek-1", "case": "typical", "covers": ["tek-dizi"], "kind": "upstream", "input": {"values": [[5, 15, 30]]}},
+  {"id": "ornek-2", "case": "typical", "covers": ["dizi-ve-sayi"], "kind": "upstream", "input": {"values": [[5.0, 15, 30], 2]}},
+  {"id": "ornek-3", "case": "typical", "covers": ["dizi-ve-sayi"], "kind": "upstream", "input": {"values": [5, 15, [30], [2]]}},
+  {"id": "ornek-4", "case": "edge", "covers": ["mantiksal-deger", "sayi-olmayan-oge"], "kind": "upstream", "input": {"values": [[10.25, null, "", false, "other", 20.5]]}},
+  {"id": "ornek-5", "case": "edge", "covers": ["mantiksal-deger", "sayi-olmayan-oge"], "kind": "upstream", "input": {"values": [[true, "3", 4], true]}},
+  {"id": "sinir-1", "case": "boundary", "covers": ["sonuc-araligi"], "kind": "upstream", "input": {"values": [9007199254740991]}},
+  {"id": "sinir-2", "case": "invalid", "covers": ["sonuc-araligi"], "kind": "contract", "rule": "result", "input": {"values": [9007199254740991, 1]}},
+  {"id": "sinir-3", "case": "boundary", "covers": ["sonuc-araligi"], "kind": "upstream", "input": {"values": [1.7976931348623157e308]}},
+  {"id": "sinir-4", "case": "invalid", "covers": ["sonuc-araligi"], "kind": "contract", "rule": "result", "input": {"values": [1.7976931348623157e308, 1.7976931348623157e308]}},
+  {"id": "gecersiz-1", "case": "invalid", "covers": [], "kind": "contract", "rule": "schema", "input": {}},
+  {"id": "gecersiz-2", "case": "invalid", "covers": [], "kind": "contract", "rule": "schema", "input": {"values": "5"}},
+  {"id": "gecersiz-3", "case": "invalid", "covers": [], "kind": "contract", "rule": "schema", "input": {"values": [1], "extra": 1}},
+  {"id": "gecersiz-4", "case": "invalid", "covers": [], "kind": "contract", "rule": "schema", "input": {"values": []}}
+]

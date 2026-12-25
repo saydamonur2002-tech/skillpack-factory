@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["values"],
+  "properties": {
+    "values": {
+      "description": "SUM işlevine sırayla verilen argümanlar. Her argüman bir sayı, bir mantıksal değer ya da bir dizidir. Dizinin öğeleri sayı, mantıksal değer, metin ya da null olabilir. Birimsizdir; yuvarlama yapılmaz; sayılar ikili64 olarak okunur; varsayılan değer yoktur.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "anyOf": [
+          {"type": "number"},
+          {"type": "boolean"},
+          {"type": "array", "items": {"type": ["number", "boolean", "string", "null"]}}
+        ]
+      }
+    }
+  }
+}
