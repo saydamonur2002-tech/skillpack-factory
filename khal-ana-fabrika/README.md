@@ -92,3 +92,21 @@ printf '%s' '{"delta_string":"10m"}' | SKILLCHAIN_WORKER_PYTHON=$PY $PY -m skill
 - Kıyas betiği khal'ı PyPI dağıtımından çağırır; kullanılan kaynak dosyaların özeti commit ile aynıdır.
 
 Paketlenmeyen khal işlevlerinin listesi ve nedenleri değişmedi: `surum-1.0.0/README.md` (ilk üretimin belgesi).
+
+## Tam regresyon (`kalite/regresyon.py`)
+
+Aynı ortamda iki koşu: bu dal (`f5061e8d`) ve ana dalın temiz kopyası (`51de2970`). Ham özetler ve düşen iki takımın
+günlükleri `kanit/regresyon/` içinde.
+
+| | Bu dal | Ana dal |
+| --- | --- | --- |
+| Karar | KALDI | KALDI |
+| Geçen takım | 8 / 10 (199 test) | 8 / 10 (199 test) |
+| Altın dosyalar | 22 / 22 tamam | 22 / 22 tamam |
+| Kapı | GECTI, 263 bulgu kimliği | GECTI, aynı 263 kimlik |
+| `test_kapi` | 1 düştü: `391 != 12` | 1 düştü: `379 != 12` |
+| `test_f7` | 1 düştü: `test_reproducible_archive` | aynı test, aynı özetle düştü |
+
+On takımın sonuçları ve vaka listeleri iki koşuda aynı. Düşen iki test ana dalda da düşüyor: `test_kapi` katalogda sabit 12
+arşiv bekliyor; `test_f7` C ile derlenen `sales-monthly-total-c-0.1.1` arşivini bu makinede aynı özetle yeniden kuramıyor.
+khal paketleri yeni bir düşme ya da yeni bir kapı bulgusu getirmedi; tek fark `test_kapi` iletisindeki arşiv sayısıdır.
