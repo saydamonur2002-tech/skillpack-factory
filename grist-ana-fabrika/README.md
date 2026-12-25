@@ -21,3 +21,11 @@ Fabrikanın bu iş için değiştirilmeden yapamadıkları (ham ayrıntı rapord
    "(pypdf kurulu ortamda)" yazıyor (`uret.py` satır 240 ve 244); Grist için ikisi de yanlış.
 4. Sonuç yazılamıyorsa (sonlu değil ya da 2^53−1'den büyük tamsayı) sarmalayıcı hata izi yazıp çıkıyor
    (`sarmalayici/ana.py` `respond`, yakalanmıyor).
+
+## 2.1.0: eklenenler kaldırıldı
+
+`tanim.py` içinden fabrikanın istemediği iki şey çıkarıldı: `UPSTREAM.files` içindeki `LICENSE.txt` ve `NOTICE.txt`
+kayıtları ile `KAYNAK` metnindeki lisans cümlesi. Paket yeniden üretildi (`chain/catalog/grist-sum-2.1.0.zip`), hakem
+PASS 9/9, Runner iki koşu 10/10. `NOTICE` ve `SOURCE.md` metinleri değişmedi; bu metinler `uret.py` içindeki sabitlerdir.
+İki deneme `kanit/denemeler.txt` içinde: `UPSTREAM` kaldırılınca fabrika hata veriyor; Grist `EK_BAGIMLILIK` ile
+bildirilince `NOTICE` Grist'i yazıyor ama Runner paketi `RUNNER_UNAVAILABLE` ile reddediyor.

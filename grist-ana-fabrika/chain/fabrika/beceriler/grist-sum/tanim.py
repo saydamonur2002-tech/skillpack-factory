@@ -1,6 +1,6 @@
 """grist-sum: fabrika tanımı. Beklenen değerler commit'teki gerçek functions.math.SUM çağrısından alındı."""
 AD = "grist-sum"
-SURUM = "2.0.0"
+SURUM = "2.1.0"
 ACIKLAMA = ("Grist SUM işleviyle bir dizi değerin toplamını verir: sayıları, mantıksal değerleri ve dizileri alır, "
             "sayı olmayan öğeleri 0 sayar. Değerlerin Grist SUM kurallarıyla toplanması gerektiğinde seçilir.")
 GOVDE = """## Görev
@@ -72,9 +72,7 @@ commit feea36f89ac0a73d72fe7e2e952f8122e7408fc6 üzerinde gerçek `functions.mat
 çağrısından alınmıştır: 50, 52.0, 52, 30.75, 6. `gecersiz-…` girdileri kaynaktan gelmez; girdi şemasına dayanır.
 """
 KAYNAK = ("Kopyalanan tanımlar: math.py satır 15-24 (`_chain`), 34-37 (`_chain_numeric_a`), 784-802 (`SUM`); info.py satır "
-          "108-123 (`ISLOGICAL`), 162-189 (`ISNUMBER`). Bu fabrikada çalışma zamanı bağımlılığı olarak kurulan bir Grist "
-          "dağıtımı yoktur; pakette Grist kodu vardır (Apache-2.0, Copyright 2014-2022 Grist Labs Inc.; lisans metni "
-          "licenses/grist-core-LICENSE.txt, bildirim licenses/grist-core-NOTICE.txt).")
+          "108-123 (`ISLOGICAL`), 162-189 (`ISNUMBER`).")
 OGRETI = ("Dizi argümanının öğeleri ve tek sayılar sırayla toplanır. `true` 1, `false` 0 sayılır. Dizideki metin ve `null` "
           "0 sayılır. Yuvarlama yapılmaz.")
 UPSTREAM = {
@@ -88,8 +86,6 @@ UPSTREAM = {
     "files": [
         {"upstream_path": "sandbox/grist/functions/math.py", "role": "code"},
         {"upstream_path": "sandbox/grist/functions/info.py", "role": "code"},
-        {"upstream_path": "LICENSE.txt", "role": "license", "package_path": "licenses/grist-core-LICENSE.txt"},
-        {"upstream_path": "NOTICE.txt", "role": "notice", "package_path": "licenses/grist-core-NOTICE.txt"},
     ],
 }
 ORACLE_BETIK = '''"""Gerçek sembolün doğrudan çağrısı. Çalışma dizini: commit feea36f89ac0a73d72fe7e2e952f8122e7408fc6
