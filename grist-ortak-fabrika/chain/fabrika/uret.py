@@ -231,17 +231,17 @@ def files(ad):
             kayitlar.append({"package_path": paket_yolu, "role": f["role"], "sha256": hashlib.sha256(veri).hexdigest(),
                              "upstream_path": f["upstream_path"]})
         out["references/upstream-oracle.py"] = t.ORACLE_BETIK.encode("utf-8")
-        manifest["implementation"] = {"kind": "upstream_adapted", "path": "tool/main.py", "symbol": "perform"}
+        manifest["implementation"] = {"kind": up.get("tur", "upstream_adapted"), "path": "tool/main.py", "symbol": "perform"}
         manifest["source"] = {"repository": up["repository"], "commit": up["commit"], "entry_path": up["entry_path"],
                               "symbol": up["symbol"], "files": sorted(kayitlar, key=lambda k: k["package_path"])}
         out["SOURCE.md"] = (
-            f"# Kaynak\n\nUyarlanmış Skillpack uygulaması (`upstream_adapted`). Çalışan sembol: perform, tool/main.py. "
+            f"# Kaynak\n\n{up.get('tur_adi', 'Uyarlanmış')} Skillpack uygulaması (`{up.get('tur', 'upstream_adapted')}`). Çalışan sembol: perform, tool/main.py. "
             f"Upstream: {up['repository']} commit `{up['commit']}`, giriş `{up['entry_path']}`, sembol `{up['symbol']}`; "
             f"aynı commit'ten dağıtılan wheel çalışma zamanı bağımlılığı olarak kurulur.\n\n"
             f"Eşleme ve değişiklikler: {up['esleme']}\n\n"
             "Doğruluk referansı: kaynak kıyası. Başarı vektörlerinin beklenenleri beceri koşusundan önce "
             "references/upstream-oracle.py ile, upstream sembolü ayrı bir süreçte doğrudan çağrılarak alındı. "
-            "Yeniden çalıştırma: `python references/upstream-oracle.py` (pypdf kurulu ortamda).\n\n"
+            f"Yeniden çalıştırma: `python references/upstream-oracle.py` ({up.get('oracle_ortami', 'pypdf kurulu ortamda')}).\n\n"
             f"{t.KAYNAK}\n").encode("utf-8")
     manifest["files_sha256"] = {k: hashlib.sha256(v).hexdigest() for k, v in sorted(out.items())}
     out["manifest.json"] = jfile(manifest)

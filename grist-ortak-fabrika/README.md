@@ -6,8 +6,8 @@ paketleri değişmedi. Kaynak: https://github.com/gristlabs/grist-core commit `f
 Apache-2.0.
 
 Fabrika ana daldandır (commit `51de297084385f06539ac3acdff49ad9db761a39`): `chain/fabrika/{uret.py,hat.py,tablo.py,sema.py,ROLLER.md}`,
-`chain/skillchain/sozlesme.py`, `chain/sarmalayici/ana.py` ve `chain/catalog/sales-csv-read-0.1.1.zip` bu klasöre bayt bayt
-aynı kopyalandı (fabrika yollarını kendi konumundan çözer); kod değişmedi. Runner ana daldaki `chain/skillchain/runner.py`.
+`chain/skillchain/sozlesme.py`, `chain/sarmalayici/ana.py` ve `chain/catalog/sales-csv-read-0.1.1.zip` bu klasöre kopyalandı
+(fabrika yollarını kendi konumundan çözer). 3.0.0 bayt bayt aynı kopyayla üretildi; 3.1.0 için `uret.py` üç satır değişti. Runner ana daldaki `chain/skillchain/runner.py`.
 
 | Yol | İçerik |
 | --- | --- |
@@ -32,20 +32,41 @@ aynı kopyalandı (fabrika yollarını kendi konumundan çözer); kod değişmed
   (`references/upstream/`, standart §4.2) ve sarmalayıcıdır; bunlar aynı kaldı.
 - İmza ve usta onayı yok; künyelerde `usta_onayi` `pending`.
 
-## Fabrikanın sabit metinlerinden gelenler
+## 3.1.0: uyumsuzluk düzeltmeleri (25 Aralık 2026)
 
-1. `SOURCE.md` içinde "Yeniden çalıştırma: … (pypdf kurulu ortamda)" yazıyor (`uret.py` sabiti). Grist için yanlıştır; aynı
-   dosyanın son paragrafı doğrusunu yazar.
-2. Künyede `implementation.kind` `upstream_adapted` (`uret.py` sabiti).
+92 paket 3.1.0 olarak yeniden üretildi; 3.0.0 arşivleri katalogda duruyor. `perform.py` dosyaları, ortak paket, vektörler,
+şemalar ve beklenen değerler değişmedi. Hakem 92/92 PASS (592 vektör, pytest geçti); Runner iki koşu 684/684 çağrı
+beklenenle aynı, iki koşu bayt bayt aynı, yanıtlar 3.0.0 ile 92 pakette aynı (`kanit/3.1.0/`). `uret.py --denetle` 92/92 aynı.
+92 arşiv toplam 6 961 731 bayt.
+
+| Nokta | Standart | Durum |
+| --- | --- | --- |
+| `SOURCE.md` "(pypdf kurulu ortamda)" | §2 `SOURCE.md`, §7.1 yeniden çalıştırma komutu | Giderildi: `UPSTREAM["oracle_ortami"]`. |
+| `implementation.kind` `upstream_adapted` | §3, §4.3 | Giderildi: `UPSTREAM["tur"]` = `upstream_direct`; dağıtım ile commit bağı `SOURCE.md` içinde. |
+| Test bağımlılıkları ağdan | §3 çevrimdışı doğrulama | Giderildi: beş test arşivi `bagimlilik/` içinde, `requirements-test.txt`; iki ortam da yalnız bu klasörden, ağsız kuruldu. |
+| `from grist_ortak import …` satırı, modül başlıkları, `pyproject.toml` | Standart ihlali değil (§4.5 değişiklik bildirimi başlıkla karşılanır) | Duruyor; kaldırılırsa paket kodu ortak yerden alamaz. |
+| Fabrika dosyalarının klasördeki kopyası | Standart ihlali değil | Duruyor. `uret.py` kopyası artık ana daldan üç satır farklı (`kanit/uret-oneri.diff`); öteki dosyalar bayt bayt aynı. |
+
+Ana dal için öneri `kanit/uret-oneri.diff` içindedir (ana dala uygulanmadı). Yeni üç anahtar verilmezse üretici eski metni
+yazar: düzeltilmiş `uret.py` ana daldaki 367 beceriyi `--denetle` ile bayt bayt aynı kurdu.
+
+Standarda hâlâ uymayanlar: işçi Python'u 3.12.3, künye 3.12.14 yazıyor (§3; Runner yalnız ana.alt sürümü denetler);
+dış denetim raporu `<ad>-<sürüm>.validation.json` ve SP01–SP09 kapı koşusu yok, Agent Skills doğrulayıcısı çalıştırılmadı
+(§8, §8.1); sonuç sonlu değilse ya da 2^53−1'i aşarsa sarmalayıcı `INTERNAL_ERROR` yerine hata iziyle çıkar (§5.2;
+`sarmalayici/ana.py`, değiştirilmedi); usta onayı ve imza yok (SP09). `denetim.producer_version` 0.2.0 kaldı, oysa
+klasördeki üretici ana daldaki 0.2.0'dan üç satır farklı.
 
 ## Yeniden çalıştırma
 
 ```sh
 (cd ortak-paket && SOURCE_DATE_EPOCH=315532800 uv build --wheel)        # wheel özeti bagimlilik/SHA256SUMS ile aynı
-uv venv --python python3.12 /home/py312go && sh bagimlilik/ortam.sh /home/py312go/bin/python   # işçi ortamı, ağsız
-cd chain && python fabrika/hat.py hakem grist-sum                       # hakem; bu ortamda ayrıca künyedeki pytest kurulu
+uv venv --python python3.12 /home/py312g1 && sh bagimlilik/ortam.sh /home/py312g1/bin/python          # işçi, ağsız
+uv venv --python python3.12 /home/py312g1-hakem && sh bagimlilik/ortam.sh /home/py312g1-hakem/bin/python
+(cd bagimlilik && unshare --net -- uv pip install --python /home/py312g1-hakem/bin/python --offline --no-index \
+  --no-deps --require-hashes --find-links . -r requirements-test.txt)                                  # hakem, ağsız
+(cd chain && /home/py312g1-hakem/bin/python fabrika/hat.py hakem grist-sum)
+/home/py312g1-hakem/bin/python kosu.py grist-sum 3.1.0 --isci /home/py312g1/bin/python --katalog chain/catalog   # kök kullanıcıyla
 ```
 
-Runner çağrısı: eski daldaki `grist/kosu.py` (ana daldaki `chain/skillchain` ile, `--katalog chain/catalog`,
-`--isci /home/py312go/bin/python`), kök kullanıcıyla. Hakem ortamına pytest ve dört bağımlılığı künyedeki sürüm ve
-özetlerle PyPI'dan kuruldu; işçi ortamı yalnız `bagimlilik/` klasöründen kuruldu.
+`kosu.py` eski daldaki `grist/kosu.py` dosyasının değiştirilmemiş kopyasıdır (commit `d5075209`); bu klasörden çalışınca
+depo kökündeki `chain/skillchain` Runner'ını kullanır.
