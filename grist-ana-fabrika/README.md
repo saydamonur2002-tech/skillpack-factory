@@ -15,9 +15,9 @@ kopyalandı (`chain/` altı); kodu değiştirilmedi. Elle doldurulan yalnız `ch
 
 Fabrikanın bu iş için değiştirilmeden yapamadıkları (ham ayrıntı raporda):
 
-1. `NOTICE` "Pakette üçüncü taraf malzeme yok" yazıyor; pakette Apache-2.0 lisanslı Grist dosyaları var (`uret.py` satır 48-50).
-2. `license.components` içinde Grist için kayıt yok (`uret.py` yalnız `EK_BAGIMLILIK` için bileşen ekliyor, satır 189-203).
+1. `NOTICE` "Pakette üçüncü taraf malzeme yok" yazıyor; pakette Apache-2.0 lisanslı Grist dosyaları var (`uret.py` satır 48-50, `NOTICE` sabiti).
+2. `license.components` içinde Grist için kayıt yok (`uret.py` yalnız `EK_BAGIMLILIK` için bileşen ekliyor, satır 191-203).
 3. `SOURCE.md` her kaynaklı beceriye "aynı commit'ten dağıtılan wheel çalışma zamanı bağımlılığı olarak kurulur" ve
-   "(pypdf kurulu ortamda)" yazıyor (`uret.py` satır 227-235); Grist için ikisi de yanlış.
+   "(pypdf kurulu ortamda)" yazıyor (`uret.py` satır 240 ve 244); Grist için ikisi de yanlış.
 4. Sonuç yazılamıyorsa (sonlu değil ya da 2^53−1'den büyük tamsayı) sarmalayıcı hata izi yazıp çıkıyor
    (`sarmalayici/ana.py` `respond`, yakalanmıyor).
