@@ -1,0 +1,227 @@
+{
+  "log_format": "skillchain-run/0.2",
+  "run_id": "run-20261225T140122Z-f11c46cf",
+  "plan": {
+    "name": "pdf-birlestir-numarala",
+    "version": "0.1.0",
+    "sha256": "f190b31b227cea88b0b00c63cf8954ebada7ea425b33d6d17df2e228e7de825e"
+  },
+  "inputs": {},
+  "validation": [],
+  "steps": [
+    {
+      "id": "birlestir",
+      "skill": {
+        "name": "pdf-birlestir",
+        "version": "0.1.0",
+        "archive_sha256": "94e543eaf42f4dd3ff9dd8dad9b2adfeb7f336d71ed72625bd5362718e339ed8"
+      },
+      "request_bytes": 2400,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 2223,
+          "wall_ms": 344,
+          "response_sha256": "d8e8fd7ed193a2d4e4ebc9173f33acb6423da7bbfd314b05a154788e62442d54",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 187,
+          "max_rss_kb": 31316
+        }
+      ],
+      "request_sha256": "b7891ad778ab4857dfd752c4c2f1fa99fda568f335269afd8a1396e148ccb313",
+      "started_at": "2026-12-25T14:01:22.103Z",
+      "wall_ms": 344,
+      "cpu_ms": 187,
+      "max_rss_kb": 31316,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "d8e8fd7ed193a2d4e4ebc9173f33acb6423da7bbfd314b05a154788e62442d54",
+      "finished_at": "2026-12-25T14:01:22.447Z"
+    },
+    {
+      "id": "numarala",
+      "skill": {
+        "name": "pdf-sayfa-numarasi",
+        "version": "0.1.0",
+        "archive_sha256": "fd7e7f62f642e76cdb76b64bbe4f40249c0078e0f67cd4ffa182b455d835b4f8"
+      },
+      "request_bytes": 2265,
+      "attempts": [
+        {
+          "attempt": 1,
+          "exit_code": 0,
+          "response_bytes": 3239,
+          "wall_ms": 346,
+          "response_sha256": "4060c1106699d378682471c25859a6bb15de294c3d26e77730ae49e96bc16201",
+          "cause": "ok",
+          "worker_exit": 0,
+          "runtime": "python-3.12.14",
+          "cpu_ms": 188,
+          "max_rss_kb": 31812
+        }
+      ],
+      "request_sha256": "c2fa9a34396472d868e1ac86e597294b007c6d28c2fb1673f551d6188d467d16",
+      "started_at": "2026-12-25T14:01:22.447Z",
+      "wall_ms": 346,
+      "cpu_ms": 188,
+      "max_rss_kb": 31812,
+      "ok": true,
+      "status": "basarili",
+      "exit_code": 0,
+      "runtime": "python-3.12.14",
+      "response_sha256": "4060c1106699d378682471c25859a6bb15de294c3d26e77730ae49e96bc16201",
+      "finished_at": "2026-12-25T14:01:22.793Z"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "belge",
+      "file": "birlesik-numarali.pdf",
+      "bytes": 2398,
+      "sha256": "52733f84f0e45055e51634b3336ddf19695e365f87bc573e8dd2d68ae8bf3351"
+    }
+  ],
+  "status": "completed",
+  "report": {
+    "total_wall_ms": 709,
+    "counts": {
+      "basarili": 2,
+      "basarisiz": 0,
+      "atlandi": 0,
+      "iptal": 0
+    },
+    "steps": [
+      {
+        "step": "birlestir",
+        "skill": "pdf-birlestir 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 344
+      },
+      {
+        "step": "numarala",
+        "skill": "pdf-sayfa-numarasi 0.1.0",
+        "status": "basarili",
+        "attempts": 1,
+        "wall_ms": 346
+      }
+    ]
+  },
+  "events": [
+    {
+      "run_id": "run-20261225T140122Z-f11c46cf",
+      "seq": 1,
+      "at": "2026-12-25T14:01:22.085Z",
+      "event": "run_started",
+      "plan": "pdf-birlestir-numarala",
+      "plan_version": "0.1.0"
+    },
+    {
+      "run_id": "run-20261225T140122Z-f11c46cf",
+      "seq": 2,
+      "at": "2026-12-25T14:01:22.103Z",
+      "event": "step_started",
+      "step": "birlestir",
+      "skill": "pdf-birlestir",
+      "skill_version": "0.1.0",
+      "archive_sha256": "94e543eaf42f4dd3ff9dd8dad9b2adfeb7f336d71ed72625bd5362718e339ed8",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261225T140122Z-f11c46cf",
+      "seq": 3,
+      "at": "2026-12-25T14:01:22.103Z",
+      "event": "attempt_started",
+      "step": "birlestir",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261225T140122Z-f11c46cf",
+      "seq": 4,
+      "at": "2026-12-25T14:01:22.447Z",
+      "event": "attempt_finished",
+      "step": "birlestir",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261225T140122Z-f11c46cf",
+      "seq": 5,
+      "at": "2026-12-25T14:01:22.447Z",
+      "event": "step_finished",
+      "step": "birlestir",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 344
+    },
+    {
+      "run_id": "run-20261225T140122Z-f11c46cf",
+      "seq": 6,
+      "at": "2026-12-25T14:01:22.447Z",
+      "event": "step_started",
+      "step": "numarala",
+      "skill": "pdf-sayfa-numarasi",
+      "skill_version": "0.1.0",
+      "archive_sha256": "fd7e7f62f642e76cdb76b64bbe4f40249c0078e0f67cd4ffa182b455d835b4f8",
+      "max_attempts": 1
+    },
+    {
+      "run_id": "run-20261225T140122Z-f11c46cf",
+      "seq": 7,
+      "at": "2026-12-25T14:01:22.447Z",
+      "event": "attempt_started",
+      "step": "numarala",
+      "attempt": 1
+    },
+    {
+      "run_id": "run-20261225T140122Z-f11c46cf",
+      "seq": 8,
+      "at": "2026-12-25T14:01:22.793Z",
+      "event": "attempt_finished",
+      "step": "numarala",
+      "attempt": 1,
+      "status": "basarili",
+      "exit_code": 0
+    },
+    {
+      "run_id": "run-20261225T140122Z-f11c46cf",
+      "seq": 9,
+      "at": "2026-12-25T14:01:22.793Z",
+      "event": "step_finished",
+      "step": "numarala",
+      "status": "basarili",
+      "attempts": 1,
+      "wall_ms": 346
+    },
+    {
+      "run_id": "run-20261225T140122Z-f11c46cf",
+      "seq": 10,
+      "at": "2026-12-25T14:01:22.793Z",
+      "event": "output_written",
+      "output": "belge",
+      "file": "birlesik-numarali.pdf"
+    },
+    {
+      "run_id": "run-20261225T140122Z-f11c46cf",
+      "seq": 11,
+      "at": "2026-12-25T14:01:22.793Z",
+      "event": "run_finished",
+      "status": "completed"
+    }
+  ],
+  "worker_starts": 2,
+  "resources": {
+    "workers_cpu_ms": 375,
+    "workers_max_rss_kb": 31812,
+    "executor_cpu_ms": 195,
+    "executor_max_rss_kb": 32088,
+    "output_bytes": 2398,
+    "external_calls": 0
+  }
+}
