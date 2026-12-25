@@ -48,6 +48,9 @@ LICENSE = ("MIT License\n\nCopyright (c) 2026 Skillpack contributors\n\n"
 NOTICE = ("Skillpack contributors · MIT\n"
           "Pakette üçüncü taraf malzeme yok. Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin "
           "license.components alanında.\n")
+# Kaynaklı becerinin SOURCE.md cümleleri; tanımda UPSTREAM['calisma_yolu'] / ['kiyas_ortami'] yoksa bunlar yazılır.
+WHEEL_YOLU = "aynı commit'ten dağıtılan wheel çalışma zamanı bağımlılığı olarak kurulur."
+KIYAS_ORTAMI = "pypdf kurulu ortamda"
 
 
 def read_archive(path):
@@ -237,7 +240,9 @@ def files(ad):
             out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
             manifest["license"]["components"].append({
                 "declared_expression": up["spdx"], "effective_spdx": [up["spdx"]], "id": up["bilesen"], "scope": "skill",
-                "paths": sorted(k["package_path"] for k in kayitlar if k["role"] == "code"),
+                # kopya_yollari: kaynak satırlarının kopyalandığı çalışan paket dosyaları (ör. tool/main.py), §4.6.
+                "paths": sorted([k["package_path"] for k in kayitlar if k["role"] == "code"]
+                                + list(up.get("kopya_yollari", []))),
                 "texts": sorted(k["package_path"] for k in kayitlar if k["role"] in ("license", "notice"))})
             manifest["license"]["components"].sort(key=lambda c: c["id"])
         manifest["implementation"] = {"kind": "upstream_adapted", "path": "tool/main.py", "symbol": "perform"}
@@ -246,11 +251,11 @@ def files(ad):
         out["SOURCE.md"] = (
             f"# Kaynak\n\nUyarlanmış Skillpack uygulaması (`upstream_adapted`). Çalışan sembol: perform, tool/main.py. "
             f"Upstream: {up['repository']} commit `{up['commit']}`, giriş `{up['entry_path']}`, sembol `{up['symbol']}`; "
-            f"aynı commit'ten dağıtılan wheel çalışma zamanı bağımlılığı olarak kurulur.\n\n"
+            f"{up.get('calisma_yolu', WHEEL_YOLU)}\n\n"
             f"Eşleme ve değişiklikler: {up['esleme']}\n\n"
             "Doğruluk referansı: kaynak kıyası. Başarı vektörlerinin beklenenleri beceri koşusundan önce "
             "references/upstream-oracle.py ile, upstream sembolü ayrı bir süreçte doğrudan çağrılarak alındı. "
-            "Yeniden çalıştırma: `python references/upstream-oracle.py` (pypdf kurulu ortamda).\n\n"
+            f"Yeniden çalıştırma: `python references/upstream-oracle.py` ({up.get('kiyas_ortami', KIYAS_ORTAMI)}).\n\n"
             f"{t.KAYNAK}\n").encode("utf-8")
     manifest["files_sha256"] = {k: hashlib.sha256(v).hexdigest() for k, v in sorted(out.items())}
     out["manifest.json"] = jfile(manifest)
