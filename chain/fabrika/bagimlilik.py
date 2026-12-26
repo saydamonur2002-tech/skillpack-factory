@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from skillchain import vendor
 
 
-def wheel_al(dependency, cache, *, offline=False):
+def wheel_al(dependency, cache, *, offline=False, catalog_dir=None):
     """Künye için seçilen tek dağıtımı al. Özet değiştirilmez, kaynak kod derlenmez."""
     filename = dependency["distribution"]
     if Path(filename).name != filename or not filename.endswith(".whl"):
@@ -30,6 +30,25 @@ def wheel_al(dependency, cache, *, offline=False):
             return data
         if offline:
             raise ValueError(f"çevrimdışı wheel özeti farklı: {filename}")
+    # Katalogda önceden doğrulanmış, özellikle yerel türetilmiş dağıtımlar
+    # bulunabilir. Yalnız kilitteki tam özete sahip wheel yeniden kullanılır.
+    catalog_dir = Path(catalog_dir) if catalog_dir is not None else Path(__file__).resolve().parents[1] / "catalog"
+    archives = sorted(catalog_dir.glob("*.zip")) if dependency.get("path") else []
+    for archive in archives:
+        with zipfile.ZipFile(archive) as bundle:
+            members = [item for item in bundle.infolist() if item.filename.endswith(f"/vendor/{filename}")
+                       and len(item.filename.split("/")) == 3 and item.file_size <= vendor.MAX_BYTES]
+            for member in members:
+                data = bundle.read(member)
+                if hashlib.sha256(data).hexdigest() != dependency["sha256"]:
+                    continue
+                vendor.wheel_files(data, dependency)
+                cache.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(prefix="wheel-", dir=cache) as tmp:
+                    recovered = Path(tmp) / filename
+                    recovered.write_bytes(data)
+                    os.replace(recovered, path)
+                return data
     if offline:
         raise ValueError(f"çevrimdışı wheel eksik: {filename}")
     cache.mkdir(parents=True, exist_ok=True)

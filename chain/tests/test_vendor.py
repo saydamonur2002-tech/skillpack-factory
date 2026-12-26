@@ -180,6 +180,22 @@ class VendorTests(unittest.TestCase):
         self.assertEqual(len(gate.bulgular), 1)
         self.assertEqual(gate.bulgular[0]["onem"], "yuksek")
 
+    def test_offline_cache_recovers_only_sha_matched_catalog_wheel(self):
+        from fabrika.bagimlilik import wheel_al
+        _, dep, data = fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            catalog = root / "catalog"
+            catalog.mkdir()
+            with zipfile.ZipFile(catalog / "bad-0.1.0.zip", "w") as archive:
+                archive.writestr("bad/" + dep["path"], data + b"tampered")
+            with self.assertRaisesRegex(ValueError, "çevrimdışı wheel eksik"):
+                wheel_al(dep, root / "cache", offline=True, catalog_dir=catalog)
+            with zipfile.ZipFile(catalog / "good-0.1.0.zip", "w") as archive:
+                archive.writestr("good/" + dep["path"], data)
+            self.assertEqual(wheel_al(dep, root / "cache", offline=True, catalog_dir=catalog), data)
+            self.assertEqual((root / "cache" / dep["distribution"]).read_bytes(), data)
+
     def test_factory_automatic_license_lock_and_forbidden_license(self):
         from fabrika.bagimlilik import kilit_uret
         from fabrika.uret import LICENSE

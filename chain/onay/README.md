@@ -19,3 +19,5 @@ kayıtta tutulur. Künyeyi değiştirmek arşiv özetini değiştirir ve paketi 
 - 26 Aralık 2026: Sydm, SP03 üretim turundaki dokuz beceriyi (209/209 hakem ve pytest vektörü) bu konuşmada onayladı. Onay kayıtları adayların SHA-256 özetlerine bağlıdır.
 
 - 2026-12-26: Sydm, ikinci SP03 üretim turunda üretilen 191 adayı bu konuşmada birleştirmek üzere onayladı. 186 aday yerel hakemden, beş ek aday ise doğrudan CLI kabul vektörlerinden geçti. İzole Runner kabulü ayrı CI aşamasıdır. Onay kayıtları arşiv SHA-256 değerlerine bağlıdır.
+
+- 2026-12-26: Sydm, kalan sekiz SP03 adayını tamamlayıp birleştirmek için açık onay verdi. SHA-256 kayıtları nihai arşivlere bağlıdır. OCR, çeviri ve sentez adayları sırasıyla çağıranın karakter şablonları, ifade tablosu ve örneklenmiş ses birimleriyle çalışan sınırlı profillerdir. İzole Runner kanıtı CI aşamasındadır.
