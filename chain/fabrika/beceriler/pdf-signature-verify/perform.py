@@ -193,7 +193,7 @@ def _failure(reason):
 def perform(request):
     if not isinstance(request, dict) or set(request) != {"pdf_base64", "trusted_certificate_base64", "reference_time"}:
         raise ValueError("unexpected fields")
-    pdf = _decode(request["pdf_base64"], 20000)
+    pdf = _decode(request["pdf_base64"], 40000)
     certificate_data = _decode(request["trusted_certificate_base64"], 4096)
     reference = _time(request["reference_time"])
     try:
