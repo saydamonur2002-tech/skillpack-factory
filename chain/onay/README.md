@@ -23,3 +23,5 @@ kayıtta tutulur. Künyeyi değiştirmek arşiv özetini değiştirir ve paketi 
 - 2026-12-26: Sydm, kalan sekiz SP03 adayını tamamlayıp birleştirmek için açık onay verdi. SHA-256 kayıtları nihai arşivlere bağlıdır. OCR, çeviri ve sentez adayları sırasıyla çağıranın karakter şablonları, ifade tablosu ve örneklenmiş ses birimleriyle çalışan sınırlı profillerdir. İzole Runner kanıtı CI aşamasındadır.
 
 - 27 Aralık 2026: 199 SP03 adayı gerçek Linux Runner kafesinde 3.505/3.505 vektörle doğrulandı. Bekleyen dokuz bağımlılıklı adayın hakem kayıtları gerçek kafesten 197/197 kabul vektörü ve 197/197 pytest sonucu ile tamamlandı. [İlk izole kabul](https://github.com/saydamonur2002-tech/skillpack-factory/actions/runs/52016346157), [hakem ve paket pytest kabulü](https://github.com/saydamonur2002-tech/skillpack-factory/actions/runs/52016677771).
+
+- 2026-12-26: Sydm, Kategori 1 PDF imzalama ve gerçek model tabanlı OCR sorunlarının çözülmesini ve testler başarılı olduğunda birleştirilmesini onayladı. Dört yeni/sürüm yükseltilmiş paketin onayları tam arşiv SHA-256 değerlerine bağlıdır. Önceki paket sürümleri katalogda korunur.

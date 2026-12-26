@@ -87,6 +87,12 @@ jobs:
       - name: Runner ve kalite regresyonları
         if: matrix.shard == 0
         run: sudo /home/py312/bin/python -m pytest -q chain/tests/test_sozlesme.py chain/tests/test_kapi.py chain/tests/test_vendor.py
+      - name: PDF imzalama zinciri kabulü
+        if: matrix.shard == 0
+        run: |
+          if test -f chain/catalog/pdf-signature-prepare-0.1.0.zip && test -f chain/catalog/pdf-private-key-sign-0.1.0.zip && test -f chain/catalog/pdf-signature-verify-0.1.1.zip; then
+            sudo /home/py312/bin/python chain/fabrika/native_wheels/pdf_chain_test.py
+          fi
       - name: İzolasyon raporunu sakla
         if: always()
         uses: actions/upload-artifact@v4
