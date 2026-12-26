@@ -1,0 +1,2 @@
+# sha256-text 0.1.0
+SP03 9.15. Girdi {"text": string} zorunlu, başka alan yok, en çok 8192 Unicode kod noktası; yalnız geçerli Unicode skaler değerler. UTF-8 baytlarının SHA-256 (FIPS 180-4) özetini küçük harfli 64 hex karakter olarak {"sha256": string} döndür. Normalizasyon, kırpma yok. Python standart hashlib, özgün paket, harici bağımlılık yok. Geçersiz girdi ValueError, standart INVALID_INPUT. Deterministik.

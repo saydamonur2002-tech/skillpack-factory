@@ -1,0 +1,2 @@
+# matrix-multiply 0.1.0
+SP03 5.5. Girdi {"left": [[integer,...],...], "right": [[integer,...],...]}; her matris 1..16 satır, 1..16 sütun, dikdörtgen, tam sayılar -1000..1000, bool geçersiz. Sol sütun sayısı sağ satır sayısına eşit. Başka alan yok. Sonuç {"matrix": [[integer,...],...]} klasik matris çarpımı: sonuç[i][j] = sol[i][k]*sağ[k][j] toplamı. Tam sayı tam sonuç, harici bağımlılık yok, özgün uygulama, ValueError geçersiz girdi.

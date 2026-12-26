@@ -1,7 +1,7 @@
 """Ajanlı üretim hattının belirlenimli adımları (bkz. ROLLER.md).
 
     python fabrika/hat.py kilitle <ad> <tanim.py yolu>   # KUDÜS çıktısını özetiyle kilitler, depoya alır
-    python fabrika/hat.py hakem <ad>                      # YAHVE: kilit + vektör kıyası → kayit/<ad>/hukum.json
+    python fabrika/hat.py hakem <ad> [wheel dizini] [aday dizini]  # YAHVE: kilit + vektör kıyası
 
 Hakem kilitten sonra değişmiş tanim.py'yi kabul etmez (INVALID_TEST). Kıyas iş kuralını (perform) doğrudan
 çağırır; şema düzeyindeki geçersiz vektörler ortam kurulmadan UNDETERMINED kalır. Ortam varsa (jsonschema,
@@ -51,10 +51,10 @@ def _ortam_var():
     return importlib.util.find_spec("jsonschema") and importlib.util.find_spec("rfc8785")
 
 
-def _ac(ad, t, hedef):
+def _ac(ad, t, hedef, catalog_dir):
     import zipfile
     hedef = Path(hedef)
-    with zipfile.ZipFile(CHAIN / "catalog" / f"{t.AD}-{t.SURUM}.zip") as z:
+    with zipfile.ZipFile(catalog_dir / f"{t.AD}-{t.SURUM}.zip") as z:
         z.extractall(hedef)
     return hedef / t.AD
 
@@ -79,12 +79,12 @@ def _pytest(kok, env):
     return {"cikis": r.returncode, "ozet": r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:]}
 
 
-def _vendor_hukmu(t, kok, manifest):
+def _vendor_hukmu(t, kok, manifest, catalog_dir):
     """Gömülü bağımlılıkların testleri ve işçi çağrıları gerçek kafeste çalışır."""
     from skillchain.sozlesme import jcs
 
     environment = Environment(sys.executable)
-    archive = CHAIN / "catalog" / f"{t.AD}-{t.SURUM}.zip"
+    archive = catalog_dir / f"{t.AD}-{t.SURUM}.zip"
     digest = sha(archive)
     vektorler = json.loads((kok / "tests" / "vectors.json").read_text(encoding="utf-8"))
     sonuc = []
@@ -137,7 +137,8 @@ def _vendor_hukmu(t, kok, manifest):
         return sonuc, {"durum": "BLOCKED", "neden": "test ortamı veya kafesi hazır değil"}
 
 
-def hakem(ad, vendor_dir=None):
+def hakem(ad, vendor_dir=None, catalog_dir=None):
+    catalog_dir = Path(catalog_dir) if catalog_dir is not None else CHAIN / "catalog"
     kayit = HERE / "kayit" / ad
     kilit = json.loads((kayit / "kilit.json").read_text(encoding="utf-8"))
     tanim_yolu = HERE / "beceriler" / ad / "tanim.py"
@@ -164,17 +165,17 @@ def hakem(ad, vendor_dir=None):
                                                               if karar == "FAIL" else {})})
         cli = None
         if _ortam_var():
-            komut = [sys.executable, str(HERE / "uret.py"), ad]
+            komut = [sys.executable, str(HERE / "uret.py"), "--cikti", str(catalog_dir), ad]
             if vendor_dir is not None:
                 komut += ["--vendor-dir", str(vendor_dir)]
             uretim = subprocess.run(komut, capture_output=True, text=True)
             cli = {"uret": uretim.returncode, "cikti": (uretim.stdout + uretim.stderr).strip()[-2000:]}
             if uretim.returncode == 0:
                 with TemporaryDirectory(prefix="hakem-") as tmp:
-                    kok = _ac(ad, t, tmp)
+                    kok = _ac(ad, t, tmp, catalog_dir)
                     manifest = json.loads((kok / "manifest.json").read_text(encoding="utf-8"))
                     if vendor.dependencies(manifest, manifest["files_sha256"]):
-                        sonuc, cli["pytest"] = _vendor_hukmu(t, kok, manifest)
+                        sonuc, cli["pytest"] = _vendor_hukmu(t, kok, manifest, catalog_dir)
                     else:
                         env = dict(os.environ)
                         sonuc, cli["pytest"] = _cli_hukmu(kok, env), _pytest(kok, env)
@@ -198,4 +199,4 @@ def hakem(ad, vendor_dir=None):
 
 if __name__ == "__main__":
     komut, ad, *rest = sys.argv[1:]
-    raise SystemExit(kilitle(ad, rest[0]) if komut == "kilitle" else hakem(ad, rest[0] if rest else None))
+    raise SystemExit(kilitle(ad, rest[0]) if komut == "kilitle" else hakem(ad, rest[0] if rest else None, rest[1] if len(rest) > 1 else None))
