@@ -30,3 +30,64 @@ jobs:
           sudo /home/py312/bin/python chain/fabrika/bagimlilik.py ortam --vendor-dir /home/vendor-wheels
       - name: Paket içi wheel ve gerçek Runner regresyonu
         run: sudo env SKILLCHAIN_VENDOR_CAGE_TEST=1 /home/py312/bin/python chain/tests/test_vendor.py -v
+      - name: Watson beş beceri fabrika ve gerçek hakem
+        run: |
+          sudo /home/py312/bin/python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import subprocess
+          import sys
+          import zipfile
+          from pathlib import Path
+          root = Path.cwd()
+          chain = root / 'chain'
+          sys.path[:0] = [str(chain), str(chain / 'kalite')]
+          from skillchain.runner import Environment, Catalog
+          from kapi import Kapi
+          assert os.geteuid() == 0
+          bundle = chain / 'tests/veri/watson-production-inputs.zip'
+          assert hashlib.sha256(bundle.read_bytes()).hexdigest() == 'd8f17b0005ca83eb8e6ecba076df8bf5e3fb4969157ff4ba77efad1aa28917ff', 'production input bundle hash mismatch'
+          with zipfile.ZipFile(bundle) as z:
+              allowed = ('chain/fabrika/beceriler/watson-', 'chain/fabrika/kaynaklar/watson-', 'chain/fabrika/kayit/watson-', 'chain/fabrika/lisanslar/', 'watson-wheelhouse/', 'watson-evidence/')
+              for info in z.infolist():
+                  path = Path(info.filename)
+                  assert not path.is_absolute() and '..' not in path.parts and info.filename.startswith(allowed), info.filename
+              z.extractall(root)
+          evidence = json.loads((root / 'watson-evidence/candidates.json').read_text())
+          assert len(evidence) == 5
+          names = sorted(evidence)
+          wheelhouse = root / 'watson-wheelhouse'
+          python = sys.executable
+          # Run the actual factory in offline mode and compare with the independently locked local artifacts.
+          subprocess.run([python, str(chain/'fabrika/uret.py'), '--offline', '--vendor-dir', str(wheelhouse), '--cikti', str(chain/'catalog'), *names], check=True)
+          subprocess.run([python, str(chain/'fabrika/uret.py'), '--offline', '--vendor-dir', str(wheelhouse), '--cikti', str(chain/'catalog'), '--denetle', *names], check=True)
+          for name in names:
+              item = evidence[name]
+              archive = chain / 'catalog' / item['file']
+              digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+              assert digest == item['sha256'], (name, digest, item['sha256'])
+              Catalog(archive.parent).resolve(name, item['version'], digest)
+              gate = Kapi()
+              gate._paket(archive, f'chain/catalog/{archive.name}', gate._kilit_oku(chain/'requirements-runtime.txt'))
+              assert not gate.bulgular, (name, gate.bulgular)
+              print('QUALITY PASS', name, 'SHA256', digest, flush=True)
+          isolation = Environment(python).check_isolation()
+          assert len(isolation['yalitim']) == 19 and all(isolation['yalitim'].values()), isolation
+          assert isolation['uid'] == 65534 and not isolation['net'], isolation
+          print('ISOLATION PASS 19/19', json.dumps(isolation['yalitim'], sort_keys=True), flush=True)
+          failures, total = [], 0
+          for name in names:
+              result = subprocess.run([python, str(chain/'fabrika/hat.py'), 'hakem', name, str(wheelhouse)], capture_output=True, text=True)
+              record = chain/'fabrika/kayit'/name/'hukum.json'
+              assert record.is_file(), (name, result.stdout, result.stderr)
+              verdict = json.loads(record.read_text())
+              print('HAKEM RESULT', name, json.dumps(verdict, ensure_ascii=False, sort_keys=True), flush=True)
+              total += verdict.get('sayim', {}).get('PASS', 0)
+              if result.returncode or verdict.get('karar') != 'PASS' or verdict.get('sayim', {}).get('PASS') != evidence[name]['vectors'] or verdict.get('cli', {}).get('pytest', {}).get('cikis') != 0:
+                  failures.append(name)
+          assert not failures, ('HAKEM FAIL', failures)
+          expected = sum(item['vectors'] for item in evidence.values())
+          assert total == expected
+          print(f'WATSON FACTORY PASS 5/5, VECTORS {total}/{expected}, PYTEST 5/5', flush=True)
+          PY
