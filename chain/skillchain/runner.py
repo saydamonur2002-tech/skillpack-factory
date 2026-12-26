@@ -34,7 +34,7 @@ import jsonschema
 from . import kafes, kullanim, vendor
 from .adapters import NATIVE_ELF, PYTHON
 from .errors import RunnerError
-from .sozlesme import Dogrulayici, desenleri_denetle, gecerli_mi, jcs, json_coz
+from .sozlesme import Dogrulayici, desenleri_denetle, ecma_derle, gecerli_mi, jcs, json_coz
 
 STANDARD_VERSION = "3.0.0"
 INPUT_LIMIT = 65536
@@ -64,6 +64,20 @@ SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 PATH_PART_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]*$")
 
 DEFAULT_CATALOG = Path(__file__).resolve().parent.parent / "catalog"
+
+
+def sema_denetle(schema):
+    """Meta-şemada da işçiyle aynı ECMA-262 desen anlamını kullan."""
+    checker = jsonschema.FormatChecker()
+
+    @checker.checks("regex", raises=ValueError)
+    def ecma_regex(value):
+        if isinstance(value, str):
+            ecma_derle(value)
+        return True
+
+    Dogrulayici.check_schema(schema, format_checker=checker)
+    desenleri_denetle(schema)
 
 
 class CallCancelled(Exception):
@@ -232,8 +246,7 @@ class Catalog:
             if schema.get("$schema") != DRAFT:
                 raise RunnerError("PACKAGE_REJECTED")
             try:
-                Dogrulayici.check_schema(schema)
-                desenleri_denetle(schema)
+                sema_denetle(schema)
             except (jsonschema.SchemaError, ValueError):
                 raise RunnerError("PACKAGE_REJECTED")
         if input_schema.get("type") != "object" or input_schema.get("additionalProperties") is not False:

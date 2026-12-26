@@ -295,6 +295,12 @@ başlangıç betikleri ve `.data` altında `purelib`/`platlib` dışındaki kuru
 geçerken beceri sürümünü artırın; mevcut katalogda aynı kimlikle farklı ZIP yazımı reddedilir.
 Künye, lisans ve özetler otomatik bağlanır. Dış denetim, bağımsız kaynak ve usta/yayın onayı standarda göre sürer.
 
+Üretici ve Runner, wheel'in gerçek lisans bildirimi ile künye lisansını ve arşivdeki tam lisans metni
+baytlarını karşılaştırır. Belirsiz veya çelişkili metadata teknik kabul verilmeden durdurulur.
+Temel ortamda zaten bulunan bağımlılık aynı sürüm, dağıtım, özet ve lisansla tekrar bildirildiğinde tek
+kayıt halinde beceri kapsamına alınır. Farklı kilitler açıklamalı olarak reddedilir.
+Şema meta-doğrulamasında da Runner'ın kullandığı ECMA-262 desen derleyicisi kullanılır.
+
 `python fabrika/hat.py hakem <beceri-adi> [/yol/wheels]` aynı üretim yolunu kullanır.
 Gömülü wheel adaylarında vektörler gerçek Runner ile, paket pytest testi ayrı kafeste sınanır.
 Kafes veya test ortamı yoksa hakem `UNDETERMINED` kaydeder.

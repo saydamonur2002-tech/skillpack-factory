@@ -66,10 +66,10 @@ SIR_DESENLERI = [
     ("bearer", "yuksek", re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{20,}")),
     ("atama", "yuksek", re.compile(
         r"(?i)\b(?:api[_-]?key|access[_-]?token|secret|password|parola|şifre)\b[\"']?\s*[:=]\s*[\"']?"
-        r"(?!null\b|none\b|\$|<|\{|os\.environ)[A-Za-z0-9+/_.-]{12,}")),
+        r"(?!null\b|none\b|\$|<|\{|os\.environ)(?P<value>[A-Za-z0-9+/_.-]{12,})")),
     ("iban", "yuksek", re.compile(r"(?<![0-9A-Za-z])TR[0-9]{2}(?: ?[0-9]{4}){5} ?[0-9]{2}(?![0-9A-Za-z])")),
     ("kart", "yuksek", re.compile(r"(?<![0-9A-Za-z.])(?:4[0-9]{3}|5[1-5][0-9]{2})(?:[ -]?[0-9]{4}){3}(?![0-9A-Za-z])")),
-    ("eposta", "orta", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")),
+    ("eposta", "orta", re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")),
     ("telefon", "orta", re.compile(r"(?<![0-9A-Za-z])(?:\+90|0)[ (]*5[0-9]{2}[ )]*[0-9]{3}[ -]?[0-9]{2}[ -]?[0-9]{2}(?![0-9A-Za-z])")),
 ]
 # Kural gereği zararsız: birinci taraf yazar adresi ve örnek alan adları.
@@ -88,6 +88,31 @@ def _tc_gecerli(s):
 
 
 TCKN = re.compile(r"(?<![0-9A-Za-z])[1-9][0-9]{10}(?![0-9A-Za-z])")
+
+
+def _python_symbol_assignments(text):
+    """AST ile kanıtlanan, düz metin yerine isim/çağrı olan atamaları bul."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return set()
+    lines = text.splitlines(keepends=True)
+    start = [0]
+    for line in lines:
+        start.append(start[-1] + len(line))
+    symbols = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.Assign, ast.AnnAssign, ast.NamedExpr, ast.keyword)):
+            continue
+        value = node.value
+        if isinstance(value, ast.Call):
+            value = value.func
+        if not isinstance(value, (ast.Name, ast.Attribute)) or value.lineno != value.end_lineno:
+            continue
+        # AST sütunları UTF-8 baytı, regex konumu ise karakter sayısıdır.
+        column = len(lines[value.lineno - 1].encode("utf-8")[:value.col_offset].decode("utf-8"))
+        symbols.add((start[value.lineno - 1] + column, ast.get_source_segment(text, value)))
+    return symbols
 
 
 class Kapi:
@@ -191,8 +216,13 @@ class Kapi:
                 if spdx not in IZINLI_SPDX:
                     self.ekle("K-LISANS", "yuksek", f"{yer}:{bid}", f"izin listesi dışı lisans: {spdx}", iz=spdx)
             beyan = b.get("declared_expression", "")
-            if " OR " in beyan and len(etkin) != 1:
-                self.ekle("K-LISANS", "orta", f"{yer}:{bid}", "OR ifadesinde tek dal seçilmemiş")
+            if " OR " in beyan:
+                try:
+                    choices = vendor._license_choices(vendor._license_tokens(beyan))
+                except vendor.LicenseError:
+                    choices = set()
+                if frozenset(s.casefold() for s in etkin) not in choices:
+                    self.ekle("K-LISANS", "orta", f"{yer}:{bid}", "OR ifadesinde tek dal seçilmemiş")
             dallar = set(re.split(r"\s+(?:OR|AND)\s+|[()]", beyan)) - {""}
             if etkin and not set(etkin) <= dallar:
                 self.ekle("K-LISANS", "yuksek", f"{yer}:{bid}", "etkin lisans beyan edilen ifadede yok")
@@ -228,6 +258,10 @@ class Kapi:
         try:
             for d in vendor.dependencies(manifest, dosyalar):
                 wheel = vendor.wheel_files(zf.read(dosyalar[d["path"]]), d)
+                try:
+                    vendor.verify_license(wheel, d, manifest, lambda p: zf.read(dosyalar[p]))
+                except vendor.LicenseError as exc:
+                    self.ekle("K-LISANS", "yuksek", f"{yer}:{d['path']}", str(exc))
                 for path, data in sorted(wheel.items()):
                     self._sir_tara(data, f"{yer}:{d['path']}:{path}")
         except (ValueError, KeyError, TypeError, OSError, zipfile.BadZipFile) as exc:
@@ -335,11 +369,17 @@ class Kapi:
         if b"\0" in veri[:4096]:
             return  # ikili dosya
         metin = veri.decode("utf-8", "replace")
+        symbols = None
         for tur, onem, desen in SIR_DESENLERI:
             for m in desen.finditer(metin):
                 parca = m.group(0)
                 if tur == "eposta" and ZARARSIZ_EPOSTA.search(parca):
                     continue
+                if tur == "atama" and yer.endswith(".py"):
+                    if symbols is None:
+                        symbols = _python_symbol_assignments(metin)
+                    if (m.start("value"), m.group("value")) in symbols:
+                        continue
                 iz = hashlib.sha256(parca.encode("utf-8")).hexdigest()[:16]
                 self.ekle("D-SIR", onem, yer, f"{tur} deseni (değer gösterilmez, özet {iz})", iz=iz)
         for m in TCKN.finditer(metin):

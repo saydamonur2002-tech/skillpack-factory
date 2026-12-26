@@ -68,6 +68,139 @@ def wheel_files(data, dependency):
     return result
 
 
+_LICENSE_NAMES = {
+    **{name.casefold(): name for name in ALLOWED_LICENSES},
+    "mit license": "MIT", "apache license 2.0": "Apache-2.0",
+    "apache 2.0": "Apache-2.0", "isc license (iscl)": "ISC",
+    "isc license": "ISC", "python software foundation license": "PSF-2.0",
+    "bsd 2-clause license": "BSD-2-Clause", "bsd 3-clause license": "BSD-3-Clause",
+}
+
+
+class LicenseError(ValueError):
+    """Dağıtımın lisans beyanı veya tam metin kanıtı tutarsız."""
+
+
+def _license_tokens(expression):
+    tokens = re.findall(r"[A-Za-z0-9.+-]+|[()]", expression)
+    if not tokens or "".join(tokens) != re.sub(r"\s+", "", expression) or len(tokens) > 128:
+        raise LicenseError("SPDX ifadesi geçersiz")
+    return [token.upper() if token.upper() in ("AND", "OR") else token.casefold() for token in tokens]
+
+
+def _license_choices(tokens):
+    """İzinli SPDX dallarını hesapla; AND, OR ve parantez önceliğini koru."""
+    position = 0
+    allowed = {name.casefold() for name in ALLOWED_LICENSES}
+
+    def atom():
+        nonlocal position
+        if position >= len(tokens):
+            raise LicenseError("SPDX ifadesi eksik")
+        token = tokens[position]
+        position += 1
+        if token == "(":
+            choices = alternatives()
+            if position >= len(tokens) or tokens[position] != ")":
+                raise LicenseError("SPDX parantezi eksik")
+            position += 1
+            return choices
+        if token in ("AND", "OR", ")"):
+            raise LicenseError("SPDX lisans kimliği eksik")
+        if position < len(tokens) and tokens[position] == "with":
+            # İstisnalı bir dal izin listesinde yer almıyor. Diğer OR
+            # dalları yine incelenebilir.
+            position += 1
+            if position >= len(tokens) or tokens[position] in ("AND", "OR", "(", ")"):
+                raise LicenseError("SPDX istisna kimliği eksik")
+            position += 1
+            return set()
+        return {frozenset([token])} if token in allowed else set()
+
+    def combination():
+        nonlocal position
+        choices = atom()
+        while position < len(tokens) and tokens[position] == "AND":
+            position += 1
+            right = atom()
+            choices = {a | b for a in choices for b in right}
+        return choices
+
+    def alternatives():
+        nonlocal position
+        choices = combination()
+        while position < len(tokens) and tokens[position] == "OR":
+            position += 1
+            choices |= combination()
+        return choices
+
+    result = alternatives()
+    if position != len(tokens):
+        raise LicenseError("desteklenmeyen SPDX ifadesi")
+    return result
+
+
+def _license_text_id(data):
+    """Yaygın tam lisans metinlerindeki ayırt edici maddeleri tanır."""
+    text = " ".join(data.decode("utf-8", "replace").casefold().split())
+    if ("permission is hereby granted, free of charge" in text and
+            'the software is provided "as is"' in text):
+        return "MIT"
+    if ("redistribution and use in source and binary forms" in text and
+            "redistributions of source code must retain" in text and
+            "redistributions in binary form must reproduce" in text):
+        if "used to endorse or promote products" in text:
+            return "BSD-3-Clause"
+        return "BSD-2-Clause"
+    if "apache license" in text and "version 2.0, january 2004" in text and "grant of patent license" in text:
+        return "Apache-2.0"
+    if ("permission to use, copy, modify, and/or distribute this software" in text and
+            'the software is provided "as is"' in text):
+        return "ISC"
+    return None
+
+
+def verify_license(contents, dep, manifest, read_text):
+    """Wheel metadata ve tam lisans baytlarını künye ile karşılaştır."""
+    component = next(c for c in manifest["license"]["components"] if c["id"] == dep["component_id"])
+    metadata_path, raw = next((p, v) for p, v in contents.items() if p.endswith(".dist-info/METADATA"))
+    meta = BytesParser().parsebytes(raw)
+    declared = component.get("declared_expression", "")
+    effective = frozenset(s.casefold() for s in component["effective_spdx"])
+    prefix = metadata_path.rsplit("/", 1)[0] + "/"
+    wheel_licenses = {contents[p] for p in contents if p.startswith(prefix) and
+                      ("/licenses/" in p or PurePosixPath(p).name.lower().startswith(("license", "licence", "copying")))}
+    if not wheel_licenses:
+        wheel_licenses = {v for p, v in contents.items() if "/" not in p and
+                          p.lower().startswith(("license", "licence", "copying"))}
+    texts = {read_text(path) for path in component["texts"]}
+    if not wheel_licenses or not wheel_licenses <= texts:
+        raise LicenseError(f"{dep['name']}: dağıtımdaki tam lisans metni künyede bulunmuyor veya farklı")
+    text_ids = {name for data in wheel_licenses if (name := _license_text_id(data))}
+    expression = meta.get("License-Expression")
+    if not expression:
+        legacy = (meta.get("License") or "").strip().casefold()
+        names = {_LICENSE_NAMES[legacy]} if legacy in _LICENSE_NAMES else set()
+        for classifier in meta.get_all("Classifier", []):
+            if classifier.startswith("License ::"):
+                name = _LICENSE_NAMES.get(classifier.rsplit("::", 1)[-1].strip().casefold())
+                if name:
+                    names.add(name)
+        if not names and (legacy in ("", "unknown", "bsd license", "bsd") or
+                          any(legacy == data.decode("utf-8", "replace").strip().casefold()
+                              for data in wheel_licenses)):
+            names = text_ids
+        if len(names) != 1:
+            raise LicenseError(f"{dep['name']}: wheel lisans bildirimi belirsiz; doğrulama gerekli")
+        expression = names.pop()
+    tokens = _license_tokens(expression)
+    if tokens != _license_tokens(declared) or effective not in _license_choices(tokens):
+        raise LicenseError(f"{dep['name']}: wheel lisansı {expression!r}, künye beyanı {declared!r} ile uyuşmuyor")
+    if text_ids and effective.isdisjoint({name.casefold() for name in text_ids}):
+        raise LicenseError(f"{dep['name']}: tanınan tam lisans metni etkin lisansla çelişiyor")
+    return meta
+
+
 def dependencies(manifest, files):
     """Künye, lisans ve envanter arasında gömülü dağıtımları bağla."""
     result = []
@@ -116,7 +249,9 @@ def install(root, manifest, *, include_tests=False):
         staged = Path(temp) / SITE
         staged.mkdir()
         for dep in selected:
-            for path, data in wheel_files((root / dep["path"]).read_bytes(), dep).items():
+            contents = wheel_files((root / dep["path"]).read_bytes(), dep)
+            verify_license(contents, dep, manifest, lambda path: (root / path).read_bytes())
+            for path, data in contents.items():
                 key = path.casefold()
                 if key in installed:
                     raise ValueError("bağımlılıkların kurulum yolları çakışıyor")

@@ -20,6 +20,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import jsonschema
 import os
 import subprocess
 import tempfile
@@ -32,6 +33,7 @@ CHAIN = HERE.parent
 sys.path.insert(0, str(CHAIN))
 from skillchain.sozlesme import gecerli_mi, jcs  # noqa: E402
 from skillchain import vendor  # noqa: E402
+from skillchain.runner import sema_denetle  # noqa: E402
 from bagimlilik import kilidi_denetle, wheel_al  # noqa: E402
 
 URETICI_SURUMU = "0.2.0"
@@ -164,6 +166,28 @@ def skill_md(t, vekt):
     ).encode("utf-8")
 
 
+def _merge_dependency(manifest, dependency, component):
+    """Temel kilitle aynı dağıtım varsa tek kayıtta çalışma kapsamına yükselt."""
+    deps = manifest["runtime"]["dependencies"]
+    components = manifest["license"]["components"]
+    existing = next((d for d in deps if vendor.normalize(d["name"]) ==
+                     vendor.normalize(dependency["name"])), None)
+    if existing is not None:
+        identity = ("version", "distribution", "sha256")
+        if any(existing[k] != dependency[k] for k in identity):
+            raise ValueError(f"{dependency['name']}: temel kilitle sürüm veya dağıtım çakışıyor")
+        old_component = next(c for c in components if c["id"] == existing["component_id"])
+        if old_component["scope"] != "environment":
+            raise ValueError(f"{dependency['name']}: birden çok beceri bağımlılığı kaydı")
+        if set(old_component["effective_spdx"]) != set(component["effective_spdx"]):
+            raise ValueError(f"{dependency['name']}: temel kilitle lisans çakışıyor")
+        deps.remove(existing)
+        if not any(d["component_id"] == old_component["id"] for d in deps):
+            components.remove(old_component)
+    deps.append(dependency)
+    components.append(component)
+
+
 def files(ad, *, vendor_dir=None, offline=False, tanim=None):
     t = tanim if tanim is not None else tanim_yukle(ad)
     assert t.AD == ad
@@ -173,6 +197,8 @@ def files(ad, *, vendor_dir=None, offline=False, tanim=None):
     vekt = vektorler(t, ref, hashlib.sha256(beklenen).hexdigest())
     girdi = {"$schema": DRAFT, **t.GIRDI_SEMASI}
     cikti = cikti_semasi(t.SONUC_SEMASI)
+    sema_denetle(girdi)
+    sema_denetle(cikti)
     denetle_tanim(t, girdi, cikti, vekt)
     parcalar = [(HERE / g).read_text(encoding="utf-8") for g in t.GOMULU]
     parcalar += [(kaynak / "perform.py").read_text(encoding="utf-8"),
@@ -202,29 +228,33 @@ def files(ad, *, vendor_dir=None, offline=False, tanim=None):
         # Ek çalışma profili: işlevi sağlayan üçüncü taraf dağıtım (ör. pypdf). Bileşen kapsamı `skill`;
         # tam lisans metni licenses/ altında, dağıtım sürüm ve SHA-256 ile künyede sabit (standart §3, §4.6).
         for b in ek:
-            metin = (HERE / "lisanslar" / b["lisans_dosyasi"]).read_bytes()
-            yol = f"licenses/{b['lisans_dosyasi']}"
-            out[yol] = metin
+            license_files = b.get("lisans_dosyalari") or [b["lisans_dosyasi"]]
+            texts = []
+            for filename in license_files:
+                yol = f"licenses/{filename}"
+                out[yol] = (HERE / "lisanslar" / filename).read_bytes()
+                texts.append(yol)
+            effective = b.get("effective_spdx") or [b["spdx"]]
+            declared = b.get("declared_expression") or b["spdx"]
             dependency = {
                 "component_id": b["ad"], "distribution": b["dagitim"], "name": b["ad"], "path": None,
                 "scope": "runtime", "sha256": b["sha256"], "version": b["surum"]}
             if vendor_dir is not None:
-                if b["spdx"] not in vendor.ALLOWED_LICENSES:
-                    raise ValueError(f"izin dışı lisans: {b['spdx']}")
+                if not set(effective) <= vendor.ALLOWED_LICENSES:
+                    raise ValueError(f"izin dışı lisans: {effective}")
                 dependency["path"] = f"vendor/{b['dagitim']}"
                 out[dependency["path"]] = wheel_al(dependency, vendor_dir, offline=offline)
-            manifest["runtime"]["dependencies"].append(dependency)
-            manifest["license"]["components"].append({
-                "declared_expression": b["spdx"], "effective_spdx": [b["spdx"]], "id": b["ad"], "paths": [],
-                "scope": "skill", "texts": [yol]})
-            if dependency["path"] is not None:
-                manifest["license"]["components"][-1]["paths"] = [dependency["path"]]
+            component = {"declared_expression": declared, "effective_spdx": effective, "id": b["ad"],
+                         "paths": [dependency["path"]] if dependency["path"] else [],
+                         "scope": "skill", "texts": texts}
+            _merge_dependency(manifest, dependency, component)
         manifest["runtime"]["dependencies"].sort(key=lambda d: d["name"])
         manifest["license"]["components"].sort(key=lambda c: c["id"])
         out["NOTICE"] = ("Skillpack contributors · MIT\n" + "".join(
-            f"{b['ad']} {b['surum']} ({b['spdx']}), {b['hak_sahibi']}: çalışma zamanı bağımlılığı, "
+            f"{b['ad']} {b['surum']} ({b.get('declared_expression') or b['spdx']}), {b['hak_sahibi']}: çalışma zamanı bağımlılığı, "
             + ("vendor/ altında sabit wheel; " if vendor_dir is not None else "pakete kopyalanmadı; ")
-            + f"lisans metni licenses/{b['lisans_dosyasi']}. Değiştirilmedi.\n" for b in ek)
+            + "lisans metni " + ", ".join(f"licenses/{f}" for f in
+                (b.get("lisans_dosyalari") or [b["lisans_dosyasi"]])) + ". Değiştirilmedi.\n" for b in ek)
             + "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n"
         ).encode("utf-8")
         out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
@@ -277,7 +307,8 @@ def main(argv):
     for ad in args.adlar:
         try:
             sonuc |= produce_one(ad, args)
-        except (ValueError, OSError, KeyError, AssertionError, zipfile.BadZipFile, subprocess.CalledProcessError) as exc:
+        except (ValueError, OSError, KeyError, AssertionError, zipfile.BadZipFile, subprocess.CalledProcessError,
+                jsonschema.SchemaError) as exc:
             print(f"{ad}: {exc}", file=sys.stderr)
             sonuc = 1
     return sonuc

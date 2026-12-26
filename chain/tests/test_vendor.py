@@ -18,14 +18,18 @@ from skillchain.sozlesme import jcs
 from testpack import build, NAME, VERSION
 
 
-def fixture(extra=None, requires=None):
+FIXTURE_LICENSE = b"Fixture MIT license text for deterministic tests.\n"
+
+
+def fixture(extra=None, requires=None, license_expression="MIT", license_text=FIXTURE_LICENSE):
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w") as z:
         z.writestr("fixture_dep/__init__.py", "answer = 42\n")
-        metadata = "Name: fixture-dep\nVersion: 1.0\n"
+        metadata = f"Name: fixture-dep\nVersion: 1.0\nLicense-Expression: {license_expression}\n"
         if requires:
             metadata += f"Requires-Dist: {requires}\n"
         z.writestr("fixture_dep-1.0.dist-info/METADATA", metadata)
+        z.writestr("fixture_dep-1.0.dist-info/licenses/LICENSE", license_text)
         if extra:
             z.writestr(extra, "bad")
     wheel = data.getvalue()
@@ -35,8 +39,9 @@ def fixture(extra=None, requires=None):
            "sha256": digest, "path": path, "scope": "runtime", "component_id": "fixture-dep"}
     manifest = {"runtime": {"python": "3.12.14", "dependencies": [dep]},
                 "license": {"components": [{"id": "fixture-dep", "scope": "skill",
+                                             "declared_expression": "MIT",
                                              "effective_spdx": ["MIT"], "paths": [path], "texts": ["licenses/test"]}]},
-                "files_sha256": {path: digest, "licenses/test": hashlib.sha256(b"license").hexdigest()}}
+                "files_sha256": {path: digest, "licenses/test": hashlib.sha256(license_text).hexdigest()}}
     return manifest, dep, wheel
 
 
@@ -48,6 +53,8 @@ class VendorTests(unittest.TestCase):
             path = root / dep["path"]
             path.parent.mkdir()
             path.write_bytes(data)
+            (root / "licenses").mkdir()
+            (root / "licenses/test").write_bytes(FIXTURE_LICENSE)
             site = vendor.install(root, manifest)
             result = subprocess.run([sys.executable, "-S", "-B", "-c", "import fixture_dep; print(fixture_dep.answer)"],
                                     env={**os.environ, "PYTHONPATH": str(site)}, capture_output=True, check=True)
@@ -74,11 +81,72 @@ class VendorTests(unittest.TestCase):
         sys.path.insert(0, str(CHAIN / "fabrika"))
         from bagimlilik import kilidi_denetle
         manifest, dep, data = fixture(requires="other-dep>=2")
-        files = {dep["path"]: data, "licenses/test": b"license"}
+        files = {dep["path"]: data, "licenses/test": FIXTURE_LICENSE}
         with self.assertRaisesRegex(ValueError, "other-dep"):
             kilidi_denetle(manifest, files)
         manifest["runtime"]["dependencies"].append({"name": "other-dep", "version": "2.1", "scope": "runtime", "path": None})
         kilidi_denetle(manifest, files)
+
+    def test_wheel_license_matches_declaration_and_text(self):
+        manifest, dep, data = fixture(license_expression="BSD-3-Clause")
+        contents = vendor.wheel_files(data, dep)
+        with self.assertRaisesRegex(vendor.LicenseError, "uyuşmuyor"):
+            vendor.verify_license(contents, dep, manifest, lambda _: FIXTURE_LICENSE)
+        component = manifest["license"]["components"][0]
+        component.update(declared_expression="BSD-3-Clause", effective_spdx=["BSD-3-Clause"])
+        vendor.verify_license(contents, dep, manifest, lambda _: FIXTURE_LICENSE)
+        with self.assertRaisesRegex(vendor.LicenseError, "metni"):
+            vendor.verify_license(contents, dep, manifest, lambda _: b"altered")
+        bsd = (CHAIN / "fabrika/lisanslar/pypdf-6.17.0-LICENSE").read_bytes()
+        manifest, dep, data = fixture(license_expression="MIT", license_text=bsd)
+        with self.assertRaisesRegex(vendor.LicenseError, "çelişiyor"):
+            vendor.verify_license(vendor.wheel_files(data, dep), dep, manifest, lambda _: bsd)
+
+    def test_compound_license_requires_real_branch(self):
+        manifest, dep, data = fixture(license_expression="(MIT OR GPL-3.0-only) AND ISC")
+        component = manifest["license"]["components"][0]
+        component.update(declared_expression="(MIT OR GPL-3.0-only) AND ISC", effective_spdx=["MIT", "ISC"])
+        contents = vendor.wheel_files(data, dep)
+        vendor.verify_license(contents, dep, manifest, lambda _: FIXTURE_LICENSE)
+        component["effective_spdx"] = ["MIT"]
+        with self.assertRaises(vendor.LicenseError):
+            vendor.verify_license(contents, dep, manifest, lambda _: FIXTURE_LICENSE)
+
+    def test_factory_merges_same_base_dependency(self):
+        sys.path.insert(0, str(CHAIN / "fabrika"))
+        from uret import _merge_dependency
+        manifest, dep, _ = fixture()
+        new_component = manifest["license"]["components"][0].copy()
+        old_dep = dict(dep, path=None, scope="test")
+        old_component = dict(new_component, scope="environment", paths=[], texts=[])
+        manifest["runtime"]["dependencies"] = [old_dep]
+        manifest["license"]["components"] = [old_component]
+        _merge_dependency(manifest, dep, new_component)
+        self.assertEqual(manifest["runtime"]["dependencies"], [dep])
+        self.assertEqual(manifest["license"]["components"], [new_component])
+        manifest["runtime"]["dependencies"] = [dict(old_dep, version="2.0")]
+        manifest["license"]["components"] = [old_component]
+        with self.assertRaisesRegex(ValueError, "temel kilitle"):
+            _merge_dependency(manifest, dep, new_component)
+
+    def test_python_secret_scanner_distinguishes_calls_and_literals(self):
+        sys.path.insert(0, str(CHAIN / "kalite"))
+        from kapi import Kapi
+        gate = Kapi()
+        gate._sir_tara(b"password = " + b'unicodedata.normalize("NFKC", password)\n', "fixture.py")
+        self.assertEqual(gate.bulgular, [])
+        gate._sir_tara(b'password = "' + b"thisisafakedummyvalue" + b'"\n', "fixture.py")
+        self.assertEqual(len(gate.bulgular), 1)
+        self.assertEqual(gate.bulgular[0]["onem"], "yuksek")
+
+    def test_ecma_schema_loaded_by_runner(self):
+        path = CHAIN / "catalog/text-slugify-0.1.0.zip"
+        package = Catalog(path.parent).resolve("text-slugify", "0.1.0",
+                                               hashlib.sha256(path.read_bytes()).hexdigest())
+        self.assertEqual(package.name, "text-slugify")
+        from skillchain.runner import sema_denetle
+        with self.assertRaises((ValueError, __import__("jsonschema").SchemaError)):
+            sema_denetle({"type": "string", "pattern": "["})
 
     def test_runner_prepares_vendor_archive(self):
         from unittest.mock import patch
@@ -91,7 +159,7 @@ class VendorTests(unittest.TestCase):
             original["license"] = manifest["license"]
             original["runtime"]["dependencies"] = [dep]
             files[f"{NAME}/{dep['path']}"] = data
-            files[f"{NAME}/licenses/test"] = b"license"
+            files[f"{NAME}/licenses/test"] = FIXTURE_LICENSE
             main = f"{NAME}/tool/main.py"
             files[main] = b"from fixture_dep import answer\n" + files[main].replace(b'req.get("value", "tamam")', b'str(answer)')
             original["files_sha256"] = {p.split("/", 1)[1]: hashlib.sha256(v).hexdigest() for p, v in files.items()}

@@ -65,8 +65,8 @@ def kilidi_denetle(manifest, files):
         if not compatible.intersection(tags):
             raise ValueError(f"{dep['name']}: wheel üretim hedefiyle uyumsuz")
         contents = vendor.wheel_files(files[dep["path"]], dep)
-        metadata = next(v for p, v in contents.items() if p.endswith(".dist-info/METADATA"))
-        for value in BytesParser().parsebytes(metadata).get_all("Requires-Dist", []):
+        meta = vendor.verify_license(contents, dep, manifest, files.__getitem__)
+        for value in meta.get_all("Requires-Dist", []):
             req = Requirement(value)
             if req.marker is not None and not req.marker.evaluate({"extra": ""}):
                 continue

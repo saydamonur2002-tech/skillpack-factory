@@ -43,8 +43,10 @@ class PythonAdapter:
         if not isinstance(runtime.get("python"), str) or self.entry not in files:
             raise RunnerError("PACKAGE_REJECTED")
         try:
-            vendor.dependencies(manifest, files)
-        except (KeyError, TypeError, ValueError):
+            for dep in vendor.dependencies(manifest, files):
+                contents = vendor.wheel_files(files[dep["path"]], dep)
+                vendor.verify_license(contents, dep, manifest, files.__getitem__)
+        except (KeyError, TypeError, ValueError, vendor.zipfile.BadZipFile):
             raise RunnerError("PACKAGE_REJECTED") from None
 
     def check_environment(self, environment, package):
