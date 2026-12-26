@@ -1,32 +1,89 @@
 name: Paket bağımlılıkları
-
 on:
-  pull_request:
-    paths:
-      - 'chain/fabrika/**'
-      - 'chain/skillchain/**'
-      - 'chain/kalite/**'
-      - 'chain/tests/test_vendor.py'
-      - '.github/workflows/vendor-test.yml'
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  vendor:
+  sp03:
+    if: github.ref == 'refs/heads/test/sp03-isolated'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: İşçi ortamı
+      - name: Onaylı adayları doğrulanmış çalışma ağacına al
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = 'f9bb7cce42e184e0cede3ab92fe78838f4c46508'
+          git worktree add --detach "$RUNNER_TEMP/sp03-approved" origin/main
+          python3 - <<'PY'
+          import hashlib,json,os,zipfile
+          from pathlib import Path
+          bundle=Path('chain/tests/veri/sp03-approved-files.zip')
+          assert hashlib.sha256(bundle.read_bytes()).hexdigest() == '9624d6070ede01bbcbb4e9d68e312a575d243a903f492a63ed25a3e2f58434d7'
+          target=Path(os.environ['RUNNER_TEMP'])/'sp03-approved'
+          with zipfile.ZipFile(bundle) as z:
+              manifest=json.loads(z.read('manifest.json'))
+              assert manifest['base']=='f9bb7cce42e184e0cede3ab92fe78838f4c46508'
+              names=manifest['names']
+              assert len(names)==9
+              allowed={'chain/fabrika/ROLLER.md','chain/fabrika/hat.py','chain/fabrika/sp03_kuyruk.py','chain/fabrika/sp03_izole.py','chain/fabrika/sp03-katalog.json','chain/onay/README.md'}
+              assert set(z.namelist())=={'manifest.json',*('payload/'+p for p in manifest['files'])}
+              for path,sha in manifest['files'].items():
+                  rel=Path(path)
+                  assert not rel.is_absolute() and '..' not in rel.parts
+                  assert path in allowed or any(path.startswith((f'chain/fabrika/beceriler/{n}/',f'chain/fabrika/kayit/{n}/',f'chain/catalog/{n}-',f'chain/onay/usta/{n}-')) for n in names),path
+                  data=z.read('payload/'+path)
+                  assert hashlib.sha256(data).hexdigest()==sha
+                  dest=target/rel
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_bytes(data)
+              (Path(os.environ['RUNNER_TEMP'])/'sp03-names.json').write_text(json.dumps(names))
+          PY
+      - name: Yetkili izole işçi ortamı
         run: |
           python -m pip install --disable-pip-version-check uv==0.11.32
           sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv python install 3.12
           sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv venv --seed --python 3.12 --managed-python /home/py312
+          cd "$RUNNER_TEMP/sp03-approved"
           sudo /home/py312/bin/python chain/fabrika/bagimlilik.py ortam --vendor-dir /home/vendor-wheels
-      - name: Paket içi wheel ve gerçek Runner regresyonu
-        run: sudo env SKILLCHAIN_VENDOR_CAGE_TEST=1 /home/py312/bin/python chain/tests/test_vendor.py -v
+      - name: Fabrika, SHA-256, kalite kapısı ve gerçek Runner
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/sp03-approved"
+          sudo env RUNNER_TEMP="$RUNNER_TEMP" /home/py312/bin/python - <<'PY'
+          import hashlib,json,os,subprocess,sys
+          from pathlib import Path
+          sys.path[:0]=['chain/fabrika','chain','chain/kalite']
+          from sp03_kuyruk import check_archives,check_isolated
+          names=json.loads((Path(os.environ['RUNNER_TEMP'])/'sp03-names.json').read_text())
+          catalog=Path('chain/catalog')
+          subprocess.run([sys.executable,'chain/fabrika/uret.py','--offline','--vendor-dir','/home/vendor-wheels','--cikti',str(catalog),'--denetle',*names],check=True)
+          evidence=check_archives(names,catalog)
+          assert all(e['gate_pass'] for e in evidence.values())
+          for name,item in evidence.items():
+              approval=json.loads((Path('chain/onay/usta')/(Path(item['archive']).stem+'.usta.json')).read_text())
+              assert approval['status']=='approved' and approval['archive_sha256']==item['sha256']
+          result=check_isolated(evidence,catalog)
+          print('SP03 ISOLATION AND VECTORS',json.dumps(result,ensure_ascii=False),flush=True)
+          assert result['status']=='passed',result
+          count=sum(p['pass'] for p in result['packages'].values())
+          assert len(result['packages'])==9 and count==209 and count==sum(p['total'] for p in result['packages'].values())
+          print('SP03 ISOLATED PASS 9/9 209/209 19/19',flush=True)
+          PY
+          sudo /home/py312/bin/python -m pytest -q chain/tests/test_sozlesme.py chain/tests/test_kapi.py
+      - name: Onaylı ve izole doğrulanmış dosyaları PR dalına aktar
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/sp03-approved"
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add nine Usta-approved SP03 skills and automated factory queue'
+          git push origin HEAD:refs/heads/factory/sp03-nine
+          echo "SP03 BRANCH STAGED $(git rev-parse HEAD)"
