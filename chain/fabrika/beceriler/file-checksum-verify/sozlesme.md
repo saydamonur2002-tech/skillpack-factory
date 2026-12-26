@@ -1,0 +1,2 @@
+# file-checksum-verify 0.1.0
+SP03 9.15, 15.5, 15.12. Girdi {"data_base64": string, "sha256": string}. İlk alan RFC 4648 standart Base64 (A-Z a-z 0-9 + /, en sonda gerekli = dolgusu), kanonik kodlama, boş metin geçerli, en çok 8192 karakter, boşluk/yeni satır yok. İkinci alan tam 64 küçük harfli hex karakter. Başka alan yok. Sonuç {"match": boolean} Base64 çözülmüş baytların SHA-256 özetine beklenen değer eşit mi. Harici dosya erişimi yok; Python stdlib, özgün paket, ValueError.

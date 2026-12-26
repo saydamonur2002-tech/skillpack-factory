@@ -20,3 +20,31 @@ Sınır: ayrım ajan talimatı ve ayrı dizinlerle sağlanır; işletim sistemi 
 Sektör 1 (csv-table-read, table-column-multiply, table-group-sum, oee-calc, table-xlsx-write) bu hattan önce
 yazıldı: testi ve kodu aynı oturum yazdı, kilit sonradan alındı. Sözleşmesi tanim.py GOVDE alanındadır; boş
 sozlesme.md dosyaları yalnız kilit kaydı içindir.
+
+## SP03 katalog kuyruğu
+
+`sp03-katalog.json` 241 Linear görevini ortak atomik işlem kimliklerine bağlar. Bir işlev
+birden çok göreve bağlanabilir. `environment` türündekiler ortam/servis yeteneği gerektirir.
+Katalogdaki kaynak adları ve lisanslar keşif başlangıcıdır, paket kabul kaydı değildir.
+
+Depo kökünden, fabrika ortamında:
+
+```sh
+python chain/fabrika/sp03_kuyruk.py --build --output /tmp/sp03-candidates \
+  --report /tmp/sp03-report.json
+```
+
+Sabitlenmiş wheel önbelleği hazırsa `--offline --wheels <dizin>` eklenir.
+Yeni rol çıktıları ayrı bir çalışma dizinindeyse `--stage-dir <dizin>` eklenir. Dizinin yapısı
+`design/<ad>/sozlesme.md`, `kudus/<ad>/tanim.py`, `babil/<ad>/perform.py` biçimindedir.
+Kuyruk üç çıktı mevcutsa sözleşmeyi alır, test kaydını kilitler, ardından uygulamayı alır.
+Aday derlenir, ikinci üretimle bayt eşitliği ve kalite kapısı kontrol edilir, hakem koşturulur.
+Önceki hüküm korunur; hatalı hüküm yeni bir düzeltme turu gerektirir.
+
+İzole Linux Runner ortamında `--isolated` eklenir. 19 izolasyon kontrolünden sonra hazır
+paketlerin tüm kabul vektörleri Runner üzerinden çalıştırılır; kafes kullanılamıyorsa rapor
+`blocked` olur ve komut sıfır olmayan çıkış kodu verir.
+
+`verified_definition` mevcut içeriğe uyan PASS hakem kaydıdır. `design_required` eksik rol
+çıktılarını, `environment_required` ortam yeteneğini, diğer durumlar test kilidi veya hakem
+ihtiyacını gösterir. İzole Runner kanıtı ve Usta onayı standarttaki ayrı kabul aşamalarıdır.

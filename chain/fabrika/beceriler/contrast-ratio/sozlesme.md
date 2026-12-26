@@ -1,0 +1,2 @@
+# contrast-ratio 0.1.0
+SP03 14.11. Girdi {"foreground": string, "background": string}, ikisi tam #RRGGBB (büyük veya küçük ASCII hex), başka alan yok. WCAG 2.2 sRGB göreceli parlaklık formülü: normalize c/255; <=0.04045 ise /12.92, aksi halde ((c+0.055)/1.055)^2.4. L=0.2126R+0.7152G+0.0722B. Oran (max(L)+0.05)/(min(L)+0.05), sonucu 2 ondalık basamak sabit metin (en yakın, eşitlikte çift basamağa) {"ratio": string}. İzinli 1.00..21.00. Özgün, Python standart kitaplığı, ValueError.
