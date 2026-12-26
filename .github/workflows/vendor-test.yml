@@ -54,6 +54,7 @@ jobs:
           sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv venv --seed --python 3.12 --managed-python /home/py312
           cd "$RUNNER_TEMP/sp03-approved"
           sudo /home/py312/bin/python chain/fabrika/bagimlilik.py ortam --vendor-dir /home/vendor-wheels
+          sudo /home/py312/bin/python -m pip install --disable-pip-version-check --require-hashes --no-deps -r chain/requirements-runtime.txt
       - name: Fabrika, SHA-256, kalite kapısı ve gerçek Runner
         run: |
           set -euo pipefail
