@@ -34,10 +34,11 @@ sys.path.insert(0, str(CHAIN))
 from skillchain.sozlesme import gecerli_mi, jcs  # noqa: E402
 from skillchain import vendor  # noqa: E402
 from skillchain.runner import sema_denetle  # noqa: E402
-from bagimlilik import kilidi_denetle, wheel_al  # noqa: E402
+from fabrika.bagimlilik import kilidi_denetle, wheel_al  # noqa: E402
 
 URETICI_SURUMU = "0.2.0"
 VENDOR_URETICI_SURUMU = "0.3.0"
+SOURCE_URETICI_SURUMU = "0.4.0"
 BASE = CHAIN / "catalog" / "sales-csv-read-0.1.1.zip"
 CATALOG = CHAIN / "catalog"
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
@@ -266,10 +267,16 @@ def files(ad, *, vendor_dir=None, offline=False, tanim=None):
     up = getattr(t, "UPSTREAM", None)
     if up is not None:
         kok = HERE / up["yerel_kok"]
+        source_component = up.get("component")
         kayitlar = []
         for f in up["files"]:
             veri = (kok / f["upstream_path"]).read_bytes()
-            paket_yolu = f.get("package_path") or f"references/upstream/{f['upstream_path']}"
+            paket_yolu = f.get("package_path")
+            if paket_yolu is None:
+                if f["role"] in ("license", "notice") and source_component:
+                    paket_yolu = f"licenses/{source_component['id']}/{f['upstream_path']}"
+                else:
+                    paket_yolu = f"references/upstream/{f['upstream_path']}"
             if paket_yolu in out:
                 assert out[paket_yolu] == veri, f"{paket_yolu}: kanıt baytları farklı"
             out[paket_yolu] = veri
@@ -279,14 +286,49 @@ def files(ad, *, vendor_dir=None, offline=False, tanim=None):
         manifest["implementation"] = {"kind": "upstream_adapted", "path": "tool/main.py", "symbol": "perform"}
         manifest["source"] = {"repository": up["repository"], "commit": up["commit"], "entry_path": up["entry_path"],
                               "symbol": up["symbol"], "files": sorted(kayitlar, key=lambda k: k["package_path"])}
+        if source_component:
+            # Kaynaktan alınan çekirdek ayrı bir bileşendir; uygulamanın kullanılmayan wheel'leri gerekli değildir.
+            bid = source_component["id"]
+            if any(c["id"] == bid for c in manifest["license"]["components"]):
+                raise ValueError(f"yinelenen kaynak bileşeni: {bid}")
+            texts = sorted(k["package_path"] for k in kayitlar if k["role"] in ("license", "notice"))
+            paths = sorted(k["package_path"] for k in kayitlar if k["role"] not in ("license", "notice"))
+            effective = source_component.get("effective_spdx") or [source_component["spdx"]]
+            declared = source_component.get("declared_expression") or source_component["spdx"]
+            choices = vendor._license_choices(vendor._license_tokens(declared))
+            recognized = {vendor._license_text_id(out[k["package_path"]]) for k in kayitlar if k["role"] == "license"}
+            if (not effective or not set(effective) <= vendor.ALLOWED_LICENSES or
+                    frozenset(s.casefold() for s in effective) not in choices or
+                    not set(effective) <= recognized or not paths or
+                    any(not p.startswith("licenses/") for p in texts) or
+                    any(not p.startswith("references/upstream/") for p in paths)):
+                raise ValueError(f"{bid}: kaynak lisansı veya kanıt yolları doğrulanamadı")
+            manifest["license"]["components"].append({"id": bid, "scope": "skill", "declared_expression": declared,
+                "effective_spdx": effective, "paths": sorted([*paths, "tool/main.py"]), "texts": texts})
+            manifest["license"]["components"].sort(key=lambda c: c["id"])
+            manifest["denetim"]["producer_version"] = SOURCE_URETICI_SURUMU
+            out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")
+            notice = out["NOTICE"].decode("utf-8").replace("Pakette üçüncü taraf malzeme yok. ", "")
+            out["NOTICE"] = (notice + f"{bid} ({declared}), {source_component['hak_sahibi']}: kaynak bileşeni. "
+                             f"Lisans ve bildirim: {', '.join(texts)}. Değişiklikler: {up['esleme']}\n").encode("utf-8")
+            runtime_names = ", ".join(f"{b['ad']}=={b['surum']}" for b in ek) or "standart kütüphane"
+            runtime_text = f"Kaynak çekirdek tool/main.py içinde kullanılır. Çalışma bağımlılıkları: {runtime_names}."
+            oracle_environment = up["oracle_environment"]
+        else:
+            # Önceki wheel tabanlı adayların baytları korunur; kaynak lisansı wheel kaydına bağlıdır.
+            if not any(k["role"] == "license" and any(k["package_path"] in c["texts"] for c in manifest["license"]["components"])
+                       for k in kayitlar):
+                raise ValueError("upstream kaynak lisansı bir bileşene bağlı olmalı")
+            runtime_text = "aynı commit'ten dağıtılan wheel çalışma zamanı bağımlılığı olarak kurulur."
+            oracle_environment = ", ".join(b["ad"] for b in ek) + " kurulu ortamda"
         out["SOURCE.md"] = (
             f"# Kaynak\n\nUyarlanmış Skillpack uygulaması (`upstream_adapted`). Çalışan sembol: perform, tool/main.py. "
             f"Upstream: {up['repository']} commit `{up['commit']}`, giriş `{up['entry_path']}`, sembol `{up['symbol']}`; "
-            f"aynı commit'ten dağıtılan wheel çalışma zamanı bağımlılığı olarak kurulur.\n\n"
+            f"{runtime_text}\n\n"
             f"Eşleme ve değişiklikler: {up['esleme']}\n\n"
             "Doğruluk referansı: kaynak kıyası. Başarı vektörlerinin beklenenleri beceri koşusundan önce "
             "references/upstream-oracle.py ile, upstream sembolü ayrı bir süreçte doğrudan çağrılarak alındı. "
-            "Yeniden çalıştırma: `python references/upstream-oracle.py` (pypdf kurulu ortamda).\n\n"
+            f"Yeniden çalıştırma: `python references/upstream-oracle.py` ({oracle_environment}).\n\n"
             f"{t.KAYNAK}\n").encode("utf-8")
     manifest["files_sha256"] = {k: hashlib.sha256(v).hexdigest() for k, v in sorted(out.items())}
     if vendor_dir is not None:

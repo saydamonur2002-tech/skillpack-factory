@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import zipfile
 from email.parser import BytesParser
 import subprocess
@@ -134,16 +135,62 @@ def kesfet(requirement, cache, offline=False):
     return candidates
 
 
+def kilit_uret(candidates, cache, license_dir):
+    """Seçilen işlevin çözümlenmiş wheel kümesinden doğrulanmış EK_BAGIMLILIK kayıtları üret."""
+    cache, license_dir = Path(cache), Path(license_dir)
+    records, texts = [], {}
+    canonical = {s.casefold(): s for s in vendor.ALLOWED_LICENSES}
+    for dep in candidates:
+        contents = vendor.wheel_files((cache / dep["distribution"]).read_bytes(), dep)
+        meta, evidence = vendor.wheel_license_evidence(contents)
+        # Açık SPDX beyanı izinli dal üretmiyorsa tahminle başka lisansa çevrilmez.
+        declared = meta.get("License-Expression") or meta.get("License")
+        if (declared and (meta.get("License-Expression") or re.fullmatch(r"[A-Za-z0-9.+-]+-\d[\w.+-]*", declared.strip()))
+                and not vendor._license_choices(vendor._license_tokens(declared))):
+            raise vendor.LicenseError(f"{dep['name']}: izin dışı lisans: {declared}")
+        expression, recognized = vendor.wheel_license_expression(meta, evidence.values())
+        choices = vendor._license_choices(vendor._license_tokens(expression))
+        # Birden çok izinli OR dalında seçim kullanıcı/kaynak doğrulamasına bırakılır.
+        if not evidence or len(choices) != 1:
+            raise vendor.LicenseError(f"{dep['name']}: izinli, tek ve doğrulanabilir lisans dalı yok ({expression})")
+        effective = sorted(canonical[s] for s in next(iter(choices)))
+        if not recognized or not set(effective) <= recognized:
+            raise vendor.LicenseError(f"{dep['name']}: lisans metni otomatik doğrulanamadı")
+        names = []
+        for index, (path, data) in enumerate(sorted(evidence.items())):
+            name = f"{dep['name']}-{dep['version']}-{index}-{Path(path).name}"
+            names.append(name)
+            texts[name] = data
+        records.append({"ad": dep["name"], "surum": dep["version"], "dagitim": dep["distribution"],
+                        "sha256": dep["sha256"], "spdx": effective[0], "effective_spdx": effective,
+                        "declared_expression": expression, "hak_sahibi": meta.get("Author") or dep["name"] + " contributors",
+                        "lisans_dosyalari": names})
+    # Önce tüm bileşenler doğrulanır; başarısız çözüm kısmi lisans dosyası yazmaz.
+    for name, data in texts.items():
+        path = license_dir / name
+        if path.exists() and path.read_bytes() != data:
+            raise ValueError(f"sabit lisans dosyası farklı: {name}")
+    license_dir.mkdir(parents=True, exist_ok=True)
+    for name, data in texts.items():
+        (license_dir / name).write_bytes(data)
+    return records
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("komut", choices=["ortam", "kesfet"])
     parser.add_argument("paket", nargs="?", help="keşif için kesin sürüm: paket==sürüm")
     parser.add_argument("--vendor-dir", type=Path, default=Path(__file__).resolve().parent / ".wheelhouse")
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--kilit", action="store_true", help="izinli wheel kayıtlarını ve tam lisans dosyalarını üret")
+    parser.add_argument("--lisans-dir", type=Path, default=Path(__file__).resolve().parent / "lisanslar")
     args = parser.parse_args()
     if args.komut == "ortam":
         ortam(args.vendor_dir, args.offline)
     elif args.paket:
-        print(json.dumps(kesfet(args.paket, args.vendor_dir, args.offline), ensure_ascii=False, indent=2))
+        candidates = kesfet(args.paket, args.vendor_dir, args.offline)
+        if args.kilit:
+            candidates = kilit_uret(candidates, args.vendor_dir, args.lisans_dir)
+        print(json.dumps(candidates, ensure_ascii=False, indent=2))
     else:
         parser.error("kesfet için paket==sürüm gerekli")
