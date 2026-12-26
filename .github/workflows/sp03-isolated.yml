@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo env BASE_SHA="$BASE_SHA" ARCHIVES="$ARCHIVES" SHARD="$SHARD" RUNNER_TEMP="$RUNNER_TEMP" /home/py312/bin/python - <<'PY'
-          import json,os,re,subprocess,sys
+          import hashlib,json,os,re,shutil,subprocess,sys
           from pathlib import Path
           sys.path[:0]=['chain/fabrika','chain']
           from sp03_kuyruk import check_isolated
@@ -64,6 +64,20 @@ jobs:
           report=Path(os.environ['RUNNER_TEMP'])/'sp03-isolation.json'
           if args:
               subprocess.run([sys.executable,'chain/fabrika/sp03_izole.py','--catalog',str(catalog),'--report',str(report),*sorted(set(args))],check=True)
+              judgments=Path(os.environ['RUNNER_TEMP'])/'sp03-judgments'
+              for filename in args:
+                  name=filename.rsplit('-',1)[0]
+                  record=Path('chain/fabrika/kayit')/name/'hukum.json'
+                  if not record.is_file() or json.loads(record.read_text()).get('karar')=='PASS':
+                      continue
+                  archive=catalog/filename
+                  expected=hashlib.sha256(archive.read_bytes()).hexdigest()
+                  subprocess.run([sys.executable,'chain/fabrika/hat.py','hakem',name,'/home/vendor-wheels',str(catalog)],check=True)
+                  assert hashlib.sha256(archive.read_bytes()).hexdigest()==expected, filename
+                  judgment=json.loads(record.read_text())
+                  assert judgment['karar']=='PASS' and judgment['cli']['pytest']['cikis']==0, name
+                  judgments.mkdir(parents=True,exist_ok=True)
+                  shutil.copyfile(record,judgments/f'{name}.json')
           else:
               probe=Environment(sys.executable).check_isolation()
               assert len(probe['yalitim'])==19 and all(probe['yalitim'].values()) and probe['uid']==65534 and not probe['net']
@@ -79,3 +93,10 @@ jobs:
         with:
           name: sp03-isolation-${{ matrix.shard }}
           path: ${{ runner.temp }}/sp03-isolation.json
+      - name: Yeni hakem hükümlerini sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp03-judgments-${{ matrix.shard }}
+          path: ${{ runner.temp }}/sp03-judgments/*.json
+          if-no-files-found: ignore
