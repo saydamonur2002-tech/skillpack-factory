@@ -1,0 +1,3 @@
+# question-template-fill 0.1.0
+SP03 atomic function. {"template":string,"values":object} template <=2048, 0..50 unique keys ASCII [A-Za-z_][A-Za-z0-9_]{0,31}, string values <=256; placeholders exact "{{name}}" ASCII rule, reject any recognized placeholder with missing key, preserve other braces literally, one pass nonrecursive. Return {"question":string}.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

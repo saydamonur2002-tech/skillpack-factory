@@ -1,0 +1,3 @@
+# openapi-schema-build 0.1.0
+SP03 atomic function. {"title":string,"version":string,"routes":[{"path":string,"method":string,"operation_id":string},...]} title/version nonempty<=128; routes<=100 unique path/method and operation_id nonempty<=128; path starts '/' no whitespace <=128; methods get,post,put,patch,delete. Return {"openapi":{"openapi":"3.1.0","info":{"title":string,"version":string},"paths":{path:{method:{"operationId":id,"responses":{"200":{"description":"OK"}}}}}}}.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.

@@ -1,0 +1,3 @@
+# sensor-payload-parse 0.1.0
+SP03 atomic function. {"text":string} <=2048 exact CSV-like "sensor_id,value,unit" with sensor_id ASCII [A-Za-z0-9_-]{1,64}; value signed decimal [+-]?[0-9]{1,9}(\.[0-9]{1,6})? no exponent; unit ASCII [A-Za-z0-9/%_-]{1,16}; no whitespace/quotes. Return {"sensor_id":string,"value":string,"unit":string} value canonical decimal strip plus, leading zeros/trailing fractional zeros, negative zero=0.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, booleans rejected for numeric fields. Pure deterministic original Python standard library implementation, no filesystem/network/clock or third-party dependencies.

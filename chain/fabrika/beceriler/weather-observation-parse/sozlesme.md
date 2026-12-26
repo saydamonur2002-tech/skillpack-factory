@@ -1,0 +1,3 @@
+# weather-observation-parse 0.1.0
+SP03 atomic function. {"text":string} <=2048 exact "station=<station>;temperature_c=<temp>;humidity_percent=<humidity>" station ASCII [A-Za-z0-9_-]{1,64}, temp signed decimal <=3 frac digits range -100..100, humidity decimal no sign <=3 frac digits range 0..100. Return {"station":string,"temperature_c":string,"humidity_percent":string} canonical decimal strip leading/trailing zeros, normalize negative zero.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

@@ -1,0 +1,3 @@
+# image-composite 0.1.0
+SP03 atomic function. {"width":integer,"height":integer,"base_hex":string,"overlay_hex":string,"alpha":integer} dims 1..32, exact lowercase RGB hex both, alpha 0..255 uniform overlay. Return {"width":integer,"height":integer,"rgb_hex":string} channel (base*(255-alpha)+overlay*alpha+127)//255.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

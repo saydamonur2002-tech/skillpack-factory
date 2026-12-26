@@ -1,0 +1,3 @@
+# video-transition 0.1.0
+SP03 atomic function. {"width":integer,"height":integer,"fps":integer,"left":string,"right":string,"steps":integer} dims1..8 fps1..60 input still frames RGB packed lower hex, steps2..20. Return frames including both endpoints; step i=0..steps-1 each channel floor((left*(steps-1-i)+right*i + floor((steps-1)/2))/(steps-1)). Return {"width":integer,"height":integer,"fps":integer,"frames":[string,...]}.
+All fields required, no additional fields. Invalid input ValueError; mathematical integer accepted, bool rejected for numbers. Pure deterministic original Python stdlib, no filesystem/network/clock; only user-supplied data.

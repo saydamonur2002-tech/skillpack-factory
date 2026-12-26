@@ -1,0 +1,3 @@
+# stress-strain-calc 0.1.0
+SP03 atomic function. {"force_n":number,"area_mm2":number,"extension_mm":number,"length_mm":number} finite force/extension [-10000,10000], area/length [0.001,10000]. Return {"stress_mpa":string,"strain":string} force/area and extension/length each fixed six decimals half-even Decimal(str(input)); negative zero normalize positive.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, booleans rejected for numeric fields. Pure deterministic original Python standard library implementation, no filesystem/network/clock or third-party dependencies.

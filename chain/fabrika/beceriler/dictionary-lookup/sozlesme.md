@@ -1,0 +1,3 @@
+# dictionary-lookup 0.1.0
+SP03 atomic function. {"entries":[{"word":string,"definitions":[string,...]},...],"word":string} entries 0..100 unique exact nonempty word <=128, definitions 0..20 strings <=512. Query exact Unicode equality; return {"found":boolean,"definitions":[string,...]} empty definitions for absent.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, booleans rejected for numeric fields. Pure deterministic original Python standard library implementation, no filesystem/network/clock or third-party dependencies.

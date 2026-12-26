@@ -1,0 +1,3 @@
+# form-field-schema 0.1.0
+SP03 atomic function. {"fields":[{"name":string,"type":string,"required":boolean},...]} 0..100 fields unique name nonempty <=64, type string/integer/boolean, return {"schema":{"type":"object","properties":{name:{"type":type},...},"required":[names in input order when required],"additionalProperties":false}}.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, booleans rejected for numeric fields. Pure deterministic original Python standard library implementation, no filesystem/network/clock or third-party dependencies.

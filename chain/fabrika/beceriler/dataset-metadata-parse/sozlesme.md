@@ -1,0 +1,3 @@
+# dataset-metadata-parse 0.1.0
+SP03 atomic function. {"metadata":object} exact fields {"title":string,"license":string,"rows":integer,"columns":[string,...]} nonempty title <=256, license nonempty <=128, rows 0..1000000000, columns 0..100 unique nonempty <=64. Return {"column_count":integer,"title":string,"license":string,"rows":integer}.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

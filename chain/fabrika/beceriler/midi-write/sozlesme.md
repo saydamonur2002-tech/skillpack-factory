@@ -1,0 +1,3 @@
+# midi-write 0.1.0
+SP03 atomic function. {"notes":[{"pitch":integer,"start":integer,"duration":integer,"velocity":integer},...],"ticks_per_quarter":integer} up to100 notes pitch0..127 start0..1000000 duration1..1000000 velocity1..127, PPQ1..32767. Return {"midi_hex":string} format0 one track MThd length6 format0 track1 PPQ; MTrk length, delta-time VLQ, channel0 0x90/0x80, event sort tick/off before on/pitch/velocity, note-off velocity0, EOT delta0 FF2F00. Lower hex. Only user supplied exact notes.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.

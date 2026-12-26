@@ -48,3 +48,22 @@ paketlerin tüm kabul vektörleri Runner üzerinden çalıştırılır; kafes ku
 `verified_definition` mevcut içeriğe uyan PASS hakem kaydıdır. `design_required` eksik rol
 çıktılarını, `environment_required` ortam yeteneğini, diğer durumlar test kilidi veya hakem
 ihtiyacını gösterir. İzole Runner kanıtı ve Usta onayı standarttaki ayrı kabul aşamalarıdır.
+
+## Toplu ve ekranda etkileşim gerektirmeyen üretim
+
+`--stage-dir` birden çok kez verilebilir. `--stage-only --jobs 4` yalnız yeni rol çıktılarını
+dört bağımsız paket işçisiyle üretip hakeme gönderir. Diğer adayların durumları raporda korunur.
+
+`sp03_rol_uret.py` eksik işlevler için rol iş listesini hazırlayıp ayrı çalışma dizinlerine aktarır.
+`--execute` açıkça verildiğinde yerel, kimlik doğrulaması yapılmış Codex CLI üzerinden Tasarım,
+KUDÜS ve BABİL oturumlarını başlatır. Test tasarımı ve uygulamanın çalışma dizinleri ayrıdır.
+İstemci bir rolü tamamlayamazsa mevcut çıktı ve günlük korunur, eksik çıktı kabul edilmez.
+
+```sh
+python chain/fabrika/sp03_rol_uret.py --stage-dir /tmp/sp03-roles --batch-size 20 \
+  --output /tmp/sp03-candidates --report /tmp/sp03-report.json
+```
+
+Komut iş listesini oluşturur. Hazırlanan grubu üretmek için `--execute` seçeneği kullanılır.
+İzole Runner kabulü için depodaki SP03 izole Runner GitHub Actions akışı aynı arşivleri
+gerçek Linux kafesinde çalıştırır.

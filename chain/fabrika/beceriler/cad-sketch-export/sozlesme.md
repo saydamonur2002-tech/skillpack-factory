@@ -1,0 +1,3 @@
+# cad-sketch-export 0.1.0
+SP03 atomic function. {"points":[[integer,integer],...],"closed":boolean} 2..100 points coords -10000..10000. Return {"dxf":string} minimal DXF ENTITIES section with LINE for each adjacent pair, additional final-to-first when closed: exact lines "0\nSECTION\n2\nENTITIES\n", each line entity "0\nLINE\n8\n0\n10\nX1\n20\nY1\n11\nX2\n21\nY2\n", end "0\nENDSEC\n0\nEOF\n". Coordinates canonical decimal integer.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

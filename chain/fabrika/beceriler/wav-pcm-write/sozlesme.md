@@ -1,0 +1,3 @@
+# wav-pcm-write 0.1.0
+SP03 atomic function. {"samples":[integer,...],"sample_rate":integer} 0..1000 PCM16 samples -32768..32767, rate 8000..48000. Return {"wav_hex":string} RIFF WAVE PCM mono little endian 16-bit canonical 44-byte header, data packed signed little endian, RIFF size=36+2*n, fmt chunk16, byte rate=2*rate, block align2, data size2*n; lowercase hex.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

@@ -1,0 +1,3 @@
+# source-evidence-compare 0.1.0
+SP03 atomic function. {"claims":[{"id":string,"value":string},...],"evidence":[same records,...]} each 0..100 unique nonempty id <=64, values <=1024. Return {"matching":[string,...],"conflicting":[string,...],"missing":[string,...]} classify each claim by exact evidence id/value, lists in claim input order. No source credibility judgment.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

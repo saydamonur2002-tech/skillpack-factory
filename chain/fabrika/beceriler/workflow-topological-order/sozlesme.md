@@ -1,0 +1,3 @@
+# workflow-topological-order 0.1.0
+SP03 atomic function. {"nodes":[string,...],"edges":[[string,string],...]} 0..100 unique nonempty <=64 chars; edges 0..1000 unique directed from->to, endpoints present, no self. Return {"order":[string,...]} lexicographically smallest available zero-indegree at each step; cycle invalid.
+All fields required, no additional fields (including nested records). Inputs must follow stated constraints; invalid input raises ValueError; mathematical JSON integers accepted, booleans rejected for integer fields. Pure deterministic original Python stdlib implementation, no network, filesystem, clock, external dependency.

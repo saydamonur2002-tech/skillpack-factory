@@ -1,0 +1,3 @@
+# question-shuffle 0.1.0
+SP03 atomic function. {"items":[string,...],"seed":integer} 0..100 unique strings <=128, seed 0..4294967295, fixed Fisher-Yates descending i with state=(1664525*state+1013904223)%2^32 then j=state%(i+1), swap. Return {"items":[string,...]} no bool.
+All fields required, no additional fields (including nested records). Inputs must follow stated constraints; invalid input raises ValueError; mathematical JSON integers accepted, booleans rejected for integer fields. Pure deterministic original Python stdlib implementation, no network, filesystem, clock, external dependency.

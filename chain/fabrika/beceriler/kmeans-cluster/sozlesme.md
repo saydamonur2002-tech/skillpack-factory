@@ -1,0 +1,3 @@
+# kmeans-cluster 0.1.0
+SP03 atomic function. {"points":[[integer,integer],...],"centers":[[integer,integer],...],"iterations":integer} points 1..100, centers1..10, coords -1000..1000, iterations1..20. Each Lloyd step assign by exact squared Euclidean distance tie lowest index, update center to exact rational mean, empty cluster retains prior center. After iterations, assign once more to final centers. Return {"centers":[[string,string],...],"labels":[integer,...]} each coordinate reduced rational n or n/d, d>0.
+All stated fields required, no extra fields. Invalid input ValueError; mathematical JSON integers accepted, booleans rejected for numeric fields. Original deterministic Python stdlib, no filesystem/network/clock.

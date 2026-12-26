@@ -1,0 +1,3 @@
+# geojson-geometry-edit 0.1.0
+SP03 atomic function. {"geometry":object,"dx":number,"dy":number} geometry exact Point or LineString same constraints above, dx -180..180 dy -90..90; add offsets with Decimal(str(input)), reject outputs outside lon/lat bounds; return {"geometry":object} original type, translated numeric coords, no extra fields. Finite numbers, mathematical equality.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

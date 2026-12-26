@@ -1,0 +1,3 @@
+# vcard-contact-parse 0.1.0
+SP03 atomic function. {"vcard":string} <=4096, single card exact BEGIN:VCARD, VERSION:3.0, FN:<value>, EMAIL:<value>, END:VCARD in order with LF or CRLF and optional final newline. Decode escapes backslash-backslash, backslash-semicolon, backslash-comma only, invalid unknown/dangling escapes, name/email nonempty <=256. Return {"name":string,"email":string}.
+All stated fields required, no extra fields. Invalid input ValueError; mathematical JSON integers accepted, booleans rejected for numeric fields. Original deterministic Python stdlib, no filesystem/network/clock.

@@ -1,0 +1,3 @@
+# projectile-trajectory 0.1.0
+SP03 atomic function. {"vx_mm_s":integer,"vy_mm_s":integer,"time_ms":integer} velocities -100000..100000, time 0..10000, gravitational downward g=9810 mm/s². Return {"x_mm":string,"y_mm":string} x=vx*t, y=vy*t - g*t²/2 where t=time_ms/1000, fixed 3 decimals half-even, normalize negative zero.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integer accepted, boolean rejected in number/integer fields. Pure deterministic original Python standard library, no external dependency/clock/files/network.

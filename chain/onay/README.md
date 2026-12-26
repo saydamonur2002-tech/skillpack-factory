@@ -17,3 +17,5 @@ kayıtta tutulur. Künyeyi değiştirmek arşiv özetini değiştirir ve paketi 
 - 26 Aralık 2026: Sydm, Watson beşlisinin 191/191 gerçek hakem ve pytest vektörü ile 19/19 izolasyon ölçümü sonucunu gördükten sonra bu konuşmada onay verdi ("onaylıyorum 5 beceriyi merge et"). Onaylar paket SHA-256 değerlerine bağlıdır. [GitHub Actions kanıtı](https://github.com/saydamonur2002-tech/skillpack-factory/actions/runs/51914622544). Yayın imzası ve güvenilir dış kayıt SP09 kapsamında ayrıca gerekir.
 
 - 26 Aralık 2026: Sydm, SP03 üretim turundaki dokuz beceriyi (209/209 hakem ve pytest vektörü) bu konuşmada onayladı. Onay kayıtları adayların SHA-256 özetlerine bağlıdır.
+
+- 2026-12-26: Sydm, ikinci SP03 üretim turunda üretilen 191 adayı bu konuşmada birleştirmek üzere onayladı. 186 aday yerel hakemden, beş ek aday ise doğrudan CLI kabul vektörlerinden geçti. İzole Runner kabulü ayrı CI aşamasıdır. Onay kayıtları arşiv SHA-256 değerlerine bağlıdır.

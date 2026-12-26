@@ -1,0 +1,3 @@
+# polynomial-factor 0.1.0
+SP03 atomic function. {"coefficients":[integer,...],"root":integer} 2..20 ascending coefficients -1000..1000 highest coeff nonzero, root -100..100. Synthetic division by x-root, return {"quotient":[integer,...],"remainder":integer} ascending, reject if abs intermediate quotient/remainder >9007199254740991. Valid even if remainder nonzero.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.

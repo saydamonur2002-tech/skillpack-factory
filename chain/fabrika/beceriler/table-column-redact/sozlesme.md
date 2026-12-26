@@ -1,0 +1,3 @@
+# table-column-redact 0.1.0
+SP03 atomic function. {"columns":[string,...],"rows":[[string,...],...],"redact":[string,...]} columns unique nonempty <=64 chars 1..32, rows 0..100 each exactly columns width each string <=256, redact unique subset names. Return {"columns":[string,...],"rows":[[string,...],...]} same values except selected cells replaced with "[REDACTED]".
+All fields required, no additional fields (including nested records). Inputs must follow stated constraints; invalid input raises ValueError; mathematical JSON integers accepted, booleans rejected for integer fields. Pure deterministic original Python stdlib implementation, no network, filesystem, clock, external dependency.

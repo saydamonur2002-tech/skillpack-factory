@@ -1,0 +1,2 @@
+# pdf-create 0.1.0
+SP03 original wrapper using verified pypdf 6.17.0 wheel, same version/license as pdf-birlestir. Input {"pages":integer,"width":integer,"height":integer}, pages 1..10, width/height points 1..2000. No extra fields, bool rejected. New PdfWriter, repeat add_blank_page(width,height) pages times, write BytesIO, return {"pdf_base64": canonical standard Base64 string}. No metadata injection or additional operations. KUDÜS direct pypdf oracle separate from perform.py and verify generated blank page dimensions/page count. Invalid ValueError.

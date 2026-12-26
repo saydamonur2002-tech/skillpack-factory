@@ -1,0 +1,3 @@
+# robot-kinematics-solve 0.1.0
+SP03 atomic function. {"length1":number,"length2":number,"angle1_deg":number,"angle2_deg":number} finite positive lengths [0.001,1000], angles -360..360. Planar 2-link forward kinematics x=l1*cos(a1)+l2*cos(a1+a2), y same sin; radians. Return {"x":string,"y":string} fixed6 decimals nearest ties-even, normalize negative zero.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.

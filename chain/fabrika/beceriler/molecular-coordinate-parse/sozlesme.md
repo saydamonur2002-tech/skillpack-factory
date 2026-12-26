@@ -1,0 +1,3 @@
+# molecular-coordinate-parse 0.1.0
+SP03 atomic function. {"xyz":string} <=4096, standard XYZ lines: count ASCII integer 1..50, one comment line (any <=256), exactly count atom lines "Element x y z" separated one or more ASCII spaces/tabs, Element [A-Z][a-z]?, coordinates signed decimal <=6 fractional digits, magnitude <=10000. Optional final LF, CRLF okay. Return {"atoms":[{"element":string,"x":string,"y":string,"z":string},...]} coordinates exact lexical input, preserve atom order.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integer accepted, boolean rejected in number/integer fields. Pure deterministic original Python standard library, no external dependency/clock/files/network.

@@ -1,0 +1,3 @@
+# srt-parse 0.1.0
+SP03 atomic function. {"text":string} <=8192, LF or CRLF (mixed allowed), blank-line-separated SRT blocks: index positive decimal <=1000000, exact time line HH:MM:SS,mmm --> HH:MM:SS,mmm hours 00..99, MM SS 00..59, end>=start, one or more nonempty text lines. Optional trailing LF; empty text -> []. Return {"cues":[{"index":integer,"start_ms":integer,"end_ms":integer,"text":string},...]} text lines joined LF; duplicate indices invalid.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

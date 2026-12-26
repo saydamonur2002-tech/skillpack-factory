@@ -22,6 +22,7 @@ import io
 import json
 import jsonschema
 import os
+import re
 import subprocess
 import tempfile
 import sys
@@ -126,6 +127,10 @@ def denetle_tanim(t, girdi, cikti, vekt):
     assert len({v["id"] for v in vekt}) == len(vekt), "yinelenen vektör kimliği"
     gerekli = {"typical": t.BOLUMLER, "boundary": t.SINIRLAR, "edge": t.UCLAR}
     for v in vekt:
+        try:
+            jcs(v["input"])
+        except (ValueError, TypeError, UnicodeError) as exc:
+            raise ValueError(f"{t.AD}/{v['id']}: vektör girdisi RFC 8785 ile kodlanamıyor; KUDÜS düzeltmesi gerekli ({exc})") from exc
         assert set(v["covers"]) <= set(kimlikler), v["id"]
         if v["case"] in gerekli:
             assert set(v["covers"]) & set(gerekli[v["case"]]), f"{v['id']}: covers kuralı"
@@ -225,6 +230,7 @@ def files(ad, *, vendor_dir=None, offline=False, tanim=None):
     }
     manifest = json.loads(base["sales-csv-read/manifest.json"])
     ek = getattr(t, "EK_BAGIMLILIK", [])
+    bundled_notices = []
     if ek:
         # Ek çalışma profili: işlevi sağlayan üçüncü taraf dağıtım (ör. pypdf). Bileşen kapsamı `skill`;
         # tam lisans metni licenses/ altında, dağıtım sürüm ve SHA-256 ile künyede sabit (standart §3, §4.6).
@@ -249,6 +255,31 @@ def files(ad, *, vendor_dir=None, offline=False, tanim=None):
                          "paths": [dependency["path"]] if dependency["path"] else [],
                          "scope": "skill", "texts": texts}
             _merge_dependency(manifest, dependency, component)
+            for bundled in b.get("bundled_components", []):
+                bid = bundled["id"]
+                if dependency["path"] is None or any(c["id"] == bid for c in manifest["license"]["components"]):
+                    raise ValueError(f"{bid}: gömülü bileşen yolu veya kimliği geçersiz")
+                filename = bundled["license_file"]
+                if Path(filename).name != filename:
+                    raise ValueError(f"{bid}: lisans dosya adı geçersiz")
+                content = (HERE / "lisanslar" / filename).read_bytes()
+                spdx = bundled["spdx"]
+                if (hashlib.sha256(content).hexdigest() != bundled["license_sha256"]
+                        or spdx not in vendor.ALLOWED_LICENSES or vendor._license_text_id(content) != spdx):
+                    raise ValueError(f"{bid}: gömülü lisans metni doğrulanamadı")
+                source_url = bundled["source_url"]
+                identity = bundled["source_identity"]
+                if (not source_url.startswith("https://") or "@" in source_url.split("/")[2]
+                        or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", identity)):
+                    raise ValueError(f"{bid}: gömülü kaynak kimliği geçersiz")
+                path = f"licenses/{filename}"
+                out[path] = content
+                out[f"references/{bid}-source.json"] = jfile(bundled)
+                manifest["license"]["components"].append({
+                    "id": bid, "scope": "skill", "declared_expression": spdx,
+                    "effective_spdx": [spdx], "paths": [dependency["path"]], "texts": [path]})
+                bundled_notices.append(f"{bid} {bundled['version']} ({spdx}), {bundled['owner']}: "
+                                       f"{b['ad']} wheel içinde; kaynak {source_url} {identity}; lisans {path}.\n")
         manifest["runtime"]["dependencies"].sort(key=lambda d: d["name"])
         manifest["license"]["components"].sort(key=lambda c: c["id"])
         out["NOTICE"] = ("Skillpack contributors · MIT\n" + "".join(
@@ -256,6 +287,7 @@ def files(ad, *, vendor_dir=None, offline=False, tanim=None):
             + ("vendor/ altında sabit wheel; " if vendor_dir is not None else "pakete kopyalanmadı; ")
             + "lisans metni " + ", ".join(f"licenses/{f}" for f in
                 (b.get("lisans_dosyalari") or [b["lisans_dosyasi"]])) + ". Değiştirilmedi.\n" for b in ek)
+            + "".join(bundled_notices)
             + "Ortam bileşenleri (jsonschema, rfc8785 ve bağımlılıkları) künyenin license.components alanında.\n"
         ).encode("utf-8")
         out["LICENSE"] = (LICENSE + "\nÜçüncü taraf lisansları: licenses/ dizini ve NOTICE.\n").encode("utf-8")

@@ -1,0 +1,3 @@
+# spreadsheet-formula-evaluate 0.1.0
+SP03 atomic function. {"formula":string,"cells":object} formula <=256 exact "=<cell><operator><cell>", + - * /, cell ASCII [A-Z]{1,3}[1-9][0-9]{0,5}. Cells<=100 mapping valid names to finite number [-1000000,1000000], both named cells present, division by zero invalid. Return {"value":string} exact arithmetic decimal/ratio fixed6 half-even, normalize negative zero.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.

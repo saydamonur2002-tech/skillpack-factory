@@ -1,0 +1,3 @@
+# ui-layout-validate 0.1.0
+SP03 atomic function. {"width":integer,"height":integer,"components":[{"id":string,"x":integer,"y":integer,"width":integer,"height":integer},...]} container dims1..10000 comps<=100 unique nonempty id<=64, x/y>=0 positive dimensions fully inside. Return {"overlaps":[[string,string],...]} overlapping interior pairs in input index order, touching false.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.

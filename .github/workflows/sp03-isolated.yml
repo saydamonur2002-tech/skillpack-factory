@@ -21,6 +21,10 @@ jobs:
   isolated:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,9 +43,10 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           ARCHIVES: ${{ inputs.archives }}
+          SHARD: ${{ matrix.shard }}
         run: |
           set -euo pipefail
-          sudo env BASE_SHA="$BASE_SHA" ARCHIVES="$ARCHIVES" RUNNER_TEMP="$RUNNER_TEMP" /home/py312/bin/python - <<'PY'
+          sudo env BASE_SHA="$BASE_SHA" ARCHIVES="$ARCHIVES" SHARD="$SHARD" RUNNER_TEMP="$RUNNER_TEMP" /home/py312/bin/python - <<'PY'
           import json,os,re,subprocess,sys
           from pathlib import Path
           sys.path[:0]=['chain/fabrika','chain']
@@ -55,6 +60,7 @@ jobs:
           elif os.environ.get('ARCHIVES'):
               args=[item.strip() for item in os.environ['ARCHIVES'].split(',') if item.strip()]
           assert all(re.fullmatch(r'[a-z0-9-]+-[0-9]+\.[0-9]+\.[0-9]+\.zip',a) for a in args)
+          args=sorted(set(args))[int(os.environ['SHARD'])::8]
           report=Path(os.environ['RUNNER_TEMP'])/'sp03-isolation.json'
           if args:
               subprocess.run([sys.executable,'chain/fabrika/sp03_izole.py','--catalog',str(catalog),'--report',str(report),*sorted(set(args))],check=True)
@@ -64,10 +70,12 @@ jobs:
               report.write_text(json.dumps({'status':'passed','isolation':probe,'packages':{}}))
               print('SP03 19/19 isolation',json.dumps(probe))
           PY
-          sudo /home/py312/bin/python -m pytest -q chain/tests/test_sozlesme.py chain/tests/test_kapi.py
+      - name: Runner ve kalite regresyonları
+        if: matrix.shard == 0
+        run: sudo /home/py312/bin/python -m pytest -q chain/tests/test_sozlesme.py chain/tests/test_kapi.py chain/tests/test_vendor.py
       - name: İzolasyon raporunu sakla
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sp03-isolation
+          name: sp03-isolation-${{ matrix.shard }}
           path: ${{ runner.temp }}/sp03-isolation.json

@@ -9,6 +9,7 @@ import subprocess
 import sys
 import zipfile
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = Path(__file__).resolve().parent
 
@@ -106,22 +107,28 @@ def stage_roles(stage, operations):
     return staged
 
 
-def review_roles(names, output, wheels, offline):
+def review_roles(names, output, wheels, offline, jobs=1):
     if not names:
         return 0
-    result = 0
-    for name in names:
-        if run_factory([name], output, wheels, offline):
-            result = 1
-            continue
-        evidence = check_archives([name], output)
+
+    def build(name):
+        return name, run_factory([name], output, wheels, offline)
+
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        builds = dict(pool.map(build, names))
+    built = [name for name in names if builds[name] == 0]
+    evidence = check_archives(built, output)
+
+    def judge(name):
         if not evidence[name]["gate_pass"]:
-            result = 1
-            continue
+            return 1
         judgment = subprocess.run([sys.executable, str(HERE / "hat.py"), "hakem",
                                    name, str(wheels), str(output)], check=False)
-        result |= int(judgment.returncode != 0)
-    return result
+        return int(judgment.returncode != 0)
+
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        judgments = list(pool.map(judge, built))
+    return int(any(builds.values()) or any(judgments))
 
 
 def run_factory(names, output, wheels, offline):
@@ -201,26 +208,36 @@ def main():
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--build", action="store_true")
     parser.add_argument("--offline", action="store_true", help="kilitli wheel indirme; yalnız yerel önbellek")
-    parser.add_argument("--stage-dir", type=Path, help="design/kudus/babil rol çıktıları")
+    parser.add_argument("--stage-dir", type=Path, action="append", default=[], help="design/kudus/babil rol çıktıları; tekrarlanabilir")
+    parser.add_argument("--stage-only", action="store_true", help="yalnız bu turda alınan yeni adayları üret ve doğrula")
+    parser.add_argument("--jobs", type=int, default=4, help="bağımsız paketler için eşzamanlı işçi sayısı")
     parser.add_argument("--isolated", action="store_true", help="Runner kafesinde tüm kabul vektörlerini çalıştır")
     args = parser.parse_args()
     if args.isolated and not args.build:
         parser.error("--isolated için --build gerekli")
+    if args.jobs < 1 or args.jobs > 16:
+        parser.error("--jobs 1..16 olmalı")
+    if args.stage_only and not args.stage_dir:
+        parser.error("--stage-only için --stage-dir gerekli")
     catalog, operations, references = load_catalog(args.catalog)
     stage_exit = 0
-    if args.stage_dir is not None:
+    staged = []
+    if args.stage_dir:
         if not args.build:
             parser.error("--stage-dir için --build gerekli")
-        staged = stage_roles(args.stage_dir, operations)
-        stage_exit = review_roles(staged, args.output, args.wheels, args.offline)
+        for directory in args.stage_dir:
+            staged.extend(stage_roles(directory, operations))
+        staged = sorted(set(staged))
+        stage_exit = review_roles(staged, args.output, args.wheels, args.offline, args.jobs)
     rows = []
     for name, kind in sorted(operations.items()):
         status = "environment_required" if kind == "environment" else definition_status(name)
         rows.append({"id": name, "kind": kind, "task_ids": references[name], "status": status})
     ready = [row["id"] for row in rows if row["status"] == "verified_definition"]
-    result = run_factory(ready, args.output, args.wheels, args.offline) if args.build else None
+    selected = [name for name in ready if name in staged] if args.stage_only else ready
+    result = (0 if args.stage_only else run_factory(selected, args.output, args.wheels, args.offline)) if args.build else None
     if args.build and result == 0:
-        evidence = check_archives(ready, args.output)
+        evidence = check_archives(selected, args.output)
         for row in rows:
             if row["id"] in evidence:
                 row["build_evidence"] = evidence[row["id"]]
@@ -235,7 +252,7 @@ def main():
         task["catalog_source_status"] = "candidate_mapping_requires_verification"
         task["status_counts"] = dict(Counter(by_name[op["id"]]["status"] for op in task["operations"]))
     report = {**catalog, "operation_count": len(rows), "ready_definition_count": len(ready),
-              "catalog_complete": len(ready) == len(rows), "status_counts": dict(Counter(
+              "catalog_complete": len(ready) == len(rows), "selected_count": len(selected), "status_counts": dict(Counter(
         row["status"] for row in rows)), "build_exit": result, "runner": isolation, "operations": rows}
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

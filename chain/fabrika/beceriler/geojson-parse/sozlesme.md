@@ -1,0 +1,3 @@
+# geojson-parse 0.1.0
+SP03 atomic function. {"geojson":object} exact GeoJSON Point or LineString: Point {"type":"Point","coordinates":[number,number]}, LineString {"type":"LineString","coordinates":[[number,number],...]} 2..100; longitude [-180,180] latitude [-90,90], finite; no extras. Return {"geometry_type":string,"coordinates":[[number,number],...]} Point wrapped in array; preserve coordinates.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

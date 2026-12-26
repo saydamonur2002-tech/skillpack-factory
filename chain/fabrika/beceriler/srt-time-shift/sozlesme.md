@@ -1,0 +1,3 @@
+# srt-time-shift 0.1.0
+SP03 atomic function. {"cues":[{"index":integer,"start_ms":integer,"end_ms":integer,"text":string},...],"offset_ms":integer} 0..100 unique positive index <=1000000, times 0..359999999 (99:59:59.999), end>=start, nonempty text <=2048, offset -359999999..359999999. Reject any shifted time outside range. Return {"cues":[same cue fields with shifted times]}.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

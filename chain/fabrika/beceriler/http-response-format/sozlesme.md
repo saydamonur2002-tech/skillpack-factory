@@ -1,0 +1,3 @@
+# http-response-format 0.1.0
+SP03 atomic function. {"status":integer,"headers":[{"name":string,"value":string},...],"body":string} status 100..599; headers 0..100 unique case-insensitive name /^[A-Za-z0-9-]+$/ max 64, values <=512 ASCII printable incl space, no CR/LF, body UTF-8 text <=4096. Return {"response":{"status":integer,"headers":[{"name":lowercase string,"value":string},...],"body":string}} header order preserved. No header serialization ambiguity, no IO.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, booleans rejected for numeric fields. Pure deterministic original Python standard library implementation, no filesystem/network/clock or third-party dependencies.

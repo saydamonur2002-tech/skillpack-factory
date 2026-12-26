@@ -1,0 +1,3 @@
+# file-type-detect 0.1.0
+SP03 atomic function. {"header_hex":string} lowercase even-length hex 0..128 chars. Recognize bytes prefixes PNG 89504e470d0a1a0a, JPEG ffd8ff, PDF 255044462d, ZIP 504b0304, GIF87a 474946383761 or GIF89a 474946383961, gzip 1f8b; else "unknown". Return {"type":string} exactly png/jpeg/pdf/zip/gif/gzip/unknown.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, booleans rejected for numeric fields. Pure deterministic original Python standard library implementation, no filesystem/network/clock or third-party dependencies.
