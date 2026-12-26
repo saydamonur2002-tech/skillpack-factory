@@ -160,22 +160,20 @@ def _license_text_id(data):
     return None
 
 
-def verify_license(contents, dep, manifest, read_text):
-    """Wheel metadata ve tam lisans baytlarını künye ile karşılaştır."""
-    component = next(c for c in manifest["license"]["components"] if c["id"] == dep["component_id"])
+def wheel_license_evidence(contents):
+    """Wheel metadata'sı ile dağıtımın taşıdığı tam lisans dosyalarını döndür."""
     metadata_path, raw = next((p, v) for p, v in contents.items() if p.endswith(".dist-info/METADATA"))
     meta = BytesParser().parsebytes(raw)
-    declared = component.get("declared_expression", "")
-    effective = frozenset(s.casefold() for s in component["effective_spdx"])
     prefix = metadata_path.rsplit("/", 1)[0] + "/"
-    wheel_licenses = {contents[p] for p in contents if p.startswith(prefix) and
+    wheel_licenses = {p: contents[p] for p in contents if p.startswith(prefix) and
                       ("/licenses/" in p or PurePosixPath(p).name.lower().startswith(("license", "licence", "copying")))}
     if not wheel_licenses:
-        wheel_licenses = {v for p, v in contents.items() if "/" not in p and
+        wheel_licenses = {p: v for p, v in contents.items() if "/" not in p and
                           p.lower().startswith(("license", "licence", "copying"))}
-    texts = {read_text(path) for path in component["texts"]}
-    if not wheel_licenses or not wheel_licenses <= texts:
-        raise LicenseError(f"{dep['name']}: dağıtımdaki tam lisans metni künyede bulunmuyor veya farklı")
+    return meta, wheel_licenses
+
+
+def wheel_license_expression(meta, wheel_licenses):
     text_ids = {name for data in wheel_licenses if (name := _license_text_id(data))}
     expression = meta.get("License-Expression")
     if not expression:
@@ -189,10 +187,23 @@ def verify_license(contents, dep, manifest, read_text):
         if not names and (legacy in ("", "unknown", "bsd license", "bsd") or
                           any(legacy == data.decode("utf-8", "replace").strip().casefold()
                               for data in wheel_licenses)):
-            names = text_ids
+            names = set(text_ids)
         if len(names) != 1:
-            raise LicenseError(f"{dep['name']}: wheel lisans bildirimi belirsiz; doğrulama gerekli")
+            raise LicenseError(f"{meta.get('Name')}: wheel lisans bildirimi belirsiz; doğrulama gerekli")
         expression = names.pop()
+    return expression, text_ids
+
+
+def verify_license(contents, dep, manifest, read_text):
+    """Wheel metadata ve tam lisans baytlarını künye ile karşılaştır."""
+    component = next(c for c in manifest["license"]["components"] if c["id"] == dep["component_id"])
+    declared = component.get("declared_expression", "")
+    effective = frozenset(s.casefold() for s in component["effective_spdx"])
+    meta, wheel_licenses = wheel_license_evidence(contents)
+    texts = {read_text(path) for path in component["texts"]}
+    if not wheel_licenses or not set(wheel_licenses.values()) <= texts:
+        raise LicenseError(f"{dep['name']}: dağıtımdaki tam lisans metni künyede bulunmuyor veya farklı")
+    expression, text_ids = wheel_license_expression(meta, wheel_licenses.values())
     tokens = _license_tokens(expression)
     if tokens != _license_tokens(declared) or effective not in _license_choices(tokens):
         raise LicenseError(f"{dep['name']}: wheel lisansı {expression!r}, künye beyanı {declared!r} ile uyuşmuyor")

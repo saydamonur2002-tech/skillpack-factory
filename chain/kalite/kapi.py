@@ -115,12 +115,44 @@ def _python_symbol_assignments(text):
     return symbols
 
 
+def _attribution_email(text, match, kind):
+    """Yalnız doğrulanmış upstream iletişim ve telif satırlarını ayır."""
+    start = text.rfind("\n", 0, match.start()) + 1
+    end = text.find("\n", match.end())
+    line = text[start:end if end != -1 else len(text)]
+    header_end = re.search(r"\r?\n\r?\n", text) if kind == "metadata" else None
+    if kind == "metadata" and (header_end is None or start < header_end.start()) and re.match(r"(?i)^(?:Author|Maintainer)-email:", line):
+        return True
+    if kind in ("license", "metadata") and re.match(r"(?i)^\s*copyright\b", line):
+        return True
+    if kind in ("authors", "metadata"):
+        # Yaygın CONTRIBUTORS/AUTHORS listeleri ve paket açıklamasındaki yazar kayıtları.
+        contact = re.match(r"^\s*[-*]\s+[^<>]+<([^<>]+)>", line) or re.search(r"(?i)\bwas written by\b[^<>]+<([^<>]+)>", line)
+        if kind == "authors" and contact is None:
+            contact = re.search(r"(?i)\bmailing list\s*\(([^()]+)\)", line)
+        if contact and contact.start(1) <= match.start() - start and match.end() - start <= contact.end(1):
+            return True
+    return False
+
+
+def _attribution_kind(path):
+    name = PurePosixPath(path).name.casefold()
+    if path.endswith(".dist-info/METADATA"):
+        return "metadata"
+    if name.startswith(("authors", "contributors")):
+        return "authors"
+    if name.startswith(("license", "licence", "copying", "notice")):
+        return "license"
+    return None
+
+
 class Kapi:
     def __init__(self, kok=KOK, istisnalar=None):
         self.kok = Path(kok)
         self.bulgular = []
         self.istisnalar = istisnalar if istisnalar is not None else []
-        self.taranan = {"arsiv": 0, "dosya": 0, "arsiv_icerigi": 0}
+        self.taranan = {"arsiv": 0, "dosya": 0, "arsiv_icerigi": 0, "upstream_atif_eposta": 0}
+        self._verified_license_texts = {}
 
     # ------------------------------------------------------------------ kayıt
     def ekle(self, kontrol, onem, yer, mesaj, iz=None):
@@ -255,15 +287,26 @@ class Kapi:
             self.ekle("K-KOKEN", "yuksek", yer, "implementation.path pakette yok")
 
         # K-BAGIMLI
+        verified_text_paths = {}
         try:
             for d in vendor.dependencies(manifest, dosyalar):
                 wheel = vendor.wheel_files(zf.read(dosyalar[d["path"]]), d)
+                attribution_paths = {}
                 try:
                     vendor.verify_license(wheel, d, manifest, lambda p: zf.read(dosyalar[p]))
+                    _, evidence = vendor.wheel_license_evidence(wheel)
+                    attribution_paths = {p: _attribution_kind(p) for p in evidence}
+                    attribution_paths.update({p: "metadata" for p in wheel if p.endswith(".dist-info/METADATA")})
+                    for p in bilesenler[d["component_id"]]["texts"]:
+                        data = zf.read(dosyalar[p])
+                        kind = next((attribution_paths[n] for n, raw in evidence.items() if raw == data), None)
+                        if kind:
+                            verified_text_paths[p] = kind
+                            self._verified_license_texts[hashlib.sha256(data).hexdigest()] = kind
                 except vendor.LicenseError as exc:
                     self.ekle("K-LISANS", "yuksek", f"{yer}:{d['path']}", str(exc))
                 for path, data in sorted(wheel.items()):
-                    self._sir_tara(data, f"{yer}:{d['path']}:{path}")
+                    self._sir_tara(data, f"{yer}:{d['path']}:{path}", attribution=attribution_paths.get(path))
         except (ValueError, KeyError, TypeError, OSError, zipfile.BadZipFile) as exc:
             self.ekle("K-BAGIMLI", "yuksek", yer, f"vendor doğrulaması başarısız: {exc.__class__.__name__}")
         for d in manifest.get("runtime", {}).get("dependencies", []):
@@ -296,7 +339,7 @@ class Kapi:
         # D-SIR arşiv içeriği
         for yol, tam in sorted(dosyalar.items()):
             self.taranan["arsiv_icerigi"] += 1
-            self._sir_tara(zf.read(tam), f"{yer}:{yol}")
+            self._sir_tara(zf.read(tam), f"{yer}:{yol}", attribution=verified_text_paths.get(yol))
 
     def _izin_tara(self, kaynak, yer):
         try:
@@ -349,7 +392,8 @@ class Kapi:
                 if not any(yol.startswith(k + "/") for k in KATALOGLAR):
                     self._zip_sir_tara(veri, yol)
                 continue
-            self._sir_tara(veri, yol)
+            attribution = self._verified_license_texts.get(hashlib.sha256(veri).hexdigest()) if yol.startswith("chain/fabrika/lisanslar/") else None
+            self._sir_tara(veri, yol, attribution=attribution)
         for yol in sorted((self.kok / "chain" / "servis").glob("*.json")):
             self._servis(yol)
         self._kilit_denetle(self.kok / "chain" / "requirements-runtime.txt")
@@ -365,7 +409,7 @@ class Kapi:
         except (zipfile.BadZipFile, OSError, RuntimeError):
             self.ekle("D-SIR", "orta", yer, "arşiv içeriği taranamadı")
 
-    def _sir_tara(self, veri, yer):
+    def _sir_tara(self, veri, yer, *, attribution=None):
         if b"\0" in veri[:4096]:
             return  # ikili dosya
         metin = veri.decode("utf-8", "replace")
@@ -374,6 +418,9 @@ class Kapi:
             for m in desen.finditer(metin):
                 parca = m.group(0)
                 if tur == "eposta" and ZARARSIZ_EPOSTA.search(parca):
+                    continue
+                if tur == "eposta" and attribution and _attribution_email(metin, m, attribution):
+                    self.taranan["upstream_atif_eposta"] += 1
                     continue
                 if tur == "atama" and yer.endswith(".py"):
                     if symbols is None:

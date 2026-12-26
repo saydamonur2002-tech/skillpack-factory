@@ -266,6 +266,27 @@ lisans metnini içerir. Doğrudan ve geçişli bağımlılıklar aynı kilitte y
 çözer, önbelleğe alır ve sürüm, SHA-256, lisans metadata ve metin yollarını JSON olarak listeler.
 Bu aday listesinin kaynak/lisans doğrulamasından sonra `EK_BAGIMLILIK` kayıtları doldurulur.
 
+`kesfet --kilit` tanınan tam lisans metni ve tek izinli SPDX dalı bulunan wheel'ler için
+`EK_BAGIMLILIK` listesini ve tam lisans dosyalarını otomatik üretir. Belirsiz lisans veya izin dışı
+dağıtım bütün kilidi durdurur. İşlev yalnız uygulamanın belirli bir kaynak modülünü kullanıyorsa,
+uygulamanın tamamını çözmek yerine işlevin gerçekten kullandığı kök dağıtım çözümlenir. Örneğin
+Watson zaman kayıtlarının filtrelenmesi için `arrow==1.4.0` ve onun geçişli bağımlılıkları yeterlidir.
+
+```sh
+python fabrika/bagimlilik.py kesfet arrow==1.4.0 --kilit --vendor-dir /yol/wheels
+```
+
+Kaynaktan uyarlanan çekirdeklerde `UPSTREAM.component` içinde `id`, `spdx`, `hak_sahibi` ve gerektiğinde
+`declared_expression` / `effective_spdx` belirtilir; `UPSTREAM.files` tam kaynak ve lisans kanıtını,
+`UPSTREAM.oracle_environment` ayrı kaynak kıyası ortamını tanımlar. Üretici kaynak bileşenini
+`license.components`, `LICENSE`, `NOTICE` ve `SOURCE.md` ile bağlar, gerçek çalışma bağımlılıklarını
+belgeler. Tam lisans kanıtı tanınmıyorsa aday durur. Mevcut wheel tabanlı PDF adayları önceki biçimde
+yeniden üretilebilir.
+
+Kalite kapısı yalnız doğrulanmış wheel metadata ve lisans/katkıcı dosyalarındaki tanınan atıf
+satırlarını `upstream_atif_eposta` sayacında izler. Aynı baytları taşıyan paket lisans kopyaları da
+bu kapsamda denetlenir. Diğer e-posta desenleri, kimlik bilgileri ve sırlar taranmaya devam eder.
+
 Üretim için Python 3.12 ortamında pip de bulunmalıdır. `bagimlilik.py ortam` temel künyedeki çalışma
 ve test bağımlılıklarını sabit özetle aynı ortama kurar; `--offline` ile yalnız önbellekten kurar.
 

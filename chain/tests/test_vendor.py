@@ -139,6 +139,62 @@ class VendorTests(unittest.TestCase):
         self.assertEqual(len(gate.bulgular), 1)
         self.assertEqual(gate.bulgular[0]["onem"], "yuksek")
 
+    def test_factory_automatic_license_lock_and_forbidden_license(self):
+        from fabrika.bagimlilik import kilit_uret
+        from fabrika.uret import LICENSE
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, dep, data = fixture(license_text=LICENSE.encode())
+            (root / dep["distribution"]).write_bytes(data)
+            locks = kilit_uret([dep], root, root / "licenses")
+            self.assertEqual(locks[0]["effective_spdx"], ["MIT"])
+            self.assertEqual((root / "licenses" / locks[0]["lisans_dosyalari"][0]).read_bytes(), LICENSE.encode())
+            _, blocked, blocked_data = fixture(license_expression="MPL-2.0")
+            (root / blocked["distribution"]).write_bytes(blocked_data)
+            with self.assertRaisesRegex(vendor.LicenseError, "MPL-2.0"):
+                kilit_uret([blocked], root, root / "rejected")
+            self.assertFalse((root / "rejected").exists())
+
+    def test_legacy_license_fallback_retains_text_evidence(self):
+        from email.parser import BytesParser
+        from fabrika.uret import LICENSE
+        meta = BytesParser().parsebytes(b"Name: fixture-dep\n")
+        expression, texts = vendor.wheel_license_expression(meta, [LICENSE.encode()])
+        self.assertEqual((expression, texts), ("MIT", {"MIT"}))
+
+    def test_source_component_evidence_and_generic_source_document(self):
+        from fabrika import uret
+        definition = uret.tanim_yukle("pdf-dondur")
+        upstream = definition.UPSTREAM
+        definition.UPSTREAM = {**upstream, "component": {"id": "source-example", "spdx": "BSD-3-Clause",
+                                "hak_sahibi": "Upstream contributors"},
+                               "oracle_environment": "separate upstream oracle environment"}
+        _, files = uret.files(definition.AD, tanim=definition)
+        prefix = definition.AD + "/"
+        manifest = json.loads(files[prefix + "manifest.json"])
+        component = next(c for c in manifest["license"]["components"] if c["id"] == "source-example")
+        self.assertIn("tool/main.py", component["paths"])
+        self.assertTrue(all(path.startswith("licenses/") for path in component["texts"]))
+        self.assertIn(b"separate upstream oracle environment", files[prefix + "SOURCE.md"])
+        self.assertIn(b"source-example", files[prefix + "NOTICE"])
+        definition.UPSTREAM["component"]["spdx"] = "MPL-2.0"
+        with self.assertRaisesRegex(ValueError, "kaynak lisansı"):
+            uret.files(definition.AD, tanim=definition)
+
+    def test_verified_attribution_does_not_exempt_secrets_or_unrelated_email(self):
+        sys.path.insert(0, str(CHAIN / "kalite"))
+        from kapi import Kapi
+        gate = Kapi()
+        email = b"person" + b"@fixture.invalid"
+        gate._sir_tara(b"Author-email: Contributor <" + email + b">\n", "verified/METADATA", attribution="metadata")
+        self.assertFalse(gate.bulgular)
+        self.assertEqual(gate.taranan["upstream_atif_eposta"], 1)
+        gate._sir_tara(b"Author-email: Contributor <" + email + b">\n", "unverified/METADATA")
+        gate._sir_tara(b"Customer: " + email + b"\n", "verified/METADATA", attribution="metadata")
+        gate._sir_tara(b"Copyright Contributor <" + email + b">\n" + b"ghp_" + b"Z" * 36,
+                       "verified/LICENSE", attribution="license")
+        self.assertEqual([b["onem"] for b in gate.bulgular], ["orta", "orta", "kritik"])
+
     def test_ecma_schema_loaded_by_runner(self):
         path = CHAIN / "catalog/text-slugify-0.1.0.zip"
         package = Catalog(path.parent).resolve("text-slugify", "0.1.0",
