@@ -30,3 +30,44 @@ jobs:
           sudo /home/py312/bin/python chain/fabrika/bagimlilik.py ortam --vendor-dir /home/vendor-wheels
       - name: Paket içi wheel ve gerçek Runner regresyonu
         run: sudo env SKILLCHAIN_VENDOR_CAGE_TEST=1 /home/py312/bin/python chain/tests/test_vendor.py -v
+      - name: Watson pilot gerçek izolasyon ve 9 vektör
+        run: |
+          sudo /home/py312/bin/python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import sys
+          import tempfile
+          import zipfile
+          from pathlib import Path
+          import shutil
+          sys.path.insert(0, str(Path('chain').resolve()))
+          from skillchain.runner import Catalog, Environment, Runner
+          from skillchain.sozlesme import jcs
+
+          assert os.geteuid() == 0
+          archive = Path('chain/tests/veri/watson-filter-frames-0.1.1.zip').resolve()
+          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+          assert digest == '191015909ddd76fa4dc9164a0c22e32e37c8ac1925d43357356aafbf9628b6ca', digest
+          name, version = 'watson-filter-frames', '0.1.1'
+          with zipfile.ZipFile(archive) as z:
+              vectors = json.loads(z.read(f'{name}/tests/vectors.json'))
+          assert len(vectors) == 9
+          environment = Environment(sys.executable)
+          isolation = environment.check_isolation()
+          measurements = isolation['yalitim']
+          assert len(measurements) == 19 and all(measurements.values()), measurements
+          assert isolation['uid'] == 65534 and not isolation['net'], isolation
+          print('ISOLATION PASS 19/19', json.dumps(measurements, sort_keys=True), flush=True)
+          print('ARCHIVE SHA256', digest, flush=True)
+          with tempfile.TemporaryDirectory(prefix='watson-ci-') as temp:
+              shutil.copyfile(archive, Path(temp) / archive.name)
+              with Runner(Catalog(temp), environment) as runner:
+                  for vector in vectors:
+                      code, output = runner.call(name, version, digest, jcs(vector['input']))
+                      expected = jcs(vector['expected']) + b'\n'
+                      assert (code, output) == (vector['expected_exit'], expected), (vector['id'], code, output, runner.last_call)
+                      print('VECTOR PASS', vector['id'], 'exit', code, 'diag', json.dumps(runner.last_call, sort_keys=True), flush=True)
+                  assert runner.workers_started == 9, runner.workers_started
+                  print('WATSON ISOLATED RUNNER PASS 9/9; workers_started=9', flush=True)
+          PY
