@@ -13,3 +13,5 @@ kayıtta tutulur. Künyeyi değiştirmek arşiv özetini değiştirir ve paketi 
   henüz yok. Bu yüzden SP09 bu kayıtlarla `PASS` sayılmaz; F0'daki katalog eşiği için onayın kaydı budur.
 - Denetim: `python kalite/f0_esik.py onay --cikti runs/<ad>/onay.json` her örneklem paketinin arşiv özetini
   yeniden hesaplar ve aynı özete bağlı, `approved` durumunda, süresi dolmamış bir usta kaydı arar.
+
+- 26 Aralık 2026: Sydm, Watson beşlisinin 191/191 gerçek hakem ve pytest vektörü ile 19/19 izolasyon ölçümü sonucunu gördükten sonra bu konuşmada onay verdi ("onaylıyorum 5 beceriyi merge et"). Onaylar paket SHA-256 değerlerine bağlıdır. [GitHub Actions kanıtı](https://github.com/saydamonur2002-tech/skillpack-factory/actions/runs/51914622544). Yayın imzası ve güvenilir dış kayıt SP09 kapsamında ayrıca gerekir.
