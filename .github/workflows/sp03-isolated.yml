@@ -1,0 +1,73 @@
+name: SP03 izole Runner
+
+on:
+  pull_request:
+    paths:
+      - 'chain/catalog/*.zip'
+      - 'chain/fabrika/**'
+      - 'chain/skillchain/**'
+      - '.github/workflows/sp03-isolated.yml'
+  workflow_dispatch:
+    inputs:
+      archives:
+        description: 'Virgülle ayrılmış katalog arşivi adları (boş: yalnız izolasyon/regresyon)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sabit işçi ortamı
+        run: |
+          python -m pip install --disable-pip-version-check uv==0.11.32
+          sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv python install 3.12
+          sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv venv --seed --python 3.12 --managed-python /home/py312
+          sudo /home/py312/bin/python chain/fabrika/bagimlilik.py ortam --vendor-dir /home/vendor-wheels
+          sudo /home/py312/bin/python -m pip install --disable-pip-version-check --require-hashes --no-deps -r chain/requirements-runtime.txt
+      - name: Aday seçimi ve izole kabul testleri
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          ARCHIVES: ${{ inputs.archives }}
+        run: |
+          set -euo pipefail
+          sudo env BASE_SHA="$BASE_SHA" ARCHIVES="$ARCHIVES" RUNNER_TEMP="$RUNNER_TEMP" /home/py312/bin/python - <<'PY'
+          import json,os,re,subprocess,sys
+          from pathlib import Path
+          sys.path[:0]=['chain/fabrika','chain']
+          from sp03_kuyruk import check_isolated
+          from skillchain.runner import Environment
+          catalog=Path('chain/catalog')
+          args=[]
+          if os.environ.get('BASE_SHA'):
+              result=subprocess.check_output(['git','-c','safe.directory=*','diff','--name-only','--diff-filter=AM',os.environ['BASE_SHA'],'HEAD','--','chain/catalog'],text=True)
+              args=[Path(p).name for p in result.splitlines() if Path(p).suffix=='.zip']
+          elif os.environ.get('ARCHIVES'):
+              args=[item.strip() for item in os.environ['ARCHIVES'].split(',') if item.strip()]
+          assert all(re.fullmatch(r'[a-z0-9-]+-[0-9]+\.[0-9]+\.[0-9]+\.zip',a) for a in args)
+          report=Path(os.environ['RUNNER_TEMP'])/'sp03-isolation.json'
+          if args:
+              subprocess.run([sys.executable,'chain/fabrika/sp03_izole.py','--catalog',str(catalog),'--report',str(report),*sorted(set(args))],check=True)
+          else:
+              probe=Environment(sys.executable).check_isolation()
+              assert len(probe['yalitim'])==19 and all(probe['yalitim'].values()) and probe['uid']==65534 and not probe['net']
+              report.write_text(json.dumps({'status':'passed','isolation':probe,'packages':{}}))
+              print('SP03 19/19 isolation',json.dumps(probe))
+          PY
+          sudo /home/py312/bin/python -m pytest -q chain/tests/test_sozlesme.py chain/tests/test_kapi.py
+      - name: İzolasyon raporunu sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp03-isolation
+          path: ${{ runner.temp }}/sp03-isolation.json
