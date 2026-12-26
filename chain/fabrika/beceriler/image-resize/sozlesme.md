@@ -1,0 +1,3 @@
+# image-resize 0.1.0
+SP03 atomic function. {"width":integer,"height":integer,"rgb_hex":string,"new_width":integer,"new_height":integer} dims 1..32, exact lower hex. Nearest pixel by source_x=floor(x*width/new_width), source_y=floor(y*height/new_height). Return {"width":new_width,"height":new_height,"rgb_hex":string}.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integer accepted, boolean rejected in number/integer fields. Pure deterministic original Python standard library, no external dependency/clock/files/network.

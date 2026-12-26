@@ -1,0 +1,3 @@
+# traceback-parse 0.1.0
+SP03 atomic function. {"text":string} <=8192, parse exact Python frame lines optional ASCII indentation followed by 'File "<path>", line <positive>, in <function>', path nonempty <=256 no quote, line 1..1000000, function nonempty <=128. LF/CRLF; ignore others. Return {"frames":[{"path":string,"line":integer,"function":string},...]} order.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

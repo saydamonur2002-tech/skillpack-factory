@@ -1,0 +1,3 @@
+# compiler-diagnostics-parse 0.1.0
+SP03 atomic function. {"text":string} <=8192. Split lines on LF, parse only exact format path:line:column: severity: message, severity error|warning|note, path ASCII [A-Za-z0-9_./-]+, positive decimal line/col 1..1000000, message nonempty. Ignore lines not matching; return {"diagnostics":[{"path":string,"line":integer,"column":integer,"severity":string,"message":string},...]} input order. Strip a single terminal CR from each line.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, booleans rejected for numeric fields. Pure deterministic original Python standard library implementation, no filesystem/network/clock or third-party dependencies.

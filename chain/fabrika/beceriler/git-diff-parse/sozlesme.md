@@ -1,0 +1,3 @@
+# git-diff-parse 0.1.0
+SP03 atomic function. {"text":string} <=8192. Parse exact hunk headers lines "@@ -old_start[,old_count] +new_start[,new_count] @@" with optional space+suffix; integer 0..1000000, omitted count=1. Ignore nonmatching lines. Return {"hunks":[{"old_start":integer,"old_count":integer,"new_start":integer,"new_count":integer},...]} input order.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, booleans rejected for numeric fields. Pure deterministic original Python standard library implementation, no filesystem/network/clock or third-party dependencies.

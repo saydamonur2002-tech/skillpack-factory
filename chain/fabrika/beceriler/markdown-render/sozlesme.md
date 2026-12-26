@@ -1,0 +1,2 @@
+# markdown-render 0.1.0
+SP03 original wrapper around verified markdown-it-py 4.0.0 and mdurl 0.1.2. Input {"markdown":string} <=8192 Unicode codepoints; no extra fields. Output {"html":string} exactly MarkdownIt("commonmark", {"html": False, "linkify": False, "typographer": False}).render(markdown). Invalid type/length ValueError. Disable raw HTML; no fetching or external plugins. Dependency lock in locks.json. KUDÜS expected outputs from direct upstream invocation in separately prepared oracle site. Deterministic.

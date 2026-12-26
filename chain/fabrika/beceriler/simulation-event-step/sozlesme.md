@@ -1,0 +1,3 @@
+# simulation-event-step 0.1.0
+SP03 atomic function. {"time":integer,"events":[{"time":integer,"id":string},...]} time/event times 0..1000000000, events 0..1000 unique nonempty id <=64, event time>=current. Return {"time":integer,"processed":[string,...],"remaining":[same event records,...]} empty -> input time, empty lists; else advance to earliest event time, processed IDs in original order for earliest, remaining original order.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

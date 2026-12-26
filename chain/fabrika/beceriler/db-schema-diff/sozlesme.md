@@ -1,0 +1,3 @@
+# db-schema-diff 0.1.0
+SP03 atomic function. {"old":[{"table":string,"columns":[string,...]},...],"new":[same records]} max 100 tables unique nonempty <=64, each up to100 unique nonempty column names <=64. Return {"added_tables":[string,...],"removed_tables":[string,...],"changed":[{"table":string,"added":[string,...],"removed":[string,...]},...]} only common tables with column set differences, all names codepoint sorted. Column order not considered.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

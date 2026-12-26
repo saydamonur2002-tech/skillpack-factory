@@ -1,0 +1,3 @@
+# vcard-contact-write 0.1.0
+SP03 atomic function. {"name":string,"email":string} nonempty <=256 each, no CR/LF/NUL; escape backslash, semicolon, comma with backslash. Return {"vcard":string} "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:"+escaped(name)+"\r\nEMAIL:"+escaped(email)+"\r\nEND:VCARD\r\n". No email syntax validation.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

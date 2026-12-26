@@ -1,0 +1,3 @@
+# video-composite 0.1.0
+SP03 atomic function. {"width":integer,"height":integer,"fps":integer,"base":[string,...],"overlay":[string,...],"alpha":integer} dims1..8 fps1..60 clips equal length0..20 exact packed RGB hex, alpha0..255. Blend pairwise each channel (base*(255-alpha)+overlay*alpha+127)//255. Return {"width":integer,"height":integer,"fps":integer,"frames":[string,...]}.
+All fields required, no additional fields. Invalid input ValueError; mathematical integer accepted, bool rejected for numbers. Pure deterministic original Python stdlib, no filesystem/network/clock; only user-supplied data.

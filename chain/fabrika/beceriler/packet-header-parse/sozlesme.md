@@ -1,0 +1,3 @@
+# packet-header-parse 0.1.0
+SP03 atomic function. {"header_hex":string} exact lowercase 40 hex chars (20 bytes IPv4 base header); first byte version 4 IHL 5, total length >=20. Return {"version":4,"header_bytes":20,"total_length":integer,"protocol":integer,"source":string,"destination":string} protocol byte9, IPv4 addresses byte12..15 and16..19 dotted decimal. No checksum verification.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integer accepted, boolean rejected in number/integer fields. Pure deterministic original Python standard library, no external dependency/clock/files/network.

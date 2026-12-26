@@ -1,0 +1,3 @@
+# html-links-extract 0.1.0
+SP03 atomic function. {"html":string} <=8192. Python HTMLParser convert_charrefs True, extract href value from opening or self-closing a tags only ASCII case insensitive, first href attribute on each tag, decoded value; missing/None ignored; preserve order incl duplicates and empty string. Return {"links":[string,...]}.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integer accepted, boolean rejected in number/integer fields. Pure deterministic original Python standard library, no external dependency/clock/files/network.

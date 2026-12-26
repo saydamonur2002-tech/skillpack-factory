@@ -61,6 +61,47 @@ class VendorTests(unittest.TestCase):
             self.assertEqual(result.stdout, b"42\n")
             self.assertEqual(path.read_bytes(), data)
 
+    def test_wheel_entry_scripts_are_not_installed(self):
+        _, dep, data = fixture("fixture_dep-1.0.data/scripts/isympy")
+        files = vendor.wheel_files(data, dep)
+        self.assertIn("fixture_dep/__init__.py", files)
+        self.assertNotIn("isympy", files)
+        self.assertNotIn("fixture_dep-1.0.data/scripts/isympy", files)
+        _, dep, data = fixture("fixture_dep-1.0.data/data/share/man/man1/example.1")
+        self.assertNotIn("example.1", vendor.wheel_files(data, dep))
+        _, dep, data = fixture("fixture_dep-1.0.data/data/unknown")
+        with self.assertRaises(ValueError):
+            vendor.wheel_files(data, dep)
+
+    def test_recognize_psf_full_license_markers(self):
+        text = (b"PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2\n"
+                b"PSF hereby grants Licensee a nonexclusive, royalty-free license.\n"
+                b"Retain PSF's License Agreement and PSF's notice of copyright.")
+        self.assertEqual(vendor._license_text_id(text), "PSF-2.0")
+        self.assertIsNone(vendor._license_text_id(b"Python Software Foundation License Version 2"))
+
+    def test_binary_bundle_license_incompatible(self):
+        text = (b"Binary wheels\n-------------\n"
+                b"The binary wheels contain bundled libraries.\n"
+                b"**iconv**: LGPL 2.1\n")
+        _, dep, data = fixture(license_expression="BSD-3-Clause", license_text=text)
+        metadata, licenses = vendor.wheel_license_evidence(vendor.wheel_files(data, dep))
+        with self.assertRaises(vendor.LicenseError):
+            vendor.wheel_license_expression(metadata, licenses.values())
+
+    def test_bundled_component_requires_matching_license_evidence(self):
+        manifest, dep, data = fixture()
+        component = {"id": "bundled-ffi", "scope": "skill", "declared_expression": "MIT",
+                     "effective_spdx": ["MIT"], "paths": [dep["path"]], "texts": ["licenses/ffi"]}
+        manifest["license"]["components"].append(component)
+        texts = {"licenses/test": FIXTURE_LICENSE,
+                 "licenses/ffi": b"Permission is hereby granted, free of charge. THE SOFTWARE IS PROVIDED ``AS IS''."}
+        contents = vendor.wheel_files(data, dep)
+        vendor.verify_license(contents, dep, manifest, texts.__getitem__)
+        texts["licenses/ffi"] = b"MIT declaration only"
+        with self.assertRaises(vendor.LicenseError):
+            vendor.verify_license(contents, dep, manifest, texts.__getitem__)
+
     def test_hash_traversal_and_startup_rejected(self):
         for extra in ("../escape.py", "startup.pth"):
             _, dep, data = fixture(extra)
@@ -138,6 +179,22 @@ class VendorTests(unittest.TestCase):
         gate._sir_tara(b'password = "' + b"thisisafakedummyvalue" + b'"\n', "fixture.py")
         self.assertEqual(len(gate.bulgular), 1)
         self.assertEqual(gate.bulgular[0]["onem"], "yuksek")
+
+    def test_offline_cache_recovers_only_sha_matched_catalog_wheel(self):
+        from fabrika.bagimlilik import wheel_al
+        _, dep, data = fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            catalog = root / "catalog"
+            catalog.mkdir()
+            with zipfile.ZipFile(catalog / "bad-0.1.0.zip", "w") as archive:
+                archive.writestr("bad/" + dep["path"], data + b"tampered")
+            with self.assertRaisesRegex(ValueError, "çevrimdışı wheel eksik"):
+                wheel_al(dep, root / "cache", offline=True, catalog_dir=catalog)
+            with zipfile.ZipFile(catalog / "good-0.1.0.zip", "w") as archive:
+                archive.writestr("good/" + dep["path"], data)
+            self.assertEqual(wheel_al(dep, root / "cache", offline=True, catalog_dir=catalog), data)
+            self.assertEqual((root / "cache" / dep["distribution"]).read_bytes(), data)
 
     def test_factory_automatic_license_lock_and_forbidden_license(self):
         from fabrika.bagimlilik import kilit_uret

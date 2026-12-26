@@ -1,0 +1,3 @@
+# audio-oscillator 0.1.0
+SP03 atomic function. {"frequency_hz":integer,"sample_rate":integer,"samples":integer,"amplitude":integer} frequency 1..1000 sample_rate 8000..48000 samples 0..512 amplitude 0..32767. Return {"pcm":[integer,...]} square wave: phase=(i*frequency)%sample_rate; sample amplitude if 2*phase<sample_rate else -amplitude. No audio file.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

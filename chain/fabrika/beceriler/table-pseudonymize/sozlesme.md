@@ -1,0 +1,3 @@
+# table-pseudonymize 0.1.0
+SP03 atomic function. {"values":[string,...],"salt":string} 0..100 values <=256, salt nonempty <=64. Return {"pseudonyms":[string,...]} SHA256 of UTF-8 salt + NUL separator + UTF-8 value, lower 64 hex; salt or value NUL invalid, no normalization. Deterministic pseudonym mapping only.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

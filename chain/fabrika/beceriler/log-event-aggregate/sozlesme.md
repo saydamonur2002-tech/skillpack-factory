@@ -1,0 +1,3 @@
+# log-event-aggregate 0.1.0
+SP03 atomic function. {"events":[{"level":string,"message":string},...]} 0..1000, level one of debug,info,warning,error,critical, message <=512. Return {"counts":{"debug":integer,"info":integer,"warning":integer,"error":integer,"critical":integer}} all counts incl zero.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, booleans rejected for numeric fields. Pure deterministic original Python standard library implementation, no filesystem/network/clock or third-party dependencies.

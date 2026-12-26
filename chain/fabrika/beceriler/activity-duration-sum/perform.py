@@ -1,0 +1,22 @@
+def _fields(value, keys):
+    if not isinstance(value, dict) or set(value) != set(keys):
+        raise ValueError("unexpected object fields")
+
+
+def _integer(value, minimum, maximum):
+    if (isinstance(value, bool) or not isinstance(value, (int, float))
+            or not minimum <= value <= maximum or value != int(value)):
+        raise ValueError("invalid integer")
+    return int(value)
+
+
+def _array(value, maximum, minimum=0):
+    if not isinstance(value, list) or not minimum <= len(value) <= maximum:
+        raise ValueError("invalid array")
+    return value
+
+
+def perform(request):
+    _fields(request, ("durations",))
+    durations = _array(request["durations"], 1000)
+    return {"seconds": sum(_integer(value, 0, 86400) for value in durations)}

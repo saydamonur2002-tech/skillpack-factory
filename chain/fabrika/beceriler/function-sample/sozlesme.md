@@ -1,0 +1,3 @@
+# function-sample 0.1.0
+SP03 atomic function. {"start":integer,"step":integer,"count":integer,"slope":integer,"intercept":integer} start slope intercept -1000..1000, step -100..100 excluding zero, count 0..1000. Return {"points":[{"x":integer,"y":integer},...]} x=start+i*step, y=slope*x+intercept; no bool.
+All fields required, no additional fields (including nested records). Inputs must follow stated constraints; invalid input raises ValueError; mathematical JSON integers accepted, booleans rejected for integer fields. Pure deterministic original Python stdlib implementation, no network, filesystem, clock, external dependency.

@@ -1,0 +1,3 @@
+# invoice-render 0.1.0
+SP03 atomic function. {"number":string,"customer":string,"lines":[{"description":string,"quantity":integer,"unit_cents":integer},...]} nonempty strings <=128, lines<=100, qty0..10000 unit0..1000000. Return {"html":string} exact '<article><h1>Invoice '+escaped(number)+'</h1><p>'+escaped(customer)+'</p><table>' + each '<tr><td>'+escaped(description)+'</td><td>'+qty+'</td><td>'+unit+'</td><td>'+qty*unit+'</td></tr>' + '</table><p>Total: '+sum+'</p></article>'; html.escape quote=True.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.

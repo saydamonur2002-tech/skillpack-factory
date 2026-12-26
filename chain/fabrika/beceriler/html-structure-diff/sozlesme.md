@@ -1,0 +1,3 @@
+# html-structure-diff 0.1.0
+SP03 atomic function. {"before":string,"after":string} <=8192 each. HTMLParser opening and self-closing tag names (lowercase), ignore end tags; multiset count tag name differences. Return {"added":[{"tag":string,"count":integer},...],"removed":[same,...]} positive count differences, sorted tag.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

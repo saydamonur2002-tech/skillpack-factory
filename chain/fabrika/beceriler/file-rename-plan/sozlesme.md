@@ -1,0 +1,3 @@
+# file-rename-plan 0.1.0
+SP03 atomic function. {"names":[string,...],"prefix":string} 0..100 names; each nonempty filename <=100 chars excluding /, backslash, NUL, "." and ".."; unique; prefix <=20 chars excludes / backslash NUL. Return {"renames":[{"from":string,"to":string},...]} input order, to prefix+name; if any resulting name collides with a different original name reject. Empty prefix allowed, preserve identity.
+All fields required, no additional fields (including nested records). Inputs must follow stated constraints; invalid input raises ValueError; mathematical JSON integers accepted, booleans rejected for integer fields. Pure deterministic original Python stdlib implementation, no network, filesystem, clock, external dependency.

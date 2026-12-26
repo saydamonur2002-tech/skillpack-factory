@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from skillchain import vendor
 
 
-def wheel_al(dependency, cache, *, offline=False):
+def wheel_al(dependency, cache, *, offline=False, catalog_dir=None):
     """Künye için seçilen tek dağıtımı al. Özet değiştirilmez, kaynak kod derlenmez."""
     filename = dependency["distribution"]
     if Path(filename).name != filename or not filename.endswith(".whl"):
@@ -30,6 +30,25 @@ def wheel_al(dependency, cache, *, offline=False):
             return data
         if offline:
             raise ValueError(f"çevrimdışı wheel özeti farklı: {filename}")
+    # Katalogda önceden doğrulanmış, özellikle yerel türetilmiş dağıtımlar
+    # bulunabilir. Yalnız kilitteki tam özete sahip wheel yeniden kullanılır.
+    catalog_dir = Path(catalog_dir) if catalog_dir is not None else Path(__file__).resolve().parents[1] / "catalog"
+    archives = sorted(catalog_dir.glob("*.zip")) if dependency.get("path") else []
+    for archive in archives:
+        with zipfile.ZipFile(archive) as bundle:
+            members = [item for item in bundle.infolist() if item.filename.endswith(f"/vendor/{filename}")
+                       and len(item.filename.split("/")) == 3 and item.file_size <= vendor.MAX_BYTES]
+            for member in members:
+                data = bundle.read(member)
+                if hashlib.sha256(data).hexdigest() != dependency["sha256"]:
+                    continue
+                vendor.wheel_files(data, dependency)
+                cache.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(prefix="wheel-", dir=cache) as tmp:
+                    recovered = Path(tmp) / filename
+                    recovered.write_bytes(data)
+                    os.replace(recovered, path)
+                return data
     if offline:
         raise ValueError(f"çevrimdışı wheel eksik: {filename}")
     cache.mkdir(parents=True, exist_ok=True)
@@ -93,7 +112,7 @@ def ortam(cache, offline=False):
                         "--no-deps", "--require-hashes", "--force-reinstall", "--find-links", str(cache), "-r", str(req)], check=True)
 
 
-def kesfet(requirement, cache, offline=False):
+def kesfet(requirement, cache, offline=False, constraints=None):
     """Geçişli wheel adaylarını çözer; lisans onayı veya standart kabulü üretmez."""
     try:
         from packaging.requirements import Requirement
@@ -113,6 +132,8 @@ def kesfet(requirement, cache, offline=False):
                    "--dest", tmp, "--find-links", str(cache)]
         if offline:
             command.append("--no-index")
+        if constraints is not None:
+            command.extend(["--constraint", str(constraints)])
         subprocess.run([*command, str(req)], check=True, stdout=sys.stderr)
         for path in sorted(Path(tmp).glob("*.whl")):
             name, version, _, _ = parse_wheel_filename(path.name)
@@ -150,12 +171,12 @@ def kilit_uret(candidates, cache, license_dir):
             raise vendor.LicenseError(f"{dep['name']}: izin dışı lisans: {declared}")
         expression, recognized = vendor.wheel_license_expression(meta, evidence.values())
         choices = vendor._license_choices(vendor._license_tokens(expression))
-        # Birden çok izinli OR dalında seçim kullanıcı/kaynak doğrulamasına bırakılır.
-        if not evidence or len(choices) != 1:
-            raise vendor.LicenseError(f"{dep['name']}: izinli, tek ve doğrulanabilir lisans dalı yok ({expression})")
-        effective = sorted(canonical[s] for s in next(iter(choices)))
-        if not recognized or not set(effective) <= recognized:
-            raise vendor.LicenseError(f"{dep['name']}: lisans metni otomatik doğrulanamadı")
+        # Yalnız tam metinle desteklenen izinli dallar arasından deterministik seçim.
+        verified = [sorted(canonical[s] for s in choice) for choice in choices
+                    if set(canonical[s] for s in choice) <= recognized]
+        if not evidence or not verified:
+            raise vendor.LicenseError(f"{dep['name']}: izinli lisans dalının tam metni doğrulanamadı ({expression})")
+        effective = min(verified, key=lambda branch: (len(branch), branch))
         names = []
         for index, (path, data) in enumerate(sorted(evidence.items())):
             name = f"{dep['name']}-{dep['version']}-{index}-{Path(path).name}"
@@ -182,13 +203,14 @@ if __name__ == "__main__":
     parser.add_argument("paket", nargs="?", help="keşif için kesin sürüm: paket==sürüm")
     parser.add_argument("--vendor-dir", type=Path, default=Path(__file__).resolve().parent / ".wheelhouse")
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--constraints", type=Path, help="sabit geçişli bağımlılık sürümlerini içeren pip constraint dosyası")
     parser.add_argument("--kilit", action="store_true", help="izinli wheel kayıtlarını ve tam lisans dosyalarını üret")
     parser.add_argument("--lisans-dir", type=Path, default=Path(__file__).resolve().parent / "lisanslar")
     args = parser.parse_args()
     if args.komut == "ortam":
         ortam(args.vendor_dir, args.offline)
     elif args.paket:
-        candidates = kesfet(args.paket, args.vendor_dir, args.offline)
+        candidates = kesfet(args.paket, args.vendor_dir, args.offline, args.constraints)
         if args.kilit:
             candidates = kilit_uret(candidates, args.vendor_dir, args.lisans_dir)
         print(json.dumps(candidates, ensure_ascii=False, indent=2))

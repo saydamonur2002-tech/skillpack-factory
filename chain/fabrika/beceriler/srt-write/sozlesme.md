@@ -1,0 +1,3 @@
+# srt-write 0.1.0
+SP03 atomic function. {"cues":[{"index":integer,"start_ms":integer,"end_ms":integer,"text":string},...]} 0..100 unique positive index <=1000000, times 0..359999999 end>=start, text nonempty <=2048 with LF-separated nonempty lines no CR. Return {"text":string} each cue index LF formatted HH:MM:SS,mmm " --> " end LF text LF LF; preserve order; empty "".
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

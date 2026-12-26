@@ -1,0 +1,3 @@
+# ui-component-render 0.1.0
+SP03 atomic function. {"type":string,"label":string,"id":string} type button/label/input, label<=256, id ASCII [A-Za-z_][A-Za-z0-9_-]{0,31}. Return {"html":string} button '<button id="ID">escaped label</button>', label '<label for="ID">escaped label</label>', input '<input id="ID" aria-label="escaped label"/>'; html.escape quote=True.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.

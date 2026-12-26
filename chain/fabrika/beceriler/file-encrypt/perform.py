@@ -1,0 +1,26 @@
+import base64
+import binascii
+from nacl.bindings import crypto_aead_xchacha20poly1305_ietf_encrypt
+
+
+def _decode(value, minimum, maximum):
+    if not isinstance(value, str) or len(value) > 4 * ((maximum + 2) // 3):
+        raise ValueError("invalid Base64")
+    try:
+        raw = base64.b64decode(value, validate=True)
+    except (ValueError, binascii.Error) as error:
+        raise ValueError("invalid Base64") from error
+    if not minimum <= len(raw) <= maximum or base64.b64encode(raw).decode("ascii") != value:
+        raise ValueError("noncanonical Base64 or invalid byte count")
+    return raw
+
+
+def perform(request):
+    if not isinstance(request, dict) or set(request) != {"key_base64", "nonce_base64", "data_base64", "aad_base64"}:
+        raise ValueError("unexpected fields")
+    key = _decode(request["key_base64"], 32, 32)
+    nonce = _decode(request["nonce_base64"], 24, 24)
+    data = _decode(request["data_base64"], 0, 8192)
+    aad = _decode(request["aad_base64"], 0, 1024)
+    encrypted = crypto_aead_xchacha20poly1305_ietf_encrypt(data, aad, nonce, key)
+    return {"ciphertext_base64": base64.b64encode(encrypted).decode("ascii")}

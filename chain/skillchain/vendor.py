@@ -45,7 +45,13 @@ def wheel_files(data, dependency):
             if mode not in (0, stat.S_IFREG):
                 raise ValueError("wheel normal dosya olmayan girdi")
             if parts[0].endswith(".data"):
-                if len(parts) < 3 or parts[1] not in ("purelib", "platlib"):
+                if len(parts) < 3:
+                    raise ValueError("desteklenmeyen wheel .data kurulumu")
+                if parts[1] == "scripts" or (parts[1] == "data" and parts[2:4] == ["share", "man"]):
+                    # Tam wheel özeti yukarıda denetlenir. Komut satırı giriş
+                    # betikleri ve man sayfaları işçi import alanına kurulmaz.
+                    continue
+                if parts[1] not in ("purelib", "platlib"):
                     raise ValueError("desteklenmeyen wheel .data kurulumu")
                 parts = parts[2:]
             if (parts[-1].endswith((".pth", ".pyc")) or "__pycache__" in parts
@@ -142,7 +148,11 @@ def _license_choices(tokens):
 
 def _license_text_id(data):
     """Yaygın tam lisans metinlerindeki ayırt edici maddeleri tanır."""
-    text = " ".join(data.decode("utf-8", "replace").casefold().split())
+    text = " ".join(data.decode("utf-8", "replace").casefold().replace("``", '"').replace("''", '"').split())
+    if ("python software foundation license version 2" in text and
+            "psf hereby grants licensee a nonexclusive, royalty-free" in text and
+            "psf's license agreement and psf's notice of copyright" in text):
+        return "PSF-2.0"
     if ("permission is hereby granted, free of charge" in text and
             'the software is provided "as is"' in text):
         return "MIT"
@@ -173,7 +183,25 @@ def wheel_license_evidence(contents):
     return meta, wheel_licenses
 
 
+def _check_bundled_license_inventory(wheel_licenses):
+    """Açıkça beyan edilen ikili wheel bileşenlerinde izin dışı lisansı yakala."""
+    for raw in wheel_licenses:
+        document = raw.decode("utf-8", "replace")
+        section = re.search(r"(?im)^binary wheels\s*$", document)
+        if not section:
+            continue
+        inventory = document[section.end():]
+        if "bundled" not in inventory.casefold():
+            continue
+        for component, declaration in re.findall(r"(?m)^\*\*([^*]+)\*\*:\s*([^\n]+)", inventory):
+            incompatible = re.match(r"(?i)^(?:[AL]?GPL|MPL|Zlib|CC-BY|unlicensed)(?:[\s.-]|$)", declaration)
+            if incompatible:
+                raise LicenseError(f"wheel içindeki {component}: izin dışı bileşen lisansı ({declaration})")
+
+
 def wheel_license_expression(meta, wheel_licenses):
+    wheel_licenses = list(wheel_licenses)
+    _check_bundled_license_inventory(wheel_licenses)
     text_ids = {name for data in wheel_licenses if (name := _license_text_id(data))}
     expression = meta.get("License-Expression")
     if not expression:
@@ -209,6 +237,17 @@ def verify_license(contents, dep, manifest, read_text):
         raise LicenseError(f"{dep['name']}: wheel lisansı {expression!r}, künye beyanı {declared!r} ile uyuşmuyor")
     if text_ids and effective.isdisjoint({name.casefold() for name in text_ids}):
         raise LicenseError(f"{dep['name']}: tanınan tam lisans metni etkin lisansla çelişiyor")
+    for bundled in manifest["license"]["components"]:
+        if bundled["id"] == component["id"] or dep.get("path") not in bundled.get("paths", ()):
+            continue
+        if bundled.get("scope") != "skill":
+            raise LicenseError(f"{dep['name']}: gömülü bileşen kapsamı geçersiz")
+        bundled_effective = frozenset(s.casefold() for s in bundled["effective_spdx"])
+        bundled_tokens = _license_tokens(bundled["declared_expression"])
+        evidence_ids = {name.casefold() for path in bundled["texts"]
+                        if (name := _license_text_id(read_text(path)))}
+        if bundled_effective not in _license_choices(bundled_tokens) or not bundled_effective <= evidence_ids:
+            raise LicenseError(f"{dep['name']}: gömülü {bundled['id']} tam lisans kanıtı geçersiz")
     return meta
 
 

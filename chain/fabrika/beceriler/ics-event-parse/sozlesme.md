@@ -1,0 +1,3 @@
+# ics-event-parse 0.1.0
+SP03 atomic function. {"text":string} <=4096. Single event exact LF or CRLF content: BEGIN:VEVENT, UID:<nonempty <=128>, DTSTART:<YYYYMMDDTHHMMSSZ valid UTC date/time>, DTEND:<same format>, SUMMARY:<nonempty <=256>, END:VEVENT, optional final newline; exact order, end>=start. Return {"uid":string,"start":string,"end":string,"summary":string} original date strings.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integer accepted, boolean rejected in number/integer fields. Pure deterministic original Python standard library, no external dependency/clock/files/network.

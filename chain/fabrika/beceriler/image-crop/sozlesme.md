@@ -1,0 +1,3 @@
+# image-crop 0.1.0
+SP03 atomic function. {"width":integer,"height":integer,"rgb_hex":string,"x":integer,"y":integer,"crop_width":integer,"crop_height":integer} width,height 1..32, hex lowercase exact length width*height*6, x,y >=0 and rectangle with positive crop dimensions entirely inside. Return {"width":crop_width,"height":crop_height,"rgb_hex":string} row-major selected pixels.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integer accepted, boolean rejected in number/integer fields. Pure deterministic original Python standard library, no external dependency/clock/files/network.

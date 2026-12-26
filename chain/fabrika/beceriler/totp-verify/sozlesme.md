@@ -1,0 +1,3 @@
+# totp-verify 0.1.0
+SP03 atomic function. {"secret_base32":string,"timestamp":integer,"code":string} secret canonical uppercase RFC4648 Base32 without padding, decode by necessary padding then re-encode strip padding equality, decoded 10..64 bytes, timestamp0..4102444800, code exactly6 ASCII digits. RFC6238 HMAC-SHA1 with counter=floor(timestamp/30) unsigned 8-byte big endian, dynamic truncation per RFC4226, code modulo1e6 padded6. Return {"valid":boolean} constant-time comparison, only supplied timestamp (no clock), synthetic public test key examples.
+All stated fields required, no extra fields. Invalid input ValueError; mathematical JSON integers accepted, booleans rejected for numeric fields. Original deterministic Python stdlib, no filesystem/network/clock.

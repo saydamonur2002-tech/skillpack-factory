@@ -1,0 +1,3 @@
+# email-message-parse 0.1.0
+SP03 atomic function. {"message":string} <=8192, ASCII RFC-style headers and body separated by LF/CRLF blank line. Python email.parser.Parser policy.default, require nonmultipart text/plain or default type, CTE absent/7bit/8bit, no parser defects; decode header values by str(parsed header), missing Subject/From empty, payload normalized only by email parser, no network. Return {"subject":string,"from":string,"body":string}.
+All stated fields required, no extra fields. Invalid input ValueError; mathematical JSON integers accepted, booleans rejected for numeric fields. Original deterministic Python stdlib, no filesystem/network/clock.

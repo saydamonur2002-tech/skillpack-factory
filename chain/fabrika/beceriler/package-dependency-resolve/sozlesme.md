@@ -1,0 +1,3 @@
+# package-dependency-resolve 0.1.0
+SP03 atomic function. {"packages":[{"name":string,"requires":[string,...]},...],"roots":[string,...]} <=100 package unique ASCII lowercase names [a-z0-9-]{1,64}; requires<=100 unique names, roots unique present; reject reached missing dependency or cycle. Return {"install_order":[string,...]} dependency-first DFS roots/requires sorted codepoint, each once, unreachable excluded.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.

@@ -1,0 +1,3 @@
+# xml-record-parse 0.1.0
+SP03 atomic function. {"xml":string} <=4096, XML root <records> with zero or more <record> children, each record children tags ASCII [A-Za-z_][A-Za-z0-9_-]{0,63}, unique each, no attrs/namespaces/nested fields, fields text content (empty ""), only whitespace outside records/fields, reject any <!DOCTYPE or <!ENTITY case insensitive; XML malformed invalid. Return {"records":[object,...]} field names -> exact parsed text, input record order.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

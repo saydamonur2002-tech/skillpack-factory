@@ -1,0 +1,3 @@
+# html-table-extract 0.1.0
+SP03 atomic function. {"html":string} <=8192. HTMLParser convert_charrefs True, one or more tables, collect td/th content as concatenated data, tr starts rows and /tr ends; only rows inside first table, nested table invalid; ignore outside, preserve row/cell order, empty cells valid. Return {"rows":[[string,...],...]} missing table -> []; reject unbalanced td/th/tr/table explicit tags. 
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

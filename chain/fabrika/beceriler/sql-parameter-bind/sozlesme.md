@@ -1,0 +1,3 @@
+# sql-parameter-bind 0.1.0
+SP03 atomic function. {"query":string,"parameters":[string,...]} query <=2048 permitted ASCII text no NUL, 0..100 parameters <=256. Count '?' outside single-quoted or double-quoted strings (two consecutive quote chars escape within matching quotes); malformed unclosed quote invalid; count must equal parameters length. Return {"query":string,"parameters":[string,...]}, no execution.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

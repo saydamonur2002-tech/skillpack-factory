@@ -1,0 +1,3 @@
+# mesh-slice 0.1.0
+SP03 atomic function. {"triangles":[[[integer,integer,integer],[integer,integer,integer],[integer,integer,integer]],...],"z":integer} 0..100 triangles coords and z -1000..1000; only triangles with no vertex at z. Each edge with endpoints on opposite sides intersects linearly, two crossing edges -> segment. Return {"segments":[[[string,string],[string,string]],...]} xy rational reduced n or n/d, edges in cyclic input order (0-1,1-2,2-0), triangle order, skip none crossing. Reject any vertex exactly plane.
+All stated fields required, no extra fields. Invalid input ValueError; mathematical JSON integers accepted, booleans rejected for numeric fields. Original deterministic Python stdlib, no filesystem/network/clock.

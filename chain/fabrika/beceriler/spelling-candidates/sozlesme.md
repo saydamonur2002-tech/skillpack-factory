@@ -1,0 +1,3 @@
+# spelling-candidates 0.1.0
+SP03 atomic function. {"word":string,"words":[string,...],"max_distance":integer} input strings <=64, words 0..200, max_distance 0..10. Levenshtein codepoint insert/delete/substitute; unique words with distance <= threshold, sorted by distance then word codepoint. Return {"candidates":[{"word":string,"distance":integer},...]}.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python standard library implementation, no network/filesystem/clock; only supplied data.

@@ -1,0 +1,3 @@
+# raster-crop 0.1.0
+SP03 atomic function. {"width":integer,"height":integer,"values":[integer,...],"x":integer,"y":integer,"crop_width":integer,"crop_height":integer} dims 1..32, values exactly width*height row-major -10000..10000; rectangle positive, entirely inside. Return {"width":crop_width,"height":crop_height,"values":[integer,...]}.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integer accepted, boolean rejected in number/integer fields. Pure deterministic original Python standard library, no external dependency/clock/files/network.

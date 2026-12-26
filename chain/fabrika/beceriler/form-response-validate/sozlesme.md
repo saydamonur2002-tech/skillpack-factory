@@ -1,0 +1,3 @@
+# form-response-validate 0.1.0
+SP03 atomic function. {"required":[string,...],"answers":object} required unique nonempty names <=64 chars max 100; answers string keys and string values <=1024 chars max 100. Return {"missing":[string,...],"valid":boolean} required keys absent or exact empty value, missing in required order.
+All fields required, no additional fields (including nested records). Inputs must follow stated constraints; invalid input raises ValueError; mathematical JSON integers accepted, booleans rejected for integer fields. Pure deterministic original Python stdlib implementation, no network, filesystem, clock, external dependency.

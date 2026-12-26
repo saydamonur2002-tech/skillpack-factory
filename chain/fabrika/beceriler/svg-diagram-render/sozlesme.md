@@ -1,0 +1,3 @@
+# svg-diagram-render 0.1.0
+SP03 atomic function. {"nodes":[{"id":string,"x":integer,"y":integer},...],"edges":[{"from":string,"to":string},...]} <=50 unique id ASCII [A-Za-z0-9_-]{1,32}, coords -10000..10000. Edges<=100 endpoints valid duplicates allowed. Return {"svg":string} '<svg xmlns="http://www.w3.org/2000/svg">' then each edge '<line x1="..." y1="..." x2="..." y2="..."/>' then each node '<circle id="ID" cx="X" cy="Y" r="5"/>' then '</svg>'. Preserve order.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.

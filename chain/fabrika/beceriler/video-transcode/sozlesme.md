@@ -1,0 +1,3 @@
+# video-transcode 0.1.0
+SP03 atomic function. {"y4m_hex":string} lowercase even hex <=8192 canonical Y4M only header "YUV4MPEG2 Ww Hh Ffps:1 Ip A1:1 C444\n", dimensions1..8 fps1..60, 1..20 exact frames "FRAME\n"+3*width*height bytes. Output {"rgb_frames":[string,...],"width":integer,"height":integer,"fps":integer} inverse conversion each pixel using full-range integer R=clamp(Y+(359*(V-128)+128)//256), G=clamp(Y-(88*(U-128)+183*(V-128)+128)//256), B=clamp(Y+(454*(U-128)+128)//256). Exact lower RGB hex. Reject extra/malformed bytes.
+All fields required, no additional fields. Invalid input ValueError; mathematical integer accepted, bool rejected for numbers. Pure deterministic original Python stdlib, no filesystem/network/clock; only user-supplied data.

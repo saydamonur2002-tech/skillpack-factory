@@ -1,0 +1,3 @@
+# midi-note-sequence 0.1.0
+SP03 atomic function. {"notes":[{"pitch":integer,"start":integer,"duration":integer,"velocity":integer},...]} 0..100 notes pitch0..127 start0..1000000 duration1..1000000 velocity1..127. Return {"events":[{"tick":integer,"type":string,"pitch":integer,"velocity":integer},...]} note-on at start type "note_on" velocity, note-off at start+duration type "note_off" velocity0; sorted tick, note_off before on, pitch then velocity. Exact supplied notes only.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.

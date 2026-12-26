@@ -1,0 +1,3 @@
+# url-normalize 0.1.0
+SP03 atomic function. {"url":string} <=2048 chars, absolute HTTP or HTTPS URL, ASCII host labels letters/digits/hyphen or IPv4 text, no userinfo, port 1..65535; path/query/fragment ASCII only; reject whitespace/control, malformed percent escapes. Lowercase scheme and host, remove default port, empty path -> "/", remove fragment, preserve path/query octets and order. Output {"url":string}. Reject unsupported scheme.
+All fields required, no additional fields (including nested records). Inputs must follow stated constraints; invalid input raises ValueError; mathematical JSON integers accepted, booleans rejected for integer fields. Pure deterministic original Python stdlib implementation, no network, filesystem, clock, external dependency.

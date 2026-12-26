@@ -1,0 +1,3 @@
+# container-config-validate 0.1.0
+SP03 atomic function. {"image":string,"ports":[integer,...],"env":object} image ASCII nonempty <=128 [A-Za-z0-9][A-Za-z0-9._/:@-]*, ports 0..100 unique 1..65535, env up to 100 keys ASCII [A-Za-z_][A-Za-z0-9_]{0,63}, values strings <=256. Return {"image":string,"ports":[integer,...],"env_keys":[string,...]} port order unchanged, env keys sorted.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.

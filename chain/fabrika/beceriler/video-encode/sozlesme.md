@@ -1,0 +1,3 @@
+# video-encode 0.1.0
+SP03 atomic function. {"width":integer,"height":integer,"fps":integer,"frames":[string,...]} dims1..8 fps1..60 frames1..20 exact RGB lower hex. Return {"y4m_hex":string} valid YUV4MPEG2 raw 4:4:4 stream: ASCII header "YUV4MPEG2 Ww Hh Ffps:1 Ip A1:1 C444\n"; each frame ASCII "FRAME\n" followed by Y plane, U plane, V plane. Full-range integer transform Y=(77R+150G+29B+128)//256, U=clamp(128+(-43R-85G+128B+128)//256), V=clamp(128+(128R-107G-21B+128)//256), clamp 0..255. Planes row-major. Lower hex.
+All fields required, no additional fields. Invalid input ValueError; mathematical integer accepted, bool rejected for numbers. Pure deterministic original Python stdlib, no filesystem/network/clock; only user-supplied data.

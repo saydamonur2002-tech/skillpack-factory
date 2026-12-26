@@ -1,0 +1,3 @@
+# mesh-create 0.1.0
+SP03 atomic function. {"vertices":[[integer,integer,integer],...],"faces":[[integer,integer,integer],...]} 3..100 vertices coords -10000..10000, 0..200 triangular faces each indices valid zero-based and distinct. Return {"obj":string} each vertex line "v x y z\n", each face line "f a b c\n" indices +1. Preserve order.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integer accepted, boolean rejected in number/integer fields. Pure deterministic original Python standard library, no external dependency/clock/files/network.

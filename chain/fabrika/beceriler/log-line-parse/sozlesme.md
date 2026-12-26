@@ -1,0 +1,3 @@
+# log-line-parse 0.1.0
+SP03 atomic function. {"text":string} <=8192, LF lines and one optional final CR. Parse exact "[LEVEL] message", LEVEL DEBUG INFO WARNING ERROR CRITICAL, message nonempty. Return {"events":[{"level":lowercase string,"message":string},...]} ignore nonmatches, preserve order.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integers accepted, booleans rejected for numeric fields. Pure deterministic original Python standard library implementation, no filesystem/network/clock or third-party dependencies.

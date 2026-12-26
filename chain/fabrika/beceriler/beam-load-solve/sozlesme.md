@@ -1,0 +1,3 @@
+# beam-load-solve 0.1.0
+SP03 atomic function. {"span_mm":number,"load_n":number} finite span [0.001,1000000], load [0,1000000]; simply supported beam with centered point load. Return {"reaction_left_n":string,"reaction_right_n":string,"moment_n_mm":string} load/2, load/2, span*load/4 all fixed 3 decimal half-even from exact decimal inputs.
+All stated fields required, no additional fields including nested records. Invalid input raises ValueError. Mathematical JSON integer accepted, boolean rejected in number/integer fields. Pure deterministic original Python standard library, no external dependency/clock/files/network.

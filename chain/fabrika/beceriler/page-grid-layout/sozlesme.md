@@ -1,0 +1,3 @@
+# page-grid-layout 0.1.0
+SP03 atomic function. {"width":integer,"height":integer,"columns":integer,"rows":integer,"gap":integer} dimensions1..10000 cols/rows1..20 gap0..1000, usable width/height>=cols/rows. Floor division equally sized, remainder unused right/bottom. Return {"cells":[{"x":integer,"y":integer,"width":integer,"height":integer},...]} row-major.
+All stated fields required, no extra fields (including nested records). Invalid input raises ValueError. Mathematical JSON integers accepted, boolean rejected in numeric fields. Original pure deterministic Python stdlib, no filesystem/network/clock.
