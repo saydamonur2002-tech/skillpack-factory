@@ -14294,5 +14294,1023 @@
       }
     ],
     "version": "0.1.0"
+  },
+  "1.1": {
+    "version": "0.1.0",
+    "inputs": {
+      "document_xml": {
+        "schema": {
+          "maxLength": 8192,
+          "minLength": 0,
+          "type": "string"
+        }
+      },
+      "new": {
+        "schema": {
+          "maxLength": 256,
+          "minLength": 0,
+          "type": "string"
+        }
+      },
+      "old": {
+        "schema": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "replace",
+        "operation": "docx-text-replace",
+        "version": "0.1.0",
+        "archive_sha256": "36ece95e730cefe8d07f445e6cba29b18d078560041611c5c194138acb0d65ab",
+        "bind": {
+          "document_xml": "inputs.document_xml",
+          "new": "inputs.new",
+          "old": "inputs.old"
+        }
+      }
+    ],
+    "outputs": {
+      "document_xml": {
+        "from": "steps.replace.result.document_xml",
+        "encoding": "json"
+      },
+      "replacements": {
+        "from": "steps.replace.result.replacements",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.2": {
+    "version": "0.1.0",
+    "inputs": {
+      "document_xml": {
+        "schema": {
+          "maxLength": 8192,
+          "minLength": 0,
+          "type": "string"
+        }
+      },
+      "index": {
+        "schema": {
+          "maximum": 8192,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "style": {
+        "schema": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "style",
+        "operation": "docx-paragraph-style",
+        "version": "0.1.0",
+        "archive_sha256": "d1c99cbfdf23339e104cae91f3342a4f637f4f4a4a91ebe4d2e7204a3f188be2",
+        "bind": {
+          "document_xml": "inputs.document_xml",
+          "index": "inputs.index",
+          "style": "inputs.style"
+        }
+      }
+    ],
+    "outputs": {
+      "document_xml": {
+        "from": "steps.style.result.document_xml",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.3": {
+    "version": "0.1.0",
+    "inputs": {
+      "new": {
+        "schema": {
+          "type": "string"
+        }
+      },
+      "old": {
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "diff",
+        "operation": "text-diff-lines",
+        "version": "0.1.0",
+        "archive_sha256": "5aadd3bb3060a87a2339a0f406ed3e9c94092a89a56a88776b0521697bd9cc26",
+        "bind": {
+          "new": "inputs.new",
+          "old": "inputs.old"
+        }
+      }
+    ],
+    "outputs": {
+      "ops": {
+        "from": "steps.diff.result.ops",
+        "encoding": "json"
+      },
+      "added": {
+        "from": "steps.diff.result.added",
+        "encoding": "json"
+      },
+      "removed": {
+        "from": "steps.diff.result.removed",
+        "encoding": "json"
+      },
+      "unchanged": {
+        "from": "steps.diff.result.unchanged",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.4": {
+    "version": "0.1.0",
+    "inputs": {
+      "pdfs": {
+        "schema": {
+          "items": {
+            "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 2,
+          "type": "array"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "merge",
+        "operation": "pdf-birlestir",
+        "version": "0.1.0",
+        "archive_sha256": "94e543eaf42f4dd3ff9dd8dad9b2adfeb7f336d71ed72625bd5362718e339ed8",
+        "bind": {
+          "pdfs": "inputs.pdfs"
+        }
+      }
+    ],
+    "outputs": {
+      "pdf": {
+        "from": "steps.merge.result.pdf_base64",
+        "encoding": "base64",
+        "file_name": "birlesik.pdf"
+      }
+    }
+  },
+  "1.5": {
+    "version": "0.1.0",
+    "inputs": {
+      "document_xml": {
+        "schema": {
+          "maxLength": 8192,
+          "minLength": 0,
+          "type": "string"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "convert",
+        "operation": "docx-to-html",
+        "version": "0.1.0",
+        "archive_sha256": "eba275e3997ee69e8946ebd5c9c43a1c189220537cd147f2a4e5e681130186e8",
+        "bind": {
+          "document_xml": "inputs.document_xml"
+        }
+      }
+    ],
+    "outputs": {
+      "html": {
+        "from": "steps.convert.result.html",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.8": {
+    "version": "0.1.0",
+    "inputs": {
+      "number_columns": {
+        "schema": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "sheet_name": {
+        "schema": {
+          "pattern": "^[^\\[\\]:*?/\\\\'](?:[^\\[\\]:*?/\\\\]{0,29}[^\\[\\]:*?/\\\\'])?$",
+          "type": "string"
+        }
+      },
+      "table": {
+        "schema": {
+          "additionalProperties": false,
+          "description": "Ortak tablo: columns başlık adları (boş değil, benzersiz), rows her biri başlık genişliğinde metin satırları.",
+          "properties": {
+            "columns": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "rows": {
+              "items": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "type": "object"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "write",
+        "operation": "table-xlsx-write",
+        "version": "0.1.0",
+        "archive_sha256": "da3956bca6e6ae45efdc500bd891139fd61437f98aa7c73569635d62d3580d5b",
+        "bind": {
+          "number_columns": "inputs.number_columns",
+          "sheet_name": "inputs.sheet_name",
+          "table": "inputs.table"
+        }
+      }
+    ],
+    "outputs": {
+      "workbook": {
+        "from": "steps.write.result.xlsx_base64",
+        "encoding": "base64",
+        "file_name": "tablo.xlsx"
+      }
+    }
+  },
+  "1.9": {
+    "version": "0.1.0",
+    "inputs": {
+      "cells": {
+        "schema": {
+          "additionalProperties": false,
+          "maxProperties": 100,
+          "patternProperties": {
+            "^[A-Z]{1,3}[1-9][0-9]{0,5}$": {
+              "maximum": 1000000,
+              "minimum": -1000000,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "formula": {
+        "schema": {
+          "maxLength": 256,
+          "minLength": 0,
+          "type": "string"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "evaluate",
+        "operation": "spreadsheet-formula-evaluate",
+        "version": "0.1.0",
+        "archive_sha256": "7b7637c9778bcfa564e141158878d0f182ee6cedfa617782ccdc99eeda1315c6",
+        "bind": {
+          "cells": "inputs.cells",
+          "formula": "inputs.formula"
+        }
+      }
+    ],
+    "outputs": {
+      "value": {
+        "from": "steps.evaluate.result.value",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.12": {
+    "version": "0.1.0",
+    "inputs": {
+      "height": {
+        "schema": {
+          "maximum": 10000000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "shape_id": {
+        "schema": {
+          "maximum": 65535,
+          "minimum": 2,
+          "type": "integer"
+        }
+      },
+      "slide_xml": {
+        "schema": {
+          "maxLength": 8192,
+          "minLength": 0,
+          "type": "string"
+        }
+      },
+      "text": {
+        "schema": {
+          "maxLength": 256,
+          "minLength": 0,
+          "type": "string"
+        }
+      },
+      "width": {
+        "schema": {
+          "maximum": 10000000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "x": {
+        "schema": {
+          "maximum": 10000000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "y": {
+        "schema": {
+          "maximum": 10000000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "text",
+        "operation": "slide-text-insert",
+        "version": "0.1.0",
+        "archive_sha256": "76c564953aba4a0302413df0ee8cc4e4dd348b7953e861c01555f38d880c29fb",
+        "bind": {
+          "height": "inputs.height",
+          "shape_id": "inputs.shape_id",
+          "slide_xml": "inputs.slide_xml",
+          "text": "inputs.text",
+          "width": "inputs.width",
+          "x": "inputs.x",
+          "y": "inputs.y"
+        }
+      }
+    ],
+    "outputs": {
+      "slide_xml": {
+        "from": "steps.text.result.slide_xml",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.13": {
+    "version": "0.1.0",
+    "inputs": {
+      "height": {
+        "schema": {
+          "maximum": 2000,
+          "minimum": 150,
+          "type": "integer"
+        }
+      },
+      "label_column": {
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "table": {
+        "schema": {
+          "additionalProperties": false,
+          "description": "Ortak tablo: columns başlık adları (boş değil, benzersiz), rows her biri başlık genişliğinde metin satırları.",
+          "properties": {
+            "columns": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "rows": {
+              "items": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "maxItems": 200,
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "type": "object"
+        }
+      },
+      "title": {
+        "schema": {
+          "maxLength": 200,
+          "type": "string"
+        }
+      },
+      "value_column": {
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "width": {
+        "schema": {
+          "maximum": 2000,
+          "minimum": 200,
+          "type": "integer"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "chart",
+        "operation": "table-svg-bar-chart",
+        "version": "0.1.0",
+        "archive_sha256": "44461e131b506e35eac35c22944aab7d1b4270c70c62ff55d7e8c90234baa410",
+        "bind": {
+          "height": "inputs.height",
+          "label_column": "inputs.label_column",
+          "table": "inputs.table",
+          "title": "inputs.title",
+          "value_column": "inputs.value_column",
+          "width": "inputs.width"
+        }
+      }
+    ],
+    "outputs": {
+      "svg": {
+        "from": "steps.chart.result.svg",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.15": {
+    "version": "0.1.0",
+    "inputs": {
+      "format": {
+        "schema": {
+          "enum": [
+            "gray8",
+            "png"
+          ]
+        }
+      },
+      "height": {
+        "schema": {
+          "maximum": 512,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "image_base64": {
+        "schema": {
+          "maxLength": 64000,
+          "minLength": 4,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "type": "string"
+        }
+      },
+      "language": {
+        "schema": {
+          "enum": [
+            "en",
+            "tr"
+          ]
+        }
+      },
+      "layout": {
+        "schema": {
+          "enum": [
+            "block",
+            "line",
+            "sparse"
+          ]
+        }
+      },
+      "width": {
+        "schema": {
+          "maximum": 512,
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "ocr",
+        "operation": "image-ocr",
+        "version": "0.2.0",
+        "archive_sha256": "26ced7e58707a3324e9e4d7455a597d81621767401ab980d5b9f803a3b8cd098",
+        "bind": {
+          "format": "inputs.format",
+          "height": "inputs.height",
+          "image_base64": "inputs.image_base64",
+          "language": "inputs.language",
+          "layout": "inputs.layout",
+          "width": "inputs.width"
+        }
+      }
+    ],
+    "outputs": {
+      "text": {
+        "from": "steps.ocr.result.text",
+        "encoding": "json"
+      },
+      "boxes": {
+        "from": "steps.ocr.result.boxes",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.16": {
+    "version": "0.1.0",
+    "inputs": {
+      "document_xml": {
+        "schema": {
+          "maxLength": 8192,
+          "minLength": 0,
+          "type": "string"
+        }
+      },
+      "values": {
+        "schema": {
+          "additionalProperties": false,
+          "maxProperties": 30,
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,31}$": {
+              "maxLength": 256,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "fill",
+        "operation": "docx-template-fill",
+        "version": "0.1.0",
+        "archive_sha256": "1446e3594c1d37f110629e3fd465f1d4c03fe3ffd519baae4b8142a9628447c6",
+        "bind": {
+          "document_xml": "inputs.document_xml",
+          "values": "inputs.values"
+        }
+      }
+    ],
+    "outputs": {
+      "document_xml": {
+        "from": "steps.fill.result.document_xml",
+        "encoding": "json"
+      },
+      "replacements": {
+        "from": "steps.fill.result.replacements",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.17": {
+    "version": "0.1.0",
+    "inputs": {
+      "separator": {
+        "schema": {
+          "maxLength": 100,
+          "type": "string"
+        }
+      },
+      "table": {
+        "schema": {
+          "additionalProperties": false,
+          "description": "Ortak tablo: columns başlık adları (boş değil, benzersiz), rows her biri başlık genişliğinde metin satırları.",
+          "properties": {
+            "columns": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "rows": {
+              "items": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "maxItems": 1000,
+              "type": "array"
+            }
+          },
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "type": "object"
+        }
+      },
+      "template": {
+        "schema": {
+          "maxLength": 5000,
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "compose",
+        "operation": "data-to-text",
+        "version": "0.1.0",
+        "archive_sha256": "238b8f7008e93b26ca5abc786ff445f933104da1d67eed696e5aeeea938511f2",
+        "bind": {
+          "separator": "inputs.separator",
+          "table": "inputs.table",
+          "template": "inputs.template"
+        }
+      }
+    ],
+    "outputs": {
+      "text": {
+        "from": "steps.compose.result.text",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.18": {
+    "version": "0.1.0",
+    "inputs": {
+      "citations": {
+        "schema": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ],
+            "type": "object"
+          },
+          "maxItems": 100,
+          "minItems": 0,
+          "type": "array",
+          "uniqueItems": false
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "dedupe",
+        "operation": "citation-dedupe",
+        "version": "0.1.0",
+        "archive_sha256": "0a08a96e7fdddf3ed9a4dd67f5c0b938ad92d8a77cb64752599a01e984393c5d",
+        "bind": {
+          "citations": "inputs.citations"
+        }
+      }
+    ],
+    "outputs": {
+      "citations": {
+        "from": "steps.dedupe.result.citations",
+        "encoding": "json"
+      },
+      "duplicates": {
+        "from": "steps.dedupe.result.duplicates",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.14": {
+    "version": "0.1.0",
+    "inputs": {
+      "fields": {
+        "schema": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "type": {
+                "enum": [
+                  "string",
+                  "integer",
+                  "boolean"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "type",
+              "required"
+            ],
+            "type": "object"
+          },
+          "maxItems": 100,
+          "minItems": 0,
+          "type": "array",
+          "uniqueItems": false
+        }
+      },
+      "answers": {
+        "schema": {
+          "additionalProperties": {
+            "maxLength": 1024,
+            "minLength": 0,
+            "type": "string"
+          },
+          "maxProperties": 100,
+          "type": "object"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "schema",
+        "operation": "form-field-schema",
+        "version": "0.1.0",
+        "archive_sha256": "9771f6778c6f4b7b6251fa69fc56decda3d6548fcbdf7ee43cd68e45b13e15eb",
+        "bind": {
+          "fields": "inputs.fields"
+        }
+      },
+      {
+        "id": "validate",
+        "operation": "form-response-validate",
+        "version": "0.1.0",
+        "archive_sha256": "188beb7e0f51a125993faee5610637d991c1a422275e52df8c5e63698f26391c",
+        "bind": {
+          "answers": "inputs.answers",
+          "required": "steps.schema.result.schema.required"
+        }
+      }
+    ],
+    "outputs": {
+      "schema": {
+        "from": "steps.schema.result.schema",
+        "encoding": "json"
+      },
+      "valid": {
+        "from": "steps.validate.result.valid",
+        "encoding": "json"
+      },
+      "missing": {
+        "from": "steps.validate.result.missing",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.6": {
+    "version": "0.1.0",
+    "inputs": {
+      "pdfs": {
+        "schema": {
+          "items": {
+            "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "pages": {
+        "schema": {
+          "items": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "font_size": {
+        "schema": {
+          "maximum": 72,
+          "minimum": 6,
+          "type": "integer"
+        }
+      },
+      "margin": {
+        "schema": {
+          "maximum": 200,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "position": {
+        "schema": {
+          "enum": [
+            "bottom-left",
+            "bottom-center",
+            "bottom-right"
+          ],
+          "type": "string"
+        }
+      },
+      "start": {
+        "schema": {
+          "maximum": 999999,
+          "minimum": 0,
+          "type": "integer"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "merge",
+        "operation": "pdf-birlestir",
+        "version": "0.1.0",
+        "archive_sha256": "94e543eaf42f4dd3ff9dd8dad9b2adfeb7f336d71ed72625bd5362718e339ed8",
+        "bind": {
+          "pdfs": "inputs.pdfs"
+        }
+      },
+      {
+        "id": "select",
+        "operation": "pdf-sayfa-sec",
+        "version": "0.1.0",
+        "archive_sha256": "1644bceebdae2f4cd929ace9cf35451816ec8d9ca33e1fb3e2f8349793d222db",
+        "bind": {
+          "pages": "inputs.pages",
+          "pdf_base64": "steps.merge.result.pdf_base64"
+        }
+      },
+      {
+        "id": "number",
+        "operation": "pdf-sayfa-numarasi",
+        "version": "0.1.0",
+        "archive_sha256": "fd7e7f62f642e76cdb76b64bbe4f40249c0078e0f67cd4ffa182b455d835b4f8",
+        "bind": {
+          "pdf_base64": "steps.select.result.pdf_base64",
+          "font_size": "inputs.font_size",
+          "margin": "inputs.margin",
+          "position": "inputs.position",
+          "start": "inputs.start"
+        }
+      },
+      {
+        "id": "text",
+        "operation": "pdf-metin-cikar",
+        "version": "0.1.0",
+        "archive_sha256": "f78df3bb81fcd775114668f5e00dec96b6e80bb97e78a175eb0d51bc803f7f70",
+        "bind": {
+          "pdf_base64": "steps.number.result.pdf_base64"
+        }
+      }
+    ],
+    "outputs": {
+      "pdf": {
+        "from": "steps.number.result.pdf_base64",
+        "encoding": "base64",
+        "file_name": "duzenlenmis.pdf"
+      },
+      "text": {
+        "from": "steps.text.result.table",
+        "encoding": "json"
+      }
+    }
+  },
+  "1.7": {
+    "version": "0.1.0",
+    "inputs": {
+      "pdf_base64": {
+        "schema": {
+          "maxLength": 26668,
+          "minLength": 4,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "type": "string"
+        }
+      },
+      "reference_time": {
+        "schema": {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+          "type": "string"
+        }
+      },
+      "certificate_base64": {
+        "schema": {
+          "maxLength": 5464,
+          "minLength": 4,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "type": "string"
+        }
+      },
+      "pkcs8_der_base64": {
+        "schema": {
+          "maxLength": 5464,
+          "minLength": 4,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "type": "string"
+        },
+        "sensitive": true
+      }
+    },
+    "steps": [
+      {
+        "id": "prepare",
+        "operation": "pdf-signature-prepare",
+        "version": "0.1.0",
+        "archive_sha256": "16b5a19269d3471b38299a6ad1a4ba83ccc7246067a6a0eb90367a4f70e38eda",
+        "bind": {
+          "pdf_base64": "inputs.pdf_base64",
+          "reference_time": "inputs.reference_time"
+        }
+      },
+      {
+        "id": "sign",
+        "operation": "pdf-private-key-sign",
+        "version": "0.1.0",
+        "archive_sha256": "f094bdaa41188d561147f8b50bcfb22961d8937c0a648c94c26f840af1960428",
+        "bind": {
+          "pdf_base64": "steps.prepare.result.pdf_base64",
+          "certificate_base64": "inputs.certificate_base64",
+          "pkcs8_der_base64": "inputs.pkcs8_der_base64",
+          "reference_time": "inputs.reference_time"
+        }
+      },
+      {
+        "id": "verify",
+        "operation": "pdf-signature-verify",
+        "version": "0.1.1",
+        "archive_sha256": "14ddfce03cd3c7403036c6a71a67d94d9f6017158d7b1878221582e482bf18c4",
+        "bind": {
+          "pdf_base64": "steps.sign.result.pdf_base64",
+          "trusted_certificate_base64": "inputs.certificate_base64",
+          "reference_time": "inputs.reference_time"
+        }
+      }
+    ],
+    "outputs": {
+      "pdf": {
+        "from": "steps.sign.result.pdf_base64",
+        "encoding": "base64",
+        "file_name": "imzali.pdf"
+      },
+      "valid": {
+        "from": "steps.verify.result.valid",
+        "encoding": "json"
+      },
+      "reason": {
+        "from": "steps.verify.result.reason",
+        "encoding": "json"
+      }
+    }
   }
 }
