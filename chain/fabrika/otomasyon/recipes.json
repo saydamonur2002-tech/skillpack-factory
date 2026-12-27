@@ -15312,5 +15312,390 @@
         "encoding": "json"
       }
     }
+  },
+  "4.13": {
+    "version": "0.1.0",
+    "inputs": {
+      "samples": {
+        "schema": {
+          "items": {
+            "maximum": 32767,
+            "minimum": -32768,
+            "type": "integer"
+          },
+          "maxItems": 8000,
+          "minItems": 160,
+          "type": "array"
+        }
+      },
+      "law": {
+        "schema": {
+          "enum": [
+            "pcmu",
+            "pcma"
+          ],
+          "type": "string"
+        }
+      },
+      "sequence_number": {
+        "schema": {
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "timestamp": {
+        "schema": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "ssrc": {
+        "schema": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "type": "integer"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "encode",
+        "operation": "g711-encode",
+        "version": "0.1.0",
+        "archive_sha256": "278704dcd13c5fd33a8260131ee9cadf970e1af04942202d325ba741a9526f59",
+        "bind": {
+          "samples": "inputs.samples",
+          "law": "inputs.law"
+        }
+      },
+      {
+        "id": "packetize",
+        "operation": "rtp-packetize",
+        "version": "0.1.0",
+        "archive_sha256": "c73b979a7c0b2693b1fb8c5e70ee38b3d91278da4a05b1deef9bd842c097cb5e",
+        "bind": {
+          "payloads_base64": "steps.encode.result.payloads_base64",
+          "payload_type": "steps.encode.result.payload_type",
+          "timestamp_step": "steps.encode.result.timestamp_step",
+          "marker": "steps.encode.result.marker",
+          "sequence_number": "inputs.sequence_number",
+          "timestamp": "inputs.timestamp",
+          "ssrc": "inputs.ssrc"
+        }
+      }
+    ],
+    "outputs": {
+      "packets": {
+        "from": "steps.packetize.result.packets_base64",
+        "encoding": "json"
+      },
+      "next_sequence_number": {
+        "from": "steps.packetize.result.next_sequence_number",
+        "encoding": "json"
+      }
+    }
+  },
+  "4.14": {
+    "version": "0.1.0",
+    "inputs": {
+      "frame_base64": {
+        "schema": {
+          "maxLength": 40000,
+          "minLength": 4,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "type": "string"
+        }
+      },
+      "picture_id": {
+        "schema": {
+          "maximum": 32767,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "max_payload_size": {
+        "schema": {
+          "maximum": 1200,
+          "minimum": 200,
+          "type": "integer"
+        }
+      },
+      "payload_type": {
+        "schema": {
+          "maximum": 127,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "sequence_number": {
+        "schema": {
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "timestamp": {
+        "schema": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "ssrc": {
+        "schema": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "type": "integer"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "split",
+        "operation": "vp8-packetize",
+        "version": "0.1.0",
+        "archive_sha256": "12d4197a069a3fdd8f1c80b12a4432140afbd4457918c3a1a83e3add8f6973ee",
+        "bind": {
+          "frame_base64": "inputs.frame_base64",
+          "picture_id": "inputs.picture_id",
+          "max_payload_size": "inputs.max_payload_size"
+        }
+      },
+      {
+        "id": "packetize",
+        "operation": "rtp-packetize",
+        "version": "0.1.0",
+        "archive_sha256": "c73b979a7c0b2693b1fb8c5e70ee38b3d91278da4a05b1deef9bd842c097cb5e",
+        "bind": {
+          "payloads_base64": "steps.split.result.payloads_base64",
+          "timestamp_step": "steps.split.result.timestamp_step",
+          "marker": "steps.split.result.marker",
+          "payload_type": "inputs.payload_type",
+          "sequence_number": "inputs.sequence_number",
+          "timestamp": "inputs.timestamp",
+          "ssrc": "inputs.ssrc"
+        }
+      }
+    ],
+    "outputs": {
+      "packets": {
+        "from": "steps.packetize.result.packets_base64",
+        "encoding": "json"
+      },
+      "keyframe": {
+        "from": "steps.split.result.keyframe",
+        "encoding": "json"
+      },
+      "next_picture_id": {
+        "from": "steps.split.result.next_picture_id",
+        "encoding": "json"
+      },
+      "next_sequence_number": {
+        "from": "steps.packetize.result.next_sequence_number",
+        "encoding": "json"
+      }
+    }
+  },
+  "15.4": {
+    "version": "0.1.0",
+    "inputs": {
+      "server_message": {
+        "schema": {
+          "maxLength": 8192,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "protocol": {
+        "schema": {
+          "pattern": "^[a-z][a-z0-9-]{0,31}$",
+          "type": "string"
+        }
+      },
+      "parameters": {
+        "schema": {
+          "additionalProperties": {
+            "maxLength": 4096,
+            "minLength": 0,
+            "type": "string"
+          },
+          "maxProperties": 127,
+          "type": "object"
+        },
+        "sensitive": true
+      },
+      "width": {
+        "schema": {
+          "maximum": 16384,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "height": {
+        "schema": {
+          "maximum": 16384,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "dpi": {
+        "schema": {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "audio_mimetypes": {
+        "schema": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "type": "array"
+        }
+      },
+      "video_mimetypes": {
+        "schema": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "type": "array"
+        }
+      },
+      "image_mimetypes": {
+        "schema": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "type": "array"
+        }
+      },
+      "timezone": {
+        "schema": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "name": {
+        "schema": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "parse",
+        "operation": "guacamole-instruction-parse",
+        "version": "0.1.0",
+        "archive_sha256": "b2499c20f401e2d01609bd18b06471461ed5f88b3faf1b0a9c1e7d37f88530e4",
+        "bind": {
+          "message": "inputs.server_message"
+        }
+      },
+      {
+        "id": "handshake",
+        "operation": "guacamole-handshake-build",
+        "version": "0.1.0",
+        "archive_sha256": "5067fbd9b3ad4853ff98c622a705201505e18014bb450157de4330336e63d7ec",
+        "bind": {
+          "server_opcode": "steps.parse.result.opcode",
+          "arg_names": "steps.parse.result.args",
+          "protocol": "inputs.protocol",
+          "parameters": "inputs.parameters",
+          "width": "inputs.width",
+          "height": "inputs.height",
+          "dpi": "inputs.dpi",
+          "audio_mimetypes": "inputs.audio_mimetypes",
+          "video_mimetypes": "inputs.video_mimetypes",
+          "image_mimetypes": "inputs.image_mimetypes",
+          "timezone": "inputs.timezone",
+          "name": "inputs.name"
+        }
+      }
+    ],
+    "outputs": {
+      "select": {
+        "from": "steps.handshake.result.select",
+        "encoding": "json"
+      },
+      "reply": {
+        "from": "steps.handshake.result.reply",
+        "encoding": "json"
+      },
+      "protocol_version": {
+        "from": "steps.handshake.result.protocol_version",
+        "encoding": "json"
+      },
+      "unused_parameters": {
+        "from": "steps.handshake.result.unused_parameters",
+        "encoding": "json"
+      }
+    }
+  },
+  "16.3": {
+    "version": "0.1.0",
+    "inputs": {
+      "sentence": {
+        "schema": {
+          "maxLength": 120,
+          "pattern": "^\\$[A-Z]{2}(?:GGA|GLL|RMC),[ -)+-~]*\\*[0-9A-Fa-f]{2}(?:\\r?\\n)?$",
+          "type": "string"
+        }
+      }
+    },
+    "steps": [
+      {
+        "id": "position",
+        "operation": "nmea-position-parse",
+        "version": "0.1.0",
+        "archive_sha256": "526886347aa50369c76afd3b5f3539e6bd89bf7a56b36af311afd84d78dc6f89",
+        "bind": {
+          "sentence": "inputs.sentence"
+        }
+      }
+    ],
+    "outputs": {
+      "fix_valid": {
+        "from": "steps.position.result.fix_valid",
+        "encoding": "json"
+      },
+      "latitude": {
+        "from": "steps.position.result.latitude",
+        "encoding": "json"
+      },
+      "longitude": {
+        "from": "steps.position.result.longitude",
+        "encoding": "json"
+      },
+      "utc_time": {
+        "from": "steps.position.result.utc_time",
+        "encoding": "json"
+      },
+      "utc_date": {
+        "from": "steps.position.result.utc_date",
+        "encoding": "json"
+      },
+      "altitude_m": {
+        "from": "steps.position.result.altitude_m",
+        "encoding": "json"
+      },
+      "satellites": {
+        "from": "steps.position.result.satellites",
+        "encoding": "json"
+      }
+    }
   }
 }

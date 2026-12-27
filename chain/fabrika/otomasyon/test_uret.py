@@ -39,7 +39,7 @@ class FactoryTests(unittest.TestCase):
         other, other_plans = build(index, sp03, dict(reversed(list(self.recipes.items()))), self.catalog)
         self.assertEqual(stable(report), stable(other))
         self.assertEqual(plans, other_plans)
-        self.assertEqual({"plan_validated": 237, "recipe_required": 4}, report["status_counts"])
+        self.assertEqual({"plan_validated": 241}, report["status_counts"])
 
     def test_identical_composite_schema_binds(self):
         from skillchain.validate import compatible
@@ -96,9 +96,15 @@ class FactoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             a, b = Path(tmp) / "a", Path(tmp) / "b"
             self.assertEqual(0, main(["--output", str(a)]))
-            self.assertEqual(1, main(["--output", str(b), "--strict"]))
+            self.assertEqual(0, main(["--output", str(b), "--strict"]))
             self.assertEqual({p.name: p.read_bytes() for p in a.iterdir()},
                              {p.name: p.read_bytes() for p in b.iterdir()})
+            recipes = {k: v for k, v in self.recipes.items() if k != "16.3"}
+            missing = Path(tmp) / "recipes.json"
+            missing.write_bytes(stable(recipes))
+            args = ["--recipes", str(missing), "--output"]
+            self.assertEqual(0, main([*args, str(Path(tmp) / "c")]))
+            self.assertEqual(1, main([*args, str(Path(tmp) / "d"), "--strict"]))
             with self.assertRaises(FileExistsError):
                 main(["--output", str(a)])
 

@@ -58,16 +58,16 @@ elle hesapla yazılmıştır; koşu çıktısı beklenen yapılmamıştır.
 ## Reçeteler (27 Aralık 2026)
 
 Kategori 2–17 için reçeteler kategori başına ayrı bir tasarım oturumunda, Kategori 1'in
-kalan 16 reçetesi sonradan yazıldı. 241 görevin 237'sinde reçete var; 237'si plan
-doğrulamasından ve gerçek kafes kabulünden geçti. 28'i çok adımlı zincir, 209'u tek
-adımlı plandır.
+kalan 16 reçetesi ile 4.13, 4.14, 15.4 ve 16.3 sonradan yazıldı. 241 görevin hepsinde
+reçete var; 241'i plan doğrulamasından ve gerçek kafes kabulünden geçti. 31'i çok adımlı
+zincir, 210'u tek adımlı plandır.
 
 | Kategori | Görev | Reçete | Çok adımlı | Başlangıçta reddedilen geçersiz örnek | Reçetesiz |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 18 | 18 | 4 | 1 | — |
 | 2 | 16 | 16 | 2 | 4 | — |
 | 3 | 14 | 14 | 0 | 5 | — |
-| 4 | 15 | 13 | 1 | 4 | 4.13, 4.14 |
+| 4 | 15 | 15 | 3 | 4 | — |
 | 5 | 15 | 15 | 1 | 3 | — |
 | 6 | 16 | 16 | 2 | 6 | — |
 | 7 | 15 | 15 | 6 | 4 | — |
@@ -78,18 +78,26 @@ adımlı plandır.
 | 12 | 12 | 12 | 0 | 2 | — |
 | 13 | 16 | 16 | 1 | 6 | — |
 | 14 | 12 | 12 | 2 | 2 | — |
-| 15 | 14 | 13 | 2 | 5 | 15.4 |
-| 16 | 10 | 9 | 0 | 1 | 16.3 |
+| 15 | 14 | 14 | 3 | 5 | — |
+| 16 | 10 | 10 | 0 | 1 | — |
 | 17 | 8 | 8 | 0 | 5 | — |
 
-Reçetesiz kalanlar:
+Son dört plan, Linear'da adı geçen kaynak projelerden üretilen altı beceriyi kullanır:
 
-- 4.13, 4.14, 15.4: yalnız ortam işlemi var ve katalogda bu görevleri karşılayan hazır bir
-  işlev yok; bu hat ortam işlemi çalıştırmaz.
-- 16.3: görevin tek işlevi `utm-parse` URL kampanya parametrelerini ayırır; konumla ilgisi
-  yok. SP03 eşlemesinde ad çakışması var.
+- 4.13 Sesli görüşme: `g711-encode` (baresip/re) → `rtp-packetize` (aiortc).
+- 4.14 Görüntülü görüşme: `vp8-packetize` → `rtp-packetize` (aiortc).
+- 15.4 Uzak masaüstü: `guacamole-instruction-parse` → `guacamole-handshake-build` (Apache Guacamole).
+- 16.3 Konum belirleme: `nmea-position-parse` (pynmea2).
 
-Sonradan eklenen dört plan, `sp03-katalog.json` içinde göreve katalogdaki hazır bir işlevin
+Bu planlar yalnız veriyi hazırlar ya da okur. Mikrofon, kamera, çağrı, uzak oturum ve GPS
+alıcısı bağlantısı `sp03-katalog.json` içinde `environment` işlemi olarak durur ve yapılmadı.
+Beklenen değerler özgün C, Java ve Python kodundan, 16.3'te elle hesaptan alındı. Bu altı
+becerinin testi ve kodu aynı oturumda yazıldı; test tanımları uygulama kodu yokken kilitlendi.
+`nmea-position-parse` ilk hükmü (`hukum-1.json`) FAIL: iki uzunluk vektörü sözleşmedeki 120
+sınırına göre yanlış kurulmuştu; test düzeltilip yeniden kilitlendi, kod değişmedi.
+16.3 eşlemesindeki `utm-parse` ad çakışmasıdır ve planda kullanılmaz.
+
+Daha önce eklenen dört plan, `sp03-katalog.json` içinde göreve katalogdaki hazır bir işlevin
 eşlenmesiyle kuruldu (yeni beceri üretilmedi; ortam verisi başlangıç girdisidir):
 
 - 4.15 Ekran paylaşımı: `video-encode` (7.12 ile aynı işlev; kareleri ortam katmanı verir).

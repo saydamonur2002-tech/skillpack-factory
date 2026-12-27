@@ -1,0 +1,200 @@
+{
+ "beceri": "nmea-position-parse",
+ "kilit": "2d8778183d4aa71240e662ca8ec42cff73ba6de2bde4ec7d1cc82558ad80c011",
+ "perform_sha256": "c25d9d12217754966f46867c78e5c6309ad0e09a211c5e934e17fb65a363aea8",
+ "karar": "FAIL",
+ "sayim": {
+  "FAIL": 1,
+  "PASS": 35
+ },
+ "vektorler": [
+  {
+   "id": "gga-south-east",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "rmc-north-west",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "gll-north-west",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "north-pole",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "date-line",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "minute-59-999",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "length-120",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "checksum-lowercase",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "empty-fields",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "crlf",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "mode-n",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "nav-status-v",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "below-sea",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "rmc-void",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "gga-no-fix",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "year-69",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "year-68",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "quality-6",
+   "karar": "PASS",
+   "cikis": 0
+  },
+  {
+   "id": "checksum-wrong",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "checksum-missing",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "latitude-above",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "longitude-above",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "minute-60",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "direction-missing",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "position-missing",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "degrees-short",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "date-invalid",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "time-invalid",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "quality-text",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "altitude-nan",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "altitude-feet",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "sentence-gsv",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "length-121",
+   "karar": "FAIL",
+   "cikis": 0
+  },
+  {
+   "id": "fields-missing",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "sentence-missing",
+   "karar": "PASS",
+   "cikis": 2
+  },
+  {
+   "id": "extra-field",
+   "karar": "PASS",
+   "cikis": 2
+  }
+ ],
+ "cli": {
+  "uret": 0,
+  "cikti": "nmea-position-parse-0.1.0.zip 3c10dbe96b4216b88982c540ef36e89d26c0018f27e93141d2e985d40d9679d5",
+  "pytest": {
+   "cikis": 1,
+   "ozet": "ror': {'code': 'INVALID_INPUT', 'message': 'Girdi koşulları karşılanmadı.'}, 'ok': False}, 'expected_exit': 2, ...}\n\n    @pytest.mark.parametrize(\"case\", VECTORS, ids=[row[\"id\"] for row in VECTORS])\n    def test_contract(case):\n        completed = subprocess.run(\n            [sys.executable, \"-B\", \"tool/main.py\"], cwd=ROOT,\n            input=rfc8785.dumps(case[\"input\"]), capture_output=True, timeout=10,\n        )\n>       assert completed.returncode == case[\"expected_exit\"]\nE       assert 0 == 2\nE        +  where 0 = CompletedProcess(args=['/home/py312f/bin/python', '-B', 'tool/main.py'], returncode=0, stdout=b'{\"ok\":true,\"result\":{\"...e\":29,\"satellites\":null,\"sentence_type\":\"GLL\",\"talker\":\"GP\",\"utc_date\":null,\"utc_time\":\"12:00:00.000\"}}\\n', stderr=b'').returncode\n\ntests/test_contract.py:19: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_contract.py::test_contract[length-121] - assert 0 == 2\n1 failed, 35 passed in 4.79s\n"
+  }
+ }
+}
