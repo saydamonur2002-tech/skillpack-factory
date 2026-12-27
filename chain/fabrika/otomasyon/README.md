@@ -57,13 +57,14 @@ elle hesapla yazılmıştır; koşu çıktısı beklenen yapılmamıştır.
 
 ## Reçeteler (27 Aralık 2026)
 
-Kategori 2–17 için reçeteler kategori başına ayrı bir tasarım oturumunda yazıldı.
-241 görevin 221'inde reçete var; 221'i plan doğrulamasından ve gerçek kafes kabulünden
-geçti. 25'i çok adımlı zincir, 196'sı tek adımlı plandır.
+Kategori 2–17 için reçeteler kategori başına ayrı bir tasarım oturumunda, Kategori 1'in
+kalan 16 reçetesi sonradan yazıldı. 241 görevin 237'sinde reçete var; 237'si plan
+doğrulamasından ve gerçek kafes kabulünden geçti. 28'i çok adımlı zincir, 209'u tek
+adımlı plandır.
 
 | Kategori | Görev | Reçete | Çok adımlı | Başlangıçta reddedilen geçersiz örnek | Reçetesiz |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 18 | 2 | 1 | 0 | 16 görev (1.10 ve 1.11 dışı) |
+| 1 | 18 | 18 | 4 | 1 | — |
 | 2 | 16 | 16 | 2 | 4 | — |
 | 3 | 14 | 14 | 0 | 5 | — |
 | 4 | 15 | 13 | 1 | 4 | 4.13, 4.14 |
@@ -83,7 +84,6 @@ geçti. 25'i çok adımlı zincir, 196'sı tek adımlı plandır.
 
 Reçetesiz kalanlar:
 
-- Kategori 1'in 16 görevi bu turun kapsamında değildi.
 - 4.13, 4.14, 15.4: yalnız ortam işlemi var ve katalogda bu görevleri karşılayan hazır bir
   işlev yok; bu hat ortam işlemi çalıştırmaz.
 - 16.3: görevin tek işlevi `utm-parse` URL kampanya parametrelerini ayırır; konumla ilgisi
@@ -100,6 +100,24 @@ eşlenmesiyle kuruldu (yeni beceri üretilmedi; ortam verisi başlangıç girdis
   başlangıç girdisine bağlanabilir.
 
 Bu eşlemeler katalog kararıdır ve Usta onayı görmemiştir.
+
+Kategori 1'in çok adımlı planları ve beklenen değerlerinin kaynağı:
+
+- 1.6: `pdf-birlestir` → `pdf-sayfa-sec` → `pdf-sayfa-numarasi` → `pdf-metin-cikar`. Beklenen
+  PDF, paketlerin `references/upstream-oracle.py` betikleri sırayla çalıştırılarak yazıldı;
+  sayfa metinleri elle yazıldı.
+- 1.7: `pdf-signature-prepare` → `pdf-private-key-sign` → `pdf-signature-verify`. Beklenen
+  imzalı PDF, `asn1crypto` ve `openssl dgst` ile paket kodundan ayrı kuruldu; aynı kurucu
+  paketin beş kilitli başarı vektörünü bayt bayt üretti. Özel anahtar girdisi
+  `sensitive: true` olduğu için koşu kaydına yazılmaz. Örnekteki anahtar ve sertifika,
+  paketin tek kullanımlık test vektöründendir. Doğrulama adımı güvenilen sertifika olarak
+  imzalayan sertifikayı alır: belge bütünlüğünü gösterir, imzacının kimliğini kanıtlamaz.
+- 1.14: `form-field-schema` → `form-response-validate`. İkinci adım yalnız zorunlu alanların
+  dolu olduğunu denetler, yanıtın türünü denetlemez.
+
+DOCX ve slayt işlemleri tam `.docx`/`.pptx` dosyası değil, içindeki XML parçasını (en çok
+8192 karakter) alıp verir. Çıktı şemaları üst sınır taşımadığı için birbirine bağlanamıyor;
+1.1, 1.2, 1.5, 1.12 ve 1.16 bu yüzden tek adımlıdır.
 
 SP03 işlem listesi çalışma sırası değildir (çoğu işlem alternatiftir). Çok adımlı zincir
 yalnız bir adımın çıktısı sonrakinin girdisini anlam ve birim olarak beslediğinde kuruldu;
@@ -132,8 +150,11 @@ Kaynak: `codex/linear-automation-factory-v1` (5bfb60d), ana kaynak commit 7c2cdf
 Sabit işçi ortamı (`/home/py312`, `requirements-runtime.txt`) kuruldu; `demo.py doktor`
 hepsi TAMAM, kafes 19/19 (cgroup v1).
 
-- `uret`: 221 `plan_validated`, 20 `recipe_required`; iki üretim bayt bayt eşit.
-- `kabul`: 221/221 geçti.
+1.4 ve 1.6 için işçi ortamına `requirements-pdf.txt` (pypdf 6.17.0) da kurulmalıdır; yoksa bu
+planlar `RUNNER_UNAVAILABLE` ile durur.
+
+- `uret`: 237 `plan_validated`, 4 `recipe_required`; iki üretim bayt bayt eşit.
+- `kabul`: 237/237 geçti (dört paralel parçada koşuldu, rapor birleştirildi).
 - `unittest fabrika.otomasyon.test_uret`: 13 test geçti.
 - `pytest tests/test_sozlesme.py tests/test_kapi.py tests/test_vendor.py tests/test_chain.py`: 58 geçti.
 
