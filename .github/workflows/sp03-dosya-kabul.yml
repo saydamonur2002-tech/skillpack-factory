@@ -1,0 +1,163 @@
+name: SP03 dosyadaki becerilerin tam kabulü
+
+on:
+  push:
+    branches:
+      - factory/sp03-file-completion
+    paths:
+      - '.github/workflows/sp03-dosya-kabul.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      SHARD: ${{ matrix.shard }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Mevcut kilitli işçi ortamı
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check uv==0.11.32
+          sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv python install 3.12
+          sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv venv --seed --python 3.12 --managed-python /home/py312
+          sudo /home/py312/bin/python chain/fabrika/bagimlilik.py ortam --vendor-dir /home/vendor-wheels
+          sudo /home/py312/bin/python -m pip install --disable-pip-version-check --require-hashes --no-deps -r chain/requirements-runtime.txt
+      - name: Katalogdaki işlevleri arşiv, hakem, kapı ve gerçek Runner ile doğrula
+        run: |
+          set -euo pipefail
+          sudo env SHARD="$SHARD" RUNNER_TEMP="$RUNNER_TEMP" /home/py312/bin/python - <<'PY'
+          import json, os, re, sys
+          from pathlib import Path
+          from collections import Counter
+          sys.path[:0] = ['chain/fabrika', 'chain/kalite', 'chain']
+          from sp03_kuyruk import load_catalog, definition_status, digest, check_isolated
+          from uret import tanim_yukle
+          from kapi import Kapi
+          from skillchain.runner import Catalog
+          chain = Path('chain')
+          root = chain / 'fabrika'
+          catalog_dir = chain / 'catalog'
+          _, operations, refs = load_catalog(root / 'sp03-katalog.json')
+          names = sorted(name for name, kind in operations.items() if kind == 'function')
+          groups = sorted(name for name, kind in operations.items() if kind == 'environment')
+          shard = int(os.environ['SHARD'])
+          selected = names[shard::8]
+          catalog = Catalog(catalog_dir)
+          runtime_lock = Kapi()._kilit_oku(chain / 'requirements-runtime.txt')
+          rows, evidence = [], {}
+          for name in selected:
+              row = {'id': name, 'task_ids': refs[name], 'definition': definition_status(name)}
+              try:
+                  if row['definition'] != 'verified_definition':
+                      raise ValueError(row['definition'])
+                  definition = tanim_yukle(name)
+                  archive = catalog_dir / f'{name}-{definition.SURUM}.zip'
+                  checksum = digest(archive)
+                  catalog.resolve(name, definition.SURUM, checksum)
+                  judgment = json.loads((root / 'kayit' / name / 'hukum.json').read_text())
+                  claim = judgment.get('cli', {}).get('cikti', '')
+                  row.update(archive=archive.name, sha256=checksum,
+                             judgment_archive_match=bool(re.search(
+                              r'(?m)^' + re.escape(archive.name) + r'\s+' + checksum + r'\s*$', claim)))
+                  gate = Kapi()
+                  gate._paket(archive, f'chain/catalog/{archive.name}', runtime_lock)
+                  blocking = [f for f in gate.bulgular if f['onem'] in {'kritik','yuksek'} and f['durum'] == 'acik']
+                  row['gate_pass'] = not blocking
+                  row['blocking_findings'] = blocking
+                  if blocking:
+                      raise ValueError('kalite kapısı açık bulgu')
+                  evidence[name] = {'archive': archive.name, 'sha256': checksum}
+                  row['status'] = 'runner_pending'
+              except Exception as exc:
+                  row.update(status='blocked', reason=f'{type(exc).__name__}: {exc}')
+              rows.append(row)
+          try:
+              isolation = check_isolated(evidence, catalog_dir) if evidence else {'status':'not_requested','packages':{}}
+          except Exception as exc:
+              isolation = {'status':'error','reason':f'{type(exc).__name__}: {exc}','packages':{}}
+          for row in rows:
+              if row['status'] != 'runner_pending':
+                  continue
+              result = isolation.get('packages', {}).get(row['id'])
+              row['runner'] = result
+              row['status'] = ('passed' if result and result['total'] > 0 and result['pass'] == result['total']
+                               and not result['failures'] else 'runner_failed')
+          report = {'shard':shard, 'scope_functions':len(names), 'scope_environment':len(groups),
+                    'environment':groups if shard == 0 else [], 'status_counts':dict(Counter(r['status'] for r in rows)),
+                    'runner_status':isolation.get('status'), 'isolation_checks':len(isolation.get('isolation',{}).get('yalitim',{})),
+                    'rows':rows}
+          out = Path(os.environ['RUNNER_TEMP']) / f'sp03-dosya-kabul-{shard}.json'
+          out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps({'shard':shard,'status_counts':report['status_counts'],
+                            'archive_claim_mismatches':[r['id'] for r in rows if r.get('judgment_archive_match') is False],
+                            'failures':[r['id'] for r in rows if r['status']!='passed']},ensure_ascii=False))
+          sys.exit(int(any(r['status']!='passed' for r in rows)))
+          PY
+      - name: Beceri kabul raporunu sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp03-dosya-kabul-${{ matrix.shard }}
+          path: ${{ runner.temp }}/sp03-dosya-kabul-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 14
+  summary:
+    if: always()
+    needs: audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sp03-dosya-kabul-*
+          path: reports
+          merge-multiple: true
+      - name: Bütün katalog kapsamını birleştir
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from collections import Counter
+          reports = [json.loads(p.read_text()) for p in sorted(Path('reports').glob('sp03-dosya-kabul-*.json'))]
+          rows = [row for report in reports for row in report['rows']]
+          counts = dict(Counter(row['status'] for row in rows))
+          env = [name for report in reports for name in report['environment']]
+          total = sum((r.get('runner') or {}).get('total',0) for r in rows)
+          passed = sum((r.get('runner') or {}).get('pass',0) for r in rows)
+          mismatch = [r['id'] for r in rows if r.get('judgment_archive_match') is False]
+          complete = (len(reports)==8 and len({r['shard'] for r in reports})==8 and
+                      len(rows)==len({r['id'] for r in rows})==346 and
+                      len(env)==len(set(env))==67 and counts=={'passed':346} and
+                      all(r['isolation_checks']==19 for r in reports))
+          summary = {'functions':len(rows),'environment':env,'status_counts':counts,'vectors_total':total,
+                     'vectors_passed':passed,'judgment_archive_mismatches':mismatch,'complete':complete,'rows':rows}
+          Path('sp03-sonuc.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
+          text = f"İşlevler: {counts}; vektörler: {passed}/{total}; ortam işlemleri: {len(env)}; hakem arşiv özeti farkı: {len(mismatch)}"
+          print(text)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print(text,file=f)
+          if not complete:
+              raise SystemExit(1)
+          PY
+      - name: Nihai beceri kabul raporu
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp03-beceri-kabul-raporu
+          path: sp03-sonuc.json
+          if-no-files-found: error
+          retention-days: 14
