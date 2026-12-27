@@ -1,0 +1,73 @@
+name: Otomasyon çalışan paket üretimi
+
+on:
+  push:
+    branches:
+      - automation/production-bundle
+    paths:
+      - '.github/workflows/otomasyon-uretim.yml'
+      - 'chain/fabrika/otomasyon/uretim.py'
+      - 'chain/fabrika/otomasyon/URETIM.md'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      ACCEPTED_SHA: '1b306c16432a042eb8105276e262cecc611f877d'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Kabul edilen kaynaktan sapma olmadığını doğrula
+        run: |
+          git diff --exit-code "$ACCEPTED_SHA" HEAD -- chain SKILLPACK_STANDARDI-v3.0.0.md ':!chain/fabrika/otomasyon/uretim.py' ':!chain/fabrika/otomasyon/URETIM.md'
+      - uses: actions/download-artifact@v4
+        with:
+          name: otomasyon-accepted-1b306c16432a042eb8105276e262cecc611f877d
+          run-id: '52099604085'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/accepted
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Kilitli doğrulama ortamı
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r chain/requirements-runtime.txt
+      - name: Kabul edilmiş planları ve katalog arşivlerini paketle
+        working-directory: chain
+        run: python -m fabrika.otomasyon.uretim build --accepted "$RUNNER_TEMP/accepted" --out "$RUNNER_TEMP/runtime"
+      - name: Yalıtılmış Runner için sabit ortam
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check uv==0.11.32
+          sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv python install 3.12
+          sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv venv --seed --python 3.12 --managed-python /home/py312
+          sudo /home/py312/bin/python chain/fabrika/bagimlilik.py ortam --vendor-dir /home/vendor-wheels
+          sudo /home/py312/bin/python -m pip install --disable-pip-version-check --require-hashes --no-deps -r chain/requirements-runtime.txt
+      - name: Paket içindeki gerçek sunucudan 221 işi çalıştır
+        working-directory: chain
+        run: sudo /home/py312/bin/python -m fabrika.otomasyon.uretim smoke --bundle "$RUNNER_TEMP/runtime"
+      - name: Kabul edilen çalıştırılabilir ZIP oluştur
+        working-directory: chain
+        run: |
+          set -euo pipefail
+          python -m fabrika.otomasyon.uretim pack --bundle "$RUNNER_TEMP/runtime" --out "$RUNNER_TEMP/skillpack-otomasyon-linux-x86_64.zip"
+          echo '## Çalıştırılabilir otomasyon paketi' >> "$GITHUB_STEP_SUMMARY"
+          echo '221/221 gerçek yerel HTTP işi kabul edildi. Paket, canlı servis dağıtımı değildir.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Çalıştırılabilir paketi ve özetini sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: skillpack-otomasyon-linux-x86_64
+          path: |
+            ${{ runner.temp }}/skillpack-otomasyon-linux-x86_64.zip
+            ${{ runner.temp }}/skillpack-otomasyon-linux-x86_64.zip.sha256
+            ${{ runner.temp }}/runtime/evidence/uretim.json
+            ${{ runner.temp }}/runtime/evidence/api-kabul.json
+          if-no-files-found: error
+          retention-days: 14
