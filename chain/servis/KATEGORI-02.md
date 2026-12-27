@@ -107,3 +107,53 @@ JSON
 Seri cihaz yapılandırması açık `--device` seçimi gerektirir. Örneğin, yalnız kullanıcının bu iş için seçtiği ve erişimine izin verdiği seri cihazda `python -m skillchain.localsystem --device /dev/ttyUSB0 peripheral-configure` ve `{"baud":9600,"data_bits":8,"parity":"none","stop_bits":1}`. Cihazın kabul ettiği ayar geri okunur; uyuşmazlıkta önceki ayar geri yüklenir. Bu işlem USB aygıtının donanım sürücüsü değiştirme veya yazıcı yapılandırma aracı değildir. Testler gerçek cihaz yerine geçici pseudo-terminal kullanır.
 
 Kaynak ölçümü 1–100 örnek, 50–5000 ms aralık destekler. CPU hesapta guest sayaçları ikinci kez toplanmaz. Bellek kullanımı `MemTotal − MemAvailable` şeklinde ölçülür. Donanım test fixture'ı ve gerçek Runner zinciri sırasıyla `chain/tests/test_category02_system.py` ve `chain/tests/category02_system_chains.py` yollarında bulunur.
+
+Sistem kaynakları, disk envanteri, donanım ve çevre birimi zincirleri [#52089999348](https://github.com/saydamonur2002-tech/skillpack-factory/actions/runs/52089999348) ile gerçek Linux Runner ortamında başarıyla doğrulandı (`c44a14e6`).
+
+## Dosya sınıflandırma, arşiv ve dönüştürme
+
+`skillchain.localformats` açık çalışma alanındaki dosyaları sabit özetli SkillPack işlevlerine aktarır ve yeni hedefler oluşturur. `--root` ve dosya yolları `localfiles` ile aynı kapsam kurallarına tabidir.
+
+| Görev | Ortam komutu | Uygulanan kapsam |
+| --- | --- | --- |
+| 2.3 | `classify` | İlk 64 bayttan PNG/JPEG/PDF/ZIP/GIF/gzip imzaları, geri kalanında `unknown`; tüm dosyanın SHA-256 ile eş kopya grupları. |
+| 2.4 | `archive-create`, `archive-extract`, `compress`, `archive-split`, `archive-join` | ZIP ve TAR oluştur/aç, gzip/bzip2/xz sıkıştır/aç, ham arşiv parçalama ve birleştirme. |
+| 2.5 | `convert-text`, `convert-rgb`, `convert-docx` | UTF-8, UTF-16 LE/BE, Latin-1 ve CP1252 karakter kodlaması ve satır sonu dönüştürme; ham RGB'den PPM/PGM; DOCX paragraf metninden HTML. |
+
+```sh
+python -m skillchain.localformats --root /path/to/workspace convert-text <<'JSON'
+{"source":"input.txt","target":"output.txt","source_encoding":"cp1252","target_encoding":"utf-8","newline":"lf"}
+JSON
+python -m skillchain.localformats --root /path/to/workspace archive-create <<'JSON'
+{"directory":"source","paths":["a.txt","nested/b.txt"],"target":"archive.zip","format":"zip"}
+JSON
+python -m skillchain.localformats --root /path/to/workspace archive-extract <<'JSON'
+{"source":"archive.zip","target_directory":"restored","format":"zip"}
+JSON
+```
+
+`classify` isteği `{"directory":"source"}`. `compress` isteği `{"source":"input.txt","target":"input.gz","format":"gz","mode":"compress"}` (`format` `gz`, `bz2`, `xz`; `mode` `compress`, `decompress`). `archive-split` isteği `{"source":"archive.zip","target_directory":"parts","part_size":1024}`; `archive-join` isteği `{"paths":["parts/part-0001","parts/part-0002"],"target":"joined.zip"}`. `convert-rgb` isteği `{"source":"raw.rgb","target":"image.pgm","width":2,"height":1,"format":"pgm"}` ve `convert-docx` isteği `{"source":"input.docx","target":"output.html"}`.
+
+Metin dönüşümü girdisi en çok 4096 bayt, arşiv oluşturma toplam dosya içeriği en çok 32 KiB, arşiv açma girdisi ve DOCX arşivi en çok 48 KiB (ayrıca standart JSON girdi sınırı). RGB ham piksel dizisi 1–32 piksel genişlik/yükseklik; DOCX dönüşümü yalnız `word/document.xml` paragraf metni. Mevcut hedefler korunur. Arşiv çıkarma dosya bazlı atomik yazımdır, bütün arşivin tek işlem halinde aktarımı değildir. Bu paketlerin alan sözleşmeleri ve desteklenen biçimleri arşiv içi `SKILL.md` ve `schema/` altında tanımlıdır.
+
+Yeni `text-encoding-convert` paketi KUDÜS ve BABİL bağımsız rol çıktılarıyla fabrikanın mevcut hattında üretilmiştir. 99/99 kabul vektörü ve pytest geçti, paket iki üretimde bayt düzeyinde eşit (`c778524574bb27e82719095f98d54345ae6f817d9d1f67405a52225c83de46e1`). Üçüncü taraf gömülü bağımlılık yoktur; Python standart kitaplığı kodlayıcıları kullanılır. Paket için gerçek Runner ve Usta incelemesi ayrı kapılardır.
+
+## Uygulama kurma, kaldırma ve güncelleme
+
+`skillchain.localpackages` açıkça seçilen sahibi tarafından yönetilen ayrı bir çalışma ortamına, ayrı bir wheelhouse'taki SHA-256 ile sabitlenmiş yerel Python wheel uygulamalarını `uv pip install --offline --no-deps --no-build` ile kurar. Sistem Python'una veya işletim sistemi paket yönetimine değişiklik yapmaz. `package-dependency-resolve` paketinin sıralaması kurulum isteğine, `package-update-plan` çıktısı yeni sabit sürümlü wheel seçimine bağlanır. Wheel metadata'sındaki geçişli gereksinimler doğrulanır. Başarısız kurulum veya eksik bağımlılık aktif ortamı değiştirmez.
+
+```sh
+python -m skillchain.localpackages --environment /path/to/managed-env --wheelhouse /path/to/wheels package-install <<'JSON'
+{"packages":[{"name":"example-app","version":"1.0.0","wheel":"example_app-1.0.0-py3-none-any.whl","sha256":"<wheel SHA-256>"}]}
+JSON
+python -m skillchain.localpackages --environment /path/to/managed-env --wheelhouse /path/to/wheels package-list <<'JSON'
+{}
+JSON
+python -m skillchain.localpackages --environment /path/to/managed-env --wheelhouse /path/to/wheels package-remove <<'JSON'
+{"names":["example-app"]}
+JSON
+```
+
+Güncelleme aynı kurulum komutuna doğrulanmış yeni `version`, `wheel` ve `sha256` kaydının verilmesidir. Her işlem benzersiz paket kümesinin `generations/<sha256>/site` altındaki kurulu dosyalarını envanterle bağlar ve `state.json` dosyasını atomik etkinleştirir. Eski nesiller geri dönme olanağı için tutulur; kaldırma paketi etkin ortamdan çıkarır. Etkin nesil dosyaları doğrudan düzenlenmemelidir. Python uygulamalarını kullanırken bytecode önbelleği oluşturmayı önlemek için `python -B` kullanılır. Yalnız x.y.z sürüm kimlikli yerel wheel'ler ve açık bağımlılık kümesi desteklenir. İnternet deposu, sistem çapında kurulum ve Debian/FreeBSD paket biçimleri kapsam dışındadır.
+
+Sentetik wheel kurulum, güncelleme, kaldırma, eksik bağımlılık, değişmiş paket/nesil özeti ve CLI kontrolleri `chain/tests/test_category02_packages.py`. Sınıflandırma, arşiv, dönüşüm, paket bağımlılığı, güncelleme ve kaldırmanın gerçek Runner zinciri `chain/tests/category02_package_format_chains.py`.
