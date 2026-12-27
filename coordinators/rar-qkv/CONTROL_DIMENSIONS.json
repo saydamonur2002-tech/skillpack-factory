@@ -1,0 +1,111 @@
+{
+  "schema": "rar.9d-selective-control.v1",
+  "dimensions": [
+    {
+      "id": "P1",
+      "group": "physical",
+      "name": "Erişim",
+      "question": "Gerekli fiziksel/sanal erişim mevcut mu?"
+    },
+    {
+      "id": "P2",
+      "group": "physical",
+      "name": "Kaynak yeterliliği",
+      "question": "Gerekli işlemci, RAM, bellek veya araç yeterli mi?"
+    },
+    {
+      "id": "P3",
+      "group": "physical",
+      "name": "Ortam uygunluğu",
+      "question": "İş için gerekli platform, sürüm ve ortam uygun mu?"
+    },
+    {
+      "id": "H1",
+      "group": "human",
+      "name": "Açık niyet",
+      "question": "Kullanıcı isteği açıkça tanımladı mı?"
+    },
+    {
+      "id": "H2",
+      "group": "human",
+      "name": "Yetki / onay",
+      "question": "İş için gereken kullanıcı yetki veya onayı var mı?"
+    },
+    {
+      "id": "H3",
+      "group": "human",
+      "name": "Geri bildirim uyumu",
+      "question": "Kullanıcının açık düzeltmesi ve dönütüyle uyumlu mu?"
+    },
+    {
+      "id": "B1",
+      "group": "knowledge",
+      "name": "Kaynak doğruluğu",
+      "question": "Gerekli kaynağın doğruluğu yeterli kanıtla doğrulandı mı?"
+    },
+    {
+      "id": "B2",
+      "group": "knowledge",
+      "name": "Bağlam eşleşmesi",
+      "question": "Bilgi bu görevin belirtilen bağlamına uyuyor mu?"
+    },
+    {
+      "id": "B3",
+      "group": "knowledge",
+      "name": "Sonuç doğrulanabilirliği",
+      "question": "Sonucu doğrulamak için gerekli yöntem/kanıt mevcut mu?"
+    }
+  ],
+  "goalRules": {
+    "access-check": [
+      "P1"
+    ],
+    "resource-check": [
+      "P2"
+    ],
+    "environment-check": [
+      "P3"
+    ],
+    "virtual-execution": [
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "clarify-intent": [
+      "H1"
+    ],
+    "request-consent": [
+      "H2"
+    ],
+    "apply-feedback": [
+      "H3"
+    ],
+    "human-interaction": [
+      "H1",
+      "H2",
+      "H3"
+    ],
+    "validate-source": [
+      "B1"
+    ],
+    "match-context": [
+      "B2"
+    ],
+    "verify-result": [
+      "B3"
+    ],
+    "knowledge-verification": [
+      "B1",
+      "B2",
+      "B3"
+    ]
+  },
+  "formula": {
+    "active": "selected required dimensions",
+    "evidence": "known_mask & active_mask == active_mask",
+    "match": "((actual_mask XOR target_mask) & active_mask) == 0",
+    "approval": "target_mask == active_mask"
+  },
+  "masks": 512,
+  "selection": "not cumulative"
+}
