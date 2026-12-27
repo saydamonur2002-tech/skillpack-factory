@@ -108,7 +108,7 @@ Seri cihaz yapılandırması açık `--device` seçimi gerektirir. Örneğin, ya
 
 Kaynak ölçümü 1–100 örnek, 50–5000 ms aralık destekler. CPU hesapta guest sayaçları ikinci kez toplanmaz. Bellek kullanımı `MemTotal − MemAvailable` şeklinde ölçülür. Donanım test fixture'ı ve gerçek Runner zinciri sırasıyla `chain/tests/test_category02_system.py` ve `chain/tests/category02_system_chains.py` yollarında bulunur.
 
-Sistem kaynakları, disk envanteri, donanım ve çevre birimi zincirleri [#52089999348](https://github.com/saydamonur2002-tech/skillpack-factory/actions/runs/52089999348) ile gerçek Linux Runner ortamında başarıyla doğrulandı (`c44a14e6`).
+Sistem kaynakları, disk envanteri, donanım ve çevre birimi zincirleri [çalışma dalı kabul kaydı](https://github.com/saydamonur2002-tech/skillpack-factory/commit/c44a14e68a2d0e85f947aeb977bc5d0ed018e591/checks) ile gerçek Linux Runner ortamında başarıyla doğrulandı (`c44a14e6`).
 
 ## Dosya sınıflandırma, arşiv ve dönüştürme
 
