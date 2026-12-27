@@ -157,3 +157,9 @@ JSON
 Güncelleme aynı kurulum komutuna doğrulanmış yeni `version`, `wheel` ve `sha256` kaydının verilmesidir. Her işlem benzersiz paket kümesinin `generations/<sha256>/site` altındaki kurulu dosyalarını envanterle bağlar ve `state.json` dosyasını atomik etkinleştirir. Eski nesiller geri dönme olanağı için tutulur; kaldırma paketi etkin ortamdan çıkarır. Etkin nesil dosyaları doğrudan düzenlenmemelidir. Python uygulamalarını kullanırken bytecode önbelleği oluşturmayı önlemek için `python -B` kullanılır. Yalnız x.y.z sürüm kimlikli yerel wheel'ler ve açık bağımlılık kümesi desteklenir. İnternet deposu, sistem çapında kurulum ve Debian/FreeBSD paket biçimleri kapsam dışındadır.
 
 Sentetik wheel kurulum, güncelleme, kaldırma, eksik bağımlılık, değişmiş paket/nesil özeti ve CLI kontrolleri `chain/tests/test_category02_packages.py`. Sınıflandırma, arşiv, dönüşüm, paket bağımlılığı, güncelleme ve kaldırmanın gerçek Runner zinciri `chain/tests/category02_package_format_chains.py`.
+
+## Güncel ana dalın otomasyon reçeteleriyle uyum
+
+Ana dala sonradan birleştirilen `90cf66d6` sürümü Kategori 02'nin 16 deterministik plan reçetesini `chain/fabrika/otomasyon/recipes.json` altında içerir. Mevcut reçeteler ve diğer kategorilerin değişiklikleri korunmuştur. Yeni `text-encoding-convert` Kategori 2.5'in ek atomik işlevi olarak katalogda yer alır; mevcut görüntü dönüştürme reçetesi değiştirilmemiştir. Açık ortam adaptörleri reçetelerin işçi kafesi dışında kalan dosya, cihaz ve paket işlemlerini sağlar.
+
+Bu kategoriye özel gerçek Runner reçete kabulü `chain/` dizininden `python -m fabrika.otomasyon.kabul --report /tmp/category02-recipes.json --only 2.{1..16}` ile tekrar üretilebilir; SP03 workflow shard 0 bu raporu da saklar.

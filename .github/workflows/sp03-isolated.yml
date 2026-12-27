@@ -99,6 +99,18 @@ jobs:
       - name: Kategori 02 paket ve dosya biçimi zincirleri kabulü
         if: matrix.shard == 0
         run: sudo env "PATH=$PATH" /home/py312/bin/python chain/tests/category02_package_format_chains.py
+      - name: Kategori 02 otomasyon reçeteleri kabulü
+        if: matrix.shard == 0
+        run: |
+          cd chain
+          sudo env "PATH=$PATH" /home/py312/bin/python -m fabrika.otomasyon.kabul --report "$RUNNER_TEMP/category02-recipes.json" --only 2.{1..16}
+      - name: Kategori 02 reçete kabul raporunu sakla
+        if: always() && matrix.shard == 0
+        uses: actions/upload-artifact@v4
+        with:
+          name: category02-recipe-acceptance
+          path: ${{ runner.temp }}/category02-recipes.json
+          if-no-files-found: warn
       - name: PDF imzalama zinciri kabulü
         if: matrix.shard == 0
         run: |
