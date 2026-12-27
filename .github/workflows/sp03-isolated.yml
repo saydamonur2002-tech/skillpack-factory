@@ -86,7 +86,10 @@ jobs:
           PY
       - name: Runner ve kalite regresyonları
         if: matrix.shard == 0
-        run: sudo /home/py312/bin/python -m pytest -q chain/tests/test_sozlesme.py chain/tests/test_kapi.py chain/tests/test_vendor.py
+        run: sudo /home/py312/bin/python -m pytest -q chain/tests/test_sozlesme.py chain/tests/test_kapi.py chain/tests/test_vendor.py chain/tests/test_category02_localfiles.py
+      - name: Kategori 02 dosya zincirleri kabulü
+        if: matrix.shard == 0
+        run: sudo /home/py312/bin/python chain/tests/category02_file_chains.py
       - name: PDF imzalama zinciri kabulü
         if: matrix.shard == 0
         run: |
