@@ -75,3 +75,35 @@ JSON
 Geçici test verileri üzerinde `python -m pytest -q chain/tests/test_category02_disk_crypto.py` çalıştırılır. Gerçek Runner zincir testi `python chain/tests/category02_disk_crypto_chains.py`; şifreli veri/anahtar değiştirme, boş dosya, çok parçalı dosya, MBR ve eksik ZIP merkezi dizini sınamalarını içerir.
 
 İlk beş dosya zinciri [#52083470846](https://github.com/saydamonur2002-tech/skillpack-factory/actions/runs/52083470846) ile gerçek Linux Runner ortamında başarıyla tamamlanmıştır. Bu koşu `890c2f6e824750c80e8f1d50300d0b74d88d93af` çalışma dalı sürümünü doğrular.
+
+Şifreleme ve disk görüntüsü zincirleri [#52086938576](https://github.com/saydamonur2002-tech/skillpack-factory/actions/runs/52086938576) ile gerçek Linux Runner ortamında başarıyla doğrulanmıştır (`5e517e32`).
+
+## Sistem kaynakları, donanım ve çevre birimleri
+
+`skillchain.localsystem` Linux procfs/sysfs bilgilerini açık köklerden okur. Gerçek kullanımda varsayılan kökler `/proc` ve `/sys` olup, testlerde aynı biçimlerin sentetik karşılıkları kullanılır. Sabit öznitelik yolları dışındaki veriler okunmaz; sembolik bağlantılar kök içinde çözülmelidir.
+
+| Görev | Ortam işlemi | Beceri paketi ve veri aktarımı |
+| --- | --- | --- |
+| 2.11 | `disk-inventory` | `/sys/block` sektör, kapasite, çıkarılabilirlik ve salt okunur durumunu, `/proc/mounts` bağlama noktalarını raporlar. Görüntü bölümleme ve yerleşim doğrulaması ayrı disk işlemleriyle yapılır. |
+| 2.12 | `system-metrics-read` | `/proc/stat` ardışık toplam CPU sayacı farkları ve `/proc/meminfo` kullanılan bellek baytlarını `system-metrics-summarize` girdisi olarak üretir. |
+| 2.15 | `hardware-probe` | CPU/NUMA çevrimiçi aralıkları, DMI ürün/üretici modeli, PCI aygıt ve sınıf kimlikleri, USB kimlikleri ve `hardware-report-parse` için anahtar=değer raporu. |
+| 2.16 | `peripheral-inventory` ve `peripheral-configure` | USB VID/PID ve uygun seri numarasıyla `peripheral-descriptor-parse` girdisi oluşturur. Ayrı açık yetkiyle verilen Linux seri/TTY cihazının baud, veri biti, parite ve durdurma biti yapılandırması termios üzerinden yapılır. |
+
+```sh
+python -m skillchain.localsystem system-metrics-read <<'JSON'
+{"count":3,"interval_ms":1000}
+JSON
+python -m skillchain.localsystem hardware-probe <<'JSON'
+{}
+JSON
+python -m skillchain.localsystem disk-inventory <<'JSON'
+{}
+JSON
+python -m skillchain.localsystem peripheral-inventory <<'JSON'
+{}
+JSON
+```
+
+Seri cihaz yapılandırması açık `--device` seçimi gerektirir. Örneğin, yalnız kullanıcının bu iş için seçtiği ve erişimine izin verdiği seri cihazda `python -m skillchain.localsystem --device /dev/ttyUSB0 peripheral-configure` ve `{"baud":9600,"data_bits":8,"parity":"none","stop_bits":1}`. Cihazın kabul ettiği ayar geri okunur; uyuşmazlıkta önceki ayar geri yüklenir. Bu işlem USB aygıtının donanım sürücüsü değiştirme veya yazıcı yapılandırma aracı değildir. Testler gerçek cihaz yerine geçici pseudo-terminal kullanır.
+
+Kaynak ölçümü 1–100 örnek, 50–5000 ms aralık destekler. CPU hesapta guest sayaçları ikinci kez toplanmaz. Bellek kullanımı `MemTotal − MemAvailable` şeklinde ölçülür. Donanım test fixture'ı ve gerçek Runner zinciri sırasıyla `chain/tests/test_category02_system.py` ve `chain/tests/category02_system_chains.py` yollarında bulunur.
