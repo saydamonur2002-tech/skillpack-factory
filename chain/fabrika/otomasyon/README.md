@@ -39,31 +39,92 @@ Reçete yoksa `recipe_required`, geçersiz reçete/eksik arşiv varsa `blocked`,
 mevcut plan doğrulayıcısı geçerse `plan_validated` üretir.
 Bu son durum teknik/üretim yayını veya SP09 onayı değildir.
 
-## İlk iki reçete
+## Kabul (gerçek Runner kafesi)
 
-- 1.10: tablo filtreleme → tablo sıralama; iki bağımsız atomik işlev.
-- 1.11: tablo gruplama/toplama; tek atomik işlev örneği.
+    python -m fabrika.otomasyon.kabul --report /tmp/otomasyon-kabul.json
 
-SP03 işlem listesi çalışma sırası değildir (bazı işlemler alternatiftir).
-Bu nedenle kalan 239 göreve tahmini zincir ya da boş başarı planı yazılmaz.
-Her yeni görev için, alanın anlamı ve birimleri doğrulanarak açık bağlamalar
-ve kabul örnekleri eklenmelidir. Ortam işlemleri mevcut yetkili servis/ortam
+`kabul.json` her reçete için bir geçerli girdi, bağımsız yazılmış beklenen çıktılar ve bir
+geçersiz girdi taşır. `kabul.py` reçeteyi mevcut plan doğrulayıcısıyla derler, 19/19
+yalıtım denetiminden sonra gerçek Runner kafesinde iki kez koşturur, çıktı dosyalarını
+beklenenle ve birbirleriyle bayt bayt karşılaştırır. Geçersiz girdide zincir belirtilen
+adımda durmalı, sonraki adımlar çalışmamalı, çıktı yazılmamalıdır. İşlemin girdi şeması
+sözleşmesinin tamamını kapsıyorsa geçersiz örnek `stopped_at: "inputs"` ile verilir:
+girdi başlangıç denetiminde reddedilmeli ve hiçbir adım çalışmamalıdır. Kafes yoksa
+kabul koşmaz. Son koşunun raporu `kabul-raporu.json` dosyasındadır.
+
+Beklenen değerler koşudan önce, paketlerin kilitli kabul vektörlerinden ya da sözleşmeden
+elle hesapla yazılmıştır; koşu çıktısı beklenen yapılmamıştır.
+
+## Reçeteler (27 Aralık 2026)
+
+Kategori 2–17 için reçeteler kategori başına ayrı bir tasarım oturumunda yazıldı.
+241 görevin 217'sinde reçete var; 217'si plan doğrulamasından ve gerçek kafes kabulünden
+geçti. 24'ü çok adımlı zincir, 193'ü tek adımlı plandır; 203 farklı atomik işlev kullanılır.
+
+| Kategori | Görev | Reçete | Çok adımlı | Başlangıçta reddedilen geçersiz örnek | Reçetesiz |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 18 | 2 | 1 | 0 | 16 görev (1.10 ve 1.11 dışı) |
+| 2 | 16 | 16 | 2 | 4 | — |
+| 3 | 14 | 14 | 0 | 5 | — |
+| 4 | 15 | 12 | 1 | 4 | 4.13, 4.14, 4.15 |
+| 5 | 15 | 15 | 1 | 3 | — |
+| 6 | 16 | 16 | 2 | 6 | — |
+| 7 | 15 | 15 | 6 | 4 | — |
+| 8 | 18 | 17 | 1 | 7 | 8.3 |
+| 9 | 15 | 15 | 3 | 2 | — |
+| 10 | 12 | 12 | 1 | 1 | — |
+| 11 | 15 | 15 | 2 | 3 | — |
+| 12 | 12 | 12 | 0 | 2 | — |
+| 13 | 16 | 16 | 1 | 6 | — |
+| 14 | 12 | 11 | 1 | 2 | 14.8 |
+| 15 | 14 | 13 | 2 | 5 | 15.4 |
+| 16 | 10 | 8 | 0 | 1 | 16.2, 16.3 |
+| 17 | 8 | 8 | 0 | 5 | — |
+
+Reçetesiz kalanlar:
+
+- Kategori 1'in 16 görevi bu turun kapsamında değildi.
+- 4.13, 4.14, 4.15, 8.3, 14.8, 15.4: yalnız ortam işlemi var; bu hat ortam işlemi çalıştırmaz.
+- 16.2: `geojson-geometry-edit` girdisi `oneOf` şemalı; plan doğrulayıcısı bileşik şemalı
+  tüketici alanına bağlantı kabul etmiyor.
+- 16.3: görevin tek işlevi `utm-parse` URL kampanya parametrelerini ayırır; konumla ilgisi
+  yok. SP03 eşlemesinde ad çakışması var.
+
+SP03 işlem listesi çalışma sırası değildir (çoğu işlem alternatiftir). Çok adımlı zincir
+yalnız bir adımın çıktısı sonrakinin girdisini anlam ve birim olarak beslediğinde kuruldu;
+diğer görevlerde başlığı en iyi karşılayan tek işlemle tek adımlı plan yazıldı.
+
+Bilinen kısıtlar:
+
+- Bileşik (`oneOf`/`anyOf`) şemalı alanlar başlangıç girdisine bağlanamadığı için sabit
+  parametre oldu: 5.12 (`source_unit`), 10.7 (`projects`, `tags`), 10.10 (`bac`),
+  13.5 (`vin`, `r1`, `r2`).
+- Anlamca doğal bazı zincirler paket şemalarındaki sınır ya da tür farkı yüzünden
+  derlenmiyor (üreticinin çıktı aralığı tüketicinin girdi aralığından geniş). Örnekler:
+  `srt-parse` → `srt-time-shift`, `video-concat` → `video-trim`, `log-line-parse` →
+  `log-event-aggregate`, `source-claims-extract` → `source-evidence-compare`,
+  `image-create` → `image-shape-draw`, `graph-layout` → `svg-diagram-render`,
+  `mesh-slice` → `gcode-export`, `extractive-summary` → `markdown-render`.
+  Paketlere dokunulmadı; bu görevler tek adımlı kaldı.
+- Plan doğrulayıcısı `uniqueItems` kısıtını karşılaştırmıyor.
+- Sonunda satır sonu olan bir metin, paket şema denetiminden geçip yürütücünün başlangıç
+  denetiminde reddedilebiliyor (`monthly-totals-table`, `record-query-build` vektörleri).
+
+`plan_validated` ve kabul raporu teknik/üretim yayını ya da SP09 onayı değildir; reçeteler
+için Hakem ya da Usta onayı verilmedi. Ortam işlemleri mevcut yetkili servis/ortam
 katmanında tasarlanmalı ve ayrıca doğrulanmalıdır; bu hat onları çalıştırmaz.
 Reçete sürümü anlam veya bağlama değiştiğinde artırılmalıdır.
-Planların yayınından önce §10 uyarınca tam koşu ve hata sonrası durma testi,
-kullanılan paketlerin kendi standart kabul ve yayın kanıtları gereklidir.
 
 ## Bu dalın test sonucu
 
-Ana kaynak commit 7c2cdf9eea59ea29df696a267c5b9c3b939026f1.
-Gerçek üç katalog ZIP'i ve mevcut plan doğrulayıcısıyla yerel 12 test geçti.
-İki üretim bayt bayt eşit; 241 görev eşleşti, 2 plan doğrulandı,
-239 reçete bekliyor. Hakem kayıtlarındaki pilot paketlerin ayrı ayrı PASS
-olduğu görüldü; bu zincire yeni Hakem/yayın onayı verilmedi.
-Gerçek Runner deneyi `cgroup-yok` → `RUNNER_UNAVAILABLE` nedeniyle
-engellendi; kafes atlanmadı. Hata sonrası durma bir test çifti ile doğrulandı,
-gerçek işçiyle henüz kabul edilmiş sayılmaz. Tam regresyon bu ortamda
-çalıştırılmadı. Test komutu uygun yalıtımlı Linux ortamı için bırakılmıştır.
-Mevcut `skillchain.validate` CLI'sinin dosya okuma deneyi de bu yerel
-ortamda kilitli `rfc8785` bağımlılığı bulunmadığından tamamlanamadı;
-12 test, aynı doğrulayıcının `validate_plan` girişini doğrudan kullandı.
+Kaynak: `codex/linear-automation-factory-v1` (5bfb60d), ana kaynak commit 7c2cdf9.
+Sabit işçi ortamı (`/home/py312`, `requirements-runtime.txt`) kuruldu; `demo.py doktor`
+hepsi TAMAM, kafes 19/19 (cgroup v1).
+
+- `uret`: 217 `plan_validated`, 24 `recipe_required`; iki üretim bayt bayt eşit.
+- `kabul`: 217/217 geçti.
+- `unittest fabrika.otomasyon.test_uret`: 12 test geçti; `--real-runner` geçti.
+- `pytest tests/test_sozlesme.py tests/test_kapi.py tests/test_vendor.py`: 48 geçti.
+
+Tam regresyon (`kalite/regresyon.py`) ve GitHub Actions izole Runner akışı bu dalda
+çalıştırılmadı.

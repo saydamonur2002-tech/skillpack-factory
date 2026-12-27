@@ -39,7 +39,7 @@ class FactoryTests(unittest.TestCase):
         other, other_plans = build(index, sp03, dict(reversed(list(self.recipes.items()))), self.catalog)
         self.assertEqual(stable(report), stable(other))
         self.assertEqual(plans, other_plans)
-        self.assertEqual({"plan_validated": 2, "recipe_required": 239}, report["status_counts"])
+        self.assertEqual({"plan_validated": 217, "recipe_required": 24}, report["status_counts"])
 
     def test_unknown_task_rejected(self):
         with self.assertRaises(ValueError):
