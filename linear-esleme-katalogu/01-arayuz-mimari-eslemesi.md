@@ -1,6 +1,8 @@
-# SkillPack — Dinamik Arayüz & Görünüm Mimarisi / v1.1
+# SkillPack — Dinamik Arayüz & Görünüm Mimarisi / v1.2
 
 **Kapsam:** P-PAT-6 eşleme kataloğu · 17 kategori · 241 görev · 9 koordinatör alanı.
+
+**Mimari karar (kullanıcı onayı, 27.12.2026): Tauri, tek ana kullanıcı arayüzü kabuğu olarak seçildi.**
 
 Bu belge, [özgün eşleme kataloğunu](00-ana-katalog.md) değiştirmeden tamamlayan arayüz tasarım ekidir. Görev adları ve yerel bağlantıları Linear'dan aktarılmış olan katalogla aynı; arayüz türleri 27 Aralık 2026 tarihli `SkillPack_Temporal_Arayuz_Katalogu.pdf` tasarımına birebir göre korunmuştur. Aşağıdaki renderer profili ve şablon anahtarları yeni tasarım eşlemesidir: henüz uygulanmış veya test edilmiş yazılım değildir.
 
@@ -20,7 +22,7 @@ flowchart TD
     R["Statik görev kaydı: şema, ui_kind, template, renderer"]
     T["Temporal: Workflow / kuyruk"]
     K["Koordinatör → Worker → SkillPack Activity"]
-    V["Dinamik ekran kabuğu: kayıtlı renderer"]
+    V["Tauri: WebView + kayıtlı renderer"]
     O["Çıktı, durum ve izinli etkileşim"]
     U --> L --> R
     R --> T --> K --> O --> V
@@ -35,12 +37,18 @@ Linear [PAT-251](https://linear.app/patagonya/issue/PAT-251/mimari-ve-sp03-lisan
 
 | Katman | Kullanım | PAT-251 adayları / not |
 |---|---|---|
-| Ortak sohbet kabuğu | Tek giriş, komut geçmişi, dinamik görev oturumları | Textual, Ratatui (TUI); Tauri (web/masaüstü) |
+| Ortak sohbet kabuğu | Tek giriş, komut geçmişi, dinamik görev oturumları | **Tauri seçildi.** Textual/Ratatui yalnız isteğe bağlı terminal alternatifi. |
 | Dil arayüzü | Komutu ayrıştırır, `task_id` ve izinli girdiler üretir | jsonschema; byacc/flex kurallı ayrıştırma adayları. llama.cpp/Outlines ancak yardımcı model opsiyonu; UI yönlendirmesi statik. |
 | Koordinatör | Tek iş sözleşmesi, kuyruk, DAG, izolasyon | Skillchain/kafes ve Temporal; PAT-251 NetworkX ve nsjail adaylarına yer verir. Temporal ile iş akışı bütünleşmesi tasarımdır. |
-| Dinamik UI | Kayıtlı widget/form/editör/tarayıcı; sonuç gösterimi | Flutter ve Tauri kabuk adayları; JSON Forms şema tabanlı **web** form adaptörü; Apache ECharts ve Vega-Lite grafik adayları. Yerel Flutter bileşenleri için ayrı şema adaptörü gerekir. |
+| Dinamik UI | Kayıtlı widget/form/editör/tarayıcı; sonuç gösterimi | Tauri WebView içinde ortak HTML/CSS/JavaScript arayüz. JSON Forms şema tabanlı web form adaptörü adayı; Apache ECharts ve Vega-Lite grafik adayları. |
 
-**Önerilen sunum modeli:** mobil Android/iOS için Flutter kabuk, masaüstü için Tauri/web kabuk, terminal gerekirse Textual/Ratatui. Ortak `input_schema`, `output_schema`, `ui_schema` ve `ui_template` sözleşmesi kullanılır; tek bir framework'ün bütün karmaşık editörleri kendiliğinden sağlayacağı varsayılmaz. Nihai kabuk ve uzman motor seçimi henüz kesinleştirilmemiştir. Tcl/Tk/X11 Athena PAT-251'de klasik karşılık olarak geçer, yeni ana motor olarak seçilmemiştir.
+**Seçilen sunum modeli:** Tauri tek ana uygulama kabuğudur. Tauri 2 ana sürüm ailesi masaüstü (Linux/Windows/macOS) ve mobil (Android/iOS) hedefleri için başlangıç çizgisidir; kesin sürüm ve bütün platform uyumlulukları prototipte sabitlenip test edilecektir. Flutter artık aktif kabuk değildir; yalnız önceki aday olarak kalır. Terminal arayüzü gerekirse Textual/Ratatui ayrı alternatif olabilir. Tcl/Tk/X11 Athena klasik karşılıklardır.
+
+- **Ön yüz:** WebView içinde ortak HTML/CSS/JS veya seçilecek uyumlu ön yüz kütüphanesi. `task_id` → izinli `ui_template` → kayıtlı renderer; altı ekran türü aynı kabuk içinde açılır.
+- **Rust köprüsü:** Tauri IPC komutları ile sınırlı, doğrulanan ve açıkça izinli iş isteği/durum/onay/iptal uçları. Worker ve Temporal üzerinde ayrı yetki denetimi; ham shell komutu, geniş dosya yetkisi veya sınırsız sistem API aktarımı yok.
+- **Tarayıcı sınırı:** Güvenilmeyen internet içeriği ayrı, ayrıcalıksız oturumda gösterilir; Tauri komutlarına erişimi olmaz. Ana uygulamanın ayrıcalıklı WebView'ına dış içerik enjekte edilmez. CSP, platforma özel capability ve scope politikaları uygulanmalıdır.
+- **Çalıştırma:** Ortak `input_schema`, `output_schema`, `ui_schema` ve `ui_template` sözleşmesi; Temporal ve SkillPack Worker'ları mevcut yürütme katmanı olarak ayrı kalır. Tauri bir yürütme merkezi değil, kullanıcı kabuğu ve izinli köprüdür.
+- **Platform farkı:** Mobilde her Linux sistem/cihaz becerisinin yerel olarak çalışacağı varsayılmaz; uygun işletim sistemi izinleri, uzak Worker veya açıkça desteklenmeyen durum ile çözülür. Uzman editör motorları, ön yüz framework'ü ve tam sürüm pinleri henüz seçilmemiştir.
 
 ## 3. Altı temel ekran mimarisi
 
@@ -61,14 +69,14 @@ Her görevin türünün yanında ayrı bir renderer profili bulunur. Aynı profi
 
 | `renderer_profile` | Mimari | Adaptör / uygulama sınırı | Görev |
 |---|---|---|---:|
-| `form-schema` | Şema ve alan doğrulama | Web: PAT-251 JSON Forms adayı; Flutter tarafında statik bileşen kaydı ve yerel şema adaptörü. | 35 |
-| `card-schema` | Dinamik kart | Flutter yerel bileşenleri veya Tauri kabuğundaki web bileşenleri; içerik, izinli şema üzerinden. | 23 |
+| `form-schema` | Şema ve alan doğrulama | Tauri WebView: PAT-251 JSON Forms adayı; statik bileşen kaydı ve doğrulanmış şema. | 35 |
+| `card-schema` | Dinamik kart | Tauri WebView içindeki kayıtlı web bileşenleri; içerik, izinli şema üzerinden. | 23 |
 | `job-status` | İş durumu | Aynı kabukta ortak durum kartı; Temporal'dan durum ve sonuç referansları. | 13 |
-| `browser-session` | Web araştırma/gösterim | İzinli ve yalıtılmış tarayıcı oturumu; Flutter/Tauri içinde yalnız güvenli oturum köprüsü. Kullanıcı sitesi güvenilir kod gibi çalıştırılmaz. | 6 |
+| `browser-session` | Web araştırma/gösterim | İzinli ve ayrıcalıksız tarayıcı oturumu; Tauri ana WebView'dan ayrılmış, IPC yetkisi yok. Kullanıcı sitesi güvenilir kod gibi çalıştırılmaz. | 6 |
 | `chat-text` | Sohbet/komut | Siri tipi metin/ses görünümü; metin çıktı ve terminal gösterimi. Textual/Ratatui TUI alternatifidir. | 4 |
 | `document-pages` | Belge/sayfa editörü | Kabuğa kayıtlı özel sayfa editörü/önizleyici; PAT-251 bunun için kesin bir editör motoru seçmiyor. | 12 |
-| `structured-data` | Veri ızgarası / master-detail | Sanal tablo, liste/ayrıntı, filtre ve kayıt editörü. Flutter ya da Tauri uyumlu uzman adaptör seçimi açık. | 24 |
-| `chart-view` | Grafik ve gösterge | Web görünümünde Apache ECharts veya Vega-Lite, Flutter'da uygun yerel adaptör; grafik verisi şemadan gelir. | 13 |
+| `structured-data` | Veri ızgarası / master-detail | Sanal tablo, liste/ayrıntı, filtre ve kayıt editörü. Tauri/WebView uyumlu uzman adaptör seçimi açık. | 24 |
+| `chart-view` | Grafik ve gösterge | Tauri WebView içinde Apache ECharts veya Vega-Lite adayı; grafik verisi şemadan gelir. | 13 |
 | `design-canvas` | Tuval / vektör / tasarım | Yerel etkileşimli özel editör; koordinatlar/varlıklar şema üzerinden. Motor seçimi açık. | 10 |
 | `technical-scene` | CAD / 3B / bilimsel sahne | Uzman 2B/3B render adaptörü; sahne etkileşimi yerel, ağır hesap işi Worker'da. Motor seçimi açık. | 15 |
 | `media-timeline` | Medya, nota ve zaman çizgisi | Özel medya editörü, yerel preview/seek/iz kontrolü; dönüştürme ve uzun render Activity; motor seçimi açık. | 17 |
@@ -90,6 +98,7 @@ Beceri kataloğuna UI alanları eklenir; bunlar işlevi değiştirmez. Uygulama 
 ```json
 {
   "task_id": "1.8",
+  "ui_host": "tauri",
   "ui_kind": "workspace",
   "ui_architecture": "workspace",
   "ui_template": "workspace.grid",
@@ -549,7 +558,9 @@ Her satırdaki numara özgün Markdown görev sayfasına gider. `ui_kind` + `ui_
 
 - Linear P-PAT-6: kategori ve tekil görev adları; [özgün ana katalog](00-ana-katalog.md).
 - Linear PAT-251: dört katman ve SP03 kapsamındaki açık kaynak çekirdek adayları.
+- Kullanıcı kararı (27.12.2026): Tauri ana uygulama kabuğu olarak seçilmiştir.
+- [Tauri 2 resmî mimari](https://v2.tauri.app/concept/architecture/), [platformlar ve başlangıç](https://v2.tauri.app/start/), [güvenlik yaklaşımı](https://v2.tauri.app/security/) ve [capability sınırları](https://v2.tauri.app/security/capabilities/).
 - SkillPack_Temporal_Arayuz_Katalogu.pdf (27.12.2026, v1.0): 241 görev türü ve birincil bileşen önerileri.
 - Daha önceki SkillPack tasarım görüşmeleri: tek dinamik uygulama, Siri tipi komut, Temporal koordinasyonu; kullanıcı tarafından doğrulanmış izinli becerileri yeniden kullanma yaklaşımı. Bu ek, kişisel sohbetleri yayımlamaz; yalnızca teknik tasarım kararlarını yansıtır.
 
-Doğrulama: 17 kategori ve 241 farklı görev kimliği; 120/62/35/13/6/5 UI adedi korunmuştur. Kaynak belgeler değiştirilmez. UI şablonları, renderer profilleri ve nihai motor seçimi üretim testine tabi tasarım önerileridir.
+Doğrulama: 17 kategori ve 241 farklı görev kimliği; 120/62/35/13/6/5 UI adedi korunmuştur. Kaynak belgeler değiştirilmez. Tauri ana kabuk kararı onaylanmıştır. UI şablonları, renderer profilleri, uzman motorları ve kesin sürümler üretim testine tabi tasarım sözleşmesidir. Tauri kodu veya paketleri bu belge değişikliğiyle üretilmemiştir.

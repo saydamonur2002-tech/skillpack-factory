@@ -6,7 +6,7 @@ Bu dizin P-PAT-6 eşleme kataloğunun 259 özgün Linear dokümanının Markdown
 
 - [Ana katalog (Linear belgesinin özgün içeriği)](00-ana-katalog.md) ([kaynak](https://linear.app/patagonya/document/skillpack-v300-sp03-acik-lisansli-linux-uygulama-esleme-katalogu-65e1068f54ed))
 - 17 kategori belgesi ve 241 tekil görev belgesi aşağıda yer alır.
-- [Dinamik arayüz ve görünüm mimarisi — 241 görev eşlemesi](01-arayuz-mimari-eslemesi.md) (v1.1 tasarım eki; ekran türü, mimari, şablon ve renderer profili).
+- [Dinamik arayüz ve görünüm mimarisi — 241 görev eşlemesi](01-arayuz-mimari-eslemesi.md) (v1.2; **Tauri ana kabuk kararı**, ekran türü, mimari, şablon ve renderer profili).
 
 | Kategori | Görev sayısı | Kaynak |
 |---|---:|---|
