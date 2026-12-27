@@ -2,10 +2,11 @@
 
 Kaynak: [Linear P-PAT-6](https://linear.app/patagonya/project/skillpack-v300-acik-lisansli-linux-esleme-katalogu-684b0ffdd1e6) · Aktarım: 27 Aralık 2026.
 
-Bu dizin yalnızca P-PAT-6 eşleme kataloğunun 259 Linear dokümanının Markdown kopyasını içerir. Kaynak doküman gövdeleri değiştirilmemiştir; bu README yalnızca yerel gezinme dizinidir. Orijinal Linear bağlantıları korunmuştur.
+Bu dizin P-PAT-6 eşleme kataloğunun 259 özgün Linear dokümanının Markdown kopyasını ve bunları tamamlayan yerel arayüz tasarım ekini içerir. Kaynak doküman gövdeleri değiştirilmemiştir; orijinal Linear bağlantıları korunmuştur.
 
 - [Ana katalog (Linear belgesinin özgün içeriği)](00-ana-katalog.md) ([kaynak](https://linear.app/patagonya/document/skillpack-v300-sp03-acik-lisansli-linux-uygulama-esleme-katalogu-65e1068f54ed))
 - 17 kategori belgesi ve 241 tekil görev belgesi aşağıda yer alır.
+- [Dinamik arayüz ve görünüm mimarisi — 241 görev eşlemesi](01-arayuz-mimari-eslemesi.md) (v1.1 tasarım eki; ekran türü, mimari, şablon ve renderer profili).
 
 | Kategori | Görev sayısı | Kaynak |
 |---|---:|---|
