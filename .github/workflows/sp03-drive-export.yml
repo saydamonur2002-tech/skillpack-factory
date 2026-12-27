@@ -1,0 +1,42 @@
+name: SP03 üretilen dosyaların kategorili dışa aktarımı
+
+on:
+  push:
+    branches:
+      - export/sp03-drive-categories
+    paths:
+      - '.github/workflows/sp03-drive-export.yml'
+      - 'chain/fabrika/otomasyon/drive_export.py'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: sp03-beceri-kabul-raporu
+          run-id: '52103977566'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/verified
+      - uses: actions/download-artifact@v4
+        with:
+          name: otomasyon-accepted-1b306c16432a042eb8105276e262cecc611f877d
+          run-id: '52099604085'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/accepted
+      - name: Dosyaları tekrar üretmeden doğrula ve ayır
+        run: python chain/fabrika/otomasyon/drive_export.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skillpack-sp03-kategorili-uretim
+          path: ${{ runner.temp }}/drive-export/
+          if-no-files-found: error
+          retention-days: 14
