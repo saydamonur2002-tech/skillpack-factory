@@ -37,3 +37,41 @@ Kabul koşusu `python -m pytest -q chain/tests/test_category02_localfiles.py`. T
 ## Mevcut SkillPack kabul kanıtı (27 Aralık 2026)
 
 `7c2cdf9eea59ea29df696a267c5b9c3b939026f1` temelindeki Kategori 02'ye bağlı 28 tekil işlev paketi denetlendi. Mevcut 28 arşiv için standart kalite kapısında engelleyici bulgu yok. `uret.py --denetle --offline` ile 28 arşiv bayt düzeyinde aynı. [GitHub Actions gerçek Linux Runner koşusunda](https://github.com/saydamonur2002-tech/skillpack-factory/actions/runs/52080384692) 8 parçanın tümü başarılı, 804/804 kabul vektörü ve 8×19 izolasyon denetimi başarılı. Ortam işlevleri ayrı katmanda geliştirilir; yalnız paket kabul koşusuna dayanarak kategori tamamlanmış sayılmaz.
+
+## Şifreleme ve disk görüntüsü işlemleri
+
+Bu ortam katmanı gerçek dosya işlemlerini açık çalışma alanında gerçekleştirir. Anahtar ve nonce üretimi `skillchain.localcrypto` içinde, doğrulanmış şifreleme ve çözme işlevleri `file-encrypt` ve `file-decrypt` paketlerindedir. `secret-key-provider` dosyası yalnız sahibi tarafından okunabilir, 32 baytlık rastgele anahtar içerir. CLI yanıtlarına anahtar veya açık dosya içeriği yazılmaz.
+
+```sh
+python -m skillchain.localcrypto --root /path/to/workspace secret-key-provider <<'JSON'
+{"path":"file.key"}
+JSON
+python -m skillchain.localcrypto --root /path/to/workspace encrypt-file <<'JSON'
+{"source":"input.txt","target":"encrypted.json","key_path":"file.key"}
+JSON
+python -m skillchain.localcrypto --root /path/to/workspace decrypt-file <<'JSON'
+{"source":"encrypted.json","target":"restored.txt","key_path":"file.key"}
+JSON
+```
+
+1 MiB üst sınırına kadar dosya, en çok 8192 baytlık parçalara ayrılır. Her parça aynı dosya için benzersiz XChaCha20-Poly1305 nonce ve dosyanın boyutunu, biçimini, parça sırasını ve toplamını doğrulayan ek veriyle çalıştırılır. Çözümde tüm doğrulamalar tamamlandıktan sonra yeni hedef görünür hale gelir. Var olan hedef veya anahtar değiştirilmez. Kaynak ve hedeflerin erişim kapsamı `--root` ile belirlenir. Anahtarın kaybında şifreli verinin bu yöntemle çözülmesi mümkün değildir.
+
+`skillchain.localdisk` 512 bayt sektörlü düzenli dosya biçiminde disk görüntüsü kullanır. Dört birincil MBR bölümüne kadar bölüm oluşturma ve okuma, sınırlı bayt aralığı okuma ve bağımsız `archive-recover` paketine veri sağlama desteklenir. GPT, genişletilmiş bölümler ve fiziksel blok cihazı yönetimi bu uygulamanın kapsamında değildir. `disk-partition-create` yeni seyrek disk görüntüsü oluşturur; mevcut dosyanın üzerini yazmaz. Bölüm başlangıcı 0 olamaz ve bölümler çakışamaz.
+
+```sh
+python -m skillchain.localdisk --root /path/to/workspace disk-partition-create <<'JSON'
+{"image":"fixture.img","disk_sectors":100,"partitions":[{"type":131,"start":1,"length":50,"bootable":false}]}
+JSON
+python -m skillchain.localdisk --root /path/to/workspace disk-partition-inspect <<'JSON'
+{"image":"fixture.img"}
+JSON
+python -m skillchain.localdisk --root /path/to/workspace disk-block-read <<'JSON'
+{"image":"fixture.img","offset":0,"length":512}
+JSON
+```
+
+`disk-recover-zip` işlemi `image`, `offset`, `length`, `target_directory` alanları alır; 4096 bayta kadar açık disk görüntüsü aralığını deterministik `archive-recover` işlevine verir ve CRC doğrulaması geçmiş sıkıştırılmamış ZIP yerel kayıtlarını hedefe yeni dosyalar olarak yazar. Var olan dosyaları değiştirmez. Tamamlanmamış bir dosya kaydı kurtarma sonucu sayılmaz. ZIP dışında veya sıkıştırılmış ZIP kayıtları için ayrıca bir kurtarma işlevi gerekir.
+
+Geçici test verileri üzerinde `python -m pytest -q chain/tests/test_category02_disk_crypto.py` çalıştırılır. Gerçek Runner zincir testi `python chain/tests/category02_disk_crypto_chains.py`; şifreli veri/anahtar değiştirme, boş dosya, çok parçalı dosya, MBR ve eksik ZIP merkezi dizini sınamalarını içerir.
+
+İlk beş dosya zinciri [#52083470846](https://github.com/saydamonur2002-tech/skillpack-factory/actions/runs/52083470846) ile gerçek Linux Runner ortamında başarıyla tamamlanmıştır. Bu koşu `890c2f6e824750c80e8f1d50300d0b74d88d93af` çalışma dalı sürümünü doğrular.

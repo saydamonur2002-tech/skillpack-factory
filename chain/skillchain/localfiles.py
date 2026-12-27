@@ -111,6 +111,41 @@ class Workspace:
                 raise ValueError("file changed or exceeded size limit")
         return data
 
+    @contextmanager
+    def open_file(self, path):
+        """Open a scoped regular file for stable, read-only binary access."""
+        parts = _parts(path)
+        with self._directory(parts[:-1]) as parent:
+            before = self._regular(parent, parts[-1])
+            fd = os.open(parts[-1], _FILE_FLAGS, dir_fd=parent)
+            with os.fdopen(fd, "rb") as source:
+                if self._signature(os.fstat(fd)) != self._signature(before):
+                    raise ValueError("file changed before read")
+                yield source
+                if self._signature(os.fstat(fd)) != self._signature(before):
+                    raise ValueError("file changed during read")
+
+    @contextmanager
+    def create_file(self, path, *, parents=False):
+        """Publish a new 0600 file atomically after a successful body; no clobber."""
+        parts = _parts(path)
+        with self._directory(parts[:-1], create=parents) as parent:
+            temporary = ".skillpack-" + uuid.uuid4().hex
+            fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC,
+                         0o600, dir_fd=parent)
+            try:
+                with os.fdopen(fd, "wb") as output:
+                    yield output
+                    output.flush()
+                    os.fsync(output.fileno())
+                _rename_noreplace(parent, temporary, parent, parts[-1])
+                os.fsync(parent)
+            finally:
+                try:
+                    os.unlink(temporary, dir_fd=parent)
+                except FileNotFoundError:
+                    pass
+
     def _walk(self, parts):
         rows = []
         def visit(fd, prefix):
