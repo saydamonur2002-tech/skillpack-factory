@@ -76,8 +76,8 @@ def compatible(producer, consumer, path="$"):
     def bad(reason):
         problems.append(f"{path}: {reason}")
 
-    if consumer is True or consumer == {}:
-        return problems
+    if consumer is True or consumer == {} or producer == consumer:
+        return problems  # birebir aynı şema: üreticinin her değeri tüketicide de geçerlidir
     if producer is False:
         return problems
     if "oneOf" in producer or "anyOf" in producer:

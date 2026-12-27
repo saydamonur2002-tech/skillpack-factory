@@ -39,7 +39,16 @@ class FactoryTests(unittest.TestCase):
         other, other_plans = build(index, sp03, dict(reversed(list(self.recipes.items()))), self.catalog)
         self.assertEqual(stable(report), stable(other))
         self.assertEqual(plans, other_plans)
-        self.assertEqual({"plan_validated": 217, "recipe_required": 24}, report["status_counts"])
+        self.assertEqual({"plan_validated": 221, "recipe_required": 20}, report["status_counts"])
+
+    def test_identical_composite_schema_binds(self):
+        from skillchain.validate import compatible
+        schema = self.recipes["16.2"]["inputs"]["geometry"]["schema"]
+        self.assertIn("oneOf", schema)
+        self.assertEqual([], compatible(schema, copy.deepcopy(schema)))
+        other = copy.deepcopy(schema)
+        other["oneOf"].pop()
+        self.assertTrue(compatible(schema, other))
 
     def test_unknown_task_rejected(self):
         with self.assertRaises(ValueError):
