@@ -39,7 +39,7 @@ class FactoryTests(unittest.TestCase):
         other, other_plans = build(index, sp03, dict(reversed(list(self.recipes.items()))), self.catalog)
         self.assertEqual(stable(report), stable(other))
         self.assertEqual(plans, other_plans)
-        self.assertEqual({"plan_validated": 237, "recipe_required": 4}, report["status_counts"])
+        self.assertEqual({"plan_validated": 241}, report["status_counts"])
 
     def test_identical_composite_schema_binds(self):
         from skillchain.validate import compatible
