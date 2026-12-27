@@ -1,0 +1,138 @@
+name: Otomasyon fabrikası (Copilot gerektirmez)
+
+on:
+  push:
+    branches:
+      - main
+      - automation/copilot-free
+    paths:
+      - '.github/workflows/otomasyon-fabrikasi.yml'
+      - 'chain/fabrika/otomasyon/**'
+      - 'chain/fabrika/sp03-katalog.json'
+      - 'chain/fabrika/sp03_kuyruk.py'
+      - 'chain/fabrika/bagimlilik.py'
+      - 'chain/fabrika/lisanslar/**'
+      - 'chain/skillchain/**'
+      - 'chain/catalog/*.zip'
+      - 'chain/requirements-runtime.txt'
+  workflow_dispatch:
+    inputs:
+      acceptance:
+        description: 'Gerçek Runner kabul kapsamı'
+        type: choice
+        required: true
+        default: full
+        options:
+          - full
+          - pilot
+          - plans-only
+
+permissions:
+  contents: read
+
+jobs:
+  factory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.acceptance || (github.ref_name == 'main' && 'full' || 'pilot') }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Kilitli doğrulama ortamı
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r chain/requirements-runtime.txt
+      - name: Planları iki kez üret ve karşılaştır
+        working-directory: chain
+        run: |
+          set -euo pipefail
+          case "$MODE" in full|pilot|plans-only) ;; *) exit 2 ;; esac
+          PYTHONHASHSEED=1 python -m fabrika.otomasyon.uret --output "$RUNNER_TEMP/otomasyon-plans"
+          PYTHONHASHSEED=2 python -m fabrika.otomasyon.uret --output "$RUNNER_TEMP/otomasyon-repeat"
+          diff -qr "$RUNNER_TEMP/otomasyon-plans" "$RUNNER_TEMP/otomasyon-repeat"
+          python - <<'PY'
+          import hashlib, json, os
+          from collections import Counter
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "otomasyon-plans"
+          report = json.loads((root / "report.json").read_text(encoding="utf-8"))
+          recipes = json.loads(Path("fabrika/otomasyon/recipes.json").read_text(encoding="utf-8"))
+          rows = report["tasks"]
+          assert report["task_count"] == len(rows) == len({r["task_id"] for r in rows}) == 241
+          counts = Counter(r["status"] for r in rows)
+          assert dict(counts) == report["status_counts"]
+          assert set(counts) <= {"plan_validated", "recipe_required"}
+          valid = [r for r in rows if r["status"] == "plan_validated"]
+          assert {r["task_id"] for r in valid} == set(recipes)
+          assert {p.name for p in root.glob("*.plan.json")} == {r["plan"] for r in valid}
+          for row in valid:
+              assert hashlib.sha256((root / row["plan"]).read_bytes()).hexdigest() == row["sha256"]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              print("## Deterministik otomasyon üretimi", file=f)
+              print(f"- Kaynak commit: `{os.environ['GITHUB_SHA']}`", file=f)
+              print(f"- İki üretim bayt bayt eşit; görev: {len(rows)}", file=f)
+              print(f"- Doğrulanan plan: {counts['plan_validated']}", file=f)
+              print(f"- Reçete bekleyen: {counts['recipe_required']}", file=f)
+              print(f"- Runner kabul kapsamı: {os.environ['MODE']}", file=f)
+              print("- Plan doğrulaması, SP09 veya üretim yayını değildir.", file=f)
+          PY
+      - name: İkinci fabrika regresyonu
+        working-directory: chain
+        run: python -m unittest fabrika.otomasyon.test_uret -v
+      - name: Doğrulanmış planları sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: otomasyon-plans-${{ github.sha }}
+          path: ${{ runner.temp }}/otomasyon-plans/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Gerçek Runner için sabit işçi ortamı
+        if: env.MODE != 'plans-only'
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check uv==0.11.32
+          sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv python install 3.12
+          sudo env "PATH=$PATH" UV_PYTHON_INSTALL_DIR=/home/uv-python uv venv --seed --python 3.12 --managed-python /home/py312
+          sudo /home/py312/bin/python chain/fabrika/bagimlilik.py ortam --vendor-dir /home/vendor-wheels
+          sudo /home/py312/bin/python -m pip install --disable-pip-version-check --require-hashes --no-deps -r chain/requirements-runtime.txt
+      - name: Ağsız ve yalıtılmış Runner kabulü
+        if: env.MODE != 'plans-only'
+        working-directory: chain
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/otomasyon-acceptance"
+          args=()
+          if [[ "$MODE" == pilot ]]; then
+            args=(--only 1.10 1.11)
+          fi
+          sudo /home/py312/bin/python -m fabrika.otomasyon.kabul --report "$RUNNER_TEMP/otomasyon-acceptance/kabul.json" "${args[@]}"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          report = json.loads((root / "otomasyon-acceptance/kabul.json").read_text())
+          plans = json.loads((root / "otomasyon-plans/report.json").read_text())
+          expected = {"1.10", "1.11"} if os.environ["MODE"] == "pilot" else {
+              r["task_id"] for r in plans["tasks"] if r["status"] == "plan_validated"
+          }
+          rows = report["tasks"]
+          assert report["isolation_checks"] == 19
+          assert report["task_count"] == len(rows) == len(expected)
+          assert {r["task_id"] for r in rows} == expected
+          assert all(r["status"] == "passed" for r in rows)
+          assert report["status_counts"] == {"passed": len(expected)}
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              print(f"**Runner kabulü: {len(expected)}/{len(expected)} geçti; yalıtım 19/19.**", file=f)
+          PY
+      - name: Runner kabul raporunu sakla
+        if: always() && env.MODE != 'plans-only'
+        uses: actions/upload-artifact@v4
+        with:
+          name: otomasyon-acceptance-${{ github.sha }}
+          path: ${{ runner.temp }}/otomasyon-acceptance/kabul.json
+          if-no-files-found: warn
+          retention-days: 7
