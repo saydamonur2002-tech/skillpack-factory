@@ -4741,6 +4741,111 @@
     ],
     "version": "0.1.0"
   },
+  "14.8": {
+    "inputs": {
+      "crop_height": {
+        "schema": {
+          "maximum": 32,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "crop_width": {
+        "schema": {
+          "maximum": 32,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "height": {
+        "schema": {
+          "maximum": 32,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "new_height": {
+        "schema": {
+          "maximum": 32,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "new_width": {
+        "schema": {
+          "maximum": 32,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "rgb_hex": {
+        "schema": {
+          "maxLength": 24576,
+          "minLength": 6,
+          "pattern": "^(?:[0-9a-f]{6})+$",
+          "type": "string"
+        }
+      },
+      "width": {
+        "schema": {
+          "maximum": 32,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "x": {
+        "schema": {
+          "maximum": 31,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "y": {
+        "schema": {
+          "maximum": 31,
+          "minimum": 0,
+          "type": "integer"
+        }
+      }
+    },
+    "outputs": {
+      "image": {
+        "encoding": "json",
+        "from": "steps.magnify.result"
+      }
+    },
+    "steps": [
+      {
+        "archive_sha256": "8d1ccf5481424f8a79341f6248001463db74a2a6244147a63b14edddcf6ea542",
+        "bind": {
+          "crop_height": "inputs.crop_height",
+          "crop_width": "inputs.crop_width",
+          "height": "inputs.height",
+          "rgb_hex": "inputs.rgb_hex",
+          "width": "inputs.width",
+          "x": "inputs.x",
+          "y": "inputs.y"
+        },
+        "id": "crop",
+        "operation": "image-crop",
+        "version": "0.1.0"
+      },
+      {
+        "archive_sha256": "9a5d46460a3bcb7aa15283986410f8aad7412cc628eaadccaf567fc61ee4ad97",
+        "bind": {
+          "height": "steps.crop.result.height",
+          "new_height": "inputs.new_height",
+          "new_width": "inputs.new_width",
+          "rgb_hex": "steps.crop.result.rgb_hex",
+          "width": "steps.crop.result.width"
+        },
+        "id": "magnify",
+        "operation": "image-resize",
+        "version": "0.1.0"
+      }
+    ],
+    "version": "0.1.0"
+  },
   "14.9": {
     "inputs": {
       "default_route": {
@@ -5735,6 +5840,118 @@
         },
         "id": "parse",
         "operation": "weather-observation-parse",
+        "version": "0.1.0"
+      }
+    ],
+    "version": "0.1.0"
+  },
+  "16.2": {
+    "inputs": {
+      "dx": {
+        "schema": {
+          "maximum": 180,
+          "minimum": -180,
+          "type": "number"
+        }
+      },
+      "dy": {
+        "schema": {
+          "maximum": 90,
+          "minimum": -90,
+          "type": "number"
+        }
+      },
+      "geometry": {
+        "schema": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "coordinates": {
+                  "items": false,
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "maximum": 180,
+                      "minimum": -180,
+                      "type": "number"
+                    },
+                    {
+                      "maximum": 90,
+                      "minimum": -90,
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": {
+                  "const": "Point"
+                }
+              },
+              "required": [
+                "type",
+                "coordinates"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "coordinates": {
+                  "items": {
+                    "items": false,
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                      {
+                        "maximum": 180,
+                        "minimum": -180,
+                        "type": "number"
+                      },
+                      {
+                        "maximum": 90,
+                        "minimum": -90,
+                        "type": "number"
+                      }
+                    ],
+                    "type": "array"
+                  },
+                  "maxItems": 100,
+                  "minItems": 2,
+                  "type": "array",
+                  "uniqueItems": false
+                },
+                "type": {
+                  "const": "LineString"
+                }
+              },
+              "required": [
+                "type",
+                "coordinates"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    "outputs": {
+      "geometry": {
+        "encoding": "json",
+        "from": "steps.edit.result.geometry"
+      }
+    },
+    "steps": [
+      {
+        "archive_sha256": "bc6dced673410d59b90e28eebcada4912c57e26c7714f49133e060ee6160a9bc",
+        "bind": {
+          "dx": "inputs.dx",
+          "dy": "inputs.dy",
+          "geometry": "inputs.geometry"
+        },
+        "id": "edit",
+        "operation": "geojson-geometry-edit",
         "version": "0.1.0"
       }
     ],
@@ -8582,6 +8799,64 @@
         },
         "id": "format",
         "operation": "message-payload-format",
+        "version": "0.1.0"
+      }
+    ],
+    "version": "0.1.0"
+  },
+  "4.15": {
+    "inputs": {
+      "fps": {
+        "schema": {
+          "maximum": 60,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "frames": {
+        "schema": {
+          "items": {
+            "pattern": "^(?:[0-9a-f]{6}){1,64}$",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": false
+        }
+      },
+      "height": {
+        "schema": {
+          "maximum": 8,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "width": {
+        "schema": {
+          "maximum": 8,
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    },
+    "outputs": {
+      "y4m_hex": {
+        "encoding": "json",
+        "from": "steps.run.result.y4m_hex"
+      }
+    },
+    "steps": [
+      {
+        "archive_sha256": "f7ed86416f0dc7f5c365391ee900e09b3a1e38c5660fb850592f7bb5270073e3",
+        "bind": {
+          "fps": "inputs.fps",
+          "frames": "inputs.frames",
+          "height": "inputs.height",
+          "width": "inputs.width"
+        },
+        "id": "run",
+        "operation": "video-encode",
         "version": "0.1.0"
       }
     ],
@@ -12617,6 +12892,90 @@
         },
         "id": "parse",
         "operation": "compiler-diagnostics-parse",
+        "version": "0.1.0"
+      }
+    ],
+    "version": "0.1.0"
+  },
+  "8.3": {
+    "inputs": {
+      "decimals": {
+        "schema": {
+          "maximum": 8,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "expression_column": {
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "result_column": {
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "rounding": {
+        "schema": {
+          "enum": [
+            "half_up",
+            "half_even"
+          ]
+        }
+      },
+      "table": {
+        "schema": {
+          "additionalProperties": false,
+          "description": "Ortak tablo: columns başlık adları (boş değil, benzersiz), rows her biri başlık genişliğinde metin satırları.",
+          "properties": {
+            "columns": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "rows": {
+              "items": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "type": "object"
+        }
+      }
+    },
+    "outputs": {
+      "table": {
+        "encoding": "json",
+        "from": "steps.run.result.table"
+      }
+    },
+    "steps": [
+      {
+        "archive_sha256": "bb36e35deda311ab12de868666ab8388a3f7dd995e976699064e8b863436fe2c",
+        "bind": {
+          "decimals": "inputs.decimals",
+          "expression_column": "inputs.expression_column",
+          "result_column": "inputs.result_column",
+          "rounding": "inputs.rounding",
+          "table": "inputs.table"
+        },
+        "id": "run",
+        "operation": "expression-evaluate",
         "version": "0.1.0"
       }
     ],

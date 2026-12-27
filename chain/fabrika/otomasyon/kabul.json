@@ -4937,6 +4937,40 @@
       "stopped_at": "synth"
     }
   },
+  "14.8": {
+    "expected": {
+      "image": {
+        "height": 4,
+        "rgb_hex": "020000020000030000030000020000020000030000030000050000050000060000060000050000050000060000060000",
+        "width": 4
+      }
+    },
+    "input": {
+      "crop_height": 2,
+      "crop_width": 2,
+      "height": 2,
+      "new_height": 4,
+      "new_width": 4,
+      "rgb_hex": "010000020000030000040000050000060000",
+      "width": 3,
+      "x": 1,
+      "y": 0
+    },
+    "invalid": {
+      "input": {
+        "crop_height": 1,
+        "crop_width": 1,
+        "height": 2,
+        "new_height": 2,
+        "new_width": 2,
+        "rgb_hex": "010000020000030000040000050000060000",
+        "width": 3,
+        "x": 3,
+        "y": 0
+      },
+      "stopped_at": "crop"
+    }
+  },
   "14.9": {
     "expected": {
       "matched_keyword": "go",
@@ -5769,6 +5803,54 @@
         "text": "station=x;temperature_c=100.001;humidity_percent=0"
       },
       "stopped_at": "parse"
+    }
+  },
+  "16.2": {
+    "expected": {
+      "geometry": {
+        "coordinates": [
+          [
+            0,
+            4
+          ],
+          [
+            2,
+            6
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    "input": {
+      "dx": -1,
+      "dy": 2,
+      "geometry": {
+        "coordinates": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    "invalid": {
+      "input": {
+        "dx": 0.001,
+        "dy": 0,
+        "geometry": {
+          "coordinates": [
+            180,
+            0
+          ],
+          "type": "Point"
+        }
+      },
+      "stopped_at": "edit"
     }
   },
   "16.4": {
@@ -7960,6 +8042,31 @@
         "sender": ""
       },
       "stopped_at": "inputs"
+    }
+  },
+  "4.15": {
+    "expected": {
+      "y4m_hex": "595556344d504547322057312048322046313a312049702041313a3120433434340a4652414d450a00ff808080804652414d450aff0080808080"
+    },
+    "input": {
+      "fps": 1,
+      "frames": [
+        "000000ffffff",
+        "ffffff000000"
+      ],
+      "height": 2,
+      "width": 1
+    },
+    "invalid": {
+      "input": {
+        "fps": 1,
+        "frames": [
+          "000000"
+        ],
+        "height": 1,
+        "width": 2
+      },
+      "stopped_at": "run"
     }
   },
   "4.2": {
@@ -10669,6 +10776,109 @@
         "text": 1
       },
       "stopped_at": "inputs"
+    }
+  },
+  "8.3": {
+    "expected": {
+      "table": {
+        "columns": [
+          "x",
+          "r"
+        ],
+        "rows": [
+          [
+            "--3",
+            "3.0"
+          ],
+          [
+            "-+3",
+            "-3.0"
+          ],
+          [
+            "+3",
+            "3.0"
+          ],
+          [
+            "2*-3",
+            "-6.0"
+          ],
+          [
+            "1--1",
+            "2.0"
+          ],
+          [
+            "2^-1",
+            "0.5"
+          ],
+          [
+            "-2^2",
+            "-4.0"
+          ],
+          [
+            "1-+1",
+            "0.0"
+          ]
+        ]
+      }
+    },
+    "input": {
+      "decimals": 1,
+      "expression_column": "x",
+      "result_column": "r",
+      "rounding": "half_up",
+      "table": {
+        "columns": [
+          "x"
+        ],
+        "rows": [
+          [
+            "--3"
+          ],
+          [
+            "-+3"
+          ],
+          [
+            "+3"
+          ],
+          [
+            "2*-3"
+          ],
+          [
+            "1--1"
+          ],
+          [
+            "2^-1"
+          ],
+          [
+            "-2^2"
+          ],
+          [
+            "1-+1"
+          ]
+        ]
+      }
+    },
+    "invalid": {
+      "input": {
+        "decimals": 2,
+        "expression_column": "x",
+        "result_column": "r",
+        "rounding": "half_up",
+        "table": {
+          "columns": [
+            "x"
+          ],
+          "rows": [
+            [
+              "1+1"
+            ],
+            [
+              "(1+2"
+            ]
+          ]
+        }
+      },
+      "stopped_at": "run"
     }
   },
   "8.4": {

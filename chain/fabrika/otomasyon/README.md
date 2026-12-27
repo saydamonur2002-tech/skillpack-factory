@@ -58,37 +58,48 @@ elle hesapla yazılmıştır; koşu çıktısı beklenen yapılmamıştır.
 ## Reçeteler (27 Aralık 2026)
 
 Kategori 2–17 için reçeteler kategori başına ayrı bir tasarım oturumunda yazıldı.
-241 görevin 217'sinde reçete var; 217'si plan doğrulamasından ve gerçek kafes kabulünden
-geçti. 24'ü çok adımlı zincir, 193'ü tek adımlı plandır; 203 farklı atomik işlev kullanılır.
+241 görevin 221'inde reçete var; 221'i plan doğrulamasından ve gerçek kafes kabulünden
+geçti. 25'i çok adımlı zincir, 196'sı tek adımlı plandır.
 
 | Kategori | Görev | Reçete | Çok adımlı | Başlangıçta reddedilen geçersiz örnek | Reçetesiz |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 18 | 2 | 1 | 0 | 16 görev (1.10 ve 1.11 dışı) |
 | 2 | 16 | 16 | 2 | 4 | — |
 | 3 | 14 | 14 | 0 | 5 | — |
-| 4 | 15 | 12 | 1 | 4 | 4.13, 4.14, 4.15 |
+| 4 | 15 | 13 | 1 | 4 | 4.13, 4.14 |
 | 5 | 15 | 15 | 1 | 3 | — |
 | 6 | 16 | 16 | 2 | 6 | — |
 | 7 | 15 | 15 | 6 | 4 | — |
-| 8 | 18 | 17 | 1 | 7 | 8.3 |
+| 8 | 18 | 18 | 1 | 7 | — |
 | 9 | 15 | 15 | 3 | 2 | — |
 | 10 | 12 | 12 | 1 | 1 | — |
 | 11 | 15 | 15 | 2 | 3 | — |
 | 12 | 12 | 12 | 0 | 2 | — |
 | 13 | 16 | 16 | 1 | 6 | — |
-| 14 | 12 | 11 | 1 | 2 | 14.8 |
+| 14 | 12 | 12 | 2 | 2 | — |
 | 15 | 14 | 13 | 2 | 5 | 15.4 |
-| 16 | 10 | 8 | 0 | 1 | 16.2, 16.3 |
+| 16 | 10 | 9 | 0 | 1 | 16.3 |
 | 17 | 8 | 8 | 0 | 5 | — |
 
 Reçetesiz kalanlar:
 
 - Kategori 1'in 16 görevi bu turun kapsamında değildi.
-- 4.13, 4.14, 4.15, 8.3, 14.8, 15.4: yalnız ortam işlemi var; bu hat ortam işlemi çalıştırmaz.
-- 16.2: `geojson-geometry-edit` girdisi `oneOf` şemalı; plan doğrulayıcısı bileşik şemalı
-  tüketici alanına bağlantı kabul etmiyor.
+- 4.13, 4.14, 15.4: yalnız ortam işlemi var ve katalogda bu görevleri karşılayan hazır bir
+  işlev yok; bu hat ortam işlemi çalıştırmaz.
 - 16.3: görevin tek işlevi `utm-parse` URL kampanya parametrelerini ayırır; konumla ilgisi
   yok. SP03 eşlemesinde ad çakışması var.
+
+Sonradan eklenen dört plan, `sp03-katalog.json` içinde göreve katalogdaki hazır bir işlevin
+eşlenmesiyle kuruldu (yeni beceri üretilmedi; ortam verisi başlangıç girdisidir):
+
+- 4.15 Ekran paylaşımı: `video-encode` (7.12 ile aynı işlev; kareleri ortam katmanı verir).
+- 8.3 Kod yorumlama: `expression-evaluate`.
+- 14.8 Ekran büyütme: `image-crop` → `image-resize`.
+- 16.2 Harita düzenleme: `geojson-geometry-edit`. Bunun için `skillchain/validate.py`
+  birebir aynı şemayı uyumlu sayar; `oneOf` şemalı alan artık aynı şemayla bildirilen
+  başlangıç girdisine bağlanabilir.
+
+Bu eşlemeler katalog kararıdır ve Usta onayı görmemiştir.
 
 SP03 işlem listesi çalışma sırası değildir (çoğu işlem alternatiftir). Çok adımlı zincir
 yalnız bir adımın çıktısı sonrakinin girdisini anlam ve birim olarak beslediğinde kuruldu;
@@ -121,10 +132,10 @@ Kaynak: `codex/linear-automation-factory-v1` (5bfb60d), ana kaynak commit 7c2cdf
 Sabit işçi ortamı (`/home/py312`, `requirements-runtime.txt`) kuruldu; `demo.py doktor`
 hepsi TAMAM, kafes 19/19 (cgroup v1).
 
-- `uret`: 217 `plan_validated`, 24 `recipe_required`; iki üretim bayt bayt eşit.
-- `kabul`: 217/217 geçti.
-- `unittest fabrika.otomasyon.test_uret`: 12 test geçti; `--real-runner` geçti.
-- `pytest tests/test_sozlesme.py tests/test_kapi.py tests/test_vendor.py`: 48 geçti.
+- `uret`: 221 `plan_validated`, 20 `recipe_required`; iki üretim bayt bayt eşit.
+- `kabul`: 221/221 geçti.
+- `unittest fabrika.otomasyon.test_uret`: 13 test geçti.
+- `pytest tests/test_sozlesme.py tests/test_kapi.py tests/test_vendor.py tests/test_chain.py`: 58 geçti.
 
 Tam regresyon (`kalite/regresyon.py`) ve GitHub Actions izole Runner akışı bu dalda
 çalıştırılmadı.
