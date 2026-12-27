@@ -9,6 +9,9 @@ mevcut becerileri değiştirmez veya otomatik olarak yayınlamaz.
 
 - `automation/copilot-free` deneme dalında ilgili dosya değişikliği:
   241 görev için plan üretimi + 13 regresyon testi + 1.10/1.11 gerçek Runner pilotu.
+- `automation/full-acceptance` dalında ilgili dosya değişikliği: tüm hazır
+  planların gerçek Runner kabulü; yalnız tüm kabul başarılı olunca üçüncü
+  deterministik üretim ve kabul raporuyla birlikte ayrı kabul artefaktı.
 - Ana dala alınırsa ilgili kaynak, arşiv ya da reçete değişikliğinde tüm
   hazır planlar üretilir ve tam Runner kabulü çalışır.
 - Ana dala alındığında Actions → **Otomasyon fabrikası (Copilot gerektirmez)** →
@@ -22,6 +25,9 @@ mevcut becerileri değiştirmez veya otomatik olarak yayınlamaz.
 2. `otomasyon-acceptance-<commit>`: gerçek Runner kabul raporu (pilot veya tam).
    İşçi kafesi 19/19 denetimi sağlamazsa kabul başarısız olur; yalıtımsız çalışmaz.
    Kabul hatalarında mevcut rapor teşhis amaçlı toplanır.
+3. `otomasyon-accepted-<commit>`: yalnız `full` kabul başarılı olduktan sonra
+   yeniden üretilen ve ilk üretimle bayt bayt karşılaştırılan planlar, kapsam
+   raporu ve kabul raporu. Pilot ve plans-only koşuları bu artefaktı üretmez.
 
 Planlar farklı Python hash seed'leri ile iki ayrı dizinde üretilir, bayt bayt
 karşılaştırılır; rapordaki SHA-256 değerleri dosyalarla doğrulanır.

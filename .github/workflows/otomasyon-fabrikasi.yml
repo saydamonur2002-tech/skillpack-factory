@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - automation/copilot-free
+      - automation/full-acceptance
     paths:
       - '.github/workflows/otomasyon-fabrikasi.yml'
       - 'chain/fabrika/otomasyon/**'
@@ -35,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.acceptance || (github.ref_name == 'main' && 'full' || 'pilot') }}
+      MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.acceptance || (github.ref_name == 'automation/copilot-free' && 'pilot' || 'full') }}
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v4
@@ -135,4 +136,21 @@ jobs:
           name: otomasyon-acceptance-${{ github.sha }}
           path: ${{ runner.temp }}/otomasyon-acceptance/kabul.json
           if-no-files-found: warn
+          retention-days: 7
+      - name: Tam kabul sonrası otomasyon üretimini başlat
+        if: success() && env.MODE == 'full'
+        working-directory: chain
+        run: |
+          set -euo pipefail
+          PYTHONHASHSEED=3 python -m fabrika.otomasyon.uret --output "$RUNNER_TEMP/otomasyon-accepted"
+          diff -qr "$RUNNER_TEMP/otomasyon-plans" "$RUNNER_TEMP/otomasyon-accepted"
+          cp "$RUNNER_TEMP/otomasyon-acceptance/kabul.json" "$RUNNER_TEMP/otomasyon-accepted/kabul.json"
+          echo '**Tam kabul tamamlandı; otomasyon çıktıları üretildi.**' >> "$GITHUB_STEP_SUMMARY"
+      - name: Tam kabulden geçen otomasyonları sakla
+        if: success() && env.MODE == 'full'
+        uses: actions/upload-artifact@v4
+        with:
+          name: otomasyon-accepted-${{ github.sha }}
+          path: ${{ runner.temp }}/otomasyon-accepted/
+          if-no-files-found: error
           retention-days: 7
