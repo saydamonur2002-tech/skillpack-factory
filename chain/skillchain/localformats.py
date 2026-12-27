@@ -22,7 +22,7 @@ _PINS = {
     "gz-sikistir-ac": "2bc5e5463e1f8dd9e07bfb6297cda7e1038f49390ad3410eb4ff62769d7073c0",
     "bz2-sikistir-ac": "16f966dd0910979c267466d5090405ce51b2c1dff909c3b5dfd772592b8a3feb",
     "xz-sikistir-ac": "c576ecca8619ad6743c61d902df213cec660a00eb04d2fec2c2436610edbf10e",
-    "image-format-convert": "06c2c91bab1b2d1e37e7a6a626545d339eb53ef2dd084895244779b062e5264",
+    "image-format-convert": "06c2c91bab1b2d1e37e7a36a626545d339eb53ef2dd084895244779b062e5264",
     "docx-to-html": "eba275e3997ee69e8946ebd5c9c43a1c189220537cd147f2a4e5e681130186e8",
     "arsiv-parcala": "da3749f9f7d45e31fa1cdf2262694a75203cb5cd222f8568aa842a01dc14dafe",
     "arsiv-parca-birlestir": "db069e9803129f1c05e66137f51c2d4637dd2e75285f73d68ed61a4455c795e5",
@@ -36,7 +36,7 @@ def _call(runner, name, request):
     code, response = runner.call(name, "0.1.0", _PINS[name], raw)
     result = json.loads(response)
     if code != 0 or not result.get("ok"):
-        raise ValueError("format skill rejected the request")
+        raise ValueError(f"format skill {name} failed with {result.get('error', {}).get('code', 'unknown')}")
     return result["result"]
 
 

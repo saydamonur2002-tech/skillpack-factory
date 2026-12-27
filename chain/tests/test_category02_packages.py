@@ -104,3 +104,11 @@ def test_package_cli_install(tmp_path):
     result = subprocess.run(command, input=json.dumps({"packages": [dep]}), text=True,
                             capture_output=True, env=env, check=True)
     assert json.loads(result.stdout)["result"]["packages"] == [{"name": "fixture-dep", "version": "1.0.0"}]
+
+
+def test_format_skill_pins_match_catalog():
+    from skillchain.localformats import _PINS
+    catalog = Path(__file__).resolve().parents[1] / "catalog"
+    for name, expected in _PINS.items():
+        data = (catalog / f"{name}-0.1.0.zip").read_bytes()
+        assert hashlib.sha256(data).hexdigest() == expected, name
