@@ -1,0 +1,67 @@
+{
+  "base_commit": "764e4b5db09d4ca8bcea41d7dbc44386bdf8b1b6",
+  "test_type": "Existing accepted local examples, original package CLI test bridge, no live data or live production isolation",
+  "baseline": "Previous V1/V2/V3 route with same 221 fixtures, same six worker limit; measured earlier in this session",
+  "training": "ANTİ-JEPA trains approved recipes using independent fixtures and emits verified recipe references, not data outputs",
+  "regression_and_integration_tests": {
+    "passed": 32,
+    "failed": 0
+  },
+  "accepted": 221,
+  "blocked": 20,
+  "baseline_measurement": {
+    "mode": "vector",
+    "count": 221,
+    "correct": 221,
+    "wall_ms": 38534.703439000004,
+    "parent_cpu_ms": 1618.975,
+    "child_cpu_ms": 95776.37599999999,
+    "total_cpu_ms": 97395.351,
+    "parent_peak_rss_kib": 65240,
+    "peak_single_child_rss_kib": 203148,
+    "runner_calls": 223,
+    "package_calls": 253,
+    "max_local_workers": 6,
+    "failed": []
+  },
+  "training_measurement": {
+    "mode": "anti",
+    "quality": {
+      "jobs": 221,
+      "verified": 221,
+      "correct": 221,
+      "incorrect": 0,
+      "unverified": 0,
+      "failed": 0,
+      "accuracy_percent": 100,
+      "error_per_verified_job": 0,
+      "verification_coverage_percent": 100,
+      "verified_methods": 221
+    },
+    "count": 221,
+    "correct": 221,
+    "wall_ms": 48354.742766,
+    "parent_cpu_ms": 2198.761,
+    "child_cpu_ms": 128318.78500000002,
+    "total_cpu_ms": 130517.54600000002,
+    "parent_peak_rss_kib": 62644,
+    "peak_single_child_rss_kib": 203212,
+    "runner_calls": 223,
+    "package_calls": 253,
+    "max_local_workers": 6,
+    "failed": []
+  },
+  "relative_change_percent": {
+    "total_cpu_ms": 34.007983604884814,
+    "wall_ms": 25.483625020093914,
+    "parent_peak_rss_kib": -3.979153893316989,
+    "peak_single_child_rss_kib": 0.031504125071379896
+  },
+  "limitations": [
+    "Single sequential comparison; substantial variation is in worker CPU, not extra Runner/package calls; cannot attribute whole difference to training.",
+    "One known valid acceptance example per task; not a generalization test.",
+    "No live data integration or external data retained; no live production isolation or energy measurement.",
+    "Original Factory Task, coordinators, Runner, standard and 6.2.1-b are unchanged.",
+    "Training output references original verified plans, not new generated code or production acceptance."
+  ]
+}

@@ -26,6 +26,7 @@ function validate(def){
  return {id:def.id,inputs:[...def.inputs],nodes,edges:def.edges.map(e=>[...e])};
 }
 function single(r){return {id:r.task_id,inputs:Object.keys(r.inputs),nodes:[{id:'job',task_id:r.task_id,bind:Object.fromEntries(Object.keys(r.inputs).map(k=>[k,{input:k}]))}],edges:[]};}
+function graphShape(m){return {nodes:[...m.nodes.keys()].sort(),edges:m.edges.map(e=>[...e]).sort((a,b)=>JSON.stringify(a)<JSON.stringify(b)?-1:JSON.stringify(a)>JSON.stringify(b)?1:0)};}
 function layers(order,edges){
  const rank=new Map();for(const n of order){const pred=edges.filter(e=>e[1]===n).map(e=>rank.get(e[0]));if(pred.some(x=>x===undefined))fail('ORDER_INVALID','Dependency precedes its source');rank.set(n,pred.length?Math.max(...pred)+1:0);}
  const out=[];for(const n of order){const k=rank.get(n);(out[k]??=[]).push(n);}return out;
@@ -39,8 +40,15 @@ export class MemoryAutomation{
   for(const raw of workflows){const def=validate(structuredClone(raw));if(this.#memory.has(def.id))fail('INVALID_MEMORY','Duplicate workflow ID');this.#memory.set(def.id,def);}
  }
  get catalogSize(){return this.#memory.size;}
+ // Read-only method identity and input contract for the optional ANTİ-JEPA adapter.
+ describe(id){
+  const m=this.#memory.get(id);if(!m)return null;
+  const method={id:m.id,inputs:m.inputs,nodes:[...m.nodes.values()].map(n=>({id:n.id,task_id:n.task_id,bind:n.bind,plan_sha256:n.route.plan_sha256})),edges:m.edges};
+  return {inputs:[...m.inputs],method_id:hash(method),automation:structuredClone(method)};
+ }
+ discardPlan(id){const m=this.#memory.get(id);if(m)this.#orders.delete(hash(graphShape(m)));}
  async #sort(m){
-  const nodes=[...m.nodes.keys()].sort(),edges=m.edges.map(e=>[...e]).sort((a,b)=>JSON.stringify(a)<JSON.stringify(b)?-1:JSON.stringify(a)>JSON.stringify(b)?1:0), key=hash({nodes,edges});
+  const {nodes,edges}=graphShape(m),key=hash({nodes,edges});
   if(!this.#orders.has(key)){
    // V1: the immutable memory recipe defines the only allowed parts.
    // The existing rule engine expands that explicit goal; it does not infer tasks from prose.
