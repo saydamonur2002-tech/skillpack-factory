@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { byTask } from './factory-catalog.mjs';
 import { runFactoryTask } from './factory-task.mjs';
 import { evaluateControl } from './adaptive-control.mjs';
+import { executeAutomation } from './automation-script.mjs';
 const own=(x,k)=>Object.hasOwn(x,k);
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const same=(a,b)=>JSON.stringify([...a].sort())===JSON.stringify([...b].sort());
@@ -48,24 +49,42 @@ export class MemoryAutomation{
   }
   return this.#orders.get(key);
  }
- async run(request){
-  try{
+ // The model supplies only an explicit goal ID and data. The stored graph is the recipe.
+ async #execute(request){
    if(!obj(request)||!own(request,'workflow_id')||!own(request,'inputs')||Object.keys(request).some(k=>!['workflow_id','inputs','control'].includes(k)))fail('INVALID_TASK_REQUEST','Explicit workflow ID and inputs required');
    const m=this.#memory.get(request.workflow_id);if(!m)fail('TASK_NOT_ACCEPTED','No accepted workflow');
    if(!obj(request.inputs)||!same(Object.keys(request.inputs),m.inputs))fail('INVALID_INPUT','Input fields do not match memory');
-   const inputs=structuredClone(request.inputs), hasControl=own(request,'control'), control=hasControl?structuredClone(request.control):null;
+   const inputs=structuredClone(request.inputs),hasControl=own(request,'control'),control=hasControl?structuredClone(request.control):null;
    if(hasControl&&!evaluateControl(control).action)fail('CONTROL_BLOCKED','Selected thresholds not met');
-   const {order,levels}=await this.#sort(m), results=new Map();
-   for(const level of levels)for(let i=0;i<level.length;i+=this.#parallel){
-    const batch=level.slice(i,i+this.#parallel);
-    const settled=await Promise.allSettled(batch.map(async n=>{const node=m.nodes.get(n), route=node.route;
-     const args=Object.fromEntries(Object.entries(node.bind).map(([k,b])=>[k,own(b,'input')?inputs[b.input]:results.get(b.node)[b.output]]));
-     const r=await runFactoryTask({task_id:route.task_id,inputs:args,...(hasControl?{control}:{})},this.#runner);
-     if(!r.ok)fail(r.error.code,r.error.message);if(r.plan_sha256!==route.plan_sha256||!same(Object.keys(r.result),Object.keys(route.outputs)))fail('RESULT_INVALID','Unexpected plan or output fields');return [n,r.result];}));
-    const bad=settled.find(r=>r.status==='rejected');if(bad)throw bad.reason;
-    for(const s of settled)results.set(...s.value);
-   }
-   return {ok:true,workflow_id:m.id,order:[...order],levels:levels.map(l=>[...l]),results:Object.fromEntries(order.map(n=>[n,results.get(n)]))};
+   const {order,levels}=await this.#sort(m);
+   const results=await executeAutomation({memory:m,inputs,levels,runner:this.#runner,maxParallel:this.#parallel,hasControl,control});
+   return {m,order,levels,results};
+ }
+ // Existing memory interface remains compatible.
+ async run(request){
+  try{
+   const {m,order,levels,results}=await this.#execute(request);
+   return {ok:true,workflow_id:m.id,order:[...order],levels:levels.map(l=>[...l]),results:Object.fromEntries(order.map(n=>[n,results.get(n).result]))};
   }catch(e){return {ok:false,error:{code:e.code??'WORKFLOW_ERROR',message:String(e.message)}};}
+ }
+ // Vector means the ordered sequence of combined outputs, not a mathematical embedding.
+ async runVector(request){
+  try{
+   const {m,order,results}=await this.#execute(request);
+   return {ok:true,workflow_id:m.id,vector:order.map(part=>({part,output:results.get(part).result}))};
+  }catch(e){return {ok:false,error:{code:e.code??'WORKFLOW_ERROR',message:String(e.message)}};}
+ }
+ // Preserve the original successful Factory Task response for the explicit single-task API.
+ async runTask(request){
+  try{
+   if(!obj(request)||!own(request,'task_id')||!own(request,'inputs')||Object.keys(request).some(k=>!['task_id','inputs','control'].includes(k)))fail('INVALID_TASK_REQUEST','Explicit task_id and inputs required.');
+   if(typeof request.task_id!=='string'||!/^\d{1,2}\.\d{1,2}$/.test(request.task_id))fail('INVALID_TASK_ID','Invalid stable task ID.');
+   if(!byTask.has(request.task_id))fail('TASK_NOT_ACCEPTED','No accepted plan for this task.');
+   if(!obj(request.inputs)||!same(Object.keys(request.inputs),Object.keys(byTask.get(request.task_id).inputs)))fail('INVALID_INPUT','Input fields do not match plan.');
+   if(Buffer.byteLength(JSON.stringify(request.inputs),'utf8')>250*1024)fail('INPUT_TOO_LARGE','HTTP input size limit.');
+   const {task_id,...rest}=request;
+   const {results}=await this.#execute({workflow_id:task_id,...rest});
+   return results.get('job');
+  }catch(e){return e.factoryFailure??{ok:false,error:{code:e.code??'WORKFLOW_ERROR',message:String(e.message)}};}
  }
 }

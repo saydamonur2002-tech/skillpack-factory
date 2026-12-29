@@ -17,3 +17,60 @@ printf '%s\n' '{"workflow_id":"8.18","inputs":{"template":"Hello {{x}}","values"
 ## Verification
 
 `node --test test/memory.test.mjs` tests all 221 existing routes using fixture results, rejection of excluded tasks, graph ordering, parallel readiness, input/binding checks, control and failure handling. `test/memory-local.py` and `test/memory-local.mjs` are **test-only** bridges to original archive CLIs, not alternative production runners; use trusted fixture inputs only. They verify each archive digest and compiled plan digest; they do not bypass or replace the production isolation gate. `test/benchmark-memory.mjs` measures local worker CPU and wall time for the same fixtures on the original and additive entry points. `test/memory-composite.mjs` uses real local archive CLIs to check a graph spanning three assigned coordinator IDs. To reproduce those local tests, compile plans using the original `chain/fabrika/otomasyon/uret.py` and set `SKILLPACK_TEST_PLANS` to the resulting directory. Use the original package runtime dependencies, including SHA-verified vendor wheels, outside source tracking. These tests do not provide SP09 or production release acceptance.
+
+## Simple automation entry: Multi + Data + CODER
+
+The existing `cli.mjs` now recognizes an explicit `task_id` or `workflow_id` before
+the old RAR writer route. `AUTOMATION_REQUEST.schema.json` is the deterministic
+input grammar: the user or model identifies an approved goal and provides data.
+It does not infer goals from prose, generate executable recipes, or introduce
+a language cluster. Unknown goals and fields stop.
+
+```text
+Structured goal + input <-> Workflow 8.17
+                              |
+                     Memory + automation-script
+                              |
+                         Factory Task
+                              |
+             Existing coordinators / plans / Runner
+                              |
+                   Ordered combined output (vector)
+```
+
+- **Multi:** independently ready parts execute together, with explicit dependencies
+  and bounded concurrency.
+- **Data:** use existing accepted data jobs (e.g. 1.10 table filter/sort, 10.5
+  localized date, 5.15 configured rules).
+- **CODER:** use existing accepted text/template/patch jobs (8.18 and 8.1).
+  These are not a general source-code generator or arbitrary code execution.
+- **Vector:** the ordered sequence of combined part outputs, in the order returned by
+  the topology skill. It is not an embedding or mathematical vector; actual execution
+  concurrency is independent of the final output order.
+
+```sh
+# A single known goal, without a custom recipe: unchanged Factory Task result.
+printf '%s\n' '{"task_id":"10.5","inputs":{"date":"2026-12-29","language":"tr","style":"long"}}' | node cli.mjs
+
+# A single goal with a vector-shaped response.
+printf '%s\n' '{"workflow_id":"10.5","inputs":{"date":"2026-12-29","language":"tr","style":"long"}}' | node cli.mjs
+# => {"ok":true,"workflow_id":"10.5","vector":[{"part":"job","output":{"text":"29 Aralık 2026 Salı"}}]}
+```
+
+The date is an explicit test input, not a clock source. A client asking about
+today must supply its actual date in the intended timezone.
+
+For a reviewed multi-part workflow, pass `--workflow --memory <file> <sha256>`
+and a request with a known `workflow_id`. The example JSON is a demonstration,
+not production approval. The ordered vector combines the parts without inventing
+a common text or file format. The standalone `memory-cli.mjs` remains compatible
+with its earlier result contract. Old writer requests remain on their old route.
+The unmodified Factory Task still retains its internal Q/K validation states
+and unmodified adaptive control still imports the old writer; the automation
+entry does not execute the old RAR writer Q/K. Existing Runner and plan safety
+validation remain in force. This is a functional entry-route substitution,
+not deletion of the existing coordinator.
+
+Verification: `node --test test/memory.test.mjs test/workflow-entry.test.mjs`.
+For the additional trusted-original-package test, run `node test/workflow-real.mjs`
+with the same `SKILLPACK_TEST_PLANS` and Python runtime as above.

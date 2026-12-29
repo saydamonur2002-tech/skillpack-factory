@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Explicit automation goal",
+  "type": "object",
+  "properties": {
+    "task_id": {"type": "string", "pattern": "^[0-9]{1,2}\\.[0-9]{1,2}$"},
+    "workflow_id": {"type": "string", "pattern": "^[a-zA-Z0-9_.-]{1,64}$"},
+    "inputs": {"type": "object"},
+    "control": {"type": "object"}
+  },
+  "required": ["inputs"],
+  "oneOf": [{"required": ["task_id"]}, {"required": ["workflow_id"]}],
+  "additionalProperties": false
+}
