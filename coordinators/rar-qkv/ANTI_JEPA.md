@@ -58,3 +58,22 @@ vardır; eğitimdeki iş çıktısı dönmez.
 `SKILLPACK_TEST_PLANS` ve orijinal paket CLI'larına ait test ortamı gerekir.
 Her ikisi yerel gerçek paketlerle ve aynı kabul oraklıyla karşılaştırılır;
 test köprüsü canlı üretim kafesinin yerine geçmez.
+
+## Mikro maruziyet deneyi
+
+`test/anti-jepa-micro-corpus.mjs`, hedef paketlerin çıktısını okumadan
+16 mevcut görev için 32 farklı sentetik girdi ve bağımsız beklenen çıktı
+oluşturur. Korpusun SHA-256 özeti koşudan önce hesaplanır. Beceri başına
+üç aşamada 8'er yeni örnek (24 maruziyet) kullanılır. Her aşamada aynı
+onaylı tarif sınanır; ne sıralama puanı, ne ödül/ceza, ne de olasılıksal
+seçim kullanılır. Son 8 örnek eğitimden tamamen ayrıdır. Yeniden yürütme
+öncesinde eğitimde kaydedilen yöntem özeti güncel tarifle karşılaştırılır.
+Bu aşamanın çıktıları eğitim hafızasına eklenmez.
+
+    node test/anti-jepa-micro.mjs <measurement.json>
+
+Kabul edilmiş planlar ve orijinal paket CLI'ları için önceki test ortamı
+gerekir. Ölçüm, her başarılı bağımsız test sonucunu bir çıktı olarak sayar;
+otomasyon tariflerinin sayısı ile veri örneklerinin çıktı sayısı ayrı
+ölçülür. Bu, tanımlı yöntemlerin sentetik sözleşme ailesi içinde sınanmasıdır;
+yeni yöntem keşfi ya da genel doğruluk ispatı değildir.
