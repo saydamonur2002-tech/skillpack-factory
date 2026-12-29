@@ -1,0 +1,7 @@
+// Real local CLI fixture comparison of a graph spanning three existing coordinator IDs.
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {MemoryAutomation} from '../memory-task.mjs';import {LocalFixtureRunner} from './memory-local.mjs';import {byTask} from '../factory-catalog.mjs';
+const mem=JSON.parse(readFileSync(new URL('../examples/memory-workflows.json',import.meta.url)));
+const fixture=JSON.parse(readFileSync(new URL('../../../chain/fabrika/otomasyon/kabul.json',import.meta.url)));
+const q={workflow_id:mem[0].id,inputs:{template:'{{x}}',values:{x:'hello'},missing:'keep',edits:[{start:0,end:5,replacement:'world'}],...fixture['1.10'].input,...fixture['5.15'].input}};
+const runner=new LocalFixtureRunner(), a=new MemoryAutomation({runner,workflows:mem});const r=await a.run(q);assert.equal(r.ok,true,JSON.stringify(r.error));assert.deepEqual(r.levels,[['a-render','c-table','d-rules'],['b-edit']]);assert.equal(r.results['a-render'].text,'hello');assert.equal(r.results['b-edit'].text,'world');assert.deepEqual(r.results['c-table'],fixture['1.10'].expected);assert.deepEqual(r.results['d-rules'],fixture['5.15'].expected);const r2=await a.run(q);assert.deepEqual(r2,r);assert.equal(runner.maxActive,3);console.log(JSON.stringify({status:'passed',same_output:true,coordinators:[...new Set(mem[0].nodes.map(n=>byTask.get(n.task_id).coordinator))],levels:r.levels,max_parallel:runner.maxActive,runner_calls:runner.calls,package_calls:runner.packageCalls},null,2));

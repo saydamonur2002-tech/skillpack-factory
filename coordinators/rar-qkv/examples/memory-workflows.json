@@ -1,0 +1,13 @@
+[
+  {
+    "id": "document-and-data",
+    "inputs": ["template", "values", "missing", "edits", "column", "operator", "sort_keys", "table", "type", "value", "facts", "rules"],
+    "nodes": [
+      {"id":"a-render", "task_id":"8.18", "bind":{"template":{"input":"template"},"values":{"input":"values"},"missing":{"input":"missing"}}},
+      {"id":"b-edit", "task_id":"8.1", "bind":{"text":{"node":"a-render","output":"text"},"edits":{"input":"edits"}}},
+      {"id":"c-table", "task_id":"1.10", "bind":{"column":{"input":"column"},"operator":{"input":"operator"},"sort_keys":{"input":"sort_keys"},"table":{"input":"table"},"type":{"input":"type"},"value":{"input":"value"}}},
+      {"id":"d-rules", "task_id":"5.15", "bind":{"facts":{"input":"facts"},"rules":{"input":"rules"}}}
+    ],
+    "edges": [["a-render","b-edit"]]
+  }
+]
