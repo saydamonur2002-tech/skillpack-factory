@@ -42,9 +42,21 @@ export class MemoryAutomation{
  async #sort(m){
   const nodes=[...m.nodes.keys()].sort(),edges=m.edges.map(e=>[...e]).sort((a,b)=>JSON.stringify(a)<JSON.stringify(b)?-1:JSON.stringify(a)>JSON.stringify(b)?1:0), key=hash({nodes,edges});
   if(!this.#orders.has(key)){
-   const pending=(async()=>{const r=await runFactoryTask({task_id:'8.17',inputs:{nodes,edges}},this.#runner);
+   // V1: the immutable memory recipe defines the only allowed parts.
+   // The existing rule engine expands that explicit goal; it does not infer tasks from prose.
+   const pending=(async()=>{
+    const facts=['workflow-goal'],rules=nodes.map(n=>({if:facts,then:'part:'+n}));
+    const v1=await runFactoryTask({task_id:'5.15',inputs:{facts,rules}},this.#runner);
+    if(!v1.ok)fail(v1.error.code,'Existing rule-forward-chain task rejected recipe');
+    const derived=v1.result.derived,expected=rules.map((rule,i)=>({fact:rule.then,rule:i}));
+    if(!Array.isArray(derived)||JSON.stringify(derived.map(d=>[d.fact,d.rule]))!==JSON.stringify(expected.map(d=>[d.fact,d.rule]))||
+      !Array.isArray(v1.result.facts)||!same(v1.result.facts,[...facts,...rules.map(r=>r.then)]))
+     fail('PARTS_INVALID','Rule output does not match approved memory recipe');
+    const parts=derived.map(d=>d.fact.slice(5));
+    // V2: order those parts using the existing topology skill; the script executes ready groups.
+    const r=await runFactoryTask({task_id:'8.17',inputs:{nodes:parts,edges}},this.#runner);
     if(!r.ok)fail(r.error.code,'Existing topological-order task rejected graph');const order=r.result.order;
-    if(!Array.isArray(order)||!same(order,nodes)||new Set(order).size!==nodes.length)fail('ORDER_INVALID','Order does not cover graph');return {order:[...order],levels:layers(order,edges)};})();
+    if(!Array.isArray(order)||!same(order,parts)||new Set(order).size!==parts.length)fail('ORDER_INVALID','Order does not cover graph');return {order:[...order],levels:layers(order,edges)};})();
    this.#orders.set(key,pending);pending.catch(()=>{if(this.#orders.get(key)===pending)this.#orders.delete(key);});
   }
   return this.#orders.get(key);

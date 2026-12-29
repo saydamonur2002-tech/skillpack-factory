@@ -1,3 +1,4 @@
+import {isV1,v1Result} from './v1-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +10,7 @@ const fixtures=JSON.parse(readFileSync(new URL('../../../chain/fabrika/otomasyon
 const memory=JSON.parse(readFileSync(new URL('../examples/memory-workflows.json',import.meta.url)));
 const fixtureResult=r=>Object.fromEntries(Object.entries(r.outputs).map(([k,s])=>[k,s.encoding==='base64'?{content_base64:fixtures[r.task_id].expected[k]}:fixtures[r.task_id].expected[k]]));
 function topo({nodes,edges}){let order=[];while(order.length<nodes.length){const n=nodes.filter(n=>!order.includes(n)&&edges.every(([s,t])=>t!==n||order.includes(s))).sort()[0];if(!n)throw Error('cycle');order.push(n);}return {order};}
-function runner(){return {calls:[],async run(job,inputs){this.calls.push(job);if(job==='sp03-8-17')return topo(inputs);return fixtureResult([...byTask.values()].find(r=>r.job===job));}};}
+function runner(){return {calls:[],async run(job,inputs){this.calls.push(job);if(isV1(job,inputs))return v1Result(inputs);if(job==='sp03-8-17')return topo(inputs);return fixtureResult([...byTask.values()].find(r=>r.job===job));}};}
 test('closed automation grammar, no RAR writer routing for explicit goals',async()=>{
  assert.equal(isAutomationRequest({task_id:'8.18'}),true);
  assert.equal(isAutomationRequest({workflow_id:'example'}),true);
@@ -27,13 +28,13 @@ test('new single-task path preserves actual Factory Task envelope for all accept
   assert.deepEqual(await a.runTask(q),await runFactoryTask(q,old),id);
  }
  assert.equal(old.calls.length,221);
- assert.equal(r.calls.length,222);
+ assert.equal(r.calls.length,223);
  for(const b of catalogInfo().blocked)assert.equal((await a.runTask({task_id:b.task_id,inputs:{}})).error.code,'TASK_NOT_ACCEPTED');
- assert.equal(r.calls.length,222);
+ assert.equal(r.calls.length,223);
 });
 test('Multi/Data/CODER executes concurrent ready parts; vector is ordered combined outputs',async()=>{
  let active=0,max=0,completed=[];const r={async run(job,inputs){
-  if(job==='sp03-8-17')return topo(inputs);
+  if(isV1(job,inputs))return v1Result(inputs);if(job==='sp03-8-17')return topo(inputs);
   active++;max=Math.max(max,active);
   const id=[...byTask.values()].find(x=>x.job===job).task_id;
   await new Promise(y=>setTimeout(y,id==='8.18'?20:1));
@@ -61,7 +62,7 @@ test('actual CLI routes structured task and vector through unchanged HTTP Factor
     if(req.url==='/v1/isler')body={isler:[...byJob.values()].map(r=>({is:r.job,girdi_semasi:inputSchema(r),plan_sha256:r.plan_sha256}))};
     else if(req.url==='/v1/kosular'&&req.method==='POST'){
      const chunks=[];for await(const c of req)chunks.push(c);const q=JSON.parse(Buffer.concat(chunks));
-     const route=byJob.get(q.is),result=q.is==='sp03-8-17'?topo(q.girdiler):fixtureResult(route);
+     const route=byJob.get(q.is),result=isV1(q.is,q.girdiler)?v1Result(q.girdiler):q.is==='sp03-8-17'?topo(q.girdiler):fixtureResult(route);
      calls.push(q.is);const id='k-'+String(calls.length).padStart(32,'0');runs.set(id,{route,result});
      body={kosu_id:id,is:q.is,durum:'tamamlandi'};res.statusCode=202;
     }else{
@@ -77,15 +78,35 @@ test('actual CLI routes structured task and vector through unchanged HTTP Factor
  });
  await new Promise(y=>server.listen(0,'127.0.0.1',y));
  const cli=fileURLToPath(new URL('../cli.mjs',import.meta.url));
- const call=(q,args=[])=>new Promise((resolve,reject)=>{
-  const p=spawn(process.execPath,[cli,...args],{env:{...process.env,SKILLPACK_TOKEN:'test-only',SKILLPACK_URL:'http://127.0.0.1:'+server.address().port},stdio:['pipe','pipe','pipe']});
+ const call=(q,args=[],script=cli,stream=false)=>new Promise((resolve,reject)=>{
+  const p=spawn(process.execPath,[script,...args],{env:{...process.env,SKILLPACK_TOKEN:'test-only',SKILLPACK_URL:'http://127.0.0.1:'+server.address().port},stdio:['pipe','pipe','pipe']});
   let out='',err='';p.stdout.on('data',d=>out+=d);p.stderr.on('data',d=>err+=d);p.on('error',reject);
-  p.on('close',code=>{try{assert.equal(code,0,err+out);resolve(JSON.parse(out));}catch(e){reject(e);}});p.stdin.end(JSON.stringify(q));
+  p.on('close',code=>{try{assert.equal(code,0,err+out);resolve(stream?out.trim().split('\n').map(line=>JSON.parse(line)):JSON.parse(out));}catch(e){reject(e);}});p.stdin.end(stream?q.map(item=>JSON.stringify(item)).join('\n')+'\n':JSON.stringify(q));
  });
  try{
   const q={task_id:'10.5',inputs:fixtures['10.5'].input};
   const old=await call(q,['--factory-task']);assert.equal(old.ok,true);assert.deepEqual(old.result,fixtureResult(byTask.get('10.5')));
   const vector=await call({workflow_id:'10.5',inputs:q.inputs});assert.deepEqual(vector,{ok:true,workflow_id:'10.5',vector:[{part:'job',output:old.result}]});
-  assert.deepEqual(calls,['sp03-8-17','sp03-10-5','sp03-8-17','sp03-10-5']);
+  assert.deepEqual(calls,['sp03-5-15','sp03-8-17','sp03-10-5','sp03-5-15','sp03-8-17','sp03-10-5']);
+  const before=calls.length,request={workflow_id:'10.5',inputs:q.inputs};
+  const repeated=await call([request,request],['--stream','--vector'],fileURLToPath(new URL('../memory-cli.mjs',import.meta.url)),true);
+  assert.deepEqual(repeated,[vector,vector]);
+  assert.deepEqual(calls.slice(before),['sp03-5-15','sp03-8-17','sp03-10-5','sp03-10-5']);
  }finally{await new Promise(y=>server.close(y));}
+});
+
+test('V1 rule output is checked against memory; invalid results never start V2; retry recomputes',async()=>{
+ const calls=[];let broken=true;
+ const r={async run(job,inputs){
+  calls.push(job);
+  if(isV1(job,inputs))return broken?{facts:['workflow-goal','part:unknown'],derived:[{fact:'part:unknown',rule:0}]}:v1Result(inputs);
+  if(job==='sp03-8-17')return topo(inputs);
+  return fixtureResult(byTask.get('10.5'));
+ }};
+ const a=new MemoryAutomation({runner:r}),q={workflow_id:'10.5',inputs:fixtures['10.5'].input};
+ assert.equal((await a.runVector(q)).error.code,'PARTS_INVALID');
+ assert.deepEqual(calls,['sp03-5-15']);
+ broken=false;
+ assert.equal((await a.runVector(q)).ok,true);
+ assert.deepEqual(calls,['sp03-5-15','sp03-5-15','sp03-8-17','sp03-10-5']);
 });
